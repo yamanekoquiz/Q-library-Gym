@@ -10,7 +10,6 @@
     <meta name="apple-mobile-web-app-title" content="Q Lib&amp;Gym">
     <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
     <link rel="manifest" href="manifest.webmanifest">
-    <script>try { if (localStorage.getItem('quiz_theme') === 'light') document.documentElement.classList.add('light'); } catch (e) {}</script>
     <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2322d3ee%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%238b5cf6%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22112%22%20fill%3D%22%23050711%22%2F%3E%3Crect%20x%3D%2240%22%20y%3D%2240%22%20width%3D%22432%22%20height%3D%22432%22%20rx%3D%2296%22%20fill%3D%22none%22%20stroke%3D%22url(%23g)%22%20stroke-width%3D%2216%22%2F%3E%3Cpath%20d%3D%22M286%2092%20L162%20286%20H246%20L218%20420%20L350%20214%20H264%20Z%22%20fill%3D%22url(%23g)%22%2F%3E%3C%2Fsvg%3E" type="image/svg+xml">
     <link rel="apple-touch-icon" href="data:image/png;base64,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">
     <!-- Tailwind CSS CDN -->
@@ -550,7 +549,7 @@
             </div>
             <div class="flex items-center gap-2 shrink-0">
                 <span id="poolStatusHeader" class="hidden"></span>
-                <button id="themeToggleBtn" onclick="toggleTheme()" title="ライト/ダーク切り替え" class="w-10 h-10 grid place-items-center bg-slate-900/80 text-base rounded-xl border border-slate-800 cursor-pointer">🌙</button>
+
                 <details class="relative">
                     <summary class="list-none w-10 h-10 grid place-items-center bg-slate-900/80 text-slate-300 rounded-xl border border-slate-800 cursor-pointer select-none" title="メニュー">⋯</summary>
                     <div class="absolute right-0 mt-2 w-48 p-1.5 rounded-xl border border-slate-800 bg-slate-900 shadow-xl z-30 text-xs space-y-1">
@@ -580,8 +579,9 @@
                     </div>
                 </div>
                 <div class="mt-6 text-center">
-                    <p class="font-game text-[11px] tracking-[.4em] text-cyan-300">KNOWLEDGE</p>
-                    <p class="mt-1"><span id="masteredQuestionCount" class="knowledge-num font-game font-black text-white tabular-nums">0</span><span class="text-sm font-bold text-cyan-200 ml-1">問</span></p>
+                    <p class="font-game text-[11px] tracking-[.4em] text-cyan-300">PD-SCORE</p>
+                    <p class="mt-1"><span id="masteredQuestionCount" class="knowledge-num font-game font-black text-white tabular-nums">0</span></p>
+                    <p class="mt-1 font-game text-xs font-black tracking-widest text-violet-300">D-SCORE <span id="dScoreCount" class="text-base text-violet-100 tabular-nums">0</span></p>
                     <p class="text-xs text-slate-400 mt-1"><span class="text-emerald-300 font-bold">今日 +<span id="trainerTodayGain">0</span></span> ・ 🔥 <span id="trainerStreak">0</span>日連続</p>
                 </div>
                 <div id="tierSummary" class="mt-5 grid grid-cols-5 gap-1.5 sm:gap-2"></div>
@@ -712,6 +712,7 @@
                     <button onclick="deselectAll()" class="text-slate-400 underline cursor-pointer">解除</button>
                 </div>
                 <div class="flex items-center gap-2 flex-wrap">
+                    <button onclick="sendSelectedToDraft()" class="btn-game px-3 py-2 bg-gradient-to-r from-cyan-600 to-teal-500 text-white font-bold cursor-pointer">🎯 ドラフトに送る</button>
                     <button onclick="sendSelectedToStudyPool()" class="btn-game px-3 py-2 bg-gradient-to-r from-orange-500 to-rose-500 text-white font-bold rounded-xl cursor-pointer">＋ Gymに入れる（BRONZE）</button>
                     <button onclick="openBulkEditModal()" class="btn-game px-3 py-2 bg-slate-800 text-slate-200 font-semibold rounded-xl border border-slate-700 cursor-pointer">✏️ 一括編集</button>
                     <button onclick="exportSelectedToAnkiCsv()" class="btn-game px-3 py-2 bg-slate-800 text-slate-200 font-semibold rounded-xl border border-slate-700 cursor-pointer">TXT出力</button>
@@ -734,7 +735,7 @@
                     <span class="font-game text-[10px] tracking-widest text-slate-400 shrink-0 ml-1">LINE</span>
                     <select id="gymLineSelect" onchange="setGymLine()" class="flex-1 min-w-0 bg-slate-900 border border-slate-700 px-2.5 py-2 text-slate-200 font-bold"></select>
                     <button onclick="createLine('gymLineSelect')" class="w-8 h-8 grid place-items-center border border-slate-700 bg-slate-900 text-slate-300 cursor-pointer shrink-0" title="ラインを作る">＋</button>
-                    <span class="font-game font-black text-emerald-300 shrink-0" title="今日増えた知識">📖 +<span id="todayGainCount">0</span></span>
+                    <span class="font-game font-black text-emerald-300 shrink-0" title="今日増えた PD-SCORE">📖 +<span id="todayGainCount">0</span></span>
                     <button onclick="document.getElementById('gymOptions').classList.toggle('hidden')" class="w-8 h-8 grid place-items-center border border-slate-700 bg-slate-900 text-slate-300 cursor-pointer shrink-0" title="絞り込み・早押し">⚙</button>
                 </div>
                 <div class="flex flex-wrap gap-1.5">
@@ -756,6 +757,7 @@
                             <input id="buzzModeToggle" type="checkbox" onchange="toggleBuzzMode(this.checked)" class="accent-amber-400"> 早押し表示
                         </label>
                         <button onclick="renameLine('gymLineSelect')" class="px-2.5 py-2 border border-slate-700 bg-slate-900 text-slate-300 cursor-pointer">ライン名を変更</button>
+                        <button onclick="deleteLine('gymLineSelect')" class="px-2.5 py-2 border border-rose-500/40 bg-rose-950/30 text-rose-300 cursor-pointer">ラインを削除</button>
                     </div>
                     <p id="studyScopeNote" class="text-[10px] text-slate-500"></p>
                 </div>
@@ -839,7 +841,7 @@
                     <div id="achievementGrid" class="grid grid-cols-4 sm:grid-cols-5 gap-2"></div>
                 </div>
                 <div>
-                    <p class="font-game text-[11px] tracking-[.3em] text-emerald-300 mb-2">KNOWLEDGE GROWTH <span class="font-sans tracking-normal text-slate-500">（過去14日）</span></p>
+                    <p class="font-game text-[11px] tracking-[.3em] text-emerald-300 mb-2">PD-SCORE GROWTH <span class="font-sans tracking-normal text-slate-500">（過去14日）</span></p>
                     <div id="historyChart" class="flex items-end gap-1 h-28"></div>
                 </div>
                 <div>
@@ -876,7 +878,9 @@
                 <div class="flex items-center gap-2 p-2 border border-cyan-400/30 bg-cyan-950/20">
                     <span class="font-game text-[10px] tracking-widest text-cyan-300 shrink-0 pl-1">LINE</span>
                     <select id="draftLineSelect" onchange="setDraftLine()" class="flex-1 min-w-0 bg-slate-900 border border-slate-700 px-2.5 py-2 text-slate-100 font-bold"></select>
-                    <button onclick="createLine('draftLineSelect')" class="px-3 py-2 border border-cyan-400/40 bg-cyan-950/50 text-cyan-200 font-bold cursor-pointer shrink-0">＋ 新しいライン</button>
+                    <button onclick="createLine('draftLineSelect')" class="px-3 py-2 border border-cyan-400/40 bg-cyan-950/50 text-cyan-200 font-bold cursor-pointer shrink-0">＋ 新規</button>
+                    <button onclick="renameLine('draftLineSelect')" class="px-2.5 py-2 border border-slate-700 bg-slate-900 text-slate-300 cursor-pointer shrink-0" title="名前を変える">✎</button>
+                    <button onclick="deleteLine('draftLineSelect')" class="px-2.5 py-2 border border-rose-500/40 bg-rose-950/30 text-rose-300 cursor-pointer shrink-0" title="ラインを削除">🗑</button>
                 </div>
                 <div class="flex flex-wrap gap-2">
                     <select id="draftSourceSelect" onchange="startDraft()" class="flex-1 min-w-[10rem] bg-slate-900 border border-slate-700 px-2.5 py-2 text-slate-200"></select>
@@ -928,7 +932,7 @@
 
     <!-- フッター -->
     <footer class="max-w-4xl mx-auto px-4 py-8 w-full text-center border-t border-slate-900 mt-16 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-3">
-        <span class="font-mono">Quiz Library &amp; Gym v5.0</span>
+        <span class="font-mono">Quiz Library &amp; Gym v5.1</span>
         <button onclick="resetAllData()" class="text-slate-500 hover:text-rose-400 transition-colors underline cursor-pointer">【試験運用中】全データをリセット</button>
     </footer>
 
@@ -1277,6 +1281,8 @@
             saveMasteredQuestionIds();
             const count = document.getElementById('masteredQuestionCount');
             if (count) count.textContent = masteredQuestionIds.size.toLocaleString('ja-JP');
+            const dScore = document.getElementById('dScoreCount');
+            if (dScore && typeof getTier === 'function') dScore.textContent = [...masteredQuestionIds].filter(id => getTier(id) === 4).length.toLocaleString('ja-JP');
             if (typeof renderTrainerCard === 'function') renderTrainerCard();
         }
 
@@ -1342,7 +1348,7 @@
         // 溜まった復習数は見せない。今日のメニューの残りだけを出す
         function updateQueueBadges() {
             const headerStatus = document.getElementById('poolStatusHeader');
-            if (headerStatus) headerStatus.textContent = `🔥 ${getDayStreak()}日連続 ・ 知識 ${masteredQuestionIds.size.toLocaleString('ja-JP')}問`;
+            if (headerStatus) headerStatus.textContent = `🔥 ${getDayStreak()}日連続 ・ PD ${masteredQuestionIds.size.toLocaleString('ja-JP')}問`;
             const navBadge = document.getElementById('studyDueNavBadge');
             if (navBadge) navBadge.classList.add('hidden');
 
@@ -1813,6 +1819,30 @@
             renderStudyCard();
         };
 
+        window.deleteLine = function(selectId) {
+            const id = document.getElementById(selectId)?.value;
+            if (!id || !lineExists(id)) { showToast('削除するラインを選んでください'); return; }
+            if (lines.length <= 1) { showToast('ラインが1つだけのときは削除できません', 2000); return; }
+            const line = lines.find(l => l.id === id);
+            const dest = lines.find(l => l.id !== id);
+            const n = Object.values(questionTiers).filter(e => e && Number.isInteger(e.t) && (e.l || lines[0].id) === id).length;
+            if (!confirm(`ライン「${line.name}」を削除します。` + (n ? `\n入っている ${n}問は、等級そのままでライン「${dest.name}」に移ります。` : '') + '\nよろしいですか？')) return;
+            Object.values(questionTiers).forEach(e => { if (e && e.l === id) e.l = dest.id; });
+            lines = lines.filter(l => l.id !== id);
+            saveLines();
+            saveTiers();
+            if (settings.gymLine === id) settings.gymLine = '';
+            if (settings.draftLine === id) settings.draftLine = dest.id;
+            if (draftState.line === id) draftState.line = dest.id;
+            saveSettings();
+            gymRun = null;
+            populateDraftSelects();
+            populateStudyFilters();
+            if (!document.getElementById('sortView').classList.contains('hidden')) renderSortCard();
+            else renderStudyCard();
+            showToast(`ライン「${line.name}」を削除しました`, 1800);
+        };
+
         function migrateTiers() {
             // 等級ができる前のデータから
             const map = {};
@@ -1849,7 +1879,9 @@
         function getTier(id) { const e = questionTiers[id]; return e && Number.isInteger(e.t) ? e.t : -1; }
         function isRanked(id) { return getTier(id) >= 0; }
         function isExcluded(id) { return !!questionTiers[id]?.x; }
-        function isDraftable(id) { return !isRanked(id) && !isExcluded(id); }
+        // ドラフト待ち = Library から「ドラフトに送る」をした問題だけ
+        function isDraftable(id) { return !isRanked(id) && !isExcluded(id) && !!questionTiers[id]?.d; }
+        function isUnsent(id) { return !isRanked(id) && !isExcluded(id) && !questionTiers[id]?.d; }
         function getLine(id) { const l = questionTiers[id]?.l; return l && lineExists(l) ? l : lines[0].id; }
         function missCount(id) { return questionTiers[id]?.m || 0; }
         function syncKnowledgeSet() {
@@ -1868,6 +1900,7 @@
             const cur = getTier(id);
             const e = questionTiers[id] || (questionTiers[id] = {});
             delete e.x;
+            delete e.d;
             e.t = t;
             e.m = 0;
             if (line) e.l = line;
@@ -1937,12 +1970,12 @@
 
         // ==================== 実績 ====================
         const ACHIEVEMENTS = [
-            { id: 'k1', icon: '🌱', name: 'はじめの一問', desc: '知識を1問獲得', test: s => s.knowledge >= 1 },
-            { id: 'k50', icon: '📗', name: '知識 50', desc: '知識が50問に', test: s => s.knowledge >= 50 },
-            { id: 'k100', icon: '📘', name: '知識 100', desc: '知識が100問に', test: s => s.knowledge >= 100 },
-            { id: 'k500', icon: '📚', name: '知識 500', desc: '知識が500問に', test: s => s.knowledge >= 500 },
-            { id: 'k1000', icon: '🏛️', name: '知識 1000', desc: '知識が1000問に', test: s => s.knowledge >= 1000 },
-            { id: 'k3000', icon: '👑', name: '知識 3000', desc: '知識が3000問に', test: s => s.knowledge >= 3000 },
+            { id: 'k1', icon: '🌱', name: 'はじめの一問', desc: 'PD-SCORE 1', test: s => s.knowledge >= 1 },
+            { id: 'k50', icon: '📗', name: 'PD 50', desc: 'PD-SCORE 50', test: s => s.knowledge >= 50 },
+            { id: 'k100', icon: '📘', name: 'PD 100', desc: 'PD-SCORE 100', test: s => s.knowledge >= 100 },
+            { id: 'k500', icon: '📚', name: 'PD 500', desc: 'PD-SCORE 500', test: s => s.knowledge >= 500 },
+            { id: 'k1000', icon: '🏛️', name: 'PD 1000', desc: 'PD-SCORE 1000', test: s => s.knowledge >= 1000 },
+            { id: 'k3000', icon: '👑', name: 'PD 3000', desc: 'PD-SCORE 3000', test: s => s.knowledge >= 3000 },
             { id: 'gold1', icon: '🥇', name: '初GOLD', desc: 'GOLD以上の問題ができた', test: s => s.goldEarned >= 1 },
             { id: 'plat1', icon: '💠', name: '初PLATINA', desc: 'PLATINAを獲得', test: s => s.counts[3] + s.counts[4] >= 1 },
             { id: 'dia1', icon: '💎', name: '初DIAMOND', desc: 'DIAMONDに到達', test: s => s.counts[4] >= 1 },
@@ -2026,7 +2059,8 @@
             try { localStorage.setItem('quiz_theme', next); } catch {}
             applyTheme(next);
         };
-        applyTheme(document.documentElement.classList.contains('light') ? 'light' : 'dark');
+        try { localStorage.removeItem('quiz_theme'); } catch {}
+        applyTheme('dark');
 
         // ==================== トレーナーカード ====================
         const LEVEL_TITLES = [
@@ -2072,7 +2106,7 @@
             set('homeGymSub', learn ? `BRONZE〜GOLD ${learn.toLocaleString('ja-JP')}問を鍛える` : (master ? 'PLATINA・DIAMOND を磨こう' : 'まずはドラフトで問題を入れよう'));
             document.getElementById('homeGymBtn')?.classList.toggle('home-tile-ready', learn + master > 0);
             const draftable = questions.filter(q => isDraftable(q.id)).length;
-            set('homeDraftSub', draftable ? `未ドラフト ${draftable.toLocaleString('ja-JP')}問` : 'すべてドラフト済み');
+            set('homeDraftSub', draftable ? `ドラフト待ち ${draftable.toLocaleString('ja-JP')}問` : 'Library から問題を送ろう');
             set('homeDiamondSub', `PLATINA ${s.counts[3]}問 → DIAMONDへ`);
             const books = new Set(questions.map(q => q.source || '未分類')).size;
             set('homeLibrarySub', `${books}冊 ・ ${questions.length.toLocaleString('ja-JP')}問`);
@@ -2089,6 +2123,7 @@
                 counts,
                 knowledge: counts[3] + counts[4],
                 draftable: ids.filter(isDraftable).length,
+                unsent: ids.filter(isUnsent).length,
                 excluded: ids.filter(isExcluded).length,
                 learning: counts[0] + counts[1] + counts[2],
                 mastered: counts[3] + counts[4]
@@ -2141,13 +2176,41 @@
             renderQuestions();
         };
 
+        // Library → ドラフトに送る
+        function queueForDraft(ids) {
+            let n = 0;
+            ids.forEach(id => {
+                if (isRanked(id) || isDraftable(id)) return;
+                questionTiers[id] = { d: true };
+                n++;
+            });
+            saveTiers();
+            return n;
+        }
+        window.sendSourceToDraft = function(event, sourceName) {
+            event?.stopPropagation();
+            const ids = questions.filter(q => (q.source || '未分類') === sourceName && isUnsent(q.id)).map(q => q.id);
+            const n = queueForDraft(ids);
+            if (n) showToast(`🎯 ${n}問をドラフトに送りました`, 1500);
+            openDraft(sourceName);
+        };
+        window.sendSelectedToDraft = function() {
+            if (selectedIds.size === 0) { alert('ドラフトに送る問題が選択されていません。'); return; }
+            const n = queueForDraft([...selectedIds]);
+            if (!n) { showToast('選んだ問題はすでにドラフト済みか、ドラフト待ちです', 2000); return; }
+            selectedIds.clear();
+            updateSelectedCount();
+            showToast(`🎯 ${n}問をドラフトに送りました`, 1500);
+            openDraft('');
+        };
+
         // ==================== ドラフト ====================
         const DRAFT_CHOICES = ['known', 'maybe', 'unknown', 'skip'];
         let draftState = { ids: [], i: 0, c: { known: 0, maybe: 0, unknown: 0, skip: 0 }, source: '', mode: 'new', line: '' };
 
         function draftCandidates(source, mode) {
             return questions
-                .filter(q => (!source || (q.source || '未分類') === source) && !isRanked(q.id) && (mode === 'review') === isExcluded(q.id))
+                .filter(q => (!source || (q.source || '未分類') === source) && (mode === 'review' ? isExcluded(q.id) : isDraftable(q.id)))
                 .sort((a, b) => a.id - b.id)
                 .map(q => q.id);
         }
@@ -2201,10 +2264,10 @@
                 document.getElementById('sortCard').classList.add('hidden');
                 document.getElementById('sortComplete').classList.remove('hidden');
                 const decided = DRAFT_CHOICES.reduce((a, k) => a + st.c[k], 0);
-                document.getElementById('draftCompleteTitle').textContent = decided ? 'ドラフト終了！' : (st.mode === 'review' ? '見直す問題はありません' : 'ドラフトする問題はありません');
+                document.getElementById('draftCompleteTitle').textContent = decided ? 'ドラフト終了！' : (st.mode === 'review' ? '見直す問題はありません' : 'ドラフト待ちの問題はありません');
                 document.getElementById('draftCompleteText').innerHTML = decided
                     ? `${tierChip(3)} ${st.c.known} ・ ${tierChip(1)} ${st.c.maybe} ・ ${tierChip(0)} ${st.c.unknown} ・ 入れない ${st.c.skip}`
-                    : (st.mode === 'review' ? '「入れない」にした問題はまだありません。' : 'この範囲の問題はすべてドラフト済みです。「問題を追加」から問題集を増やそう。');
+                    : (st.mode === 'review' ? '「入れない」にした問題はまだありません。' : 'Library で問題集を開くか問題を選んで「ドラフトに送る」と、ここで仕分けできます。');
                 const excluded = draftCandidates(st.source, 'review').length;
                 const reviewBtn = document.getElementById('draftReviewBtn');
                 reviewBtn.classList.toggle('hidden', st.mode === 'review' || excluded === 0);
@@ -2395,7 +2458,7 @@
             const floor = Math.max(0, min - (max - min) * 0.25);
             document.getElementById('historyChart').innerHTML = cum.map((n, i) => {
                 const h = max === floor ? 100 : (n - floor) / (max - floor) * 100;
-                return `<div class="flex-1 flex flex-col items-center gap-1 h-full justify-end" title="${days[i].getMonth() + 1}/${days[i].getDate()}: 知識 ${n}問 (+${gains[i]})">
+                return `<div class="flex-1 flex flex-col items-center gap-1 h-full justify-end" title="${days[i].getMonth() + 1}/${days[i].getDate()}: PD-SCORE ${n} (+${gains[i]})">
                     ${gains[i] ? `<span class="font-game text-[9px] text-emerald-300">+${gains[i]}</span>` : ''}
                     <div class="w-full rounded-t growth-bar" style="height:${Math.max(4, h)}%"></div>
                     <span class="text-[9px] text-slate-500 font-mono">${days[i].getDate()}</span></div>`;
@@ -2510,7 +2573,8 @@
             document.getElementById('gymIdleEmpty').classList.toggle('hidden', n > 0);
             const draftable = questions.filter(q => isDraftable(q.id) && questionInScope(q)).length;
             const dBtn = document.getElementById('completeDraftBtn');
-            dBtn.textContent = draftable ? `🎯 ドラフトで入れる（未ドラフト ${draftable}問）` : '🎯 ドラフト';
+            dBtn.textContent = draftable ? `🎯 ドラフト（待ち ${draftable}問）` : '📚 Library で問題を選ぶ';
+            dBtn.onclick = draftable ? () => openDraft(settings.filterSource) : () => switchMainMode('library');
             dBtn.classList.toggle('hidden', !draftable && n > 0);
         }
 
@@ -2820,7 +2884,7 @@
                                     ⚙️ 属性編集
                                 </button>
                                 <button onclick="markSourceKnown(event, '${escapeAttr(openedSourceFolder)}')" class="btn-game px-3 py-1.5 bg-teal-950/40 border border-teal-400/30 text-teal-200 text-xs font-bold rounded-xl cursor-pointer" title="上級者向け: まとめて PLATINA に">✓ 全部知ってる</button>
-                                <button onclick="draftSource(event, '${escapeAttr(openedSourceFolder)}')" class="btn-game px-3 py-1.5 bg-gradient-to-r from-cyan-600 to-teal-500 text-white text-xs font-black rounded-xl cursor-pointer">🎯 ドラフト</button>
+                                <button onclick="sendSourceToDraft(event, '${escapeAttr(openedSourceFolder)}')" class="btn-game px-3 py-1.5 bg-gradient-to-r from-cyan-600 to-teal-500 text-white text-xs font-black rounded-xl cursor-pointer">🎯 ドラフトに送る</button>
                                 <button onclick="trainSource(event, '${escapeAttr(openedSourceFolder)}')" class="btn-game px-3 py-1.5 bg-gradient-to-r from-orange-500 to-rose-500 text-white text-xs font-black rounded-xl cursor-pointer">🏋️ Gym</button>
                             </div>
                         </div>
@@ -2840,7 +2904,8 @@
                                 const done = prog.total > 0 && prog.knowledge === prog.total;
                                 const esc = escapeAttr(sourceName);
                                 const actions = [];
-                                if (prog.draftable) actions.push(`<button onclick="draftSource(event, '${esc}')" class="btn-game flex-1 py-2 text-xs font-black text-white bg-gradient-to-r from-cyan-600 to-teal-500 cursor-pointer">🎯 ドラフト <span class="font-game text-[10px] opacity-80">${prog.draftable}</span></button>`);
+                                if (prog.draftable) actions.push(`<button onclick="draftSource(event, '${esc}')" class="btn-game flex-1 py-2 text-xs font-black text-white bg-gradient-to-r from-cyan-600 to-teal-500 cursor-pointer">🎯 ドラフトの続き</button>`);
+                                else if (prog.unsent) actions.push(`<button onclick="sendSourceToDraft(event, '${esc}')" class="btn-game flex-1 py-2 text-xs font-black text-cyan-100 bg-cyan-950/50 border border-cyan-400/40 cursor-pointer">🎯 ドラフトに送る</button>`);
                                 if (prog.learning) actions.push(`<button onclick="trainSource(event, '${esc}', 'learn')" class="btn-game flex-1 py-2 text-xs font-black text-white bg-gradient-to-r from-orange-500 to-rose-500 cursor-pointer">🏋️ Gym <span class="font-game text-[10px] opacity-80">${prog.learning}</span></button>`);
                                 if (actions.length < 2 && prog.mastered) actions.push(`<button onclick="trainSource(event, '${esc}', 'master')" class="btn-game flex-1 py-2 text-xs font-bold text-violet-200 bg-violet-950/40 border border-violet-400/30 cursor-pointer">💎 P・D <span class="font-game text-[10px] opacity-80">${prog.mastered}</span></button>`);
                                 if (actions.length < 2 && !prog.draftable && prog.excluded) actions.push(`<button onclick="draftSource(event, '${esc}', 'review')" class="btn-game flex-1 py-2 text-xs font-bold text-cyan-200 bg-cyan-950/40 border border-cyan-400/30 cursor-pointer">🔁 見直す <span class="font-game text-[10px] opacity-80">${prog.excluded}</span></button>`);
@@ -2859,7 +2924,7 @@
                                         </div>
                                         <div class="mt-3">
                                             <div class="flex justify-between items-baseline text-[10px] text-slate-400 mb-1">
-                                                <span>知識 <span class="font-game text-xs font-black text-slate-100">${prog.knowledge}</span> / ${prog.total}問</span>
+                                                <span><span class="font-game">PD</span> <span class="font-game text-xs font-black text-slate-100">${prog.knowledge}</span> / ${prog.total}問</span>
                                                 <span class="flex gap-1">${[4, 3, 2, 1, 0].filter(t => prog.counts[t]).map(t => `<span class="tier-chip tier-${t}" title="${TIERS[t]}">${prog.counts[t]}</span>`).join('')}</span>
                                             </div>
                                             ${tierStackBar(prog.counts, prog.total)}
