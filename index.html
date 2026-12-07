@@ -493,6 +493,46 @@
         html.light .screen-title-study { color: #c2410c; } html.light .screen-title-sort { color: #0f766e; }
         html.light .screen-title-library { color: #4338ca; } html.light .screen-title-records { color: #a16207; }
     </style>
+    <style id="angular-ui">
+        /* ---- 角ばったボタン ---- */
+        button, select, .stat-tile, .tier-tile, .home-start, #studyAnswerBox, .arena, .hud, .rank-pill { border-radius: 2px !important; }
+        .btn-game, .home-tile {
+            clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+        }
+        .home-tile { clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px); }
+        .home-start { clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px); }
+        .arena, .hud { clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px); }
+
+        /* Gym の等級切り替え */
+        .gym-tier-btn {
+            font-family: 'Orbitron', sans-serif; font-size: 10px; font-weight: 900; letter-spacing: .08em;
+            padding: .45rem .7rem; border: 1px solid #334155; background: #0f172a; color: #94a3b8; cursor: pointer;
+            transition: all .15s ease;
+        }
+        .gym-tier-btn:hover { color: #e2e8f0; border-color: #64748b; }
+        .gym-tier-btn.is-on { background: linear-gradient(135deg, #f97316, #e11d48); color: #fff; border-color: transparent; box-shadow: 0 0 14px rgba(249,115,22,.35); }
+        .gym-tier-btn.gym-tier-0 { color: #d6a06b; } .gym-tier-btn.gym-tier-1 { color: #cbd5e1; } .gym-tier-btn.gym-tier-2 { color: #facc15; }
+        .gym-tier-btn.gym-tier-3 { color: #5eead4; } .gym-tier-btn.gym-tier-4 { color: #c4b5fd; }
+        .gym-tier-btn.gym-tier-0.is-on { background: linear-gradient(135deg, #b45309, #78350f); color: #fff; }
+        .gym-tier-btn.gym-tier-1.is-on { background: linear-gradient(135deg, #94a3b8, #475569); color: #fff; }
+        .gym-tier-btn.gym-tier-2.is-on { background: linear-gradient(135deg, #eab308, #a16207); color: #fff; }
+        .gym-tier-btn.gym-tier-3.is-on { background: linear-gradient(135deg, #14b8a6, #0e7490); color: #fff; }
+        .gym-tier-btn.gym-tier-4.is-on { background: linear-gradient(135deg, #8b5cf6, #c026d3); color: #fff; }
+
+        /* ドラフトの4択 */
+        .draft-btn { padding: .9rem .4rem; font-weight: 900; font-size: .85rem; cursor: pointer; border: 1px solid; }
+        .draft-btn-sub { display: block; font-family: 'Orbitron', sans-serif; font-size: 9px; font-weight: 700; opacity: .8; margin-top: .2rem; letter-spacing: .05em; }
+        .draft-btn-known { background: linear-gradient(180deg, #14b8a6, #0e7490); color: #fff; border-color: rgba(94,234,212,.5); }
+        .draft-btn-maybe { background: linear-gradient(180deg, #64748b, #334155); color: #fff; border-color: rgba(203,213,225,.4); }
+        .draft-btn-unknown { background: linear-gradient(180deg, #c2410c, #7c2d12); color: #fff; border-color: rgba(251,146,60,.5); }
+        .draft-btn-skip { background: #0f172a; color: #94a3b8; border-color: #334155; }
+        .tier-chip.tier-x { background: #1e293b; color: #64748b; border: 1px dashed #475569; }
+
+        html.light .gym-tier-btn { background: #fff; border-color: #cbd5e1; color: #475569; }
+        html.light .gym-tier-btn.is-on { color: #fff; border-color: transparent; }
+        html.light .draft-btn-skip { background: #fff; color: #475569; border-color: #cbd5e1; }
+        html.light .tier-chip.tier-x { background: #f1f5f9; color: #64748b; }
+    </style>
 </head>
 <body class="bg-[#070a13] text-slate-100 min-h-screen selection:bg-indigo-500 selection:text-white flex flex-col justify-between antialiased">
 
@@ -560,7 +600,7 @@
                     <span class="home-tile-icon">🎯</span>
                     <span class="min-w-0 text-left"><span class="home-tile-title font-game">DRAFT</span><span id="homeDraftSub" class="home-tile-sub"></span></span>
                 </button>
-                <button onclick="openGym(''); startDiamondChallenge();" class="home-tile home-tile-diamond">
+                <button onclick="startGymPreset('master')" class="home-tile home-tile-diamond">
                     <span class="home-tile-icon">💎</span>
                     <span class="min-w-0 text-left"><span class="home-tile-title font-game">DIAMOND</span><span id="homeDiamondSub" class="home-tile-sub"></span></span>
                 </button>
@@ -672,7 +712,7 @@
                     <button onclick="deselectAll()" class="text-slate-400 underline cursor-pointer">解除</button>
                 </div>
                 <div class="flex items-center gap-2 flex-wrap">
-                    <button onclick="sendSelectedToStudyPool()" class="btn-game px-3 py-2 bg-gradient-to-r from-orange-500 to-rose-500 text-white font-bold rounded-xl cursor-pointer">★ 指名 → Gym</button>
+                    <button onclick="sendSelectedToStudyPool()" class="btn-game px-3 py-2 bg-gradient-to-r from-orange-500 to-rose-500 text-white font-bold rounded-xl cursor-pointer">＋ Gymに入れる（BRONZE）</button>
                     <button onclick="openBulkEditModal()" class="btn-game px-3 py-2 bg-slate-800 text-slate-200 font-semibold rounded-xl border border-slate-700 cursor-pointer">✏️ 一括編集</button>
                     <button onclick="exportSelectedToAnkiCsv()" class="btn-game px-3 py-2 bg-slate-800 text-slate-200 font-semibold rounded-xl border border-slate-700 cursor-pointer">TXT出力</button>
                 </div>
@@ -687,24 +727,35 @@
 
         <!-- ==================== 【画面B】Gym ==================== -->
         <div id="studyView" class="hidden space-y-5">
-            <!-- 今日のメニュー（1行のHUD） -->
-            <section id="trainingPanel" class="hud rounded-2xl border border-orange-500/30 bg-slate-950/80 px-4 py-3 space-y-2">
-                <div class="flex items-center gap-3 text-xs">
+            <!-- ライン × 等級 -->
+            <section id="trainingPanel" class="hud border border-orange-500/30 bg-slate-950/80 px-4 py-3 space-y-2.5">
+                <div class="flex items-center gap-2 text-xs">
                     <span class="font-game font-black text-orange-300 shrink-0">🔥 <span id="dayStreakCount">0</span></span>
-                    <div class="flex-1 min-w-0">
-                        <div class="flex justify-between text-[10px] text-slate-400 mb-1"><span>今日のメニュー</span><span class="font-game">残り <span id="menuLeftCount" class="text-cyan-200 font-black">0</span></span></div>
-                        <div class="h-2 rounded-full bg-slate-800 overflow-hidden xp-track"><div id="dailyGoalBar" class="h-full transition-all" style="width:0%"></div></div>
-                    </div>
-                    <span class="font-game font-black text-emerald-300 shrink-0">📖 +<span id="todayGainCount">0</span></span>
-                    <button onclick="document.getElementById('gymOptions').classList.toggle('hidden')" class="w-8 h-8 grid place-items-center rounded-lg border border-slate-700 bg-slate-900 text-slate-300 cursor-pointer shrink-0" title="出題範囲・早押し">⚙</button>
+                    <span class="font-game text-[10px] tracking-widest text-slate-400 shrink-0 ml-1">LINE</span>
+                    <select id="gymLineSelect" onchange="setGymLine()" class="flex-1 min-w-0 bg-slate-900 border border-slate-700 px-2.5 py-2 text-slate-200 font-bold"></select>
+                    <button onclick="createLine('gymLineSelect')" class="w-8 h-8 grid place-items-center border border-slate-700 bg-slate-900 text-slate-300 cursor-pointer shrink-0" title="ラインを作る">＋</button>
+                    <span class="font-game font-black text-emerald-300 shrink-0" title="今日増えた知識">📖 +<span id="todayGainCount">0</span></span>
+                    <button onclick="document.getElementById('gymOptions').classList.toggle('hidden')" class="w-8 h-8 grid place-items-center border border-slate-700 bg-slate-900 text-slate-300 cursor-pointer shrink-0" title="絞り込み・早押し">⚙</button>
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                    <button data-gym-tier="learn" onclick="setGymTier('learn')" class="gym-tier-btn">BRONZE〜GOLD</button>
+                    <button data-gym-tier="master" onclick="setGymTier('master')" class="gym-tier-btn">PLATINA・DIAMOND</button>
+                    <button data-gym-tier="t0" onclick="setGymTier('t0')" class="gym-tier-btn gym-tier-0">B</button>
+                    <button data-gym-tier="t1" onclick="setGymTier('t1')" class="gym-tier-btn gym-tier-1">S</button>
+                    <button data-gym-tier="t2" onclick="setGymTier('t2')" class="gym-tier-btn gym-tier-2">G</button>
+                    <button data-gym-tier="t3" onclick="setGymTier('t3')" class="gym-tier-btn gym-tier-3">P</button>
+                    <button data-gym-tier="t4" onclick="setGymTier('t4')" class="gym-tier-btn gym-tier-4">D</button>
+                    <button data-gym-tier="all" onclick="setGymTier('all')" class="gym-tier-btn">ALL</button>
+                    <span class="ml-auto self-center font-game text-[11px] text-slate-400"><span id="gymScopeCount" class="text-cyan-200 font-black">0</span> 問</span>
                 </div>
                 <div id="gymOptions" class="hidden pt-2 border-t border-slate-800 space-y-2">
                     <div class="flex flex-wrap items-center gap-2 text-xs">
-                        <select id="studyFilterSource" onchange="setStudyFilter()" class="flex-1 min-w-[8rem] bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-slate-200"><option value="">すべての問題集</option></select>
-                        <select id="studyFilterGenre" onchange="setStudyFilter()" class="flex-1 min-w-[8rem] bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-slate-200"><option value="">すべてのジャンル</option></select>
-                        <label class="flex items-center gap-1.5 px-2.5 py-2 rounded-lg border border-amber-500/30 bg-amber-950/20 text-amber-200 cursor-pointer select-none">
+                        <select id="studyFilterSource" onchange="setStudyFilter()" class="flex-1 min-w-[8rem] bg-slate-900 border border-slate-700 px-2.5 py-2 text-slate-200"><option value="">すべての問題集</option></select>
+                        <select id="studyFilterGenre" onchange="setStudyFilter()" class="flex-1 min-w-[8rem] bg-slate-900 border border-slate-700 px-2.5 py-2 text-slate-200"><option value="">すべてのジャンル</option></select>
+                        <label class="flex items-center gap-1.5 px-2.5 py-2 border border-amber-500/30 bg-amber-950/20 text-amber-200 cursor-pointer select-none">
                             <input id="buzzModeToggle" type="checkbox" onchange="toggleBuzzMode(this.checked)" class="accent-amber-400"> 早押し表示
                         </label>
+                        <button onclick="renameLine('gymLineSelect')" class="px-2.5 py-2 border border-slate-700 bg-slate-900 text-slate-300 cursor-pointer">ライン名を変更</button>
                     </div>
                     <p id="studyScopeNote" class="text-[10px] text-slate-500"></p>
                 </div>
@@ -741,17 +792,11 @@
                     <button id="buzzBtn" onclick="buzzIn()" class="btn-game hidden w-full px-8 py-4 bg-gradient-to-r from-amber-500 to-orange-600 text-white font-black text-base rounded-2xl cursor-pointer border border-amber-300/40">
                         🔔 押す！ <span class="font-game text-[10px] opacity-80">SPACE</span>
                     </button>
-                    <div id="studyRatingButtons" class="hidden w-full grid grid-cols-4 gap-2">
-                        <button onclick="rateCard('again')" class="btn-game px-2 py-3 rounded-2xl text-xs font-bold border cursor-pointer bg-rose-600/20 text-rose-300 border-rose-500/40">もう一度<span id="srsInt-again" class="block text-[10px] font-mono opacity-70 mt-0.5"></span></button>
-                        <button onclick="rateCard('hard')" class="btn-game px-2 py-3 rounded-2xl text-xs font-bold border cursor-pointer bg-amber-600/20 text-amber-300 border-amber-500/40">難しい<span id="srsInt-hard" class="block text-[10px] font-mono opacity-70 mt-0.5"></span></button>
-                        <button onclick="rateCard('good')" class="btn-game px-2 py-3 rounded-2xl text-xs font-bold border cursor-pointer bg-emerald-600 text-white border-emerald-400/40">覚えた<span id="srsInt-good" class="block text-[10px] font-mono opacity-70 mt-0.5"></span></button>
-                        <button onclick="rateCard('easy')" class="btn-game px-2 py-3 rounded-2xl text-xs font-bold border cursor-pointer bg-cyan-600/20 text-cyan-200 border-cyan-500/40">簡単<span id="srsInt-easy" class="block text-[10px] font-mono opacity-70 mt-0.5"></span></button>
+                    <div id="studyJudgeButtons" class="hidden w-full grid grid-cols-2 gap-2">
+                        <button onclick="judgeCard(true)" class="btn-game py-4 text-sm font-black border cursor-pointer bg-emerald-600 text-white border-emerald-400/40">○ わかった <span class="font-game text-[10px] opacity-70">1</span><span class="block text-[10px] font-bold opacity-80 mt-0.5">等級 +1</span></button>
+                        <button onclick="judgeCard(false)" class="btn-game py-4 text-sm font-black border cursor-pointer bg-rose-600/20 text-rose-200 border-rose-500/40">✕ わからない <span class="font-game text-[10px] opacity-70">2</span><span class="block text-[10px] font-bold opacity-80 mt-0.5">2回続けて×で降格</span></button>
                     </div>
-                    <div id="diamondJudgeButtons" class="hidden w-full grid grid-cols-2 gap-2">
-                        <button onclick="judgeDiamond(true)" class="btn-game py-3.5 rounded-2xl text-sm font-black border cursor-pointer bg-emerald-600 text-white border-emerald-400/40">⭕ 正解した <span class="font-game text-[10px] opacity-70">1</span></button>
-                        <button onclick="judgeDiamond(false)" class="btn-game py-3.5 rounded-2xl text-sm font-black border cursor-pointer bg-rose-600/20 text-rose-300 border-rose-500/40">❌ 違った <span class="font-game text-[10px] opacity-70">2</span></button>
-                    </div>
-                    <p class="text-center text-[10px] text-slate-500 hidden sm:block">キー操作: Space=押す・解答 / 1〜4=評価・選択</p>
+                    <p class="text-center text-[10px] text-slate-500 hidden sm:block">キー操作: Space=押す・解答 / 1=○ 2=✕</p>
                 </div>
             </div>
 
@@ -771,18 +816,17 @@
                 </div>
             </div>
 
-            <!-- 完了・待機 -->
-            <div id="studyCompleteBox" class="hidden arena text-center py-14 px-6 bg-slate-900 border border-indigo-500/30 rounded-3xl shadow-2xl space-y-5 tournament-glow">
-                <div id="studyCompleteIcon" class="text-5xl">🏆</div>
-                <div class="space-y-1.5">
-                    <h2 id="studyCompleteTitle" class="text-xl font-black text-slate-100"></h2>
-                    <p id="studyCompleteStats" class="text-xs text-slate-400"></p>
+            <!-- スタート画面 -->
+            <div id="studyCompleteBox" class="hidden arena text-center py-12 px-6 bg-slate-900 border border-orange-500/30 shadow-2xl space-y-5 tournament-glow">
+                <p class="font-game text-xs tracking-[.4em] text-orange-300">READY?</p>
+                <p id="gymIdleScope" class="text-sm font-bold text-slate-300"></p>
+                <p><span id="gymIdleCount" class="font-game text-5xl font-black text-white tabular-nums">0</span><span class="text-sm font-bold text-slate-400 ml-1">問</span></p>
+                <p id="gymIdleEmpty" class="hidden text-xs text-slate-400">この範囲にはまだ問題がありません。等級やラインを変えるか、ドラフトで入れよう。</p>
+                <div class="pt-1 flex flex-col items-center gap-3">
+                    <button id="gymStartBtn" onclick="startGym()" class="btn-game w-full max-w-xs px-8 py-4 bg-gradient-to-r from-orange-500 to-rose-500 text-white text-base font-black cursor-pointer font-game tracking-widest">START ▶ <span class="text-[10px] opacity-80">SPACE</span></button>
+                    <button id="completeDraftBtn" onclick="openDraft(settings.filterSource)" class="btn-game px-6 py-3 border border-cyan-400/30 bg-cyan-950/40 text-cyan-200 text-xs font-bold cursor-pointer">🎯 ドラフト</button>
                 </div>
-                <div class="pt-2 flex flex-wrap justify-center gap-3">
-                    <button id="moreRoundBtn" onclick="extendMenu()" class="btn-game px-6 py-3 rounded-xl bg-gradient-to-r from-orange-500 to-rose-500 text-white text-xs font-black cursor-pointer">＋10問 追加で鍛える</button>
-                    <button id="completeDraftBtn" onclick="openDraft(settings.filterSource)" class="btn-game px-6 py-3 rounded-xl border border-cyan-400/30 bg-cyan-950/40 text-cyan-200 text-xs font-bold cursor-pointer">🎯 ドラフトで指名する</button>
-                    <button onclick="startDiamondChallenge()" class="btn-game px-6 py-3 rounded-xl border border-violet-400/30 bg-violet-950/40 text-violet-200 text-xs font-bold cursor-pointer">💎 ダイヤ挑戦</button>
-                </div>
+                <p class="text-[10px] text-slate-500 leading-relaxed">○で等級が1つ上がる ・ ×1回はステイ ・ 2回続けて×で1つ下がる<br>PLATINA から下には落ちません</p>
             </div>
 
         </div>
@@ -825,48 +869,56 @@
                 <div>
                     <p class="font-game text-[11px] tracking-[.35em] text-cyan-300">DRAFT</p>
                     <h2 class="text-2xl font-black text-white mt-1">🎯 ドラフト</h2>
-                    <p class="text-xs text-slate-400 mt-1.5">覚える問題を指名しよう。知ってる問題はそのまま <span class="tier-chip tier-3">PLATINA</span> へ。</p>
+                    <p class="text-xs text-slate-400 mt-1.5">入れるラインを決めてから仕分けよう。入れたくない問題は Library に残るだけ。</p>
                 </div>
             </div>
-            <div class="flex flex-wrap gap-2 text-xs mb-4">
-                <select id="draftSourceSelect" onchange="startDraft()" class="flex-1 min-w-[10rem] bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-slate-200"></select>
-                <select id="draftModeSelect" onchange="startDraft()" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-slate-200">
-                    <option value="new">新しい問題</option>
-                    <option value="review">🔁 総ざらい（見送った問題）</option>
-                </select>
+            <div class="space-y-2 text-xs mb-4">
+                <div class="flex items-center gap-2 p-2 border border-cyan-400/30 bg-cyan-950/20">
+                    <span class="font-game text-[10px] tracking-widest text-cyan-300 shrink-0 pl-1">LINE</span>
+                    <select id="draftLineSelect" onchange="setDraftLine()" class="flex-1 min-w-0 bg-slate-900 border border-slate-700 px-2.5 py-2 text-slate-100 font-bold"></select>
+                    <button onclick="createLine('draftLineSelect')" class="px-3 py-2 border border-cyan-400/40 bg-cyan-950/50 text-cyan-200 font-bold cursor-pointer shrink-0">＋ 新しいライン</button>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <select id="draftSourceSelect" onchange="startDraft()" class="flex-1 min-w-[10rem] bg-slate-900 border border-slate-700 px-2.5 py-2 text-slate-200"></select>
+                    <select id="draftModeSelect" onchange="startDraft()" class="bg-slate-900 border border-slate-700 px-2.5 py-2 text-slate-200">
+                        <option value="new">まだドラフトしていない問題</option>
+                        <option value="review">🔁 入れなかった問題を見直す</option>
+                    </select>
+                </div>
             </div>
-            <div class="grid grid-cols-3 gap-2 mb-4 text-center">
-                <div class="stat-tile"><div class="font-game text-xl font-black text-teal-200">+<span id="sortKnown">0</span></div><div class="text-[10px] text-slate-400">✓ 知ってる → PLATINA</div></div>
-                <div class="stat-tile"><div class="font-game text-xl font-black text-orange-300"><span id="sortUnknown">0</span></div><div class="text-[10px] text-slate-400">★ 指名 → Gym</div></div>
-                <div class="stat-tile"><div class="font-game text-xl font-black text-slate-300"><span id="sortSkip">0</span></div><div class="text-[10px] text-slate-400">→ 見送り</div></div>
+            <div class="grid grid-cols-4 gap-2 mb-4 text-center">
+                <div class="stat-tile"><div class="font-game text-xl font-black text-teal-200" id="draftCount-known">0</div><div class="text-[10px] text-slate-400">PLATINA</div></div>
+                <div class="stat-tile"><div class="font-game text-xl font-black text-slate-200" id="draftCount-maybe">0</div><div class="text-[10px] text-slate-400">SILVER</div></div>
+                <div class="stat-tile"><div class="font-game text-xl font-black text-orange-300" id="draftCount-unknown">0</div><div class="text-[10px] text-slate-400">BRONZE</div></div>
+                <div class="stat-tile"><div class="font-game text-xl font-black text-slate-500" id="draftCount-skip">0</div><div class="text-[10px] text-slate-400">入れない</div></div>
             </div>
             <div class="flex items-center gap-2 mb-4">
                 <div class="flex-1 h-2 rounded-full bg-slate-800 overflow-hidden xp-track"><div id="draftProgressBar" class="h-full xp-fill" style="width:0%"></div></div>
                 <span id="sortCounter" class="font-game text-[11px] text-slate-400"></span>
             </div>
 
-            <div id="sortCard" class="arena rounded-2xl border border-cyan-400/20 bg-slate-900/80 p-5 sm:p-8 min-h-[260px] flex flex-col justify-center">
-                <div class="flex justify-between items-center gap-3 mb-5"><span id="sortSource" class="text-[11px] text-cyan-300 font-mono truncate"></span><span class="tier-chip tier-0">BRONZE</span></div>
+            <div id="sortCard" class="arena border border-cyan-400/20 bg-slate-900/80 p-5 sm:p-8 min-h-[260px] flex flex-col justify-center">
+                <div class="flex justify-between items-center gap-3 mb-5"><span id="sortSource" class="text-[11px] text-cyan-300 font-mono truncate"></span><span class="text-[10px] text-slate-400 shrink-0">→ <span id="draftLineLabel" class="font-bold text-cyan-200"></span></span></div>
                 <p id="sortQuestion" class="text-lg sm:text-2xl font-bold leading-relaxed text-white text-center whitespace-pre-wrap"></p>
-                <div id="sortAnswerBox" class="hidden mt-6 p-4 rounded-xl bg-cyan-950/30 border border-cyan-400/20 text-center">
+                <div id="sortAnswerBox" class="hidden mt-6 p-4 bg-cyan-950/30 border border-cyan-400/20 text-center">
                     <p class="font-game text-[10px] text-cyan-300 mb-2 tracking-widest">ANSWER</p>
                     <p id="sortAnswer" class="text-lg font-bold text-cyan-100 whitespace-pre-wrap"></p>
                     <p id="sortMemo" class="text-xs text-slate-400 mt-3 whitespace-pre-wrap"></p>
                 </div>
-                <button id="sortRevealBtn" onclick="revealSortAnswer()" class="btn-game mx-auto mt-6 px-8 py-3 rounded-xl border border-cyan-400/30 bg-cyan-950/50 text-cyan-200 text-sm font-bold cursor-pointer">答えを確認 <span class="font-game text-[10px] opacity-70">SPACE</span></button>
-                <div id="sortActions" class="hidden grid grid-cols-3 gap-2 mt-6">
-                    <button onclick="draftDecide('known')" class="btn-game py-4 rounded-xl bg-teal-600/20 border border-teal-400/40 text-teal-200 font-black text-sm cursor-pointer">✓ 知ってる<span class="block font-game text-[10px] opacity-70 mt-0.5">1</span></button>
-                    <button onclick="draftDecide('pick')" class="btn-game py-4 rounded-xl bg-gradient-to-b from-orange-500 to-rose-500 border border-orange-300/40 text-white font-black text-sm cursor-pointer">★ 指名<span class="block font-game text-[10px] opacity-80 mt-0.5">2</span></button>
-                    <button onclick="draftDecide('skip')" class="btn-game py-4 rounded-xl bg-slate-800 border border-slate-700 text-slate-300 font-black text-sm cursor-pointer">→ 見送り<span class="block font-game text-[10px] opacity-70 mt-0.5">3</span></button>
+                <button id="sortRevealBtn" onclick="revealSortAnswer()" class="btn-game mx-auto mt-6 px-8 py-3 border border-cyan-400/30 bg-cyan-950/50 text-cyan-200 text-sm font-bold cursor-pointer">答えを確認 <span class="font-game text-[10px] opacity-70">SPACE</span></button>
+                <div id="sortActions" class="hidden grid grid-cols-2 sm:grid-cols-4 gap-2 mt-6">
+                    <button onclick="draftDecide('known')" class="btn-game draft-btn draft-btn-known">✓ わかる<span class="draft-btn-sub">PLATINA ・ 1</span></button>
+                    <button onclick="draftDecide('maybe')" class="btn-game draft-btn draft-btn-maybe">△ 微妙<span class="draft-btn-sub">SILVER ・ 2</span></button>
+                    <button onclick="draftDecide('unknown')" class="btn-game draft-btn draft-btn-unknown">✕ わからない<span class="draft-btn-sub">BRONZE ・ 3</span></button>
+                    <button onclick="draftDecide('skip')" class="btn-game draft-btn draft-btn-skip">− 入れない<span class="draft-btn-sub">Library に残す ・ 4</span></button>
                 </div>
             </div>
-
             <div id="sortComplete" class="hidden text-center py-10 space-y-4">
                 <p class="font-game text-xs tracking-[.4em] text-cyan-300">DRAFT COMPLETE</p>
                 <h3 id="draftCompleteTitle" class="text-2xl font-black text-white">ドラフト終了！</h3>
                 <p id="draftCompleteText" class="text-sm text-slate-400"></p>
                 <div class="flex flex-wrap justify-center gap-3 pt-2">
-                    <button onclick="openGym(draftState.source)" class="btn-game px-6 py-3 rounded-xl bg-gradient-to-r from-orange-500 to-rose-500 text-white font-black text-sm cursor-pointer">🏋️ Gymで鍛える</button>
+                    <button onclick="openGym(draftState.source, 'learn')" class="btn-game px-6 py-3 rounded-xl bg-gradient-to-r from-orange-500 to-rose-500 text-white font-black text-sm cursor-pointer">🏋️ Gymで鍛える</button>
                     <button id="draftReviewBtn" onclick="openDraft(draftState.source, 'review')" class="btn-game hidden px-6 py-3 rounded-xl border border-cyan-400/30 bg-cyan-950/40 text-cyan-200 font-bold text-sm cursor-pointer">🔁 総ざらい</button>
                     <button onclick="switchMainMode('home')" class="btn-game px-6 py-3 rounded-xl border border-slate-700 text-slate-300 font-bold text-sm cursor-pointer">ホームへ</button>
                 </div>
@@ -876,7 +928,7 @@
 
     <!-- フッター -->
     <footer class="max-w-4xl mx-auto px-4 py-8 w-full text-center border-t border-slate-900 mt-16 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-3">
-        <span class="font-mono">Quiz Library &amp; Gym v4.1</span>
+        <span class="font-mono">Quiz Library &amp; Gym v5.0</span>
         <button onclick="resetAllData()" class="text-slate-500 hover:text-rose-400 transition-colors underline cursor-pointer">【試験運用中】全データをリセット</button>
     </footer>
 
@@ -884,13 +936,6 @@
     <div id="studySettingsModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
         <div class="bg-slate-900 border border-indigo-500/30 rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4 tournament-glow">
             <h3 class="text-lg font-black text-white">⚙️ Gym の設定</h3>
-            <label class="block text-xs text-slate-300">1日のメニュー（問題数）
-                <input id="settingDailyGoal" type="number" min="1" max="500" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white">
-                <span class="block text-[10px] text-slate-500 mt-1">復習が溜まっていても、1日に出すのはこの数まで。残りは翌日以降に回します。</span>
-            </label>
-            <label class="block text-xs text-slate-300">そのうち新しく覚える問題の上限
-                <input id="settingNewPerDay" type="number" min="0" max="200" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white">
-            </label>
             <label class="block text-xs text-slate-300">早押し表示の速さ（文字/秒）
                 <input id="settingBuzzSpeed" type="number" min="2" max="40" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white">
             </label>
@@ -1172,7 +1217,7 @@
             catch (e) { console.warn('学習ログの保存に失敗:', e); }
         }
 
-        const DEFAULT_SETTINGS = { dailyGoal: 20, newPerDay: 10, buzzSpeed: 8, buzzMode: false, filterSource: '', filterGenre: '' };
+        const DEFAULT_SETTINGS = { buzzSpeed: 8, buzzMode: false, filterSource: '', filterGenre: '', gymLine: '', gymTier: 'learn', draftLine: '' };
         function loadSettings() {
             try {
                 const parsed = JSON.parse(localStorage.getItem('quiz_settings') || '{}');
@@ -1296,16 +1341,11 @@
 
         // 溜まった復習数は見せない。今日のメニューの残りだけを出す
         function updateQueueBadges() {
-            const now = Date.now();
-            const available = studyPool.filter(p => p.due <= now).length;
-            const left = Math.min(menuLeft(), available);
             const headerStatus = document.getElementById('poolStatusHeader');
             if (headerStatus) headerStatus.textContent = `🔥 ${getDayStreak()}日連続 ・ 知識 ${masteredQuestionIds.size.toLocaleString('ja-JP')}問`;
             const navBadge = document.getElementById('studyDueNavBadge');
-            if (navBadge) {
-                navBadge.textContent = String(left);
-                navBadge.classList.toggle('hidden', left === 0);
-            }
+            if (navBadge) navBadge.classList.add('hidden');
+
         }
 
         document.getElementById('openImportModalBtn').addEventListener('click', () => {
@@ -1321,7 +1361,7 @@
         function exportBackup() {
             const backup = {
                 app: 'Quiz Library & Gym',
-                version: 4,
+                version: 5,
                 exportedAt: new Date().toISOString(),
                 questions,
                 sourceMetaMap,
@@ -1331,6 +1371,7 @@
                 studyLog,
                 settings,
                 questionTiers,
+                lines,
                 achievements: [...unlockedAchievements],
                 records
             };
@@ -1390,7 +1431,9 @@
                     masteredQuestionIds = new Set(Array.isArray(parsed.masteredQuestionIds) ? parsed.masteredQuestionIds.map(Number).filter(Number.isFinite) : []);
                     saveKnowledgeStatus();
                     saveMasteredQuestionIds();
-                    questionTiers = parsed.questionTiers && typeof parsed.questionTiers === 'object' ? parsed.questionTiers : migrateTiers();
+                    questionTiers = parsed.questionTiers && typeof parsed.questionTiers === 'object' ? (Number(parsed.version) >= 5 ? parsed.questionTiers : migrateTiersV2(parsed.questionTiers)) : migrateTiers();
+                    lines = Array.isArray(parsed.lines) && parsed.lines.length ? parsed.lines : [{ id: 'main', name: 'メイン' }];
+                    saveLines();
                     saveTiers();
                     syncKnowledgeSet();
                     unlockedAchievements = new Set(Array.isArray(parsed.achievements) ? parsed.achievements : []);
@@ -1460,9 +1503,10 @@
                 localStorage.removeItem('quiz_study_pool');
                 localStorage.removeItem('quiz_knowledge_status');
                 localStorage.removeItem('quiz_mastered_question_ids');
-                ['quiz_study_log', 'quiz_tiers', 'quiz_achievements', 'quiz_records', 'quiz_last_level'].forEach(k => localStorage.removeItem(k));
+                ['quiz_study_log', 'quiz_tiers', 'quiz_tiers_v', 'quiz_lines', 'quiz_achievements', 'quiz_records', 'quiz_last_level'].forEach(k => localStorage.removeItem(k));
                 studyLog = {};
                 questionTiers = {};
+                lines = [{ id: 'main', name: 'メイン' }];
                 unlockedAchievements = new Set();
                 records = { bestCombo: 0, bestBuzz: null };
                 questions = [];
@@ -1634,7 +1678,7 @@
                 title.className = `screen-title screen-title-${mode} font-game truncate`;
                 title.textContent = SCREEN_TITLES[mode];
             }
-            if (mode !== 'study') { stopBuzzTimer(); diamondRun = null; }
+            if (mode !== 'study') { stopBuzzTimer(); gymRun = null; showingRoundResult = false; }
             if (isHome) updateMasteryDashboard();
             if (mode === 'records') renderStatsPanel();
             if (mode === 'library') renderQuestions();
@@ -1700,13 +1744,25 @@
         }
 
         // ==================== 等級 (BRONZE〜DIAMOND) ====================
-        // BRONZE: 入れたばかり / SILVER: 指名して練習中 / GOLD: 習得（7日以上の間隔で覚えている）
-        // PLATINA: ドラフトで「知ってる」or GOLDを30日以上キープ / DIAMOND: 早押しで問題文の半分以内に押して正解
+        // 取り込んだ問題は等級なし（Library にあるだけ）。
+        // ドラフト: 知ってる→PLATINA / 微妙→SILVER / 知らない→BRONZE / 入れない→除外（等級なしのまま）
+        // Gym: 正解→1つ昇格。1回のミスはステイ、2回連続ミスで1つ降格。
+        //      PLATINA は GOLD に落ちない（DIAMOND→PLATINA はあり）。だから PLATINA+DIAMOND（=知識）は減らない。
         const TIERS = ['BRONZE', 'SILVER', 'GOLD', 'PLATINA', 'DIAMOND'];
         const TIER_JP = ['ブロンズ', 'シルバー', 'ゴールド', 'プラチナ', 'ダイヤ'];
-        const TIER_XP = [0, 2, 10, 10, 20];
+        const TIER_XP = [0, 1, 3, 10, 15];
         const T_BRONZE = 0, T_SILVER = 1, T_GOLD = 2, T_PLATINA = 3, T_DIAMOND = 4;
-        const MASTER_DAYS = 7, PLATINA_DAYS = 30, DIAMOND_RATIO = 0.5;
+        const MISS_TO_DROP = 2;
+        const TIER_GROUPS = {
+            learn: { label: 'BRONZE〜GOLD', tiers: [0, 1, 2] },
+            master: { label: 'PLATINA・DIAMOND', tiers: [3, 4] },
+            all: { label: 'すべての等級', tiers: [0, 1, 2, 3, 4] },
+            t0: { label: 'BRONZE だけ', tiers: [0] },
+            t1: { label: 'SILVER だけ', tiers: [1] },
+            t2: { label: 'GOLD だけ', tiers: [2] },
+            t3: { label: 'PLATINA だけ', tiers: [3] },
+            t4: { label: 'DIAMOND だけ', tiers: [4] }
+        };
 
         function tierChip(t, extra = '') {
             return `<span class="tier-chip tier-${t} ${extra}">${TIERS[t]}</span>`;
@@ -1717,52 +1773,131 @@
         function saveJSON(key, value) {
             try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { console.warn(key + ' の保存に失敗:', e); }
         }
+
+        // ==================== ライン ====================
+        // 暗記の「ライン」= 問題をまとめて回す単位。ドラフトの前にどのラインに入れるか決める
+        let lines = loadJSON('quiz_lines', null);
+        if (!Array.isArray(lines) || !lines.length) lines = [{ id: 'main', name: 'メイン' }];
+        function saveLines() { saveJSON('quiz_lines', lines); }
+        function lineName(id) { return (lines.find(l => l.id === id) || lines[0]).name; }
+        function lineExists(id) { return lines.some(l => l.id === id); }
+        function lineOptionsHtml(withAll) {
+            return (withAll ? '<option value="">すべてのライン</option>' : '') +
+                lines.map(l => `<option value="${escapeAttr(l.id)}">${escapeHtml(l.name)}</option>`).join('');
+        }
+        window.createLine = function(selectId) {
+            const name = (prompt('新しいラインの名前（例：○○杯対策、基本問題、長文）') || '').trim();
+            if (!name) return;
+            if (lines.some(l => l.name === name)) { showToast('同じ名前のラインがあります'); return; }
+            const id = 'l' + Date.now().toString(36);
+            lines.push({ id, name });
+            saveLines();
+            if (selectId === 'draftLineSelect') { draftState.line = id; settings.draftLine = id; }
+            else { settings.gymLine = id; gymRun = null; }
+            saveSettings();
+            populateDraftSelects?.();
+            if (document.getElementById('gymLineSelect')) populateStudyFilters();
+            if (selectId !== 'draftLineSelect') renderStudyCard();
+            showToast(`ライン「${name}」を作りました`);
+        };
+        window.renameLine = function(selectId) {
+            const id = document.getElementById(selectId)?.value;
+            if (!id || !lineExists(id)) { showToast('名前を変えるラインを選んでください'); return; }
+            const line = lines.find(l => l.id === id);
+            const name = (prompt('ラインの新しい名前', line.name) || '').trim();
+            if (!name || name === line.name) return;
+            line.name = name;
+            saveLines();
+            populateDraftSelects();
+            populateStudyFilters();
+            renderStudyCard();
+        };
+
         function migrateTiers() {
+            // 等級ができる前のデータから
             const map = {};
             const poolMap = new Map(studyPool.map(p => [p.id, p]));
             questions.forEach(q => {
-                let t = T_BRONZE;
-                const p = poolMap.get(q.id);
+                let t = -1;
                 if (knowledgeStatus[q.id] === 'known') t = T_PLATINA;
-                else if (p && p.interval >= PLATINA_DAYS) t = T_PLATINA;
                 else if (masteredQuestionIds.has(q.id)) t = T_GOLD;
-                else if (p) t = T_SILVER;
-                if (t) map[q.id] = { t };
+                else if (poolMap.has(q.id)) t = T_SILVER;
+                if (t >= 0) map[q.id] = { t, l: 'main' };
+            });
+            return map;
+        }
+        function migrateTiersV2(old) {
+            // v4.x では取り込んだだけの問題も BRONZE だった → Library（等級なし）に戻す
+            const map = {};
+            Object.entries(old || {}).forEach(([id, e]) => {
+                if (e && Number(e.t) >= T_SILVER) map[id] = { t: Math.min(T_DIAMOND, Number(e.t)), l: 'main' };
             });
             return map;
         }
         let questionTiers = loadJSON('quiz_tiers', null);
         if (!questionTiers || typeof questionTiers !== 'object' || Array.isArray(questionTiers)) {
             questionTiers = migrateTiers();
-            saveJSON('quiz_tiers', questionTiers);
+        } else if (Number(loadJSON('quiz_tiers_v', 1)) < 2) {
+            questionTiers = migrateTiersV2(questionTiers);
         }
+        saveJSON('quiz_tiers', questionTiers);
+        saveJSON('quiz_tiers_v', 2);
         let unlockedAchievements = new Set(loadJSON('quiz_achievements', []));
         let records = { bestCombo: 0, bestBuzz: null, ...loadJSON('quiz_records', {}) };
 
         function saveTiers() { saveJSON('quiz_tiers', questionTiers); }
-        function getTier(id) { return questionTiers[id]?.t || 0; }
-        function isSkipped(id) { return !!questionTiers[id]?.s; }
-        function tierEntry(id) { return questionTiers[id] || (questionTiers[id] = { t: 0 }); }
+        function getTier(id) { const e = questionTiers[id]; return e && Number.isInteger(e.t) ? e.t : -1; }
+        function isRanked(id) { return getTier(id) >= 0; }
+        function isExcluded(id) { return !!questionTiers[id]?.x; }
+        function isDraftable(id) { return !isRanked(id) && !isExcluded(id); }
+        function getLine(id) { const l = questionTiers[id]?.l; return l && lineExists(l) ? l : lines[0].id; }
+        function missCount(id) { return questionTiers[id]?.m || 0; }
         function syncKnowledgeSet() {
-            masteredQuestionIds = new Set(Object.keys(questionTiers).filter(k => questionTiers[k].t >= T_GOLD).map(Number));
+            masteredQuestionIds = new Set(Object.keys(questionTiers).filter(k => getTier(k) >= T_PLATINA).map(Number));
             saveMasteredQuestionIds();
         }
         syncKnowledgeSet();
 
         let pendingRankUps = [];
-        // 等級は上がるだけ。下がることはない
-        function promote(id, t) {
+        function gainKnowledge(id) {
+            masteredQuestionIds.add(id);
+            todayEntry().gained = (todayEntry().gained || 0) + 1;
+        }
+        // ドラフトなどで等級を決める
+        function setTier(id, t, line) {
             const cur = getTier(id);
-            if (t <= cur) return false;
-            const e = tierEntry(id);
+            const e = questionTiers[id] || (questionTiers[id] = {});
+            delete e.x;
             e.t = t;
-            delete e.s;
-            if (cur < T_GOLD && t >= T_GOLD) {
-                masteredQuestionIds.add(id);
-                todayEntry().gained = (todayEntry().gained || 0) + 1;
+            e.m = 0;
+            if (line) e.l = line;
+            else if (!e.l) e.l = lines[0].id;
+            if (cur < T_PLATINA && t >= T_PLATINA) gainKnowledge(id);
+            if (cur >= 0 && t > cur) pendingRankUps.push({ id, from: cur, to: t });
+        }
+        function excludeQuestion(id) {
+            questionTiers[id] = { x: true };
+            masteredQuestionIds.delete(id);
+        }
+        // Gym の判定。戻り値: 1=昇格 / 0=ステイ / -1=降格
+        function judgeTier(id, ok) {
+            const e = questionTiers[id];
+            if (!e || !Number.isInteger(e.t)) return 0;
+            e.seen = Date.now();
+            if (ok) {
+                e.m = 0;
+                if (e.t >= T_DIAMOND) return 0;
+                pendingRankUps.push({ id, from: e.t, to: e.t + 1 });
+                e.t++;
+                if (e.t === T_PLATINA) gainKnowledge(id);
+                return 1;
             }
-            pendingRankUps.push({ id, from: cur, to: t });
-            return true;
+            e.m = (e.m || 0) + 1;
+            if (e.m < MISS_TO_DROP) return 0;
+            e.m = 0;
+            if (e.t === T_PLATINA || e.t === T_BRONZE) return 0; // PLATINA は床。BRONZE はそれ以上下がらない
+            e.t--;
+            return -1;
         }
         function commitTierChanges({ overlay = false } = {}) {
             const ups = pendingRankUps;
@@ -1778,7 +1913,7 @@
         }
         function tierCounts(qs = questions) {
             const c = [0, 0, 0, 0, 0];
-            qs.forEach(q => c[getTier(q.id)]++);
+            qs.forEach(q => { const t = getTier(q.id); if (t >= 0) c[t]++; });
             return c;
         }
 
@@ -1808,12 +1943,12 @@
             { id: 'k500', icon: '📚', name: '知識 500', desc: '知識が500問に', test: s => s.knowledge >= 500 },
             { id: 'k1000', icon: '🏛️', name: '知識 1000', desc: '知識が1000問に', test: s => s.knowledge >= 1000 },
             { id: 'k3000', icon: '👑', name: '知識 3000', desc: '知識が3000問に', test: s => s.knowledge >= 3000 },
-            { id: 'gold1', icon: '🥇', name: '初GOLD', desc: 'Gymで初めてGOLDに', test: s => s.goldEarned >= 1 },
+            { id: 'gold1', icon: '🥇', name: '初GOLD', desc: 'GOLD以上の問題ができた', test: s => s.goldEarned >= 1 },
             { id: 'plat1', icon: '💠', name: '初PLATINA', desc: 'PLATINAを獲得', test: s => s.counts[3] + s.counts[4] >= 1 },
-            { id: 'dia1', icon: '💎', name: '初DIAMOND', desc: '早押しでダイヤ獲得', test: s => s.counts[4] >= 1 },
+            { id: 'dia1', icon: '💎', name: '初DIAMOND', desc: 'DIAMONDに到達', test: s => s.counts[4] >= 1 },
             { id: 'dia10', icon: '💍', name: 'ダイヤ 10', desc: 'ダイヤを10問', test: s => s.counts[4] >= 10 },
             { id: 'dia100', icon: '🌌', name: 'ダイヤ 100', desc: 'ダイヤを100問', test: s => s.counts[4] >= 100 },
-            { id: 'book1', icon: '🏅', name: 'コンプリート', desc: '1冊の全問を知識に（5問以上）', test: s => s.completedBooks >= 1 },
+            { id: 'book1', icon: '🏅', name: 'コンプリート', desc: '1冊の全問をPLATINA以上に（5問以上・入れない問題を除く）', test: s => s.completedBooks >= 1 },
             { id: 'book5', icon: '🏆', name: '5冊制覇', desc: '5冊をコンプリート', test: s => s.completedBooks >= 5 },
             { id: 'draft100', icon: '🎯', name: 'スカウト 100', desc: '100問をドラフト', test: s => s.drafted >= 100 },
             { id: 'draft1000', icon: '🔭', name: 'スカウト 1000', desc: '1000問をドラフト', test: s => s.drafted >= 1000 },
@@ -1830,13 +1965,13 @@
                 const k = q.source || '未分類';
                 const s = bySource.get(k) || { total: 0, known: 0 };
                 s.total++;
-                if (getTier(q.id) >= T_GOLD) s.known++;
+                if (getTier(q.id) >= T_PLATINA || isExcluded(q.id)) s.known++;
                 bySource.set(k, s);
             });
             return {
                 counts,
-                knowledge: counts[2] + counts[3] + counts[4],
-                goldEarned: studyPool.some(p => p.interval >= MASTER_DAYS) ? 1 : 0,
+                knowledge: counts[3] + counts[4],
+                goldEarned: counts[2] + counts[3] + counts[4],
                 completedBooks: [...bySource.values()].filter(s => s.total >= 5 && s.known === s.total).length,
                 drafted: Object.values(studyLog).reduce((a, l) => a + (l?.drafted || 0), 0),
                 streak: getDayStreak()
@@ -1932,14 +2067,13 @@
         // ==================== ホーム画面 ====================
         function renderHome(s) {
             const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
-            const now = Date.now();
-            const available = studyPool.filter(p => p.due <= now).length;
-            const left = Math.min(menuLeft(), available);
-            set('homeGymSub', left > 0 ? `今日のメニュー 残り ${left}問` : (menuLeft() <= 0 ? '今日のメニュー完了！' : '今はすべて仕上がっています'));
-            document.getElementById('homeGymBtn')?.classList.toggle('home-tile-ready', left > 0);
-            const draftable = questions.filter(q => getTier(q.id) === T_BRONZE && !isSkipped(q.id)).length;
-            set('homeDraftSub', draftable ? `未ドラフト ${draftable}問` : 'すべてドラフト済み');
-            set('homeDiamondSub', `挑戦できる ${s.counts[2] + s.counts[3]}問`);
+            const learn = s.counts[0] + s.counts[1] + s.counts[2];
+            const master = s.counts[3] + s.counts[4];
+            set('homeGymSub', learn ? `BRONZE〜GOLD ${learn.toLocaleString('ja-JP')}問を鍛える` : (master ? 'PLATINA・DIAMOND を磨こう' : 'まずはドラフトで問題を入れよう'));
+            document.getElementById('homeGymBtn')?.classList.toggle('home-tile-ready', learn + master > 0);
+            const draftable = questions.filter(q => isDraftable(q.id)).length;
+            set('homeDraftSub', draftable ? `未ドラフト ${draftable.toLocaleString('ja-JP')}問` : 'すべてドラフト済み');
+            set('homeDiamondSub', `PLATINA ${s.counts[3]}問 → DIAMONDへ`);
             const books = new Set(questions.map(q => q.source || '未分類')).size;
             set('homeLibrarySub', `${books}冊 ・ ${questions.length.toLocaleString('ja-JP')}問`);
             set('homeRecordsSub', `実績 ${unlockedAchievements.size} / ${ACHIEVEMENTS.length}`);
@@ -1953,27 +2087,41 @@
             return {
                 total: qs.length,
                 counts,
-                knowledge: counts[2] + counts[3] + counts[4],
-                draftable: ids.filter(id => getTier(id) === T_BRONZE && !isSkipped(id)).length,
-                skipped: ids.filter(id => getTier(id) === T_BRONZE && isSkipped(id)).length,
-                training: counts[1]
+                knowledge: counts[3] + counts[4],
+                draftable: ids.filter(isDraftable).length,
+                excluded: ids.filter(isExcluded).length,
+                learning: counts[0] + counts[1] + counts[2],
+                mastered: counts[3] + counts[4]
             };
         }
         function tierStackBar(counts, total, cls = 'h-2') {
             if (!total) return `<div class="${cls} rounded-full bg-slate-800"></div>`;
             return `<div class="${cls} rounded-full overflow-hidden flex bg-slate-800 xp-track">${
-                [4, 3, 2, 1].map(t => counts[t] ? `<div class="tier-seg-${t}" style="width:${counts[t] / total * 100}%"></div>` : '').join('')
+                [4, 3, 2, 1, 0].map(t => counts[t] ? `<div class="tier-seg-${t}" style="width:${counts[t] / total * 100}%"></div>` : '').join('')
             }</div>`;
         }
-        window.openGym = function(sourceName) {
+        window.openGym = function(sourceName, tierKey) {
             settings.filterSource = sourceName || '';
             settings.filterGenre = '';
+            if (tierKey) settings.gymTier = tierKey;
             saveSettings();
+            gymRun = null;
+            showingRoundResult = false;
             switchMainMode('study');
         };
-        window.trainSource = function(event, sourceName) {
+        window.startGymPreset = function(tierKey) {
+            settings.gymTier = tierKey;
+            settings.filterSource = '';
+            settings.filterGenre = '';
+            saveSettings();
+            gymRun = null;
+            showingRoundResult = false;
+            switchMainMode('study');
+            startGym();
+        };
+        window.trainSource = function(event, sourceName, tierKey) {
             event?.stopPropagation();
-            openGym(sourceName);
+            openGym(sourceName, tierKey);
         };
         window.draftSource = function(event, sourceName, mode = 'new') {
             event?.stopPropagation();
@@ -1981,23 +2129,25 @@
         };
         window.markSourceKnown = function(event, sourceName) {
             event?.stopPropagation();
-            const targets = questions.filter(q => (q.source || '未分類') === sourceName && getTier(q.id) < T_PLATINA && getTier(q.id) !== T_GOLD);
-            const bronze = targets.filter(q => getTier(q.id) === T_BRONZE).length;
-            if (!targets.length) { showToast('この問題集はすべて知識になっています'); return; }
-            if (!confirm(`「${sourceName}」の ${targets.length}問（未ドラフト ${bronze}問を含む）を「知ってる」として PLATINA にします。よろしいですか？`)) return;
-            targets.forEach(q => promote(q.id, T_PLATINA));
-            todayEntry().drafted = (todayEntry().drafted || 0) + bronze;
-            const ups = commitTierChanges();
-            showToast(`💠 ${ups.length}問を PLATINA にしました`, 2200);
+            const line = lineExists(settings.draftLine) ? settings.draftLine : lines[0].id;
+            const targets = questions.filter(q => (q.source || '未分類') === sourceName && !isExcluded(q.id) && getTier(q.id) < T_PLATINA);
+            const fresh = targets.filter(q => !isRanked(q.id)).length;
+            if (!targets.length) { showToast('この問題集はすべて PLATINA 以上です'); return; }
+            if (!confirm(`「${sourceName}」の ${targets.length}問（未ドラフト ${fresh}問を含む）を「知ってる」として PLATINA にします。\n未ドラフトの問題はライン「${lineName(line)}」に入ります。よろしいですか？`)) return;
+            targets.forEach(q => setTier(q.id, T_PLATINA, isRanked(q.id) ? null : line));
+            todayEntry().drafted = (todayEntry().drafted || 0) + fresh;
+            commitTierChanges();
+            showToast(`💠 ${targets.length}問を PLATINA にしました`, 2200);
             renderQuestions();
         };
 
         // ==================== ドラフト ====================
-        let draftState = { ids: [], i: 0, known: 0, pick: 0, skip: 0, source: '', mode: 'new' };
+        const DRAFT_CHOICES = ['known', 'maybe', 'unknown', 'skip'];
+        let draftState = { ids: [], i: 0, c: { known: 0, maybe: 0, unknown: 0, skip: 0 }, source: '', mode: 'new', line: '' };
 
         function draftCandidates(source, mode) {
             return questions
-                .filter(q => (!source || (q.source || '未分類') === source) && getTier(q.id) === T_BRONZE && (mode === 'review') === isSkipped(q.id))
+                .filter(q => (!source || (q.source || '未分類') === source) && !isRanked(q.id) && (mode === 'review') === isExcluded(q.id))
                 .sort((a, b) => a.id - b.id)
                 .map(q => q.id);
         }
@@ -2009,7 +2159,17 @@
             sel.innerHTML = `<option value="">すべての問題集（${count('')}問）</option>` +
                 sources.map(s => `<option value="${escapeAttr(s)}">${escapeHtml(s)}（${count(s)}問）</option>`).join('');
             sel.value = sources.includes(draftState.source) ? draftState.source : '';
+            const lineSel = document.getElementById('draftLineSelect');
+            if (!lineExists(draftState.line)) draftState.line = lineExists(settings.draftLine) ? settings.draftLine : lines[0].id;
+            lineSel.innerHTML = lineOptionsHtml(false);
+            lineSel.value = draftState.line;
         }
+        window.setDraftLine = function() {
+            draftState.line = document.getElementById('draftLineSelect').value;
+            settings.draftLine = draftState.line;
+            saveSettings();
+            renderSortCard();
+        };
         window.openDraft = function(sourceName = '', mode = 'new') {
             draftState.source = sourceName || '';
             document.getElementById('draftModeSelect').value = mode;
@@ -2020,7 +2180,8 @@
         window.startDraft = function() {
             const source = document.getElementById('draftSourceSelect').value;
             const mode = document.getElementById('draftModeSelect').value;
-            draftState = { ids: draftCandidates(source, mode), i: 0, known: 0, pick: 0, skip: 0, source, mode };
+            const line = draftState.line;
+            draftState = { ids: draftCandidates(source, mode), i: 0, c: { known: 0, maybe: 0, unknown: 0, skip: 0 }, source, mode, line };
             populateDraftSelects();
             document.getElementById('sortComplete').classList.add('hidden');
             document.getElementById('sortCard').classList.remove('hidden');
@@ -2030,9 +2191,8 @@
 
         function renderSortCard() {
             const st = draftState;
-            document.getElementById('sortKnown').textContent = st.known;
-            document.getElementById('sortUnknown').textContent = st.pick;
-            document.getElementById('sortSkip').textContent = st.skip;
+            DRAFT_CHOICES.forEach(k => { document.getElementById('draftCount-' + k).textContent = st.c[k]; });
+            document.getElementById('draftLineLabel').textContent = lineName(st.line);
             const total = st.ids.length;
             document.getElementById('sortCounter').textContent = total ? `${Math.min(st.i + 1, total)} / ${total}` : '0 / 0';
             document.getElementById('draftProgressBar').style.width = `${total ? st.i / total * 100 : 0}%`;
@@ -2040,19 +2200,19 @@
             if (st.i >= total) {
                 document.getElementById('sortCard').classList.add('hidden');
                 document.getElementById('sortComplete').classList.remove('hidden');
-                const decided = st.known + st.pick + st.skip;
-                document.getElementById('draftCompleteTitle').textContent = decided ? 'ドラフト終了！' : (st.mode === 'review' ? '総ざらいする問題はありません' : 'ドラフトする問題はありません');
+                const decided = DRAFT_CHOICES.reduce((a, k) => a + st.c[k], 0);
+                document.getElementById('draftCompleteTitle').textContent = decided ? 'ドラフト終了！' : (st.mode === 'review' ? '見直す問題はありません' : 'ドラフトする問題はありません');
                 document.getElementById('draftCompleteText').innerHTML = decided
-                    ? `${tierChip(3)} +${st.known} ・ 指名 ${st.pick}問 ・ 見送り ${st.skip}問`
-                    : (st.mode === 'review' ? '見送った問題はまだありません。' : 'この範囲の問題はすべてドラフト済みです。「問題を追加」から問題集を増やそう。');
-                const skipped = draftCandidates(st.source, 'review').length;
+                    ? `${tierChip(3)} ${st.c.known} ・ ${tierChip(1)} ${st.c.maybe} ・ ${tierChip(0)} ${st.c.unknown} ・ 入れない ${st.c.skip}`
+                    : (st.mode === 'review' ? '「入れない」にした問題はまだありません。' : 'この範囲の問題はすべてドラフト済みです。「問題を追加」から問題集を増やそう。');
+                const excluded = draftCandidates(st.source, 'review').length;
                 const reviewBtn = document.getElementById('draftReviewBtn');
-                reviewBtn.classList.toggle('hidden', st.mode === 'review' || skipped === 0);
-                reviewBtn.textContent = `🔁 総ざらい（見送り ${skipped}問）`;
+                reviewBtn.classList.toggle('hidden', st.mode === 'review' || excluded === 0);
+                reviewBtn.textContent = `🔁 入れなかった問題を見直す（${excluded}問）`;
                 return;
             }
             const q = questionById(st.ids[st.i]);
-            if (!q || getTier(q.id) !== T_BRONZE) { st.i++; renderSortCard(); return; }
+            if (!q || isRanked(q.id)) { st.i++; renderSortCard(); return; }
             document.getElementById('sortSource').textContent = q.source || '未分類';
             document.getElementById('sortQuestion').textContent = q.question;
             document.getElementById('sortAnswer').textContent = q.answer;
@@ -2071,69 +2231,40 @@
         window.draftDecide = function(choice) {
             const st = draftState;
             const id = st.ids[st.i];
-            if (id == null) return;
-            if (choice === 'known') {
-                promote(id, T_PLATINA);
-                knowledgeStatus[id] = 'known';
-                st.known++;
-            } else if (choice === 'pick') {
-                promote(id, T_SILVER);
-                if (!studyPool.some(p => p.id === id)) studyPool.push(newPoolItem(id));
-                saveStudyPoolToStorage();
-                st.pick++;
-            } else {
-                tierEntry(id).s = true;
-                st.skip++;
-            }
+            if (id == null || !DRAFT_CHOICES.includes(choice)) return;
+            if (choice === 'known') setTier(id, T_PLATINA, st.line);
+            else if (choice === 'maybe') setTier(id, T_SILVER, st.line);
+            else if (choice === 'unknown') setTier(id, T_BRONZE, st.line);
+            else excludeQuestion(id);
+            st.c[choice]++;
             todayEntry().drafted = (todayEntry().drafted || 0) + 1;
             commitTierChanges();
             if (choice === 'known') showToast('💠 PLATINA +1', 900);
             st.i++;
             renderSortCard();
         };
-        window.classifyCurrentQuestion = status => draftDecide(status === 'known' ? 'known' : 'pick');
+        window.classifyCurrentQuestion = status => draftDecide(status === 'known' ? 'known' : 'unknown');
 
         window.sendSelectedToStudyPool = function() {
-            if (selectedIds.size === 0) { alert('Gymに送る問題が選択されていません。'); return; }
-            let addedCount = 0;
-            selectedIds.forEach(id => {
-                promote(id, T_SILVER);
-                if (!studyPool.some(item => item.id === id)) { studyPool.push(newPoolItem(id)); addedCount++; }
-            });
-            saveStudyPoolToStorage();
+            if (selectedIds.size === 0) { alert('Gymに入れる問題が選択されていません。'); return; }
+            const line = lineExists(settings.draftLine) ? settings.draftLine : lines[0].id;
+            let added = 0;
+            selectedIds.forEach(id => { if (!isRanked(id)) { setTier(id, T_BRONZE, line); added++; } });
             commitTierChanges();
             renderQuestions();
-            if (confirm(`${addedCount}問を指名して Gym に送りました。今すぐ Gym に移動しますか？`)) switchMainMode('study');
+            if (!added) { showToast('選んだ問題はすでに Gym に入っています'); return; }
+            if (confirm(`${added}問を BRONZE としてライン「${lineName(line)}」に入れました。今すぐ Gym に移動しますか？`)) openGym('', 'learn');
         };
 
-        // ==================== Gym（SRS: 間隔反復 + ラウンド制） ====================
-        const RATINGS = ['again', 'hard', 'good', 'easy'];
+        // ==================== Gym（等級ラダー + ラウンド制） ====================
         const ROUND_SIZE = 10;
         let buzzTimer = null;
         let buzzPos = 0;
         let studyAnswered = false;
         let combo = 0;
-        let round = { no: 1, count: 0, maxCombo: 0, ups: [] };
+        let gymRun = null; // 今のラウンドの出題 { ids, i }
+        let round = { no: 1, count: 0, maxCombo: 0, ups: [], downs: 0 };
         let showingRoundResult = false;
-        let diamondRun = null;
-
-        function nextSchedule(p, rating) {
-            let { ease, interval, reps, lapses } = p;
-            if (rating === 'again') {
-                return { ease: Math.max(1.3, ease - 0.2), interval: 0, reps: 0, lapses: lapses + 1, ms: 10 * MIN_MS };
-            }
-            let iv;
-            if (rating === 'hard') {
-                iv = reps === 0 ? 1 : Math.max(interval + 1, Math.round(interval * 1.2));
-                ease = Math.max(1.3, ease - 0.15);
-            } else if (rating === 'good') {
-                iv = reps === 0 ? 1 : reps === 1 ? 3 : Math.max(interval + 1, Math.round(interval * ease));
-            } else {
-                iv = reps === 0 ? 4 : Math.max(interval + 2, Math.round(interval * ease * 1.3));
-                ease += 0.15;
-            }
-            return { ease, interval: iv, reps: reps + 1, lapses, ms: iv * DAY_MS };
-        }
 
         function questionInScope(q) {
             if (!q) return false;
@@ -2141,26 +2272,21 @@
             if (settings.filterGenre && !(q.genre || []).includes(settings.filterGenre)) return false;
             return true;
         }
-        function scopedPool() {
-            return studyPool.filter(p => questionInScope(questionById(p.id)));
+        function gymGroup() { return TIER_GROUPS[settings.gymTier] || TIER_GROUPS.learn; }
+        function gymScopeIds() {
+            const tiers = gymGroup().tiers;
+            const line = lineExists(settings.gymLine) ? settings.gymLine : '';
+            return questions.filter(q => {
+                const t = getTier(q.id);
+                if (t < 0 || !tiers.includes(t)) return false;
+                if (line && getLine(q.id) !== line) return false;
+                return questionInScope(q);
+            }).map(q => q.id);
         }
-        function menuLimit() { return settings.dailyGoal + (todayLog().extra || 0); }
-        function menuLeft() { return Math.max(0, menuLimit() - (todayLog().reviews || 0)); }
-        function newLeft() { return Math.max(0, settings.newPerDay + (todayLog().extra || 0) - (todayLog().newCards || 0)); }
-        function isNewCard(p) { return p.reps === 0 && p.lapses === 0; }
-
-        function pickNextPoolIndex() {
-            if (menuLeft() <= 0) return -1;
-            const now = Date.now();
-            let rev = -1, fresh = -1;
-            studyPool.forEach((p, i) => {
-                if (p.due > now || !questionInScope(questionById(p.id))) return;
-                if (isNewCard(p)) { if (fresh < 0) fresh = i; }
-                else if (rev < 0 || p.due < studyPool[rev].due) rev = i;
-            });
-            if (rev >= 0) return rev;
-            if (fresh >= 0 && newLeft() > 0) return fresh;
-            return -1;
+        function buildRound() {
+            // しばらく出ていない問題から。未出題が最優先、同じくらいならランダム
+            const seen = id => questionTiers[id]?.seen || 0;
+            return shuffle(gymScopeIds()).sort((a, b) => seen(a) - seen(b)).slice(0, ROUND_SIZE);
         }
 
         function populateStudyFilters() {
@@ -2173,30 +2299,55 @@
             genSel.innerHTML = '<option value="">すべてのジャンル</option>' + genres.map(g => `<option value="${escapeAttr(g)}">${escapeHtml(g)}</option>`).join('');
             srcSel.value = settings.filterSource;
             genSel.value = settings.filterGenre;
+            const lineSel = document.getElementById('gymLineSelect');
+            if (settings.gymLine && !lineExists(settings.gymLine)) settings.gymLine = '';
+            lineSel.innerHTML = lineOptionsHtml(true);
+            lineSel.value = settings.gymLine || '';
+            if (!TIER_GROUPS[settings.gymTier]) settings.gymTier = 'learn';
+            document.querySelectorAll('[data-gym-tier]').forEach(b => b.classList.toggle('is-on', b.dataset.gymTier === settings.gymTier));
             document.getElementById('buzzModeToggle').checked = !!settings.buzzMode;
         }
+        window.setGymLine = function() {
+            settings.gymLine = document.getElementById('gymLineSelect').value;
+            saveSettings();
+            endGym();
+        };
+        window.setGymTier = function(key) {
+            if (!TIER_GROUPS[key]) return;
+            settings.gymTier = key;
+            saveSettings();
+            populateStudyFilters();
+            endGym();
+        };
         window.setStudyFilter = function() {
             settings.filterSource = document.getElementById('studyFilterSource').value;
             settings.filterGenre = document.getElementById('studyFilterGenre').value;
             saveSettings();
-            renderStudyCard();
+            endGym();
         };
         window.toggleBuzzMode = function(on) {
             settings.buzzMode = !!on;
             saveSettings();
-            if (!studyAnswered && !diamondRun) renderStudyCard();
+            if (gymRun && !studyAnswered && !showingRoundResult) renderStudyCard();
         };
-        window.extendMenu = function() {
-            const e = todayEntry();
-            e.extra = (e.extra || 0) + 10;
-            saveStudyLog();
+        window.startGym = function() {
+            const ids = buildRound();
+            if (!ids.length) { showToast('この範囲に問題がありません', 1800); renderStudyCard(); return; }
+            gymRun = { ids, i: 0 };
+            showingRoundResult = false;
+            round = { no: round.no, count: 0, maxCombo: 0, ups: [], downs: 0 };
+            renderStudyCard();
+        };
+        window.endGym = function() {
+            stopBuzzTimer();
+            gymRun = null;
+            showingRoundResult = false;
+            round = { no: 1, count: 0, maxCombo: 0, ups: [], downs: 0 };
             renderStudyCard();
         };
         window.addNewCardsFromFilter = () => openDraft(settings.filterSource);
 
         window.openStudySettings = function() {
-            document.getElementById('settingDailyGoal').value = settings.dailyGoal;
-            document.getElementById('settingNewPerDay').value = settings.newPerDay;
             document.getElementById('settingBuzzSpeed').value = settings.buzzSpeed;
             document.getElementById('studySettingsModal').classList.remove('hidden');
         };
@@ -2205,25 +2356,19 @@
         };
         window.saveStudySettings = function() {
             const clamp = (v, lo, hi, d) => { const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d; };
-            settings.dailyGoal = clamp(document.getElementById('settingDailyGoal').value, 1, 500, DEFAULT_SETTINGS.dailyGoal);
-            settings.newPerDay = clamp(document.getElementById('settingNewPerDay').value, 0, 200, DEFAULT_SETTINGS.newPerDay);
             settings.buzzSpeed = clamp(document.getElementById('settingBuzzSpeed').value, 2, 40, DEFAULT_SETTINGS.buzzSpeed);
             saveSettings();
             closeStudySettings();
-            renderStudyCard();
+            if (gymRun && !studyAnswered) renderStudyCard();
         };
 
         function renderTrainingPanel() {
-            const left = menuLeft();
-            const limit = menuLimit();
             document.getElementById('dayStreakCount').textContent = getDayStreak();
-            document.getElementById('menuLeftCount').textContent = left;
             document.getElementById('todayGainCount').textContent = todayLog().gained || 0;
-            document.getElementById('dailyGoalBar').style.width = `${Math.min(100, (limit - left) / limit * 100)}%`;
-            const scopeQs = questions.filter(questionInScope);
-            const training = scopeQs.filter(q => getTier(q.id) === T_SILVER).length;
-            const draftable = scopeQs.filter(q => getTier(q.id) === T_BRONZE && !isSkipped(q.id)).length;
-            document.getElementById('studyScopeNote').textContent = `${settings.filterSource || 'すべての問題集'} ・ 練習中 ${training}問 ・ 未ドラフト ${draftable}問`;
+            const ids = gymScopeIds();
+            document.getElementById('gymScopeCount').textContent = ids.length.toLocaleString('ja-JP');
+            const extra = [settings.filterSource, settings.filterGenre].filter(Boolean).join(' ・ ');
+            document.getElementById('studyScopeNote').textContent = extra ? `絞り込み中：${extra}` : '問題集・ジャンルで絞り込めます';
         }
 
         window.toggleStatsPanel = () => switchMainMode('records');
@@ -2231,12 +2376,14 @@
         function renderStatsPanel() {
             const counts = tierCounts();
             const total = questions.length || 1;
-            document.getElementById('tierDistBar').innerHTML = [0, 1, 2, 3, 4].map(t =>
+            const ranked = counts.reduce((a, b) => a + b, 0);
+            document.getElementById('tierDistBar').innerHTML = [4, 3, 2, 1, 0].map(t =>
                 counts[t] ? `<div class="tier-seg-${t}" style="width:${counts[t] / total * 100}%" title="${TIERS[t]} ${counts[t]}"></div>` : '').join('');
-            document.getElementById('tierDistLegend').innerHTML = counts.map((n, t) => `<span>${tierChip(t)} ${n.toLocaleString('ja-JP')}</span>`).join('');
+            document.getElementById('tierDistLegend').innerHTML = counts.map((n, t) => `<span>${tierChip(t)} ${n.toLocaleString('ja-JP')}</span>`).join('') +
+                `<span>未ドラフト・除外 ${(questions.length - ranked).toLocaleString('ja-JP')}</span>`;
 
             // 知識の累計（今の知識数から、各日より後に増えた分を引いて復元）
-            const knowledge = counts[2] + counts[3] + counts[4];
+            const knowledge = counts[3] + counts[4];
             const days = [];
             for (let i = 13; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); days.push(d); }
             const gains = days.map(d => studyLog[dateKey(d)]?.gained || 0);
@@ -2260,7 +2407,7 @@
                 .sort((a, b) => b.p.knowledge / b.p.total - a.p.knowledge / a.p.total || b.p.total - a.p.total)
                 .map(({ name, p }) => {
                     const pct = Math.round(p.knowledge / p.total * 100);
-                    const done = p.total >= 1 && p.knowledge === p.total;
+                    const done = p.total >= 1 && p.knowledge + p.excluded === p.total;
                     return `<div class="text-xs"><div class="flex justify-between text-slate-300 mb-1 gap-2"><span class="truncate">${done ? '🏅 ' : ''}${escapeHtml(name)}</span><span class="font-game text-[10px] text-slate-400 shrink-0">${p.knowledge}/${p.total} · ${pct}%</span></div>
                         ${tierStackBar(p.counts, p.total)}</div>`;
                 }).join('') || '<p class="text-xs text-slate-500">問題がまだありません。</p>';
@@ -2305,77 +2452,49 @@
         }
 
         function resetCardUi() {
-            ['studyBuzzInfo', 'studyAnswerBox', 'studyRatingButtons', 'diamondJudgeButtons', 'studyChoiceBox', 'showAnswerBtn', 'buzzBtn']
+            ['studyBuzzInfo', 'studyAnswerBox', 'studyJudgeButtons', 'showAnswerBtn', 'buzzBtn']
                 .forEach(id => document.getElementById(id).classList.add('hidden'));
         }
+        function currentGymId() { return gymRun ? gymRun.ids[gymRun.i] : null; }
 
         function renderStudyCard() {
             stopBuzzTimer();
             studyAnswered = false;
-            const existing = questionIndex();
-            if (studyPool.some(p => !existing.has(p.id))) {
-                studyPool = studyPool.filter(p => existing.has(p.id));
-                saveStudyPoolToStorage();
-            }
             updateQueueBadges();
             renderTrainingPanel();
             setComboBadge();
 
             if (showingRoundResult) return;
-            if (diamondRun) { renderDiamondCard(); return; }
+            if (!gymRun) { renderGymIdle(); return; }
+            if (gymRun.i >= gymRun.ids.length) { showRoundResult(); return; }
 
-            const idx = pickNextPoolIndex();
-            if (idx < 0 && round.count > 0) { showRoundResult(); return; }
-            if (idx < 0) { renderGymIdle(); return; }
-
-            currentPoolIndex = idx;
+            const q = questionById(currentGymId());
+            if (!q || !isRanked(q.id)) { gymRun.i++; renderStudyCard(); return; }
             showOnly('studyMainCard');
             resetCardUi();
-            const poolItem = studyPool[idx];
-            const q = questionById(poolItem.id);
             const tier = getTier(q.id);
             document.getElementById('studyTierChip').innerHTML = tierChip(tier);
-            document.getElementById('studyProgress').textContent = `ROUND ${round.no} · ${round.count + 1}/${ROUND_SIZE}`;
+            document.getElementById('studyProgress').textContent = `ROUND ${round.no} · ${gymRun.i + 1}/${gymRun.ids.length}`;
             document.getElementById('studySourceBadge').textContent = q.source || '未分類';
-            RATINGS.forEach(r => {
-                const el = document.getElementById('srsInt-' + r);
-                if (el) el.textContent = fmtInterval(nextSchedule(poolItem, r).ms);
-            });
             const modeBadge = document.getElementById('studyModeBadge');
+            const danger = missCount(q.id) >= MISS_TO_DROP - 1 && tier !== T_PLATINA && tier !== T_BRONZE;
+            modeBadge.textContent = danger ? '⚠ 次も×で降格' : `LINE: ${lineName(getLine(q.id))}`;
+            modeBadge.className = danger
+                ? 'px-2.5 py-1 bg-rose-600/30 text-rose-200 border border-rose-500/40 text-[10px] font-bold'
+                : 'px-2.5 py-1 bg-slate-800 text-slate-300 border border-slate-700 text-[10px] font-mono';
             const qBox = document.getElementById('studyQuestionText');
             const card = document.getElementById('studyMainCard');
             card.dataset.tier = tier;
             card.classList.remove('card-in'); void card.offsetWidth; card.classList.add('card-in');
-
-            if (poolItem.isReview) {
-                modeBadge.textContent = '🔁 4択で確認';
-                modeBadge.className = 'px-2.5 py-1 bg-rose-600/30 text-rose-300 border border-rose-500/40 rounded-lg text-[10px] font-mono';
-                qBox.textContent = q.question;
-                const choiceBox = document.getElementById('studyChoiceBox');
-                choiceBox.classList.remove('hidden');
-                const others = shuffle([...new Set(questions.filter(item => item.answer !== q.answer).map(item => item.answer))]);
-                while (others.length < 3) others.push(`（ダミー選択肢${others.length + 1}）`);
-                const choices = shuffle([q.answer, ...others.slice(0, 3)]);
-                choiceBox.innerHTML = choices.map((choice, i) => `
-                    <button data-choice="${i}" class="btn-game p-3.5 bg-slate-950 border border-slate-800 rounded-xl text-slate-200 text-sm font-semibold text-left cursor-pointer flex items-center justify-between gap-2">
-                        <span>${escapeHtml(choice)}</span><span class="font-game text-xs text-slate-500">${i + 1}</span>
-                    </button>`).join('');
-                choiceBox.querySelectorAll('button').forEach((btn, i) => { btn.onclick = () => handleChoiceAnswer(choices[i], q.answer); });
-                return;
-            }
 
             document.getElementById('studyAnswerText').textContent = q.answer;
             const mText = document.getElementById('studyMemoText');
             mText.textContent = q.memo ? `解説/メモ: ${q.memo}` : '';
             mText.classList.toggle('hidden', !q.memo);
             if (settings.buzzMode) {
-                modeBadge.textContent = '🔔 早押し';
-                modeBadge.className = 'px-2.5 py-1 bg-amber-600/30 text-amber-200 border border-amber-500/40 rounded-lg text-[10px] font-mono';
                 document.getElementById('buzzBtn').classList.remove('hidden');
                 startBuzzReveal(q);
             } else {
-                modeBadge.textContent = isNewCard(poolItem) ? '✨ NEW' : '🔁 REVIEW';
-                modeBadge.className = 'px-2.5 py-1 bg-indigo-600/30 text-indigo-300 border border-indigo-500/40 rounded-lg text-[10px] font-mono';
                 qBox.textContent = q.question;
                 document.getElementById('showAnswerBtn').classList.remove('hidden');
             }
@@ -2383,63 +2502,46 @@
 
         function renderGymIdle() {
             showOnly('studyCompleteBox');
-            const icon = document.getElementById('studyCompleteIcon');
-            const title = document.getElementById('studyCompleteTitle');
-            const stats = document.getElementById('studyCompleteStats');
-            const moreBtn = document.getElementById('moreRoundBtn');
-            const scoped = scopedPool();
-            const gained = todayLog().gained || 0;
-            moreBtn.classList.add('hidden');
-            if (menuLeft() <= 0) {
-                icon.textContent = '🏆';
-                title.textContent = '今日のメニュー完了！';
-                stats.textContent = gained ? `今日は知識が ${gained}問 増えました。おつかれさま！` : 'おつかれさま！ 続けた分だけ、確実に定着していきます。';
-                moreBtn.classList.remove('hidden');
-            } else if (scoped.filter(p => p.due <= Date.now()).length > 0) {
-                icon.textContent = '🌙';
-                title.textContent = '新しい問題は今日はここまで';
-                stats.textContent = '新しく覚える上限に達しました。明日また指名した問題が出てきます。';
-                moreBtn.classList.remove('hidden');
-            } else if (scoped.length === 0) {
-                icon.textContent = '🎯';
-                title.textContent = '鍛える問題がまだありません';
-                stats.textContent = 'ドラフトで覚えたい問題を指名しよう。';
-            } else {
-                icon.textContent = '✨';
-                title.textContent = '今はすべて仕上がっています';
-                const nextDue = Math.min(...scoped.map(p => p.due));
-                stats.textContent = `次の出番は ${fmtInterval(nextDue - Date.now())}後。その間にドラフトかダイヤ挑戦はどう？`;
-            }
+            const n = gymScopeIds().length;
+            const line = lineExists(settings.gymLine) ? lineName(settings.gymLine) : 'すべてのライン';
+            document.getElementById('gymIdleScope').textContent = `${line} ／ ${gymGroup().label}`;
+            document.getElementById('gymIdleCount').textContent = n.toLocaleString('ja-JP');
+            document.getElementById('gymStartBtn').classList.toggle('hidden', n === 0);
+            document.getElementById('gymIdleEmpty').classList.toggle('hidden', n > 0);
+            const draftable = questions.filter(q => isDraftable(q.id) && questionInScope(q)).length;
+            const dBtn = document.getElementById('completeDraftBtn');
+            dBtn.textContent = draftable ? `🎯 ドラフトで入れる（未ドラフト ${draftable}問）` : '🎯 ドラフト';
+            dBtn.classList.toggle('hidden', !draftable && n > 0);
         }
 
         function showRoundResult() {
             showingRoundResult = true;
             stopBuzzTimer();
             showOnly('roundResultBox');
-            const isDia = round.diamond;
-            document.getElementById('roundResultLabel').textContent = isDia ? 'DIAMOND CHALLENGE' : 'ROUND CLEAR';
-            document.getElementById('roundResultTitle').textContent = isDia ? `💎 ×${round.ups.filter(u => u.to === T_DIAMOND).length}` : `ROUND ${round.no}`;
+            document.getElementById('roundResultLabel').textContent = 'ROUND CLEAR';
+            document.getElementById('roundResultTitle').textContent = `ROUND ${round.no}`;
             document.getElementById('roundAnswered').textContent = round.count;
             document.getElementById('roundMaxCombo').textContent = round.maxCombo;
             document.getElementById('roundRankUps').textContent = round.ups.length;
-            document.getElementById('roundRankUpList').innerHTML = round.ups.length
+            document.getElementById('roundRankUpList').innerHTML = (round.ups.length
                 ? round.ups.map(u => { const q = questionById(u.id); return `<span class="rank-pill">${tierChip(u.to)} ${escapeHtml(q ? q.answer : '')}</span>`; }).join('')
-                : `<p class="text-xs text-slate-400">${isDia ? '半分以内で押せればダイヤ。次こそ！' : 'ランクアップは次のラウンドで。積み重ねが効いてきます。'}</p>`;
+                : `<p class="text-xs text-slate-400">ランクアップは次のラウンドで。</p>`) +
+                (round.downs ? `<p class="w-full text-[11px] text-rose-300 mt-1">▼ 降格 ${round.downs}問</p>` : '');
         }
 
         window.nextRound = function() {
             showingRoundResult = false;
-            round = { no: round.diamond ? round.no : round.no + 1, count: 0, maxCombo: 0, ups: [] };
-            renderStudyCard();
+            round.no++;
+            startGym();
         };
 
         window.buzzIn = function() {
-            const q = diamondRun ? questionById(diamondRun.ids[diamondRun.i]) : questionById(studyPool[currentPoolIndex]?.id);
+            const q = questionById(currentGymId());
             if (!q) return;
             stopBuzzTimer();
             const chars = [...q.question];
             const pos = Math.min(buzzPos, chars.length);
-            if (diamondRun) diamondRun.ratio = chars.length ? pos / chars.length : 1;
+            if (gymRun) gymRun.ratio = chars.length ? pos / chars.length : 1;
             document.getElementById('studyQuestionText').innerHTML =
                 `${escapeHtml(chars.slice(0, pos).join(''))}<span class="buzz-mark">／</span><span class="text-slate-500">${escapeHtml(chars.slice(pos).join(''))}</span>`;
             const info = document.getElementById('studyBuzzInfo');
@@ -2449,14 +2551,13 @@
             info.classList.remove('hidden');
             document.getElementById('buzzBtn').classList.add('hidden');
             document.getElementById('studyAnswerBox').classList.remove('hidden');
-            if (diamondRun) document.getElementById('diamondJudgeButtons').classList.remove('hidden');
-            else document.getElementById('studyRatingButtons').classList.remove('hidden');
+            document.getElementById('studyJudgeButtons').classList.remove('hidden');
         };
 
         window.revealStudyAnswer = function() {
             document.getElementById('studyAnswerBox').classList.remove('hidden');
             document.getElementById('showAnswerBtn').classList.add('hidden');
-            document.getElementById('studyRatingButtons').classList.remove('hidden');
+            document.getElementById('studyJudgeButtons').classList.remove('hidden');
         };
 
         function bumpCombo(ok) {
@@ -2465,102 +2566,33 @@
             if (combo > records.bestCombo) { records.bestCombo = combo; saveJSON('quiz_records', records); }
         }
 
-        function gradeCard(poolItem, rating) {
-            if (studyAnswered) return;
+        window.judgeCard = function(ok) {
+            if (studyAnswered || !gymRun) return;
+            const id = currentGymId();
+            if (id == null) return;
             studyAnswered = true;
-            const wasNew = isNewCard(poolItem);
-            const n = nextSchedule(poolItem, rating);
-            Object.assign(poolItem, { ease: n.ease, interval: n.interval, reps: n.reps, lapses: n.lapses });
-            poolItem.due = Date.now() + n.ms;
-            poolItem.isReview = rating === 'again';
-            poolItem.streak = rating === 'again' ? 0 : poolItem.streak + 1;
-
-            promote(poolItem.id, T_SILVER);
-            if (poolItem.interval >= PLATINA_DAYS) promote(poolItem.id, T_PLATINA);
-            else if (poolItem.interval >= MASTER_DAYS) promote(poolItem.id, T_GOLD);
-
+            const before = getTier(id);
+            const r = judgeTier(id, ok);
+            if (ok && settings.buzzMode && gymRun.ratio != null && (records.bestBuzz == null || gymRun.ratio < records.bestBuzz)) {
+                records.bestBuzz = gymRun.ratio;
+                saveJSON('quiz_records', records);
+            }
+            gymRun.ratio = null;
             const e = todayEntry();
             e.reviews = (e.reviews || 0) + 1;
-            if (rating !== 'again') e.correct = (e.correct || 0) + 1;
-            if (wasNew) e.newCards = (e.newCards || 0) + 1;
-            bumpCombo(rating !== 'again');
+            if (ok) e.correct = (e.correct || 0) + 1;
+            bumpCombo(ok);
             round.count++;
-            saveStudyPoolToStorage();
-            const ups = commitTierChanges({ overlay: true }).filter(u => u.to >= T_GOLD);
+            const ups = commitTierChanges({ overlay: true });
             round.ups.push(...ups);
-            if (!ups.length) showToast(rating === 'again' ? `もう一度：${fmtInterval(n.ms)}後に再挑戦` : `次は${fmtInterval(n.ms)}後`, 1100);
-            if (round.count >= ROUND_SIZE) { setTimeout(showRoundResult, ups.length ? 900 : 0); renderTrainingPanel(); setComboBadge(); return; }
-            renderStudyCard();
-        }
-
-        window.rateCard = function(rating) {
-            const poolItem = studyPool[currentPoolIndex];
-            if (poolItem && RATINGS.includes(rating)) gradeCard(poolItem, rating);
+            if (r < 0) { round.downs++; showToast(`▼ ${TIERS[before]} → ${TIERS[before - 1]}`, 1400); }
+            else if (!ok) showToast(before === T_PLATINA ? 'PLATINA はキープ' : before === T_BRONZE ? 'BRONZE で再挑戦' : 'ステイ（次も×だと降格）', 1300);
+            else if (before === T_DIAMOND) showToast('💎 DIAMOND キープ！', 900);
+            gymRun.i++;
+            const last = gymRun.i >= gymRun.ids.length;
+            setTimeout(renderStudyCard, ups.length && last ? 900 : 0);
         };
-        window.handleChoiceAnswer = function(selected, correct) {
-            const poolItem = studyPool[currentPoolIndex];
-            if (!poolItem) return;
-            if (selected !== correct) showToast(`不正解… 正解は「${correct}」`, 2200);
-            gradeCard(poolItem, selected === correct ? 'good' : 'again');
-        };
-
-        // ==================== ダイヤ挑戦（早押し） ====================
-        window.startDiamondChallenge = function() {
-            const cands = questions.filter(q => questionInScope(q) && (getTier(q.id) === T_GOLD || getTier(q.id) === T_PLATINA));
-            if (!cands.length) { showToast('この範囲に GOLD・PLATINA の問題がまだありません', 2200); return; }
-            diamondRun = { ids: shuffle(cands.map(q => q.id)).slice(0, ROUND_SIZE), i: 0, ratio: 1 };
-            showingRoundResult = false;
-            round = { no: round.no, count: 0, maxCombo: 0, ups: [], diamond: true };
-            if (document.getElementById('studyView').classList.contains('hidden')) switchMainMode('study');
-            else renderStudyCard();
-        };
-        function renderDiamondCard() {
-            if (diamondRun.i >= diamondRun.ids.length) { diamondRun = null; showRoundResult(); return; }
-            showOnly('studyMainCard');
-            resetCardUi();
-            studyAnswered = false;
-            const q = questionById(diamondRun.ids[diamondRun.i]);
-            if (!q) { diamondRun.i++; renderDiamondCard(); return; }
-            const card = document.getElementById('studyMainCard');
-            card.dataset.tier = '4';
-            card.classList.remove('card-in'); void card.offsetWidth; card.classList.add('card-in');
-            document.getElementById('studyTierChip').innerHTML = tierChip(getTier(q.id));
-            document.getElementById('studyProgress').textContent = `💎 ${diamondRun.i + 1}/${diamondRun.ids.length}`;
-            document.getElementById('studySourceBadge').textContent = q.source || '未分類';
-            const modeBadge = document.getElementById('studyModeBadge');
-            modeBadge.textContent = `半分以内で押して正解 → DIAMOND`;
-            modeBadge.className = 'px-2.5 py-1 bg-violet-600/30 text-violet-200 border border-violet-500/40 rounded-lg text-[10px] font-mono';
-            document.getElementById('studyAnswerText').textContent = q.answer;
-            const mText = document.getElementById('studyMemoText');
-            mText.textContent = q.memo ? `解説/メモ: ${q.memo}` : '';
-            mText.classList.toggle('hidden', !q.memo);
-            document.getElementById('buzzBtn').classList.remove('hidden');
-            startBuzzReveal(q);
-        }
-        window.judgeDiamond = function(correct) {
-            if (!diamondRun || studyAnswered) return;
-            studyAnswered = true;
-            const id = diamondRun.ids[diamondRun.i];
-            const ratio = diamondRun.ratio;
-            round.count++; // ダイヤ挑戦は今日のメニュー数を消費しない
-            if (correct && ratio <= DIAMOND_RATIO) {
-                bumpCombo(true);
-                promote(id, T_DIAMOND);
-                const ups = commitTierChanges({ overlay: true });
-                round.ups.push(...ups);
-                if (!ups.length) showToast('💎 ナイス早押し！', 1200);
-            } else if (correct) {
-                bumpCombo(true);
-                showToast(`正解！ あと少し早く（${Math.round(DIAMOND_RATIO * 100)}%以内）押せばダイヤ`, 1800);
-            } else {
-                bumpCombo(false);
-                if (!studyPool.some(p => p.id === id)) { studyPool.push(newPoolItem(id)); saveStudyPoolToStorage(); }
-                showToast('Gym のメニューに入れておきます', 1500);
-            }
-            if (correct && (records.bestBuzz == null || ratio < records.bestBuzz)) { records.bestBuzz = ratio; saveJSON('quiz_records', records); }
-            diamondRun.i++;
-            setTimeout(() => renderStudyCard(), correct && ratio <= DIAMOND_RATIO ? 900 : 300);
-        };
+        window.rateCard = rating => judgeCard(rating !== 'again');
 
         // ==================== キーボード操作 ====================
         document.addEventListener('keydown', event => {
@@ -2572,22 +2604,19 @@
             const space = event.key === ' ' || event.key === 'Enter';
 
             if (visible('sortView')) {
-                if (space && visible('sortRevealBtn')) { event.preventDefault(); revealSortAnswer(); }
-                else if (n >= 1 && n <= 3 && visible('sortActions')) draftDecide(['known', 'pick', 'skip'][n - 1]);
+                if (space && visible('sortRevealBtn') && visible('sortCard')) { event.preventDefault(); revealSortAnswer(); }
+                else if (n >= 1 && n <= 4 && visible('sortActions')) draftDecide(DRAFT_CHOICES[n - 1]);
                 return;
             }
             if (!visible('studyView')) return;
             if (space) {
                 if (visible('roundResultBox')) { event.preventDefault(); nextRound(); }
+                else if (visible('studyCompleteBox') && visible('gymStartBtn')) { event.preventDefault(); startGym(); }
                 else if (visible('buzzBtn')) { event.preventDefault(); buzzIn(); }
                 else if (visible('showAnswerBtn')) { event.preventDefault(); revealStudyAnswer(); }
                 return;
             }
-            if (n >= 1 && n <= 4) {
-                if (visible('studyChoiceBox')) document.querySelector(`#studyChoiceBox button[data-choice="${n - 1}"]`)?.click();
-                else if (visible('diamondJudgeButtons') && n <= 2) judgeDiamond(n === 1);
-                else if (visible('studyRatingButtons')) rateCard(RATINGS[n - 1]);
-            }
+            if ((n === 1 || n === 2) && visible('studyJudgeButtons')) judgeCard(n === 1);
         });
 
         window.switchViewMode = function(mode) {
@@ -2668,7 +2697,7 @@
                     <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                         <div class="flex items-center gap-2.5 flex-wrap">
                             <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleSelect(${q.id})" class="w-4 h-4 rounded bg-slate-950 border-slate-700 text-indigo-600 focus:ring-indigo-500 cursor-pointer">
-                            ${tierChip(getTier(q.id))}
+                            ${isRanked(q.id) ? tierChip(getTier(q.id)) + (lines.length > 1 ? `<span class="text-[10px] text-slate-500 font-bold">${escapeHtml(lineName(getLine(q.id)))}</span>` : '') : isExcluded(q.id) ? '<span class="tier-chip tier-x">除外</span>' : ''}
                             <div class="flex items-center gap-1.5 flex-wrap">
                                 ${genresArr.map(g => `<span class="px-2.5 py-0.5 bg-indigo-950/80 text-indigo-300 border border-indigo-800/50 text-[11px] font-semibold rounded-lg shadow-inner">${escapeHtml(g)}</span>`).join('')}
                             </div>
@@ -2811,10 +2840,10 @@
                                 const done = prog.total > 0 && prog.knowledge === prog.total;
                                 const esc = escapeAttr(sourceName);
                                 const actions = [];
-                                if (prog.draftable) actions.push(`<button onclick="draftSource(event, '${esc}')" class="btn-game flex-1 py-2 rounded-xl text-xs font-black text-white bg-gradient-to-r from-cyan-600 to-teal-500 cursor-pointer">🎯 ドラフト <span class="font-game text-[10px] opacity-80">${prog.draftable}</span></button>`);
-                                if (prog.training) actions.push(`<button onclick="trainSource(event, '${esc}')" class="btn-game flex-1 py-2 rounded-xl text-xs font-black text-white bg-gradient-to-r from-orange-500 to-rose-500 cursor-pointer">🏋️ Gym <span class="font-game text-[10px] opacity-80">${prog.training}</span></button>`);
-                                if (!prog.draftable && prog.skipped) actions.push(`<button onclick="draftSource(event, '${esc}', 'review')" class="btn-game flex-1 py-2 rounded-xl text-xs font-bold text-cyan-200 bg-cyan-950/40 border border-cyan-400/30 cursor-pointer">🔁 総ざらい <span class="font-game text-[10px] opacity-80">${prog.skipped}</span></button>`);
-                                if (actions.length < 2 && prog.counts[2] + prog.counts[3]) actions.push(`<button onclick="event.stopPropagation(); openGym('${esc}'); startDiamondChallenge();" class="btn-game flex-1 py-2 rounded-xl text-xs font-bold text-violet-200 bg-violet-950/40 border border-violet-400/30 cursor-pointer">💎 ダイヤ挑戦</button>`);
+                                if (prog.draftable) actions.push(`<button onclick="draftSource(event, '${esc}')" class="btn-game flex-1 py-2 text-xs font-black text-white bg-gradient-to-r from-cyan-600 to-teal-500 cursor-pointer">🎯 ドラフト <span class="font-game text-[10px] opacity-80">${prog.draftable}</span></button>`);
+                                if (prog.learning) actions.push(`<button onclick="trainSource(event, '${esc}', 'learn')" class="btn-game flex-1 py-2 text-xs font-black text-white bg-gradient-to-r from-orange-500 to-rose-500 cursor-pointer">🏋️ Gym <span class="font-game text-[10px] opacity-80">${prog.learning}</span></button>`);
+                                if (actions.length < 2 && prog.mastered) actions.push(`<button onclick="trainSource(event, '${esc}', 'master')" class="btn-game flex-1 py-2 text-xs font-bold text-violet-200 bg-violet-950/40 border border-violet-400/30 cursor-pointer">💎 P・D <span class="font-game text-[10px] opacity-80">${prog.mastered}</span></button>`);
+                                if (actions.length < 2 && !prog.draftable && prog.excluded) actions.push(`<button onclick="draftSource(event, '${esc}', 'review')" class="btn-game flex-1 py-2 text-xs font-bold text-cyan-200 bg-cyan-950/40 border border-cyan-400/30 cursor-pointer">🔁 見直す <span class="font-game text-[10px] opacity-80">${prog.excluded}</span></button>`);
                                 return `
                                     <div onclick="openSourceFolder('${escapeAttr(sourceName)}')" class="book-card book-hue-${i % 6} bg-slate-900/90 border border-slate-800 rounded-2xl p-4 pl-6 cursor-pointer group shadow-sm relative overflow-hidden">
                                         <div class="flex items-start justify-between gap-3">
@@ -2831,7 +2860,7 @@
                                         <div class="mt-3">
                                             <div class="flex justify-between items-baseline text-[10px] text-slate-400 mb-1">
                                                 <span>知識 <span class="font-game text-xs font-black text-slate-100">${prog.knowledge}</span> / ${prog.total}問</span>
-                                                <span class="flex gap-1">${[4, 3, 2, 1].filter(t => prog.counts[t]).map(t => `<span class="tier-chip tier-${t}" title="${TIERS[t]}">${prog.counts[t]}</span>`).join('')}</span>
+                                                <span class="flex gap-1">${[4, 3, 2, 1, 0].filter(t => prog.counts[t]).map(t => `<span class="tier-chip tier-${t}" title="${TIERS[t]}">${prog.counts[t]}</span>`).join('')}</span>
                                             </div>
                                             ${tierStackBar(prog.counts, prog.total)}
                                         </div>
