@@ -541,10 +541,12 @@
             </div>
             <div class="flex items-center gap-2 shrink-0">
 
+                <button id="syncIndicator" onclick="openSyncModal()" class="hidden" title="同期"></button>
                 <details class="relative">
                     <summary class="list-none w-10 h-10 grid place-items-center bg-slate-900/80 text-slate-300 rounded-xl border border-slate-800 cursor-pointer select-none" title="メニュー">⋯</summary>
                     <div class="absolute right-0 mt-2 w-48 p-1.5 rounded-xl border border-slate-800 bg-slate-900 shadow-xl z-30 text-xs space-y-1">
                         <button onclick="openStudySettings()" class="w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800 cursor-pointer">⚙️ Gym の設定</button>
+                        <button onclick="openSyncModal(); this.closest('details').open = false" class="w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800 cursor-pointer">☁ 端末間の同期</button>
                         <button id="exportBackupBtn" class="w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800 cursor-pointer">💾 JSONバックアップ</button>
                         <button id="importBackupBtn" class="w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800 cursor-pointer">📂 JSONから復元</button>
                     </div>
@@ -718,7 +720,7 @@
             </div>
 
             <!-- メイン表示エリア -->
-            <div id="mainDisplayArea" class="space-y-4"></div>
+            <div id="mainDisplayArea"></div>
 
             <!-- 空状態（Library の中だけ） -->
             <div id="emptyState" class="hidden text-center py-20 bg-slate-900/50 border border-slate-800 rounded-2xl mt-4">
@@ -998,6 +1000,38 @@
     <footer class="max-w-4xl mx-auto px-4 py-8 w-full text-center border-t border-slate-900 mt-16 flex flex-col sm:flex-row items-center justify-end text-xs text-slate-500 gap-3">
         <button onclick="resetAllData()" class="text-slate-500 hover:text-rose-400 transition-colors underline cursor-pointer">【試験運用中】全データをリセット</button>
     </footer>
+
+    <!-- 端末間の同期 -->
+    <div id="syncModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-slate-900 border border-slate-700 max-w-md w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto text-xs text-slate-300">
+            <div>
+                <h3 class="text-lg font-black text-white">☁ 端末間の同期</h3>
+                <p class="mt-1 text-slate-400">スマホとパソコンで同じデータを使えます。データはあなたの GitHub アカウントの非公開 Gist に1つのファイルとして保存されます。</p>
+            </div>
+            <div id="syncSetup" class="space-y-3">
+                <ol class="list-decimal pl-5 space-y-1.5 leading-relaxed">
+                    <li><a href="https://github.com/settings/tokens/new?scopes=gist&description=Quiz%20Library%20Gym" target="_blank" rel="noopener" class="text-sky-300 underline">GitHub のトークン作成ページ</a>を開く（GitHub にログインした状態で）</li>
+                    <li>「gist」だけにチェックが入っていることを確認。Expiration（有効期限）は「No expiration」にすると楽です</li>
+                    <li>一番下の「Generate token」→ 表示された <span class="font-mono">ghp_…</span> をコピー</li>
+                    <li>下に貼り付けて「つなぐ」。<b>スマホなど他の端末でも同じトークンを貼る</b>だけで同じデータになります</li>
+                </ol>
+                <input id="syncTokenInput" type="password" autocomplete="off" placeholder="ghp_..." class="w-full bg-slate-950 border border-slate-700 px-3 py-2.5 text-slate-100 font-mono">
+                <p class="text-[10px] text-slate-500">トークンはこの端末の中にだけ保存され、バックアップや同期データには入りません。gist の権限しかないので、ほかのリポジトリなどは触れません。</p>
+                <button onclick="connectSync()" class="btn-game w-full py-3 bg-gradient-to-r from-sky-600 to-indigo-600 text-white font-black text-sm cursor-pointer">つなぐ</button>
+            </div>
+            <div id="syncConnected" class="hidden space-y-3">
+                <p id="syncStatusText" class="leading-relaxed"></p>
+                <label class="flex items-center gap-2 cursor-pointer select-none"><input id="syncAutoToggle" type="checkbox" onchange="setSyncAuto(this.checked)"> 自動で同期する（開いたとき・変更して数秒後・閉じるとき）</label>
+                <button onclick="syncNow()" class="btn-game w-full py-3 bg-gradient-to-r from-sky-600 to-indigo-600 text-white font-black text-sm cursor-pointer">↻ 今すぐ同期</button>
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="if (confirm('クラウドのデータを読み込んで、この端末のデータを置き換えますか？')) syncNow('down')" class="py-2.5 border border-slate-700 bg-slate-950 text-slate-200 font-bold cursor-pointer">⬇ クラウドから読み込む</button>
+                    <button onclick="if (confirm('この端末のデータでクラウドを上書きしますか？')) syncNow('up')" class="py-2.5 border border-slate-700 bg-slate-950 text-slate-200 font-bold cursor-pointer">⬆ この端末で上書き</button>
+                </div>
+                <button onclick="disconnectSync()" class="text-slate-500 underline cursor-pointer">この端末の同期を解除</button>
+            </div>
+            <div class="flex justify-end"><button onclick="closeSyncModal()" class="px-4 py-2.5 bg-slate-800 text-slate-300 font-semibold border border-slate-700 cursor-pointer">閉じる</button></div>
+        </div>
+    </div>
 
     <!-- ライン管理 -->
     <div id="lineManagerModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
@@ -1335,8 +1369,9 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             openModal('import');
         });
 
-        function exportBackup() {
-            const backup = {
+        // バックアップ・同期で使う「全データ」
+        function buildBackup() {
+            return {
                 app: 'Quiz Library & Gym',
                 version: 5,
                 exportedAt: new Date().toISOString(),
@@ -1347,9 +1382,12 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
                 questionTiers,
                 lines,
                 achievements: [...unlockedAchievements],
-                records
+                records,
+                readPos: loadJSON('quiz_read_pos', {})
             };
-            const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json;charset=utf-8' });
+        }
+        function exportBackup() {
+            const blob = new Blob([JSON.stringify(buildBackup(), null, 2)], { type: 'application/json;charset=utf-8' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
@@ -1359,7 +1397,6 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             a.remove();
             setTimeout(() => URL.revokeObjectURL(url), 1000);
         }
-
         function normalizeBackupRecord(item, index) {
             if (!item || typeof item !== 'object') return null;
             const question = String(item.question ?? '').trim();
@@ -1375,48 +1412,54 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             };
         }
 
+        // 全データを置き換える。ask=true なら確認してから
+        function applyBackup(parsed, ask = true) {
+            const rows = Array.isArray(parsed) ? parsed : parsed?.questions;
+            if (!Array.isArray(rows)) throw new Error('questions配列がありません');
+            const restored = rows.map(normalizeBackupRecord).filter(Boolean);
+            if (ask && !confirm(`${restored.length}件の問題を復元します。現在のデータは置き換えられます。続行しますか？`)) return false;
+            questions = restored;
+            if (parsed.sourceMetaMap && typeof parsed.sourceMetaMap === 'object') {
+                sourceMetaMap = parsed.sourceMetaMap;
+                saveSourceMetaToStorage();
+            }
+            // 古いバックアップ（等級なし）は studyPool / knowledgeStatus から等級を作る
+            studyPool = Array.isArray(parsed.studyPool) ? parsed.studyPool : [];
+            knowledgeStatus = parsed.knowledgeStatus && typeof parsed.knowledgeStatus === 'object' ? parsed.knowledgeStatus : {};
+            masteredQuestionIds = new Set(Array.isArray(parsed.masteredQuestionIds) ? parsed.masteredQuestionIds.map(Number).filter(Number.isFinite) : []);
+            studyLog = parsed.studyLog && typeof parsed.studyLog === 'object' ? parsed.studyLog : {};
+            saveStudyLog();
+            if (parsed.settings && typeof parsed.settings === 'object') {
+                settings = { ...DEFAULT_SETTINGS, ...parsed.settings };
+                saveSettings();
+            }
+            questionTiers = parsed.questionTiers && typeof parsed.questionTiers === 'object' ? (Number(parsed.version) >= 5 ? parsed.questionTiers : migrateTiersV2(parsed.questionTiers)) : migrateTiers();
+            lines = Array.isArray(parsed.lines) && parsed.lines.length ? parsed.lines : [{ id: 'main', name: 'メイン' }];
+            saveLines();
+            saveTiers();
+            syncKnowledgeSet();
+            unlockedAchievements = new Set(Array.isArray(parsed.achievements) ? parsed.achievements : []);
+            saveJSON('quiz_achievements', [...unlockedAchievements]);
+            records = { bestCombo: 0, bestBuzz: null, ...(parsed.records || {}) };
+            saveJSON('quiz_records', records);
+            if (parsed.readPos && typeof parsed.readPos === 'object') { saveJSON('quiz_read_pos', parsed.readPos); readState.ids = null; }
+            selectedIds.clear();
+            openedSourceFolder = null;
+            gymRun = null;
+            draftState.ids = []; draftState.i = 0;
+            saveToStorage();
+            initGenres();
+            renderQuestions();
+            updateSelectedCount();
+            updateMasteryDashboard();
+            return true;
+        }
         function restoreBackup(file) {
             if (!file) return;
             const reader = new FileReader();
             reader.onload = event => {
                 try {
-                    const parsed = JSON.parse(String(event.target.result || ''));
-                    const rows = Array.isArray(parsed) ? parsed : parsed.questions;
-                    if (!Array.isArray(rows)) throw new Error('questions配列がありません');
-                    const restored = rows.map(normalizeBackupRecord).filter(Boolean);
-                    if (!confirm(`${restored.length}件の問題を復元します。現在のデータは置き換えられます。続行しますか？`)) return;
-                    questions = restored;
-                    if (parsed.sourceMetaMap && typeof parsed.sourceMetaMap === 'object') {
-                        sourceMetaMap = parsed.sourceMetaMap;
-                        saveSourceMetaToStorage();
-                    }
-                    // 古いバックアップ（等級なし）は studyPool / knowledgeStatus から等級を作る
-                    studyPool = Array.isArray(parsed.studyPool) ? parsed.studyPool : [];
-                    knowledgeStatus = parsed.knowledgeStatus && typeof parsed.knowledgeStatus === 'object' ? parsed.knowledgeStatus : {};
-                    masteredQuestionIds = new Set(Array.isArray(parsed.masteredQuestionIds) ? parsed.masteredQuestionIds.map(Number).filter(Number.isFinite) : []);
-                    studyLog = parsed.studyLog && typeof parsed.studyLog === 'object' ? parsed.studyLog : {};
-                    saveStudyLog();
-                    if (parsed.settings && typeof parsed.settings === 'object') {
-                        settings = { ...DEFAULT_SETTINGS, ...parsed.settings };
-                        saveSettings();
-                    }
-                    questionTiers = parsed.questionTiers && typeof parsed.questionTiers === 'object' ? (Number(parsed.version) >= 5 ? parsed.questionTiers : migrateTiersV2(parsed.questionTiers)) : migrateTiers();
-                    lines = Array.isArray(parsed.lines) && parsed.lines.length ? parsed.lines : [{ id: 'main', name: 'メイン' }];
-                    saveLines();
-                    saveTiers();
-                    syncKnowledgeSet();
-                    unlockedAchievements = new Set(Array.isArray(parsed.achievements) ? parsed.achievements : []);
-                    saveJSON('quiz_achievements', [...unlockedAchievements]);
-                    records = { bestCombo: 0, bestBuzz: null, ...(parsed.records || {}) };
-                    saveJSON('quiz_records', records);
-                    selectedIds.clear();
-                    openedSourceFolder = null;
-                    saveToStorage();
-                    initGenres();
-                    renderQuestions();
-                    updateSelectedCount();
-                    updateMasteryDashboard();
-                    alert('バックアップを復元しました。');
+                    if (applyBackup(JSON.parse(String(event.target.result || '')))) alert('バックアップを復元しました。');
                 } catch (error) {
                     console.error(error);
                     alert('バックアップを読み込めませんでした。');
@@ -1424,7 +1467,6 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             };
             reader.readAsText(file, 'utf-8');
         }
-
         document.getElementById('exportBackupBtn').addEventListener('click', exportBackup);
         document.getElementById('importBackupBtn').addEventListener('click', () => document.getElementById('backupFileInput').click());
         document.getElementById('backupFileInput').addEventListener('change', event => {
@@ -1455,13 +1497,8 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         initGenreCheckboxes('bulkGenreCheckboxes', []);
 
         function saveToStorage() {
-            try {
-                localStorage.setItem('quiz_questions', JSON.stringify(questions));
-                return true;
-            } catch (error) {
-                console.error('保存に失敗しました:', error);
-                return false;
-            }
+            saveJSON('quiz_questions', questions);
+            return true;
         }
 
         window.resetAllData = function() {
@@ -1768,8 +1805,15 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         function loadJSON(key, fallback) {
             try { const v = JSON.parse(localStorage.getItem(key) || 'null'); return v ?? fallback; } catch { return fallback; }
         }
+        // 保存。中身が変わったときだけ書き込み、同期の「未アップロード」印を付ける
+        const NO_SYNC_KEYS = /^quiz_(sync|mastered_question_ids|last_level|hide_answer)/;
         function saveJSON(key, value) {
-            try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { console.warn(key + ' の保存に失敗:', e); }
+            try {
+                const s = JSON.stringify(value);
+                if (localStorage.getItem(key) === s) return;
+                localStorage.setItem(key, s);
+                if (!NO_SYNC_KEYS.test(key)) markDirty();
+            } catch (e) { console.warn(key + ' の保存に失敗:', e); }
         }
 
         // ==================== ライン ====================
@@ -3031,50 +3075,41 @@ function renderStatsPanel() {
             setTimeout(() => URL.revokeObjectURL(url), 1000);
         };
 
+        // Library の1問カード（コンパクト版: 1画面にたくさん並ぶように）
         function renderCard(q) {
             const isChecked = selectedIds.has(q.id);
-            const genresArr = Array.isArray(q.genre) ? q.genre : (q.genre ? q.genre.split(',').map(s => s.trim()) : ['未分類']);
+            const genresArr = Array.isArray(q.genre) ? q.genre : (q.genre ? q.genre.split(',').map(s => s.trim()) : []);
             const meta = getSourceMeta(q.source);
             const metaLabel = [meta.year ? `${meta.year}年` : '', meta.author || ''].filter(Boolean).join('・');
-            const label = t => `<strong class="text-slate-500 text-[10px] uppercase tracking-wider block mb-0.5">${t}</strong>`;
-            const answerBlock = `<div class="p-3.5 bg-slate-950 rounded-xl text-sm text-slate-200 space-y-2.5 border border-slate-800/80 shadow-inner">
-                <div>${label('Answer')} <span class="font-bold text-indigo-300 text-base">${escapeHtml(q.answer)}</span></div>
-                ${q.memo ? `<div class="pt-2 border-t border-slate-900">${label('Memo / 解説')} <span class="text-slate-300 text-xs leading-relaxed">${escapeHtml(q.memo)}</span></div>` : ''}
-            </div>`;
-
+            const answer = `<span class="font-bold text-indigo-300">${escapeHtml(q.answer)}</span>${q.memo ? `<span class="block text-[11px] text-slate-400 mt-0.5">${escapeHtml(q.memo)}</span>` : ''}`;
+            const status = isRanked(q.id) ? tierChip(getTier(q.id)) + (lines.length > 1 ? ` ${escapeHtml(lineName(getLine(q.id)))}` : '')
+                : isExcluded(q.id) ? '<span class="tier-chip tier-x">除外</span>' : '';
+            const iconBtn = (fn, text, title, cls = 'text-slate-400 hover:text-slate-200') =>
+                `<button onclick="${fn}(${q.id})" title="${title}" class="w-7 h-7 grid place-items-center text-xs bg-slate-950 border border-slate-800 cursor-pointer ${cls}">${text}</button>`;
             return `
-                <div class="bg-slate-900/90 border ${isChecked ? 'border-indigo-500 bg-slate-900 shadow-lg shadow-indigo-500/20 ring-1 ring-indigo-500/60' : 'border-slate-800/90 hover:border-slate-700'} rounded-2xl p-5 transition-all shadow-sm mb-4 group backdrop-blur-sm">
-                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                        <div class="flex items-center gap-2.5 flex-wrap">
-                            <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleSelect(${q.id})" class="w-4 h-4 rounded bg-slate-950 border-slate-700 text-indigo-600 focus:ring-indigo-500 cursor-pointer">
-                            ${isRanked(q.id) ? tierChip(getTier(q.id)) + (lines.length > 1 ? `<span class="text-[10px] text-slate-500 font-bold">${escapeHtml(lineName(getLine(q.id)))}</span>` : '') : isExcluded(q.id) ? '<span class="tier-chip tier-x">除外</span>' : ''}
-                            ${isWeak(q.id) ? '<span class="weak-chip">⚠ 苦手</span>' : ''}
-                            <div class="flex items-center gap-1.5 flex-wrap">
-                                ${genresArr.map(g => `<span class="px-2.5 py-0.5 bg-indigo-950/80 text-indigo-300 border border-indigo-800/50 text-[11px] font-semibold rounded-lg shadow-inner">${escapeHtml(g)}</span>`).join('')}
+                <div class="lib-card border ${isChecked ? 'border-indigo-500 ring-1 ring-indigo-500/60' : 'border-slate-800/90 hover:border-slate-700'} bg-slate-900/90 px-3 py-2.5 mb-1.5">
+                    <div class="flex items-start gap-2.5">
+                        <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleSelect(${q.id})" class="mt-1 w-4 h-4 shrink-0 cursor-pointer">
+                        <div class="flex-1 min-w-0">
+                            <p class="text-sm text-slate-100 leading-snug">${escapeHtml(q.question)}</p>
+                            ${hideAnswer
+                                ? `<details class="mt-1"><summary class="text-[11px] font-bold text-indigo-400 cursor-pointer select-none list-none">▶ 解答</summary><p class="text-sm mt-0.5">${answer}</p></details>`
+                                : `<p class="text-sm mt-1">→ ${answer}</p>`}
+                            <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] text-slate-500">
+                                ${status ? `<span class="font-bold">${status}</span>` : ''}
+                                ${isWeak(q.id) ? '<span class="weak-chip">⚠ 苦手</span>' : ''}
+                                <span>${escapeHtml(q.source)}${metaLabel ? ` [${escapeHtml(metaLabel)}]` : ''}</span>
+                                ${genresArr.length ? `<span>${genresArr.map(escapeHtml).join('・')}</span>` : ''}
                             </div>
-                            <span class="text-xs text-slate-400 font-medium">/ ${escapeHtml(q.source)}${metaLabel ? ` <span class="text-slate-500 font-mono text-[11px]">[${escapeHtml(metaLabel)}]</span>` : ''}</span>
                         </div>
-                        <div class="flex items-center gap-1.5 opacity-90 group-hover:opacity-100 transition-opacity">
-                            <button onclick="openEditModal(${q.id})" class="text-xs text-indigo-400 hover:text-indigo-300 cursor-pointer bg-slate-950 px-3 py-1 rounded-lg border border-slate-800 hover:border-indigo-500/35 transition-all">編集</button>
-                            <button onclick="copyToClipboard(${q.id})" class="text-xs text-slate-400 hover:text-slate-200 flex items-center gap-1 cursor-pointer bg-slate-950 px-3 py-1 rounded-lg border border-slate-800 hover:border-slate-700 transition-all">コピー</button>
-                            <button onclick="deleteQuestion(${q.id})" class="text-xs text-rose-400 hover:text-rose-300 cursor-pointer bg-slate-950 px-2.5 py-1 rounded-lg border border-slate-800 hover:border-rose-500/35 transition-all" title="削除">×</button>
+                        <div class="flex gap-1 shrink-0">
+                            ${iconBtn('openEditModal', '✎', '編集', 'text-indigo-400 hover:text-indigo-300')}
+                            ${iconBtn('copyToClipboard', '⧉', 'コピー')}
+                            ${iconBtn('deleteQuestion', '×', '削除', 'text-rose-400 hover:text-rose-300')}
                         </div>
                     </div>
-
-                    <div class="text-slate-100 font-medium mb-4 text-base leading-relaxed pl-6 sm:pl-0">
-                        ${escapeHtml(q.question)}
-                    </div>
-
-                    <div class="border-t border-slate-800/80 pt-3 space-y-2">
-                        ${hideAnswer ? `<details class="group/details">
-                                <summary class="text-xs font-bold text-indigo-400 hover:text-indigo-300 cursor-pointer select-none flex items-center gap-1.5 list-none py-1">
-                                    <span class="group-open/details:rotate-90 transition-transform">▶</span> 解答を表示
-                                </summary><div class="mt-2.5">${answerBlock}</div></details>` : answerBlock}
-                    </div>
-                </div>
-            `;
+                </div>`;
         }
-
         window.changePage = function(page) {
             currentPage = page;
             renderQuestions();
@@ -3165,7 +3200,7 @@ function renderStatsPanel() {
                                 <button onclick="trainSource(event, '${escapeAttr(openedSourceFolder)}', 'learn')" class="btn-game px-3 py-1.5 bg-gradient-to-r from-orange-500 to-rose-500 text-white text-xs font-black rounded-xl cursor-pointer">🔥 TRAINING</button>
                             </div>
                         </div>
-                        <div class="space-y-4">
+                        <div>
                             ${folderItems.map(q => renderCard(q)).join('')}
                         </div>
                     `;
@@ -3235,7 +3270,7 @@ function renderStatsPanel() {
                                 <span class="text-xs px-2.5 py-0.5 bg-slate-800 text-slate-400 rounded-full font-normal">${groups[groupName].length}問</span>
                             </span>
                         </summary>
-                        <div class="mt-4 pt-4 border-t border-slate-800/80 space-y-4">
+                        <div class="mt-3 pt-3 border-t border-slate-800/80">
                             ${groups[groupName].map(q => renderCard(q)).join('')}
                         </div>
                     </details>
@@ -3661,11 +3696,191 @@ function renderStatsPanel() {
             renderQuestions();
         });
 
+        // ==================== 端末間の同期（GitHub の非公開 Gist に全データを置く） ====================
+        // ログインなし。各端末で「gist 権限だけのトークン」を1回入れると、あとは自動で同期する。
+        // ・この端末で変更があり、クラウドが変わっていない → アップロード
+        // ・クラウドが新しく、この端末に未アップロードの変更がない → 読み込む
+        // ・両方で変更 → どちらを残すか聞く
+        const SYNC_FILE = 'quiz-library-gym.json';
+        const GH = 'https://api.github.com';
+        // var: 起動中の保存（markDirty）がこれより先に呼ばれても大丈夫なように
+        var syncCfg = { token: '', gistId: '', lastSyncAt: '', auto: true, ...loadJSON('quiz_sync', {}) };
+        var syncBusy = false, syncTimer = null, syncApplying = false, syncState = '';
+        function saveSyncCfg() { saveJSON('quiz_sync', syncCfg); }
+        function isDirty() { return Number(localStorage.getItem('quiz_sync_dirty')) > 0; }
+        function markDirty() {
+            if (syncApplying) return;
+            try { localStorage.setItem('quiz_sync_dirty', String(Date.now())); } catch {}
+            if (!syncCfg?.token) return;
+            setSyncState('dirty');
+            if (syncCfg.auto) { clearTimeout(syncTimer); syncTimer = setTimeout(() => runSync(), 8000); }
+        }
+        function clearDirty() { try { localStorage.removeItem('quiz_sync_dirty'); } catch {} }
+
+        async function gh(path, opts = {}) {
+            const res = await fetch(GH + path, {
+                ...opts,
+                cache: 'no-store',
+                headers: { Accept: 'application/vnd.github+json', Authorization: `Bearer ${syncCfg.token}`, ...(opts.body ? { 'Content-Type': 'application/json' } : {}) }
+            });
+            if (res.status === 401) throw new Error('トークンが正しくないか、期限切れです');
+            if (res.status === 403 || res.status === 404) throw new Error(`アクセスできません（${res.status}）。トークンに gist の権限があるか確認してください`);
+            if (!res.ok) throw new Error(`GitHub の応答エラー（${res.status}）`);
+            return res.json();
+        }
+        async function findGist() {
+            for (let page = 1; page <= 5; page++) {
+                const list = await gh(`/gists?per_page=100&page=${page}`);
+                const hit = list.find(g => g.files && g.files[SYNC_FILE]);
+                if (hit) return hit.id;
+                if (list.length < 100) break;
+            }
+            return '';
+        }
+        async function fetchRemote() {
+            const g = await gh(`/gists/${syncCfg.gistId}`);
+            const f = g.files?.[SYNC_FILE];
+            if (!f) return { updatedAt: g.updated_at, data: null };
+            // 大きいファイルは本文が省略されるので raw から取る
+            const text = f.truncated ? await (await fetch(f.raw_url, { cache: 'no-store' })).text() : f.content;
+            return { updatedAt: g.updated_at, data: JSON.parse(text) };
+        }
+        async function uploadNow() {
+            const body = JSON.stringify({
+                description: 'Quiz Library & Gym の同期データ（アプリが自動で更新します）',
+                files: { [SYNC_FILE]: { content: JSON.stringify(buildBackup()) } },
+                ...(syncCfg.gistId ? {} : { public: false })
+            });
+            const g = syncCfg.gistId
+                ? await gh(`/gists/${syncCfg.gistId}`, { method: 'PATCH', body })
+                : await gh('/gists', { method: 'POST', body });
+            syncCfg.gistId = g.id;
+            syncCfg.lastSyncAt = g.updated_at;
+            saveSyncCfg();
+            clearDirty();
+        }
+        function applyRemote(remote) {
+            syncApplying = true;
+            try { applyBackup(remote.data, false); } finally { syncApplying = false; }
+            syncCfg.lastSyncAt = remote.updatedAt;
+            saveSyncCfg();
+            clearDirty();
+            if (!document.getElementById('studyView').classList.contains('hidden')) renderStudyCard();
+            if (!document.getElementById('readingView').classList.contains('hidden')) renderReading();
+        }
+
+        // 同期の本体。force: 'up' = この端末で上書き / 'down' = クラウドを読み込む
+        async function runSync(force = '') {
+            if (!syncCfg.token || syncBusy) return;
+            syncBusy = true;
+            clearTimeout(syncTimer);
+            setSyncState('busy');
+            try {
+                if (!syncCfg.gistId) syncCfg.gistId = await findGist();
+                if (!syncCfg.gistId) { await uploadNow(); setSyncState('ok'); showToast('☁ クラウドに保存しました', 1400); return; }
+                if (force === 'up') { await uploadNow(); setSyncState('ok'); showToast('☁ この端末の内容で保存しました', 1400); return; }
+                const remote = await fetchRemote();
+                if (!remote.data) { await uploadNow(); setSyncState('ok'); return; }
+                const remoteChanged = remote.updatedAt !== syncCfg.lastSyncAt;
+                const localChanged = isDirty();
+                if (force === 'down' || (remoteChanged && !localChanged)) {
+                    applyRemote(remote);
+                    showToast('☁ 他の端末のデータを読み込みました', 1600);
+                } else if (localChanged && !remoteChanged) {
+                    await uploadNow();
+                } else if (localChanged && remoteChanged) {
+                    const useRemote = confirm('この端末と他の端末の両方で変更があります。\n\nOK → 他の端末（クラウド）のデータを読み込む\nキャンセル → この端末のデータでクラウドを上書きする');
+                    if (useRemote) applyRemote(remote); else await uploadNow();
+                }
+                setSyncState('ok');
+            } catch (e) {
+                console.warn('同期に失敗:', e);
+                setSyncState('error', e.message || String(e));
+            } finally {
+                syncBusy = false;
+                renderSyncModal();
+            }
+        }
+
+        // ヘッダーの雲マーク: ✓ 同期済み / ↻ 同期中 / • 未アップロード / ! エラー
+        function setSyncState(state, msg = '') {
+            syncState = state;
+            const el = document.getElementById('syncIndicator');
+            if (!el) return;
+            const map = { ok: ['☁✓', '同期済み', 'text-emerald-300'], busy: ['☁↻', '同期中…', 'text-sky-300'], dirty: ['☁•', '未アップロードの変更あり', 'text-amber-300'], error: ['☁!', '同期エラー: ' + msg, 'text-rose-300'] };
+            const [icon, title, cls] = map[state] || map.ok;
+            el.textContent = icon;
+            el.title = title;
+            el.className = `${syncCfg.token ? '' : 'hidden'} h-10 px-2.5 grid place-items-center bg-slate-900/80 border border-slate-800 text-xs font-bold cursor-pointer ${cls}`;
+            if (state === 'error') syncCfg.lastError = msg; else delete syncCfg.lastError;
+        }
+
+        window.openSyncModal = function() {
+            document.getElementById('syncTokenInput').value = '';
+            renderSyncModal();
+            document.getElementById('syncModal').classList.remove('hidden');
+        };
+        window.closeSyncModal = () => document.getElementById('syncModal').classList.add('hidden');
+        function renderSyncModal() {
+            const on = !!syncCfg.token;
+            document.getElementById('syncSetup').classList.toggle('hidden', on);
+            document.getElementById('syncConnected').classList.toggle('hidden', !on);
+            document.getElementById('syncAutoToggle').checked = !!syncCfg.auto;
+            const last = syncCfg.lastSyncAt ? new Date(syncCfg.lastSyncAt).toLocaleString('ja-JP') : 'まだ';
+            document.getElementById('syncStatusText').innerHTML =
+                `最後の同期：${escapeHtml(last)}` +
+                (isDirty() ? '<br><span class="text-amber-300">この端末にまだアップロードしていない変更があります</span>' : '') +
+                (syncCfg.lastError ? `<br><span class="text-rose-300">エラー：${escapeHtml(syncCfg.lastError)}</span>` : '');
+        }
+        window.connectSync = async function() {
+            const token = document.getElementById('syncTokenInput').value.trim();
+            if (!token) { showToast('トークンを貼り付けてください'); return; }
+            syncCfg = { token, gistId: '', lastSyncAt: '', auto: true };
+            try {
+                setSyncState('busy');
+                syncCfg.gistId = await findGist();
+                if (syncCfg.gistId) {
+                    // すでに他の端末で保存したデータがある
+                    const remote = await fetchRemote();
+                    const n = remote.data?.questions?.length || 0;
+                    if (!questions.length || confirm(`クラウドに保存済みのデータ（${n}問）が見つかりました。\n\nOK → それを読み込む（この端末のデータは置き換え）\nキャンセル → この端末のデータでクラウドを上書き`)) applyRemote(remote);
+                    else await uploadNow();
+                } else await uploadNow();
+                saveSyncCfg();
+                setSyncState('ok');
+                showToast('☁ 同期をつなぎました', 1600);
+            } catch (e) {
+                syncCfg = { token: '', gistId: '', lastSyncAt: '', auto: true };
+                setSyncState('error', e.message);
+                alert('つなげませんでした：' + e.message);
+            }
+            saveSyncCfg();
+            renderSyncModal();
+        };
+        window.disconnectSync = function() {
+            if (!confirm('この端末の同期を解除しますか？（データは消えません。クラウドのデータもそのまま残ります）')) return;
+            syncCfg = { token: '', gistId: '', lastSyncAt: '', auto: true };
+            saveSyncCfg();
+            setSyncState('ok');
+            renderSyncModal();
+        };
+        window.setSyncAuto = function(on) { syncCfg.auto = !!on; saveSyncCfg(); };
+        window.syncNow = force => runSync(force);
+
         fillYearSelects();
         initGenres();
         renderQuestions();
         updateSelectedCount();
         updateMasteryDashboard();
+
+        // 起動時と、アプリに戻ってきたときに同期
+        setSyncState(isDirty() ? 'dirty' : 'ok');
+        if (syncCfg.token) runSync();
+        document.addEventListener('visibilitychange', () => {
+            if (!syncCfg.token || !syncCfg.auto) return;
+            if (document.visibilityState === 'visible') runSync();
+            else if (isDirty()) runSync(); // 閉じる前に送っておく
+        });
     </script>
      <script>if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
 </body>   
