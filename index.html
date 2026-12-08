@@ -243,6 +243,7 @@
         }
         html body header h1 > span.brand-mark { color: #fff !important; background: linear-gradient(135deg, #22d3ee, #6366f1 55%, #f97316) !important; border: 0 !important; }
         .brand-name {
+            font-family: 'Orbitron', 'Rajdhani', system-ui, sans-serif; font-size: 1.05rem; letter-spacing: .12em; font-weight: 900;
             background: linear-gradient(90deg, #e2e8f0, #a5b4fc 60%, #fdba74);
             -webkit-background-clip: text; background-clip: text; color: transparent;
         }
@@ -970,11 +971,15 @@
                 </div>
                 <button id="sortRevealBtn" onclick="revealSortAnswer()" class="btn-game mx-auto mt-6 px-8 py-3 border border-cyan-400/30 bg-cyan-950/50 text-cyan-200 text-sm font-bold cursor-pointer">答えを確認 <span class="font-game text-[10px] opacity-70">SPACE</span></button>
                 <div id="sortActions" class="hidden grid grid-cols-2 sm:grid-cols-4 gap-2 mt-6">
-                    <button onclick="draftDecide('known')" class="btn-game draft-btn draft-btn-known">✓ わかる<span class="draft-btn-sub">PLATINA ・ 1</span></button>
-                    <button onclick="draftDecide('maybe')" class="btn-game draft-btn draft-btn-maybe">△ 微妙<span class="draft-btn-sub">SILVER ・ 2</span></button>
-                    <button onclick="draftDecide('unknown')" class="btn-game draft-btn draft-btn-unknown">✕ わからない<span class="draft-btn-sub">BRONZE ・ 3</span></button>
-                    <button onclick="draftDecide('skip')" class="btn-game draft-btn draft-btn-skip">− 入れない<span class="draft-btn-sub">Library に残す ・ 4</span></button>
+                    <button onclick="draftDecide('unknown')" class="btn-game draft-btn draft-btn-unknown">✕ わからない<span class="draft-btn-sub">BRONZE ・ ←</span></button>
+                    <button onclick="draftDecide('maybe')" class="btn-game draft-btn draft-btn-maybe">△ 微妙<span class="draft-btn-sub">SILVER ・ ↑</span></button>
+                    <button onclick="draftDecide('known')" class="btn-game draft-btn draft-btn-known">✓ わかる<span class="draft-btn-sub">PLATINA ・ →</span></button>
+                    <button onclick="draftDecide('skip')" class="btn-game draft-btn draft-btn-skip">− 入れない<span class="draft-btn-sub">Library に残す ・ ↓</span></button>
                 </div>
+            </div>
+            <div class="flex items-center justify-between gap-2 mt-3 text-[10px] text-slate-500">
+                <span class="hidden sm:inline">Space=答え ・ ←わからない ↑微妙 →わかる ↓入れない ・ Z / B=1つ戻す</span>
+                <button id="draftUndoBtn" onclick="draftUndo()" disabled class="ml-auto px-3 py-1.5 border border-slate-700 bg-slate-900 text-slate-300 text-xs font-bold cursor-pointer disabled:opacity-35 disabled:cursor-default">↶ 1つ戻す <span class="font-game text-[10px] opacity-60">Z</span></button>
             </div>
             <div id="sortComplete" class="hidden text-center py-10 space-y-4">
                 <p class="font-game text-xs tracking-[.4em] text-cyan-300">DRAFT COMPLETE</p>
@@ -990,8 +995,7 @@
     </div>
 
     <!-- フッター -->
-    <footer class="max-w-4xl mx-auto px-4 py-8 w-full text-center border-t border-slate-900 mt-16 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-3">
-        <span class="font-mono">Quiz Library &amp; Gym v5.4</span>
+    <footer class="max-w-4xl mx-auto px-4 py-8 w-full text-center border-t border-slate-900 mt-16 flex flex-col sm:flex-row items-center justify-end text-xs text-slate-500 gap-3">
         <button onclick="resetAllData()" class="text-slate-500 hover:text-rose-400 transition-colors underline cursor-pointer">【試験運用中】全データをリセット</button>
     </footer>
 
@@ -2275,7 +2279,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
 
         // ==================== ドラフト ====================
         const DRAFT_CHOICES = ['known', 'maybe', 'unknown', 'skip'];
-        let draftState = { ids: [], i: 0, c: { known: 0, maybe: 0, unknown: 0, skip: 0 }, source: '', mode: 'new', line: '' };
+        let draftState = { ids: [], i: 0, c: { known: 0, maybe: 0, unknown: 0, skip: 0 }, source: '', mode: 'new', line: '', history: [] };
 
         function draftCandidates(source, mode) {
             return questions
@@ -2313,7 +2317,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             const source = document.getElementById('draftSourceSelect').value;
             const mode = document.getElementById('draftModeSelect').value;
             const line = draftState.line;
-            draftState = { ids: draftCandidates(source, mode), i: 0, c: { known: 0, maybe: 0, unknown: 0, skip: 0 }, source, mode, line };
+            draftState = { ids: draftCandidates(source, mode), i: 0, c: { known: 0, maybe: 0, unknown: 0, skip: 0 }, source, mode, line, history: [] };
             populateDraftSelects();
             document.getElementById('sortComplete').classList.add('hidden');
             document.getElementById('sortCard').classList.remove('hidden');
@@ -2322,6 +2326,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
 
         function renderSortCard() {
             const st = draftState;
+            document.getElementById('draftUndoBtn').disabled = !st.history.length;
             DRAFT_CHOICES.forEach(k => { document.getElementById('draftCount-' + k).textContent = st.c[k]; });
             document.getElementById('draftLineLabel').textContent = lineName(st.line);
             const total = st.ids.length;
@@ -2363,6 +2368,9 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             const st = draftState;
             const id = st.ids[st.i];
             if (id == null || !DRAFT_CHOICES.includes(choice)) return;
+            // 1つ戻す用に、変更前の状態を覚えておく
+            const log = todayEntry();
+            st.history.push({ id, choice, entry: questionTiers[id] ? { ...questionTiers[id] } : null, gained: log.gained || 0 });
             if (choice === 'known') setTier(id, T_PLATINA, st.line);
             else if (choice === 'maybe') setTier(id, T_SILVER, st.line);
             else if (choice === 'unknown') setTier(id, T_BRONZE, st.line);
@@ -2373,6 +2381,24 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             if (choice === 'known') showToast('💠 PLATINA +1', 900);
             st.i++;
             renderSortCard();
+        };
+        window.draftUndo = function() {
+            const st = draftState;
+            const h = st.history.pop();
+            if (!h) return;
+            if (h.entry) questionTiers[h.id] = h.entry; else delete questionTiers[h.id];
+            const log = todayEntry();
+            log.gained = h.gained;
+            log.drafted = Math.max(0, (log.drafted || 0) - 1);
+            st.c[h.choice] = Math.max(0, st.c[h.choice] - 1);
+            st.i = Math.max(0, st.ids.lastIndexOf(h.id) >= 0 ? st.ids.lastIndexOf(h.id) : st.i - 1);
+            syncKnowledgeSet();
+            commitTierChanges();
+            document.getElementById('sortComplete').classList.add('hidden');
+            document.getElementById('sortCard').classList.remove('hidden');
+            renderSortCard();
+            revealSortAnswer();
+            showToast('↶ 1つ戻しました', 900);
         };
 
         window.sendSelectedToStudyPool = function() {
@@ -2919,8 +2945,12 @@ function renderStatsPanel() {
                 return;
             }
             if (visible('sortView')) {
+                // Space=答え / ←わからない ↑微妙 →わかる ↓入れない / Z・B=1つ戻す
+                const arrow = { ArrowLeft: 'unknown', ArrowUp: 'maybe', ArrowRight: 'known', ArrowDown: 'skip' }[event.key];
+                const key = event.key.toLowerCase();
                 if (space && visible('sortRevealBtn') && visible('sortCard')) { event.preventDefault(); revealSortAnswer(); }
-                else if (n >= 1 && n <= 4 && visible('sortActions')) draftDecide(DRAFT_CHOICES[n - 1]);
+                else if (arrow) { event.preventDefault(); if (visible('sortActions') && visible('sortCard')) draftDecide(arrow); }
+                else if (key === 'z' || key === 'b') { event.preventDefault(); draftUndo(); }
                 return;
             }
             if (!visible('studyView')) return;
