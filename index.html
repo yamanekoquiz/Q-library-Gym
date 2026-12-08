@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Quiz Library &amp; Gym</title>
-    <meta name="theme-color" content="#050711">
+    <meta name="theme-color" content="#000000">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Q Lib&amp;Gym">
@@ -369,7 +369,7 @@
         /* ---- ホーム ---- */
         .knowledge-num { font-size: clamp(3.5rem, 14vw, 5.5rem); line-height: 1; text-shadow: 0 0 30px rgba(103,232,249,.35); }
         .home-hero { background: radial-gradient(ellipse at 50% 0%, rgba(34,211,238,.14), transparent 60%), linear-gradient(160deg, rgba(15,23,42,.96), rgba(9,12,28,.96)) !important; }
-        #homeView .level-badge { width: 4.5rem; height: 4.5rem; }
+        #masteryDashboard .level-badge { width: 4.5rem; height: 4.5rem; }
         #homeView { animation: game-entry .35s ease both; }
 
         .home-tile {
@@ -478,6 +478,51 @@
         .tier-chip.tier-x { background: #1e293b; color: #64748b; border: 1px dashed #475569; }
 
     </style>
+    <style id="calm-theme">
+        /* ==== 目にやさしい黒テーマ（最後に読み込んで上書き） ====
+           背景は真っ黒、パネルは青みのない暗いグレー、光る効果と点滅をなくし、全体の彩度を下げる */
+        html, body { background: #000 !important; }
+        body { color: #d4d4d4 !important; }
+        body::before, body::after, .hud::before, .hud::after, #masteryDashboard::after, .home-tile::after { display: none !important; }
+        *, *::before, *::after { text-shadow: none !important; }
+        .tournament-glow, .arena, .hud, .stat-tile, .home-tile, .book-card, .book-card:hover, .level-badge, .brand-mark,
+        .combo-badge, .growth-bar, .gym-tier-btn.is-on, .zone-tab, #studyMainCard, #studyAnswerBox, #sortCard { box-shadow: none !important; }
+        /* 彩度を少し落とす（モーダルやトーストは除く） */
+        body > .max-w-4xl, #sortView, footer, .fixed.inset-0 > div { filter: saturate(.7) brightness(.95); }
+
+        /* パネル: 青み → ニュートラルな黒〜グレー */
+        [class*="bg-slate-950"], .home-hero, #studyAnswerBox, #libraryView > div:first-child { background: #0a0a0a !important; }
+        [class*="bg-slate-900"], .stat-tile, .gym-tier-btn, .zone-tab, .read-nav-btn, .draft-btn-skip { background-color: #111 !important; }
+        [class*="bg-slate-800"] { background-color: #1b1b1b !important; }
+        [class*="from-slate-9"] { background-image: none !important; background-color: #0b0b0b !important; }
+        [class*="border-slate-8"], [class*="border-slate-9"], .tournament-glow, .hud, .arena, .gym-tier-btn, .zone-tab, .read-nav-btn { border-color: #232323 !important; }
+        [class*="border-slate-7"] { border-color: #2e2e2e !important; }
+        #studyMainCard[data-tier] { border-color: #2a2a2a !important; }
+        .text-white { color: #ececec !important; }
+        input, select, textarea { background-color: #0d0d0d !important; }
+
+        /* ホームのタイル: 濃い色の塊 → 暗いカード＋細い色のアクセント */
+        .home-tile { background: #101010 !important; border: 1px solid #242424 !important; border-left: 3px solid var(--accent) !important; color: #d4d4d4 !important; }
+        .home-tile:hover { background: #161616 !important; }
+        .home-tile .home-tile-title { color: var(--accent); }
+        .home-tile .home-tile-sub { color: #8a8a8a; opacity: 1; }
+        .home-tile-icon { filter: saturate(.6); }
+        .home-start { background: transparent !important; border-color: var(--accent) !important; color: var(--accent); animation: none !important; box-shadow: none !important; }
+        .home-tile-gym { --accent: #d98a62; } .home-tile-draft { --accent: #6fb1ad; } .home-tile-diamond { --accent: #a798d4; }
+        .home-tile-pickup { --accent: #cfa55a; } .home-tile-library { --accent: #8f9fd8; } .home-tile-reading { --accent: #80aed3; }
+        .home-tile-records { --accent: #b9a46b; }
+        .zone-label { opacity: .75; }
+
+        /* タブ・ボタン: 選択中だけ控えめに色を付ける */
+        .zone-tab { color: #8a8a8a; }
+        .zone-tab.is-on { background: #1d1d1d !important; color: #e5e5e5; border-color: #3a3a3a !important; }
+        .gym-tier-btn.is-on { filter: saturate(.6) brightness(.85); }
+        [class*="bg-gradient-to-r"] { filter: saturate(.75) brightness(.88); }
+
+        /* PD-SCORE などの数字 */
+        .knowledge-num { color: #ececec !important; }
+        .xp-fill, .growth-bar { filter: saturate(.6); animation: none !important; }
+    </style>
 </head>
 <body class="bg-[#070a13] text-slate-100 min-h-screen selection:bg-indigo-500 selection:text-white flex flex-col justify-between antialiased">
 
@@ -509,27 +554,23 @@
 
         <!-- ==================== ホーム ==================== -->
         <div id="homeView" class="space-y-4">
-            <section id="masteryDashboard" class="home-hero hud rounded-3xl border border-cyan-400/25 bg-slate-900/90 p-5 sm:p-6">
-                <div class="flex items-center gap-4">
-                    <div class="level-badge" title="レベル">
-                        <span class="font-game text-[9px] tracking-widest opacity-80">LV</span>
-                        <span id="trainerLevel" class="font-game text-2xl font-black leading-none">1</span>
-                    </div>
-                    <div class="flex-1 min-w-0">
-                        <div class="flex items-baseline justify-between gap-2">
-                            <p id="trainerTitle" class="text-lg font-black text-slate-100 truncate">ルーキー</p>
-                            <p class="font-game text-[10px] text-slate-400 shrink-0">NEXT <span id="trainerXpToNext">0</span> XP</p>
-                        </div>
-                        <div class="h-3 mt-2 rounded-full bg-slate-800 overflow-hidden xp-track"><div id="trainerXpBar" class="h-full xp-fill" style="width:0%"></div></div>
-                    </div>
+            <!-- LIBRARY: 本棚 / READING -->
+            <section class="zone-library">
+                <p class="zone-label">📚 LIBRARY</p>
+                <div class="grid grid-cols-3 gap-2.5">
+                    <button onclick="switchMainMode('library')" class="home-tile home-tile-sm home-tile-library">
+                        <span class="home-tile-icon">🗂️</span>
+                        <span class="min-w-0 text-left"><span class="home-tile-title font-game">SHELF</span><span id="homeLibrarySub" class="home-tile-sub"></span></span>
+                    </button>
+                    <button onclick="openReading(readState.source === '__weak' ? '' : undefined)" class="home-tile home-tile-sm home-tile-reading">
+                        <span class="home-tile-icon">📖</span>
+                        <span class="min-w-0 text-left"><span class="home-tile-title font-game">READING</span><span id="homeReadingSub" class="home-tile-sub"></span></span>
+                    </button>
+                    <button onclick="openReading('__weak')" class="home-tile home-tile-sm home-tile-pickup">
+                        <span class="home-tile-icon">⚠️</span>
+                        <span class="min-w-0 text-left"><span class="home-tile-title font-game">PICK UP</span><span id="homePickReadSub" class="home-tile-sub"></span></span>
+                    </button>
                 </div>
-                <div class="mt-6 text-center">
-                    <p class="font-game text-[11px] tracking-[.4em] text-cyan-300">PD-SCORE</p>
-                    <p class="mt-1"><span id="masteredQuestionCount" class="knowledge-num font-game font-black text-white tabular-nums">0</span></p>
-                    <p class="mt-1 font-game text-xs font-black tracking-widest text-violet-300">D-SCORE <span id="dScoreCount" class="text-base text-violet-100 tabular-nums">0</span></p>
-                    <p class="text-xs text-slate-400 mt-1"><span class="text-emerald-300 font-bold">今日 +<span id="trainerTodayGain">0</span></span> ・ 🔥 <span id="trainerStreak">0</span>日連続</p>
-                </div>
-                <div id="tierSummary" class="mt-5 grid grid-cols-5 gap-1.5 sm:gap-2"></div>
             </section>
 
             <!-- GYM: DRAFT / TRAINING / REVIEW -->
@@ -559,28 +600,9 @@
                 </div>
             </section>
 
-            <!-- LIBRARY: 本棚 / READING -->
-            <section class="zone-library">
-                <p class="zone-label">📚 LIBRARY</p>
-                <div class="grid grid-cols-3 gap-2.5">
-                    <button onclick="switchMainMode('library')" class="home-tile home-tile-sm home-tile-library">
-                        <span class="home-tile-icon">🗂️</span>
-                        <span class="min-w-0 text-left"><span class="home-tile-title font-game">SHELF</span><span id="homeLibrarySub" class="home-tile-sub"></span></span>
-                    </button>
-                    <button onclick="openReading(readState.source === '__weak' ? '' : undefined)" class="home-tile home-tile-sm home-tile-reading">
-                        <span class="home-tile-icon">📖</span>
-                        <span class="min-w-0 text-left"><span class="home-tile-title font-game">READING</span><span id="homeReadingSub" class="home-tile-sub"></span></span>
-                    </button>
-                    <button onclick="openReading('__weak')" class="home-tile home-tile-sm home-tile-pickup">
-                        <span class="home-tile-icon">⚠️</span>
-                        <span class="min-w-0 text-left"><span class="home-tile-title font-game">PICK UP</span><span id="homePickReadSub" class="home-tile-sub"></span></span>
-                    </button>
-                </div>
-            </section>
-
             <button onclick="switchMainMode('records')" class="home-tile home-tile-records w-full">
-                <span class="home-tile-icon text-xl">🏆</span>
-                <span class="flex-1 min-w-0 text-left flex items-baseline gap-3"><span class="home-tile-title font-game">RECORDS</span><span id="homeRecordsSub" class="home-tile-sub"></span></span>
+                <span class="home-tile-icon text-xl">📊</span>
+                <span class="flex-1 min-w-0 text-left flex items-baseline gap-3"><span class="home-tile-title font-game">ANALYZE</span><span id="homeRecordsSub" class="home-tile-sub">PD-SCORE・ランク・実績・成長</span></span>
             </button>
         </div>
 
@@ -696,6 +718,13 @@
 
             <!-- メイン表示エリア -->
             <div id="mainDisplayArea" class="space-y-4"></div>
+
+            <!-- 空状態（Library の中だけ） -->
+            <div id="emptyState" class="hidden text-center py-20 bg-slate-900/50 border border-slate-800 rounded-2xl mt-4">
+                <div class="text-3xl mb-2 text-slate-600">📭</div>
+                <p class="text-slate-400 text-sm font-medium">条件に一致する問題が見つかりませんでした。</p>
+                <p class="text-slate-500 text-xs mt-1">「問題を追加」からデータを新規登録してください。</p>
+            </div>
 
             <!-- ページネーション -->
             <div id="paginationArea" class="mt-8 flex items-center justify-center gap-2 text-xs"></div>
@@ -849,7 +878,30 @@
         </div>
 
         <!-- ==================== 記録 ==================== -->
-        <div id="recordsView" class="hidden">
+        <div id="recordsView" class="hidden space-y-4">
+            <section id="masteryDashboard" class="home-hero hud rounded-3xl border border-cyan-400/25 bg-slate-900/90 p-5 sm:p-6">
+                <div class="flex items-center gap-4">
+                    <div class="level-badge" title="レベル">
+                        <span class="font-game text-[9px] tracking-widest opacity-80">LV</span>
+                        <span id="trainerLevel" class="font-game text-2xl font-black leading-none">1</span>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-baseline justify-between gap-2">
+                            <p id="trainerTitle" class="text-lg font-black text-slate-100 truncate">ルーキー</p>
+                            <p class="font-game text-[10px] text-slate-400 shrink-0">NEXT <span id="trainerXpToNext">0</span> XP</p>
+                        </div>
+                        <div class="h-3 mt-2 rounded-full bg-slate-800 overflow-hidden xp-track"><div id="trainerXpBar" class="h-full xp-fill" style="width:0%"></div></div>
+                    </div>
+                </div>
+                <div class="mt-6 text-center">
+                    <p class="font-game text-[11px] tracking-[.4em] text-cyan-300">PD-SCORE</p>
+                    <p class="mt-1"><span id="masteredQuestionCount" class="knowledge-num font-game font-black text-white tabular-nums">0</span></p>
+                    <p class="mt-1 font-game text-xs font-black tracking-widest text-violet-300">D-SCORE <span id="dScoreCount" class="text-base text-violet-100 tabular-nums">0</span></p>
+                    <p class="text-xs text-slate-400 mt-1"><span class="text-emerald-300 font-bold">今日 +<span id="trainerTodayGain">0</span></span> ・ 🔥 <span id="trainerStreak">0</span>日連続</p>
+                </div>
+                <div id="tierSummary" class="mt-5 grid grid-cols-5 gap-1.5 sm:gap-2"></div>
+            </section>
+
             <section id="statsPanel" class="hud rounded-2xl border border-violet-400/25 bg-slate-950/80 p-4 sm:p-5 space-y-6">
                 <div>
                     <p class="font-game text-[11px] tracking-[.3em] text-cyan-300 mb-2">ACHIEVEMENTS <span id="achvCount" class="text-slate-400"></span></p>
@@ -869,13 +921,6 @@
                     <div id="sourceProgressList" class="space-y-2.5"></div>
                 </div>
             </section>
-        </div>
-
-        <!-- 空状態 -->
-        <div id="emptyState" class="hidden text-center py-20 bg-slate-900/50 border border-slate-800 rounded-2xl mt-4 backdrop-blur-md">
-            <div class="text-3xl mb-2 text-slate-600">📭</div>
-            <p class="text-slate-400 text-sm font-medium">条件に一致する問題が見つかりませんでした。</p>
-            <p class="text-slate-500 text-xs mt-1">「問題を追加」からデータを新規登録してください。</p>
         </div>
     </div>
 
@@ -946,7 +991,7 @@
 
     <!-- フッター -->
     <footer class="max-w-4xl mx-auto px-4 py-8 w-full text-center border-t border-slate-900 mt-16 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-3">
-        <span class="font-mono">Quiz Library &amp; Gym v5.3</span>
+        <span class="font-mono">Quiz Library &amp; Gym v5.4</span>
         <button onclick="resetAllData()" class="text-slate-500 hover:text-rose-400 transition-colors underline cursor-pointer">【試験運用中】全データをリセット</button>
     </footer>
 
@@ -1571,7 +1616,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
 
         // ==================== 画面切り替え ====================
         // 活動は LIBRARY（本棚・READING）と GYM（DRAFT・TRAINING・REVIEW）の2つ
-        const SCREEN_TITLES = { library: '📚 LIBRARY', reading: '📖 READING', pickread: '⚠ PICK UP READING', training: '🔥 TRAINING', review: '💎 REVIEW', pickup: '⚠ PICK UP TRAINING', sort: '🎯 DRAFT', records: '🏆 RECORDS' };
+        const SCREEN_TITLES = { library: '📚 LIBRARY', reading: '📖 READING', pickread: '⚠ PICK UP READING', training: '🔥 TRAINING', review: '💎 REVIEW', pickup: '⚠ PICK UP TRAINING', sort: '🎯 DRAFT', records: '📊 ANALYZE' };
         // [タブ, ラベル, 押したときの処理]
         const ZONE_TABS = {
             gym: [['sort', '🎯 DRAFT', "openDraft(draftState.source || '')"], ['training', '🔥 TRAINING'], ['review', '💎 REVIEW'], ['pickup', '⚠ PICK UP']],
@@ -2140,7 +2185,6 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             set('homePickReadSub', weak ? `苦手 ${weak}問を読む` : '苦手なし 🎉');
             const rp = loadJSON('quiz_read_pos', {});
             set('homeReadingSub', rp.last ? `続き: ${rp.last}` : '問題集をパラパラ読む');
-            set('homeRecordsSub', `実績 ${unlockedAchievements.size} / ${ACHIEVEMENTS.length}`);
         }
 
         // ==================== 問題集ごとの状況 ====================
