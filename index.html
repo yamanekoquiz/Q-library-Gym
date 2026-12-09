@@ -332,21 +332,6 @@
         .combo-badge.pop { animation: combo-pop .35s cubic-bezier(.2,1.6,.4,1); }
         @keyframes combo-pop { from { transform: scale(1.6); } to { transform: scale(1); } }
 
-        /* ---- ランクアップ演出 ---- */
-        .rankup-layer { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 80; display: grid; place-items: center; pointer-events: none; background: radial-gradient(circle, rgba(5,7,17,.55), rgba(5,7,17,.15) 60%, transparent); animation: fade-in .15s ease both; }
-        .rankup-layer.out { animation: fade-out .4s ease both; }
-        .rankup-card { position: relative; text-align: center; animation: rank-zoom .5s cubic-bezier(.2,1.4,.4,1) both; }
-        .rankup-rays { position: absolute; left: 50%; top: 50%; width: 360px; height: 360px; margin: -180px 0 0 -180px; border-radius: 50%; z-index: -1;
-            background: repeating-conic-gradient(from 0deg, rgba(255,255,255,.16) 0 8deg, transparent 8deg 22deg); animation: spin 6s linear infinite;
-            mask-image: radial-gradient(circle, black 30%, transparent 70%); -webkit-mask-image: radial-gradient(circle, black 30%, transparent 70%); }
-        .rankup-label { font-size: 15px; font-weight: 900; letter-spacing: .4em; color: #fff; text-shadow: 0 0 18px rgba(255,255,255,.8); }
-        .rankup-emblem { margin: 14px auto; padding: 16px 30px; border-radius: 18px; font-size: 30px; font-weight: 900; letter-spacing: .12em; border: 2px solid rgba(255,255,255,.6); box-shadow: 0 0 40px rgba(255,255,255,.35), inset 0 2px 0 rgba(255,255,255,.6); }
-        .rankup-path { font-size: 12px; color: #e2e8f0; letter-spacing: .2em; }
-        .rankup-q { margin-top: 8px; font-size: 14px; font-weight: 800; color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,.6); }
-        .tier-glow-2 .rankup-emblem { box-shadow: 0 0 60px rgba(245,197,66,.7); }
-        .tier-glow-3 .rankup-emblem { box-shadow: 0 0 60px rgba(94,234,212,.7); }
-        .tier-glow-4 .rankup-emblem { box-shadow: 0 0 70px rgba(196,181,253,.9); }
-        @keyframes rank-zoom { from { opacity: 0; transform: scale(.4) rotate(-6deg); } to { opacity: 1; transform: none; } }
         @keyframes spin { to { transform: rotate(360deg); } }
         @keyframes fade-in { from { opacity: 0; } }
         @keyframes fade-out { to { opacity: 0; } }
@@ -361,7 +346,6 @@
         .achv-on { filter: none; opacity: 1; color: #fde68a; border: 1px solid rgba(245,197,66,.45); background: linear-gradient(160deg, rgba(245,197,66,.16), rgba(245,197,66,.03)); }
         .growth-bar { background: linear-gradient(180deg, #34d399, #0d9488); box-shadow: 0 0 10px rgba(52,211,153,.25); }
 
-        @media (prefers-reduced-motion: reduce) { .rankup-rays, .tier-4 { animation: none !important; } }
     </style>
     <style id="home-screen">
         /* ---- ホーム ---- */
@@ -522,8 +506,8 @@
         .xp-fill, .growth-bar { filter: saturate(.6); animation: none !important; }
 
         /* ==== カード＋四方の矢印（DRAFT / TRAINING / REVIEW 共通） ==== */
-        .swipe-stage { display: grid; grid-template-columns: 4.4rem minmax(0, 1fr) 4.4rem; grid-template-rows: auto minmax(300px, auto) auto auto; gap: .5rem; }
-        .swipe-stage.two { grid-template-rows: minmax(340px, auto) auto; }
+        .swipe-stage { display: grid; grid-template-columns: 4.4rem minmax(0, 1fr) 4.4rem; grid-template-rows: auto minmax(0, 1fr) auto auto; gap: .5rem; min-height: 320px; }
+        .swipe-stage.two { grid-template-rows: minmax(0, 1fr) auto; }
         .swipe-up { grid-column: 2; grid-row: 1; } .swipe-down { grid-column: 2; grid-row: 3; }
         .swipe-left { grid-column: 1; grid-row: 2; } .swipe-right { grid-column: 3; grid-row: 2; }
         .swipe-stage .swipe-card { grid-column: 2; grid-row: 2; }
@@ -564,7 +548,7 @@
         .read-act.is-main { border-color: #2f6f70; color: #9fd8d4; }
         .swipe-stage.locked .swipe-btn { opacity: .22; pointer-events: none; }
         .swipe-card {
-            display: flex; flex-direction: column; justify-content: center; min-width: 0; padding: 1.4rem 1.2rem;
+            display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow-y: auto; padding: 1.4rem 1.2rem;
             background: #0d0d0d; border: 1px solid #262626; cursor: pointer;
             transition: transform .2s ease-in, opacity .2s ease-in;
         }
@@ -578,8 +562,12 @@
             .swipe-btn { font-size: .72rem; }
         }
         /* カードに集中: 出題中は周りを隠す */
-        body.focus-mode #zoneTabs, body.focus-mode #trainingPanel { display: none !important; }
+        body.focus-mode #zoneTabs, body.focus-mode #trainingPanel, body.focus-mode footer { display: none !important; }
+        body.focus-mode { justify-content: flex-start; }
+        /* 中身が短いときは上下中央、長いときは上から（カードの中だけスクロール） */
+        .swipe-card::before, .swipe-card::after { content: ''; margin: auto 0; } .swipe-card > * { flex-shrink: 0; }
         @media (prefers-reduced-motion: reduce) { .swipe-card { transition: none; } }
+        @media (max-width: 480px) { #homeGymBtn .home-start { display: none; } #homeGymBtn .home-tile-title { font-size: 1.35rem; } }
     </style>
 </head>
 <body class="bg-[#070a13] text-slate-100 min-h-screen selection:bg-indigo-500 selection:text-white flex flex-col justify-between antialiased">
@@ -977,7 +965,7 @@
                 <span title="入れない" class="text-slate-500">− <b id="draftCount-skip">0</b></span>
             </span>
             <button id="draftUndoBtn" onclick="draftUndo()" disabled class="px-2 py-1 border border-slate-700 bg-slate-900 text-slate-300 font-bold cursor-pointer disabled:opacity-30 disabled:cursor-default" title="1つ戻す（Z / B）">↶</button>
-            <button onclick="document.getElementById('draftOptions').classList.toggle('hidden')" class="px-2 py-1 border border-slate-700 bg-slate-900 text-slate-300 cursor-pointer" title="ライン・問題集の設定">⚙</button>
+            <button onclick="document.getElementById('draftOptions').classList.toggle('hidden'); fitStage()" class="px-2 py-1 border border-slate-700 bg-slate-900 text-slate-300 cursor-pointer" title="ライン・問題集の設定">⚙</button>
         </div>
         <div id="draftOptions" class="hidden mb-3 p-3 border border-slate-800 bg-slate-950 space-y-2 text-xs">
             <div class="flex items-center gap-2">
@@ -1037,30 +1025,62 @@
         <div class="bg-slate-900 border border-slate-700 max-w-md w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto text-xs text-slate-300">
             <div>
                 <h3 class="text-lg font-black text-white">☁ 端末間の同期</h3>
-                <p class="mt-1 text-slate-400">スマホとパソコンで同じデータを使えます。データはあなたの GitHub アカウントの非公開 Gist に1つのファイルとして保存されます。</p>
+                <p class="mt-1 text-slate-400">スマホとパソコンで同じ Google アカウントでログインすると、同じデータを自動で使えます。データはあなた専用の Firebase（Google のサービス）に保存され、本人しか読めません。</p>
             </div>
-            <div id="syncSetup" class="space-y-3">
+            <!-- 1. Firebase の準備（最初の1回だけ） -->
+            <div id="syncNoConfig" class="space-y-3">
+                <p class="font-bold text-slate-200">最初に1回だけ、自分用の Firebase を用意します（無料・10分ほど）</p>
                 <ol class="list-decimal pl-5 space-y-1.5 leading-relaxed">
-                    <li><a href="https://github.com/settings/tokens/new?scopes=gist&description=Quiz%20Library%20Gym" target="_blank" rel="noopener" class="text-sky-300 underline">GitHub のトークン作成ページ</a>を開く（GitHub にログインした状態で）</li>
-                    <li>「gist」だけにチェックが入っていることを確認。Expiration（有効期限）は「No expiration」にすると楽です</li>
-                    <li>一番下の「Generate token」→ 表示された <span class="font-mono">ghp_…</span> をコピー</li>
-                    <li>下に貼り付けて「つなぐ」。<b>スマホなど他の端末でも同じトークンを貼る</b>だけで同じデータになります</li>
+                    <li><a href="https://console.firebase.google.com/" target="_blank" rel="noopener" class="text-sky-300 underline">Firebase コンソール</a>を開き「プロジェクトを作成」（名前は自由、Google アナリティクスはオフで OK）</li>
+                    <li>左の「構築」→「Authentication」→「始める」→「Google」を「有効にする」→ 保存。続けて「新しいプロバイダを追加」→「メール / パスワード」も有効にする</li>
+                    <li>Authentication の「設定」→「承認済みドメイン」→「ドメインの追加」で <b class="font-mono text-slate-100" id="syncDomain"></b> を追加</li>
+                    <li>「構築」→「Firestore Database」→「データベースを作成」（場所は asia-northeast1（東京）、「本番環境モード」）</li>
+                    <li>Firestore の「ルール」タブの中身を下のルールに置き換えて「公開」 <button onclick="copySyncRules()" class="ml-1 px-2 py-0.5 border border-slate-600 bg-slate-950 text-slate-200 cursor-pointer">コピー</button></li>
+                    <li>⚙「プロジェクトの設定」→ 下の「マイアプリ」で <b>&lt;/&gt;</b>（ウェブ）を押してアプリを登録 → 表示される <span class="font-mono">const firebaseConfig = { … };</span> をコピーして下に貼る</li>
                 </ol>
-                <input id="syncTokenInput" type="password" autocomplete="off" placeholder="ghp_..." class="w-full bg-slate-950 border border-slate-700 px-3 py-2.5 text-slate-100 font-mono">
-                <p class="text-[10px] text-slate-500">トークンはこの端末の中にだけ保存され、バックアップや同期データには入りません。gist の権限しかないので、ほかのリポジトリなどは触れません。</p>
-                <button onclick="connectSync()" class="btn-game w-full py-3 bg-gradient-to-r from-sky-600 to-indigo-600 text-white font-black text-sm cursor-pointer">つなぐ</button>
+                <pre id="syncRules" class="p-2.5 bg-slate-950 border border-slate-800 text-[10px] leading-snug text-slate-300 overflow-x-auto">rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid}/{document=**} {
+      allow read, write: if request.auth != null &amp;&amp; request.auth.uid == uid;
+    }
+  }
+}</pre>
+                <textarea id="fbConfigInput" rows="5" placeholder="const firebaseConfig = {&#10;  apiKey: &quot;...&quot;,&#10;  authDomain: &quot;...&quot;,&#10;  projectId: &quot;...&quot;, ...&#10;};" class="w-full bg-slate-950 border border-slate-700 px-3 py-2 text-slate-100 font-mono text-[11px]"></textarea>
+                <button onclick="saveFbConfig()" class="btn-game w-full py-3 bg-gradient-to-r from-sky-600 to-indigo-600 text-white font-black text-sm cursor-pointer">設定を保存して次へ（ログイン）</button>
+                <p class="text-[10px] text-slate-500">貼った設定はこの端末に保存されます。設定をアプリに埋め込めば、他の端末ではこの手順は不要でログインするだけになります。</p>
             </div>
+            <!-- 2. ログイン -->
+            <div id="syncSignedOut" class="hidden space-y-3">
+                <button onclick="signInGoogle()" class="w-full py-3 flex items-center justify-center gap-2.5 bg-white text-slate-800 font-bold text-sm cursor-pointer border border-slate-300">
+                    <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
+                    Google でログイン
+                </button>
+                <div class="flex items-center gap-2 text-[10px] text-slate-500"><span class="flex-1 h-px bg-slate-800"></span>またはメールアドレスで<span class="flex-1 h-px bg-slate-800"></span></div>
+                <form onsubmit="event.preventDefault(); emailAuth('in')" class="space-y-2">
+                    <input id="syncEmail" type="email" autocomplete="email" placeholder="メールアドレス" class="w-full bg-slate-950 border border-slate-700 px-3 py-2.5 text-slate-100">
+                    <input id="syncPassword" type="password" autocomplete="current-password" placeholder="パスワード（6文字以上）" class="w-full bg-slate-950 border border-slate-700 px-3 py-2.5 text-slate-100">
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="submit" class="py-2.5 bg-slate-200 text-slate-900 font-black cursor-pointer">ログイン</button>
+                        <button type="button" onclick="emailAuth('up')" class="py-2.5 border border-slate-600 bg-slate-950 text-slate-200 font-bold cursor-pointer">新しく登録</button>
+                    </div>
+                    <button type="button" onclick="emailAuth('reset')" class="text-slate-500 underline cursor-pointer">パスワードを忘れた</button>
+                </form>
+                <p id="syncLoginError" class="text-rose-300 leading-relaxed"></p>
+                <p class="text-[10px] text-slate-500">スマホ・パソコンで<b>同じ方法・同じアカウント</b>でログインすると、同じデータになります（Google とメールでは別のデータになります）。</p>
+                <button id="syncForgetConfig" onclick="forgetFbConfig()" class="text-slate-500 underline cursor-pointer">貼った Firebase の設定をやり直す</button>
+            </div>
+            <!-- 3. 同期中 -->
             <div id="syncConnected" class="hidden space-y-3">
                 <p id="syncStatusText" class="leading-relaxed"></p>
-                <label class="flex items-center gap-2 cursor-pointer select-none"><input id="syncAutoToggle" type="checkbox" onchange="setSyncAuto(this.checked)"> 自動で同期する（開いたとき・変更して数秒後・閉じるとき）</label>
+                <label class="flex items-center gap-2 cursor-pointer select-none"><input id="syncAutoToggle" type="checkbox" onchange="setSyncAuto(this.checked)"> 自動で同期する（変更して数秒後に保存・他の端末の保存はすぐ反映）</label>
                 <button onclick="syncNow()" class="btn-game w-full py-3 bg-gradient-to-r from-sky-600 to-indigo-600 text-white font-black text-sm cursor-pointer">↻ 今すぐ同期</button>
                 <div class="grid grid-cols-2 gap-2">
                     <button onclick="if (confirm('クラウドのデータを読み込んで、この端末のデータを置き換えますか？')) syncNow('down')" class="py-2.5 border border-slate-700 bg-slate-950 text-slate-200 font-bold cursor-pointer">⬇ クラウドから読み込む</button>
                     <button onclick="if (confirm('この端末のデータでクラウドを上書きしますか？')) syncNow('up')" class="py-2.5 border border-slate-700 bg-slate-950 text-slate-200 font-bold cursor-pointer">⬆ この端末で上書き</button>
                 </div>
-                <button onclick="disconnectSync()" class="text-slate-500 underline cursor-pointer">この端末の同期を解除</button>
-            </div>
-            <div class="flex justify-end"><button onclick="closeSyncModal()" class="px-4 py-2.5 bg-slate-800 text-slate-300 font-semibold border border-slate-700 cursor-pointer">閉じる</button></div>
+                <button onclick="signOutGoogle()" class="text-slate-500 underline cursor-pointer">ログアウト（この端末の同期を止める）</button>
+            </div>            <div class="flex justify-end"><button onclick="closeSyncModal()" class="px-4 py-2.5 bg-slate-800 text-slate-300 font-semibold border border-slate-700 cursor-pointer">閉じる</button></div>
         </div>
     </div>
 
@@ -1822,7 +1842,23 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             }, reduce ? 0 : 190);
         }
         // 出題中はタブなどを隠してカードに集中
-        function setFocusMode(on) { document.body.classList.toggle('focus-mode', !!on); }
+        function setFocusMode(on) { document.body.classList.toggle('focus-mode', !!on); fitStage(); setTimeout(fitStage, 0); setTimeout(fitStage, 150); }
+        // DRAFT / TRAINING はスクロールなしで1画面に収める（カードの高さを画面の残りに合わせる）
+        function fitStage() {
+            ['sortStage', 'studyStage'].forEach(id => {
+                const st = document.getElementById(id);
+                if (!st) return;
+                st.style.height = '';
+                if (!st.offsetParent) return;
+                const top = st.getBoundingClientRect().top + window.scrollY;
+                const h = (window.visualViewport?.height || innerHeight) - top - 12;
+                st.style.height = Math.max(320, Math.floor(h)) + 'px';
+                // それでもページがはみ出すなら、その分だけ縮める
+                const over = document.documentElement.scrollHeight - innerHeight;
+                if (over > 0) st.style.height = Math.max(320, Math.floor(h) - over) + 'px';
+            });
+        }
+        window.addEventListener('resize', () => fitStage());
         // 矢印の横に出すキー（十字キー or 数字）
         function renderKeyHints() {
             const num = settings.keyMode === 'num';
@@ -1892,7 +1928,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             try { const v = JSON.parse(localStorage.getItem(key) || 'null'); return v ?? fallback; } catch { return fallback; }
         }
         // 保存。中身が変わったときだけ書き込み、同期の「未アップロード」印を付ける
-        const NO_SYNC_KEYS = /^quiz_(sync|mastered_question_ids|last_level|hide_answer)/;
+        const NO_SYNC_KEYS = /^quiz_(sync|fb_|device|mastered_question_ids|last_level|hide_answer)/;
         function saveJSON(key, value) {
             try {
                 const s = JSON.stringify(value);
@@ -2155,7 +2191,6 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             saveTiers();
             saveMasteredQuestionIds();
             saveStudyLog();
-            if (overlay && ups.length) showRankUp(ups);
             updateMasteryDashboard();
             checkAchievements();
             return ups;
@@ -2164,24 +2199,6 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             const c = [0, 0, 0, 0, 0];
             qs.forEach(q => { const t = getTier(q.id); if (t >= 0) c[t]++; });
             return c;
-        }
-
-        function showRankUp(ups) {
-            const top = ups.reduce((a, b) => (b.to > a.to ? b : a));
-            const q = questionById(top.id);
-            const layer = document.createElement('div');
-            layer.className = `rankup-layer tier-glow-${top.to}`;
-            layer.innerHTML = `
-                <div class="rankup-card">
-                    <div class="rankup-rays"></div>
-                    <p class="font-game rankup-label">RANK UP!</p>
-                    <div class="rankup-emblem tier-${top.to}"><span class="font-game">${TIERS[top.to]}</span></div>
-                    <p class="font-game rankup-path">${TIERS[top.from]} ▶ ${TIERS[top.to]}${ups.length > 1 ? ` <span class="opacity-70">×${ups.length}</span>` : ''}</p>
-                    ${q ? `<p class="rankup-q">${escapeHtml(q.answer)}</p>` : ''}
-                </div>`;
-            document.body.appendChild(layer);
-            setTimeout(() => layer.classList.add('out'), 1300);
-            setTimeout(() => layer.remove(), 1700);
         }
 
         // ==================== 実績 ====================
@@ -3743,66 +3760,193 @@ function renderStatsPanel() {
             renderQuestions();
         });
 
-        // ==================== 端末間の同期（GitHub の非公開 Gist に全データを置く） ====================
-        // ログインなし。各端末で「gist 権限だけのトークン」を1回入れると、あとは自動で同期する。
-        // ・この端末で変更があり、クラウドが変わっていない → アップロード
-        // ・クラウドが新しく、この端末に未アップロードの変更がない → 読み込む
+        // ==================== 端末間の同期（Google でログイン → Firebase に全データを置く） ====================
+        // 同じ Google アカウントでログインした端末どうしが、操作なしで自動で同期する。
+        // ・この端末で変更があり、クラウドが変わっていない → アップロード（変更して数秒後）
+        // ・クラウドが新しく、この端末に未アップロードの変更がない → 読み込む（他の端末の保存をすぐ受け取る）
         // ・両方で変更 → どちらを残すか聞く
-        const SYNC_FILE = 'quiz-library-gym.json';
-        const GH = 'https://api.github.com';
+        // ▼ Firebase の設定（firebaseConfig の中身）をここに貼ると、どの端末でもログインするだけで使えます
+        const FIREBASE_CONFIG = {
+            apiKey: 'AIzaSyCjxklRokaNQy-IQiACbzB5uqfVaPecmhY',
+            authDomain: 'qlibgym.firebaseapp.com',
+            projectId: 'qlibgym',
+            storageBucket: 'qlibgym.firebasestorage.app',
+            messagingSenderId: '257391631120',
+            appId: '1:257391631120:web:bd2b1d30d30f4309ef2395'
+        };
+        const FB_VER = '10.12.2';
+        const SYNC_PART = 300000; // Firestore の1文書は1MBまでなので、データを分けて保存する
         // var: 起動中の保存（markDirty）がこれより先に呼ばれても大丈夫なように
-        var syncCfg = { token: '', gistId: '', lastSyncAt: '', auto: true, ...loadJSON('quiz_sync', {}) };
-        var syncBusy = false, syncTimer = null, syncApplying = false, syncState = '';
+        var syncCfg = { uid: '', email: '', lastSyncAt: 0, auto: true, ...loadJSON('quiz_sync', {}) };
+        delete syncCfg.token; delete syncCfg.gistId; // 旧 GitHub 同期の設定は使わない
+        var syncBusy = false, syncTimer = null, syncApplying = false, syncState = '', remotePending = false;
+        var fb = null, fbUser = null, fbUnsub = null;
+        var deviceId = localStorage.getItem('quiz_device') || (() => { const id = Math.random().toString(36).slice(2, 10); try { localStorage.setItem('quiz_device', id); } catch {} return id; })();
         function saveSyncCfg() { saveJSON('quiz_sync', syncCfg); }
+        function syncOn() { return !!(fbUser && syncCfg.uid === fbUser.uid); }
         function isDirty() { return Number(localStorage.getItem('quiz_sync_dirty')) > 0; }
         function markDirty() {
             if (syncApplying) return;
             try { localStorage.setItem('quiz_sync_dirty', String(Date.now())); } catch {}
-            if (!syncCfg?.token) return;
+            if (!syncCfg?.uid) return;
             setSyncState('dirty');
-            if (syncCfg.auto) { clearTimeout(syncTimer); syncTimer = setTimeout(() => runSync(), 8000); }
+            if (syncCfg.auto) { clearTimeout(syncTimer); syncTimer = setTimeout(() => runSync(), 5000); }
         }
         function clearDirty() { try { localStorage.removeItem('quiz_sync_dirty'); } catch {} }
+        function fbConfig() { return FIREBASE_CONFIG || loadJSON('quiz_fb_config', null); }
 
-        async function gh(path, opts = {}) {
-            const res = await fetch(GH + path, {
-                ...opts,
-                cache: 'no-store',
-                headers: { Accept: 'application/vnd.github+json', Authorization: `Bearer ${syncCfg.token}`, ...(opts.body ? { 'Content-Type': 'application/json' } : {}) }
+        // ---- Firebase の読み込みとログイン ----
+        function loadScript(src) {
+            return new Promise((ok, ng) => {
+                const s = document.createElement('script');
+                s.src = src; s.onload = ok; s.onerror = () => ng(new Error('Firebase を読み込めませんでした（ネットにつながっているか確認してください）'));
+                document.head.appendChild(s);
             });
-            if (res.status === 401) throw new Error('トークンが正しくないか、期限切れです');
-            if (res.status === 403 || res.status === 404) throw new Error(`アクセスできません（${res.status}）。トークンに gist の権限があるか確認してください`);
-            if (!res.ok) throw new Error(`GitHub の応答エラー（${res.status}）`);
-            return res.json();
         }
-        async function findGist() {
-            for (let page = 1; page <= 5; page++) {
-                const list = await gh(`/gists?per_page=100&page=${page}`);
-                const hit = list.find(g => g.files && g.files[SYNC_FILE]);
-                if (hit) return hit.id;
-                if (list.length < 100) break;
+        async function initFirebase() {
+            if (fb) return fb;
+            const cfg = fbConfig();
+            if (!cfg) return null;
+            if (!window.firebase?.firestore) {
+                for (const m of ['app', 'auth', 'firestore']) await loadScript(`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-${m}-compat.js`);
             }
-            return '';
+            const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(cfg);
+            fb = { auth: app.auth(), db: app.firestore() };
+            fb.auth.onAuthStateChanged(user => onAuthChanged(user));
+            fb.auth.getRedirectResult().catch(e => { if (authMsg(e)) alert('ログインできませんでした：' + authMsg(e)); });
+            return fb;
         }
+        function authMsg(e) {
+            const c = e?.code || '';
+            if (c === 'auth/popup-closed-by-user' || c === 'auth/cancelled-popup-request') return '';
+            if (c === 'auth/unauthorized-domain') return `このサイト（${location.hostname}）が Firebase の「承認済みドメイン」に入っていません。Authentication → 設定 → 承認済みドメイン に追加してください。`;
+            if (c === 'auth/operation-not-allowed' || c === 'auth/configuration-not-found') return 'Firebase でこのログイン方法が有効になっていません（Authentication → Sign-in method で Google と メール/パスワード を有効に）。';
+            if (c === 'auth/invalid-api-key' || c === 'auth/api-key-not-valid.-please-pass-a-valid-api-key.') return '貼った Firebase の設定が正しくないようです。もう一度コピーし直してください。';
+            if (c === 'permission-denied' || /permission/i.test(e?.message || '')) return 'Firestore のルールで読み書きが許可されていません。ルールを貼り直して「公開」してください。';
+            if (c === 'auth/network-request-failed' || c === 'unavailable') return 'ネットにつながっていません。';
+            if (c === 'auth/invalid-email') return 'メールアドレスの形が正しくありません。';
+            if (c === 'auth/missing-password') return 'パスワードを入れてください。';
+            if (c === 'auth/weak-password') return 'パスワードは6文字以上にしてください。';
+            if (c === 'auth/email-already-in-use') return 'このメールアドレスはすでに登録されています。「ログイン」を押してください（Google で登録したアドレスなら Google でログイン）。';
+            if (['auth/invalid-credential', 'auth/wrong-password', 'auth/user-not-found', 'auth/invalid-login-credentials'].includes(c)) return 'メールアドレスかパスワードが違います。はじめての場合は「新しく登録」を押してください。';
+            if (c === 'auth/too-many-requests') return '何度も失敗したので、少し時間をおいてからもう一度試してください。';
+            return e?.message || String(e);
+        }
+        window.signInGoogle = async function() {
+            try {
+                const f = await initFirebase();
+                if (!f) { renderSyncModal(); return; }
+                const provider = new firebase.auth.GoogleAuthProvider();
+                provider.setCustomParameters({ prompt: 'select_account' });
+                try { await f.auth.signInWithPopup(provider); }
+                catch (e) {
+                    // ポップアップが使えない環境（ホーム画面に追加したアプリなど）はページ移動でログイン
+                    if (['auth/popup-blocked', 'auth/operation-not-supported-in-this-environment', 'auth/web-storage-unsupported'].includes(e.code)) await f.auth.signInWithRedirect(provider);
+                    else throw e;
+                }
+            } catch (e) {
+                const m = authMsg(e);
+                if (m) { setSyncState('error', m); alert('ログインできませんでした：' + m); }
+            }
+        };
+        // メールアドレス＋パスワード: mode 'in' = ログイン / 'up' = 新しく登録 / 'reset' = パスワード再設定メール
+        window.emailAuth = async function(mode) {
+            const email = document.getElementById('syncEmail').value.trim();
+            const pass = document.getElementById('syncPassword').value;
+            const err = document.getElementById('syncLoginError');
+            err.textContent = '';
+            try {
+                const f = await initFirebase();
+                if (!f) { renderSyncModal(); return; }
+                if (mode === 'reset') {
+                    if (!email) { err.textContent = 'メールアドレスを入れてから押してください。'; return; }
+                    await f.auth.sendPasswordResetEmail(email);
+                    alert(email + ' にパスワード再設定のメールを送りました（迷惑メールフォルダも見てください）。');
+                    return;
+                }
+                if (mode === 'up' && pass.length < 6) { err.textContent = 'パスワードは6文字以上にしてください。'; return; }
+                if (mode === 'up') await f.auth.createUserWithEmailAndPassword(email, pass);
+                else await f.auth.signInWithEmailAndPassword(email, pass);
+                document.getElementById('syncPassword').value = '';
+            } catch (e) {
+                const m = authMsg(e);
+                if (m) err.textContent = m;
+            }
+        };
+        window.signOutGoogle = async function() {
+            if (!confirm('この端末をログアウトして同期を止めますか？（データは消えません。クラウドのデータもそのまま残ります）')) return;
+            try { await fb?.auth.signOut(); } catch {}
+            syncCfg = { uid: '', email: '', lastSyncAt: 0, auto: syncCfg.auto };
+            saveSyncCfg();
+            setSyncState('ok');
+            renderSyncModal();
+        };
+        async function onAuthChanged(user) {
+            fbUser = user;
+            fbUnsub?.(); fbUnsub = null;
+            if (!user) { if (syncCfg.uid) setSyncState('error', 'ログインが切れました。もう一度 Google でログインしてください'); renderSyncModal(); return; }
+            try {
+                if (syncCfg.uid !== user.uid) await firstConnect(user);
+                // 他の端末が保存したら、すぐ知らせが来る
+                fbUnsub = userDoc().onSnapshot(snap => {
+                    if (!snap.exists || snap.metadata.hasPendingWrites) return;
+                    const m = snap.data();
+                    if (m.device === deviceId || m.updatedAt === syncCfg.lastSyncAt) return;
+                    remotePending = true;
+                    if (syncCfg.auto && !document.body.classList.contains('focus-mode')) runSync();
+                }, e => setSyncState('error', authMsg(e)));
+                runSync();
+            } catch (e) {
+                setSyncState('error', authMsg(e));
+                alert('同期を始められませんでした：' + authMsg(e));
+            }
+            renderSyncModal();
+        }
+        // はじめてログインした端末: クラウドにデータがあれば読み込むか聞く
+        async function firstConnect(user) {
+            syncCfg = { ...syncCfg, uid: user.uid, email: user.email || '', lastSyncAt: 0 };
+            setSyncState('busy');
+            const remote = await fetchRemote();
+            if (remote.data) {
+                const n = remote.data.questions?.length || 0;
+                if (!questions.length || confirm(`クラウドに保存済みのデータ（${n}問）が見つかりました。\n\nOK → それを読み込む（この端末のデータは置き換え）\nキャンセル → この端末のデータでクラウドを上書き`)) applyRemote(remote);
+                else await uploadNow();
+            } else await uploadNow();
+            saveSyncCfg();
+            setSyncState('ok');
+            showToast(`☁ ${user.email || 'Google アカウント'} で同期を始めました`, 2000);
+        }
+
+        // ---- 保存場所: users/{uid}（いつ・何個に分けたか）と users/{uid}/parts/{0,1,…}（データ本体） ----
+        function userDoc() { return fb.db.collection('users').doc(fbUser.uid); }
         async function fetchRemote() {
-            const g = await gh(`/gists/${syncCfg.gistId}`);
-            const f = g.files?.[SYNC_FILE];
-            if (!f) return { updatedAt: g.updated_at, data: null };
-            // 大きいファイルは本文が省略されるので raw から取る
-            const text = f.truncated ? await (await fetch(f.raw_url, { cache: 'no-store' })).text() : f.content;
-            return { updatedAt: g.updated_at, data: JSON.parse(text) };
+            const meta = await userDoc().get();
+            if (!meta.exists) return { updatedAt: 0, data: null };
+            const m = meta.data();
+            const parts = await userDoc().collection('parts').get();
+            const byId = {};
+            parts.forEach(d => { byId[d.id] = d.data().s; });
+            const text = Array.from({ length: m.parts }, (_, i) => byId[i] ?? '').join('');
+            return { updatedAt: m.updatedAt, parts: m.parts, data: text ? JSON.parse(text) : null };
         }
-        async function uploadNow() {
-            const body = JSON.stringify({
-                description: 'Quiz Library & Gym の同期データ（アプリが自動で更新します）',
-                files: { [SYNC_FILE]: { content: JSON.stringify(buildBackup()) } },
-                ...(syncCfg.gistId ? {} : { public: false })
-            });
-            const g = syncCfg.gistId
-                ? await gh(`/gists/${syncCfg.gistId}`, { method: 'PATCH', body })
-                : await gh('/gists', { method: 'POST', body });
-            syncCfg.gistId = g.id;
-            syncCfg.lastSyncAt = g.updated_at;
+        async function uploadNow(prevParts) {
+            const text = JSON.stringify(buildBackup());
+            const parts = [];
+            for (let i = 0; i < text.length;) {
+                let end = Math.min(text.length, i + SYNC_PART);
+                const c = text.charCodeAt(end - 1);
+                if (end < text.length && c >= 0xD800 && c <= 0xDBFF) end--; // 絵文字などを途中で切らない
+                parts.push(text.slice(i, end));
+                i = end;
+            }
+            if (prevParts == null) prevParts = (await userDoc().get()).data()?.parts || 0;
+            const batch = fb.db.batch();
+            parts.forEach((s, i) => batch.set(userDoc().collection('parts').doc(String(i)), { s }));
+            for (let i = parts.length; i < prevParts; i++) batch.delete(userDoc().collection('parts').doc(String(i)));
+            const updatedAt = Date.now(), before = syncCfg.lastSyncAt;
+            syncCfg.lastSyncAt = updatedAt; // 自分の保存の知らせを「他の端末の変更」と間違えないように先に覚える
+            batch.set(userDoc(), { updatedAt, parts: parts.length, device: deviceId });
+            try { await batch.commit(); } catch (e) { syncCfg.lastSyncAt = before; throw e; }
             saveSyncCfg();
             clearDirty();
         }
@@ -3818,31 +3962,29 @@ function renderStatsPanel() {
 
         // 同期の本体。force: 'up' = この端末で上書き / 'down' = クラウドを読み込む
         async function runSync(force = '') {
-            if (!syncCfg.token || syncBusy) return;
+            if (!syncOn() || syncBusy) return;
             syncBusy = true;
             clearTimeout(syncTimer);
             setSyncState('busy');
             try {
-                if (!syncCfg.gistId) syncCfg.gistId = await findGist();
-                if (!syncCfg.gistId) { await uploadNow(); setSyncState('ok'); showToast('☁ クラウドに保存しました', 1400); return; }
-                if (force === 'up') { await uploadNow(); setSyncState('ok'); showToast('☁ この端末の内容で保存しました', 1400); return; }
                 const remote = await fetchRemote();
-                if (!remote.data) { await uploadNow(); setSyncState('ok'); return; }
+                remotePending = false;
+                if (force === 'up' || !remote.data) { await uploadNow(remote.parts || 0); setSyncState('ok'); if (force) showToast('☁ この端末の内容で保存しました', 1400); return; }
                 const remoteChanged = remote.updatedAt !== syncCfg.lastSyncAt;
                 const localChanged = isDirty();
                 if (force === 'down' || (remoteChanged && !localChanged)) {
                     applyRemote(remote);
                     showToast('☁ 他の端末のデータを読み込みました', 1600);
                 } else if (localChanged && !remoteChanged) {
-                    await uploadNow();
+                    await uploadNow(remote.parts);
                 } else if (localChanged && remoteChanged) {
                     const useRemote = confirm('この端末と他の端末の両方で変更があります。\n\nOK → 他の端末（クラウド）のデータを読み込む\nキャンセル → この端末のデータでクラウドを上書きする');
-                    if (useRemote) applyRemote(remote); else await uploadNow();
+                    if (useRemote) applyRemote(remote); else await uploadNow(remote.parts);
                 }
                 setSyncState('ok');
             } catch (e) {
                 console.warn('同期に失敗:', e);
-                setSyncState('error', e.message || String(e));
+                setSyncState('error', authMsg(e));
             } finally {
                 syncBusy = false;
                 renderSyncModal();
@@ -3858,62 +4000,60 @@ function renderStatsPanel() {
             const [icon, title, cls] = map[state] || map.ok;
             el.textContent = icon;
             el.title = title;
-            el.className = `${syncCfg.token ? '' : 'hidden'} h-10 px-2.5 grid place-items-center bg-slate-900/80 border border-slate-800 text-xs font-bold cursor-pointer ${cls}`;
+            el.className = `${syncCfg.uid ? '' : 'hidden'} h-10 px-2.5 grid place-items-center bg-slate-900/80 border border-slate-800 text-xs font-bold cursor-pointer ${cls}`;
             if (state === 'error') syncCfg.lastError = msg; else delete syncCfg.lastError;
         }
 
         window.openSyncModal = function() {
-            document.getElementById('syncTokenInput').value = '';
             renderSyncModal();
             document.getElementById('syncModal').classList.remove('hidden');
+            if (fbConfig()) initFirebase().catch(e => { setSyncState('error', authMsg(e)); renderSyncModal(); });
         };
         window.closeSyncModal = () => document.getElementById('syncModal').classList.add('hidden');
         function renderSyncModal() {
-            const on = !!syncCfg.token;
-            document.getElementById('syncSetup').classList.toggle('hidden', on);
-            document.getElementById('syncConnected').classList.toggle('hidden', !on);
-            document.getElementById('syncAutoToggle').checked = !!syncCfg.auto;
+            const $ = id => document.getElementById(id);
+            const step = !fbConfig() ? 'config' : syncOn() ? 'on' : 'login';
+            $('syncNoConfig').classList.toggle('hidden', step !== 'config');
+            $('syncSignedOut').classList.toggle('hidden', step !== 'login');
+            $('syncConnected').classList.toggle('hidden', step !== 'on');
+            $('syncDomain').textContent = location.hostname || 'localhost';
+            $('syncAutoToggle').checked = !!syncCfg.auto;
+            $('syncLoginError').textContent = step === 'login' && syncCfg.lastError ? syncCfg.lastError : '';
+            $('syncForgetConfig').classList.toggle('hidden', !!FIREBASE_CONFIG || !fbConfig());
             const last = syncCfg.lastSyncAt ? new Date(syncCfg.lastSyncAt).toLocaleString('ja-JP') : 'まだ';
-            document.getElementById('syncStatusText').innerHTML =
-                `最後の同期：${escapeHtml(last)}` +
+            $('syncStatusText').innerHTML =
+                `<b class="text-slate-100">${escapeHtml(syncCfg.email || fbUser?.email || '')}</b> でログイン中（${fbUser?.providerData?.[0]?.providerId === 'password' ? 'メール' : 'Google'}）<br>最後の同期：${escapeHtml(last)}` +
                 (isDirty() ? '<br><span class="text-amber-300">この端末にまだアップロードしていない変更があります</span>' : '') +
                 (syncCfg.lastError ? `<br><span class="text-rose-300">エラー：${escapeHtml(syncCfg.lastError)}</span>` : '');
         }
-        window.connectSync = async function() {
-            const token = document.getElementById('syncTokenInput').value.trim();
-            if (!token) { showToast('トークンを貼り付けてください'); return; }
-            syncCfg = { token, gistId: '', lastSyncAt: '', auto: true };
+        // Firebase の画面でコピーした「const firebaseConfig = { … };」をそのまま貼れるように読み取る
+        window.saveFbConfig = function() {
+            const raw = document.getElementById('fbConfigInput').value;
+            let cfg = null;
             try {
-                setSyncState('busy');
-                syncCfg.gistId = await findGist();
-                if (syncCfg.gistId) {
-                    // すでに他の端末で保存したデータがある
-                    const remote = await fetchRemote();
-                    const n = remote.data?.questions?.length || 0;
-                    if (!questions.length || confirm(`クラウドに保存済みのデータ（${n}問）が見つかりました。\n\nOK → それを読み込む（この端末のデータは置き換え）\nキャンセル → この端末のデータでクラウドを上書き`)) applyRemote(remote);
-                    else await uploadNow();
-                } else await uploadNow();
-                saveSyncCfg();
-                setSyncState('ok');
-                showToast('☁ 同期をつなぎました', 1600);
-            } catch (e) {
-                syncCfg = { token: '', gistId: '', lastSyncAt: '', auto: true };
-                setSyncState('error', e.message);
-                alert('つなげませんでした：' + e.message);
-            }
-            saveSyncCfg();
+                const body = raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1)
+                    .replace(/\/\/.*$/gm, '')
+                    .replace(/([{,]\s*)([A-Za-z_$][\w$]*)\s*:/g, '$1"$2":')
+                    .replace(/'([^']*)'/g, '"$1"')
+                    .replace(/,\s*}/g, '}');
+                cfg = JSON.parse(body);
+            } catch {}
+            if (!cfg?.apiKey || !cfg?.projectId) { alert('読み取れませんでした。Firebase の画面の「const firebaseConfig = { … };」の部分をまるごと貼ってください。'); return; }
+            saveJSON('quiz_fb_config', cfg);
+            fb = null;
             renderSyncModal();
+            initFirebase().catch(e => { setSyncState('error', authMsg(e)); renderSyncModal(); });
         };
-        window.disconnectSync = function() {
-            if (!confirm('この端末の同期を解除しますか？（データは消えません。クラウドのデータもそのまま残ります）')) return;
-            syncCfg = { token: '', gistId: '', lastSyncAt: '', auto: true };
-            saveSyncCfg();
-            setSyncState('ok');
-            renderSyncModal();
+        window.forgetFbConfig = function() {
+            if (!confirm('この端末に貼った Firebase の設定を消しますか？')) return;
+            try { localStorage.removeItem('quiz_fb_config'); } catch {}
+            location.reload();
+        };
+        window.copySyncRules = function() {
+            navigator.clipboard?.writeText(document.getElementById('syncRules').textContent).then(() => showToast('ルールをコピーしました', 1200));
         };
         window.setSyncAuto = function(on) { syncCfg.auto = !!on; saveSyncCfg(); };
         window.syncNow = force => runSync(force);
-
         renderKeyHints();
         renderChevrons();
         fillYearSelects();
@@ -3924,12 +4064,20 @@ function renderStatsPanel() {
 
         // 起動時と、アプリに戻ってきたときに同期
         setSyncState(isDirty() ? 'dirty' : 'ok');
-        if (syncCfg.token) runSync();
+        // ログイン済みの端末は、開いたら自動でつながる
+        if (syncCfg.uid && fbConfig()) initFirebase().catch(e => setSyncState('error', authMsg(e)));
         document.addEventListener('visibilitychange', () => {
-            if (!syncCfg.token || !syncCfg.auto) return;
+            if (!syncOn() || !syncCfg.auto) return;
             if (document.visibilityState === 'visible') runSync();
             else if (isDirty()) runSync(); // 閉じる前に送っておく
         });
+        // 出題中に届いた他の端末の変更は、出題が終わってから読み込む
+        setInterval(() => {
+            if (!syncOn() || !syncCfg.auto || syncBusy || document.visibilityState !== 'visible') return;
+            if (document.body.classList.contains('focus-mode') || document.querySelector('.fixed.inset-0:not(.hidden)')) return;
+            if (remotePending || isDirty()) runSync();
+        }, 15000);
+        window.addEventListener('online', () => { if (syncOn() && syncCfg.auto) runSync(); });
     </script>
      <script>if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
 </body>   
