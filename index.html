@@ -507,7 +507,7 @@
         .home-tile-icon { filter: saturate(.6); }
         .home-start { background: transparent !important; border-color: var(--accent) !important; color: var(--accent); animation: none !important; box-shadow: none !important; }
         .home-tile-gym { --accent: #d98a62; } .home-tile-draft { --accent: #6fb1ad; } .home-tile-diamond { --accent: #a798d4; }
-        .home-tile-pickup { --accent: #cfa55a; } .home-tile-library { --accent: #8f9fd8; } .home-tile-reading { --accent: #80aed3; }
+        .home-tile-pickup { --accent: #cfa55a; } .home-tile-library { --accent: #8f9fd8; } .home-tile-reading { --accent: #80aed3; } .home-tile-search { --accent: #9a9fb0; }
         .home-tile-records { --accent: #b9a46b; }
         .zone-label { opacity: .75; }
 
@@ -522,8 +522,8 @@
         .xp-fill, .growth-bar { filter: saturate(.6); animation: none !important; }
 
         /* ==== カード＋四方の矢印（DRAFT / TRAINING / REVIEW 共通） ==== */
-        .swipe-stage { display: grid; grid-template-columns: 4.4rem minmax(0, 1fr) 4.4rem; grid-template-rows: auto minmax(300px, auto) auto; gap: .5rem; }
-        .swipe-stage.two { grid-template-rows: minmax(340px, auto); }
+        .swipe-stage { display: grid; grid-template-columns: 4.4rem minmax(0, 1fr) 4.4rem; grid-template-rows: auto minmax(300px, auto) auto auto; gap: .5rem; }
+        .swipe-stage.two { grid-template-rows: minmax(340px, auto) auto; }
         .swipe-up { grid-column: 2; grid-row: 1; } .swipe-down { grid-column: 2; grid-row: 3; }
         .swipe-left { grid-column: 1; grid-row: 2; } .swipe-right { grid-column: 3; grid-row: 2; }
         .swipe-stage .swipe-card { grid-column: 2; grid-row: 2; }
@@ -538,7 +538,30 @@
         .swipe-btn:hover { color: #f5f5f5; border-color: var(--c) !important; }
         .swipe-btn.flash { background: var(--c) !important; color: #050505; }
         .swipe-btn.flash small { color: #050505; }
-        .key-hint { font-family: 'Orbitron', sans-serif; font-size: 1.15rem; line-height: 1; color: var(--c); }
+        .key-hint { font-family: 'Orbitron', sans-serif; font-size: .8rem; line-height: 1; color: var(--c); }
+        .key-hint:empty { display: none; }
+        .chev { display: block; transition: transform .15s ease; }
+        .chev svg { display: block; width: 100%; height: 100%; }
+        .swipe-left .chev, .swipe-right .chev { width: 3.3rem; height: 1.85rem; }
+        .swipe-up .chev, .swipe-down .chev { width: 1.2rem; height: 2.15rem; }
+        .swipe-btn.flash { background: color-mix(in srgb, var(--c) 22%, #0b0b0b) !important; color: #f5f5f5; }
+        .swipe-btn.flash small { color: #d4d4d4; }
+        .swipe-left.flash .chev { transform: translateX(-8px); } .swipe-right.flash .chev { transform: translateX(8px); }
+        .swipe-up.flash .chev { transform: translateY(-6px); } .swipe-down.flash .chev { transform: translateY(6px); }
+        .space-btn { grid-column: 1 / -1; justify-self: center; min-width: min(100%, 16rem); }
+        #sortRevealBtn { grid-row: 4; } .swipe-stage.two .space-btn { grid-row: 2; }
+        .swipe-stage .space-btn.hidden { display: none; }
+        /* READING の一覧 */
+        .read-row { display: flex; align-items: flex-start; gap: .6rem; padding: .6rem .75rem; margin-bottom: 4px; background: #0d0d0d; border: 1px solid #1f1f1f; cursor: default; }
+        .read-row.is-sel { border-color: #5b63a8; }
+        .read-no { width: 2.2rem; flex-shrink: 0; text-align: right; font-size: 10px; color: #5c5c5c; padding-top: .2rem; }
+        .read-ans { margin-top: .25rem; font-size: .875rem; color: #a5b4fc; }
+        .read-ans .ans-tap { display: none; font-size: 11px; font-weight: 700; color: #6b7280; cursor: pointer; }
+        .read-ans.is-hidden .ans-tap { display: inline; } .read-ans.is-hidden .ans-body { display: none; }
+        .read-icon { width: 1.75rem; height: 1.75rem; display: grid; place-items: center; font-size: .75rem; background: #0a0a0a; border: 1px solid #262626; color: #8a8a8a; cursor: pointer; }
+        .read-icon:hover { color: #e5e5e5; } .read-icon.is-weak { color: #e0b66a; border-color: #6b5427; }
+        .read-act { padding: .35rem .6rem; font-size: 11px; font-weight: 700; background: #111; border: 1px solid #2a2a2a; color: #cfcfcf; cursor: pointer; }
+        .read-act.is-main { border-color: #2f6f70; color: #9fd8d4; }
         .swipe-stage.locked .swipe-btn { opacity: .22; pointer-events: none; }
         .swipe-card {
             display: flex; flex-direction: column; justify-content: center; min-width: 0; padding: 1.4rem 1.2rem;
@@ -594,7 +617,7 @@
             <!-- LIBRARY: 本棚 / READING -->
             <section class="zone-library">
                 <p class="zone-label">📚 LIBRARY</p>
-                <div class="grid grid-cols-3 gap-2.5">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                     <button onclick="switchMainMode('library')" class="home-tile home-tile-sm home-tile-library">
                         <span class="home-tile-icon">🗂️</span>
                         <span class="min-w-0 text-left"><span class="home-tile-title font-game">SHELF</span><span id="homeLibrarySub" class="home-tile-sub"></span></span>
@@ -602,6 +625,10 @@
                     <button onclick="openReading(readState.source === '__weak' ? '' : undefined)" class="home-tile home-tile-sm home-tile-reading">
                         <span class="home-tile-icon">📖</span>
                         <span class="min-w-0 text-left"><span class="home-tile-title font-game">READING</span><span id="homeReadingSub" class="home-tile-sub"></span></span>
+                    </button>
+                    <button onclick="switchMainMode('search')" class="home-tile home-tile-sm home-tile-search">
+                        <span class="home-tile-icon">🔍</span>
+                        <span class="min-w-0 text-left"><span class="home-tile-title font-game">SEARCH</span><span class="home-tile-sub">全問から探す・まとめて操作</span></span>
                     </button>
                     <button onclick="openReading('__weak')" class="home-tile home-tile-sm home-tile-pickup">
                         <span class="home-tile-icon">⚠️</span>
@@ -646,15 +673,41 @@
         <!-- GYM / LIBRARY の中のタブ -->
         <nav id="zoneTabs" class="zone-tabs hidden"></nav>
 
+            <!-- 選択中だけ出るアクションバー -->
+            <div id="selectionBar" class="hidden sticky top-2 z-30 mb-3 bg-slate-900/95 border border-indigo-500/40 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs shadow-xl backdrop-blur">
+                <div class="flex items-center gap-3">
+                    <span id="selectedCountText" class="font-game px-2.5 py-1 bg-indigo-600/20 border border-indigo-500/30 text-indigo-300 font-bold rounded-lg">0</span>
+                    <button onclick="selectAllVisible()" class="text-indigo-300 underline cursor-pointer">全て選択</button>
+                    <button onclick="deselectAll()" class="text-slate-400 underline cursor-pointer">解除</button>
+                </div>
+                <div class="flex items-center gap-2 flex-wrap">
+                    <button onclick="sendSelectedToDraft()" class="btn-game px-3 py-2 bg-gradient-to-r from-cyan-600 to-teal-500 text-white font-bold cursor-pointer">🎯 ドラフトに送る</button>
+                    <button onclick="sendSelectedToStudyPool()" class="btn-game px-3 py-2 bg-gradient-to-r from-orange-500 to-rose-500 text-white font-bold rounded-xl cursor-pointer">＋ TRAININGへ（BRONZE）</button>
+                    <button onclick="openMoveLine('selected')" class="btn-game px-3 py-2 bg-slate-800 text-slate-200 font-semibold border border-slate-700 cursor-pointer">↪ ラインを移す</button>
+                    <button onclick="markSelectedWeak()" class="btn-game px-3 py-2 bg-amber-950/50 text-amber-200 font-semibold border border-amber-500/40 cursor-pointer">⚠ 苦手リストへ</button>
+                    <button onclick="readSelected()" class="btn-game px-3 py-2 bg-slate-800 text-slate-200 font-semibold border border-slate-700 cursor-pointer">📖 読む</button>
+                    <button onclick="openBulkEditModal()" class="btn-game px-3 py-2 bg-slate-800 text-slate-200 font-semibold rounded-xl border border-slate-700 cursor-pointer">✏️ 一括編集</button>
+                    <button onclick="exportSelectedToAnkiCsv()" class="btn-game px-3 py-2 bg-slate-800 text-slate-200 font-semibold rounded-xl border border-slate-700 cursor-pointer">TXT出力</button>
+                </div>
+            </div>
+
+
         <!-- ==================== 【画面A】ライブラリビュー ==================== -->
         <div id="libraryView" class="hidden space-y-4">
-            <!-- 検索セクション -->
-            <div class="bg-slate-900/90 border border-indigo-500/20 rounded-2xl p-4 sm:p-5 tournament-glow space-y-3.5">
+            <!-- SHELF: 問題集を探す -->
+            <div id="shelfBar" class="flex items-center gap-2">
+                <div class="relative flex-1">
+                    <input type="text" id="shelfSearch" oninput="renderQuestions()" placeholder="問題集名・出版年・作問者で探す..." class="w-full pl-9 pr-3 py-2.5 bg-slate-950 border border-slate-800 text-sm text-slate-100 placeholder-slate-500 focus:outline-none">
+                    <span class="absolute left-3 top-2.5 text-slate-500 text-sm">🔍</span>
+                </div>
+                <span id="shelfCount" class="font-game text-[11px] text-slate-400 shrink-0"></span>
+                <button onclick="document.getElementById('openImportModalBtn').click()" class="btn-game px-3.5 py-2.5 bg-gradient-to-r from-indigo-600 to-violet-600 text-white text-xs font-bold cursor-pointer shrink-0">＋ 追加</button>
+            </div>
+            <!-- SEARCH: 全問から検索 -->
+            <div id="searchPanel" class="bg-slate-900/90 border border-indigo-500/20 rounded-2xl p-4 sm:p-5 tournament-glow space-y-3.5">
                 <div class="flex flex-col sm:flex-row justify-between items-center gap-3 border-b border-slate-800/80 pb-3">
                     <div class="flex bg-slate-950 p-1 rounded-xl border border-slate-800 text-xs w-full sm:w-auto shadow-inner">
-                        <button id="viewModeGroupSource" onclick="switchViewMode('groupSource')" class="flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg font-medium transition-all cursor-pointer bg-indigo-600 text-white shadow-sm">📚 問題集</button>
-
-                        <button id="viewModeList" onclick="switchViewMode('list')" class="flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg font-medium transition-all cursor-pointer text-slate-400 hover:text-slate-200">📜 全問一覧</button>
+                        <button id="viewModeList" onclick="switchViewMode('list')" class="flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg font-medium transition-all cursor-pointer bg-indigo-600 text-white shadow-sm">📜 全問一覧</button>
                         <button id="viewModeGroupGenre" onclick="switchViewMode('groupGenre')" class="flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg font-medium transition-all cursor-pointer text-slate-400 hover:text-slate-200">🏷️ ジャンルごと</button>
                     </div>
                     <div class="flex items-center gap-2"><button onclick="selectAllVisible()" class="btn-game px-3 py-2 bg-slate-800 border border-slate-700 text-slate-200 text-xs font-bold cursor-pointer" title="今表示している条件の問題をすべて選ぶ">☑ 全て選択</button><span id="resultCount" class="text-xs font-mono font-bold text-indigo-300 bg-indigo-950/60 px-3 py-1 rounded-full border border-indigo-900/50">MATCHED: 0 / 0</span>
@@ -735,24 +788,6 @@
                 </details>
             </div>
 
-            <!-- 選択中だけ出るアクションバー -->
-            <div id="selectionBar" class="hidden sticky top-2 z-20 bg-slate-900/95 border border-indigo-500/40 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs shadow-xl backdrop-blur">
-                <div class="flex items-center gap-3">
-                    <span id="selectedCountText" class="font-game px-2.5 py-1 bg-indigo-600/20 border border-indigo-500/30 text-indigo-300 font-bold rounded-lg">0</span>
-                    <button onclick="selectAllVisible()" class="text-indigo-300 underline cursor-pointer">全て選択</button>
-                    <button onclick="deselectAll()" class="text-slate-400 underline cursor-pointer">解除</button>
-                </div>
-                <div class="flex items-center gap-2 flex-wrap">
-                    <button onclick="sendSelectedToDraft()" class="btn-game px-3 py-2 bg-gradient-to-r from-cyan-600 to-teal-500 text-white font-bold cursor-pointer">🎯 ドラフトに送る</button>
-                    <button onclick="sendSelectedToStudyPool()" class="btn-game px-3 py-2 bg-gradient-to-r from-orange-500 to-rose-500 text-white font-bold rounded-xl cursor-pointer">＋ TRAININGへ（BRONZE）</button>
-                    <button onclick="openMoveLine('selected')" class="btn-game px-3 py-2 bg-slate-800 text-slate-200 font-semibold border border-slate-700 cursor-pointer">↪ ラインを移す</button>
-                    <button onclick="markSelectedWeak()" class="btn-game px-3 py-2 bg-amber-950/50 text-amber-200 font-semibold border border-amber-500/40 cursor-pointer">⚠ 苦手リストへ</button>
-                    <button onclick="readSelected()" class="btn-game px-3 py-2 bg-slate-800 text-slate-200 font-semibold border border-slate-700 cursor-pointer">📖 読む</button>
-                    <button onclick="openBulkEditModal()" class="btn-game px-3 py-2 bg-slate-800 text-slate-200 font-semibold rounded-xl border border-slate-700 cursor-pointer">✏️ 一括編集</button>
-                    <button onclick="exportSelectedToAnkiCsv()" class="btn-game px-3 py-2 bg-slate-800 text-slate-200 font-semibold rounded-xl border border-slate-700 cursor-pointer">TXT出力</button>
-                </div>
-            </div>
-
             <!-- メイン表示エリア -->
             <div id="mainDisplayArea"></div>
 
@@ -805,7 +840,7 @@
                     <button onclick="endGym()" class="ml-auto px-2 py-1 border border-slate-700 bg-slate-900 text-slate-400 cursor-pointer" title="ラウンドをやめる">■ やめる</button>
                 </div>
                 <div id="studyStage" class="swipe-stage two locked">
-                    <button onclick="judgeChoose(false)" class="swipe-btn swipe-left" style="--c:#c2626b"><span class="key-hint" data-arrow="←" data-num="2"></span>✕<span>わから<br>ない</span><small id="judgeNgSub">2回×で降格</small></button>
+                    <button onclick="judgeChoose(false)" class="swipe-btn swipe-left" style="--c:#c2626b"><span class="chev" data-dir="left"></span><span class="key-hint" data-num="2"></span>✕<span>わから<br>ない</span><small id="judgeNgSub">2回×で降格</small></button>
                     <div id="studyCardBody" onclick="studyCardTap()" class="swipe-card">
                         <p id="studySourceBadge" class="text-[10px] text-slate-500 font-mono truncate mb-4"></p>
                         <div id="studyQuestionText" class="text-xl sm:text-2xl font-bold text-slate-100 leading-relaxed text-center whitespace-pre-wrap"></div>
@@ -814,10 +849,10 @@
                             <div id="studyAnswerText" class="text-lg sm:text-xl font-bold text-indigo-200"></div>
                             <div id="studyMemoText" class="text-xs text-slate-400 leading-relaxed"></div>
                         </div>
-                        <p id="showAnswerBtn" class="hidden mt-6 text-center text-[11px] text-slate-500">タップ / Space で答え</p>
-                        <p id="buzzBtn" class="hidden mt-6 text-center text-xs font-bold text-amber-300/90">🔔 タップ / Space で押す</p>
                     </div>
-                    <button onclick="judgeChoose(true)" class="swipe-btn swipe-right" style="--c:#4e9e7f"><span class="key-hint" data-arrow="→" data-num="1"></span>○<span>わかった</span><small id="judgeOkSub">等級 +1</small></button>
+                    <button id="showAnswerBtn" onclick="revealStudyAnswer()" class="hidden space-btn btn-game px-10 py-4 bg-gradient-to-r from-indigo-600 to-violet-600 text-white font-black text-sm rounded-2xl cursor-pointer border border-indigo-400/40">解答を見る <span class="font-game text-[10px] opacity-70">SPACE</span></button>
+                    <button id="buzzBtn" onclick="buzzIn()" class="hidden space-btn btn-game px-10 py-4 bg-gradient-to-r from-amber-500 to-orange-600 text-white font-black text-base rounded-2xl cursor-pointer border border-amber-300/40">🔔 押す！ <span class="font-game text-[10px] opacity-80">SPACE</span></button>
+                    <button onclick="judgeChoose(true)" class="swipe-btn swipe-right" style="--c:#4e9e7f"><span class="chev" data-dir="right"></span><span class="key-hint" data-num="1"></span>○<span>わかった</span><small id="judgeOkSub">等級 +1</small></button>
                 </div>
             </div>
             <!-- ラウンド結果 -->
@@ -864,40 +899,22 @@
                         <option value="excluded">入れなかった問題</option>
                     </select>
                     <select id="readOrder" onchange="startReading()" class="bg-slate-900 border border-slate-700 px-2.5 py-2 text-slate-200">
-                        <option value="seq">順番に</option>
+                        <option value="seq">登録順</option>
                         <option value="random">ランダム</option>
                     </select>
                     <label class="flex items-center gap-1.5 px-2.5 py-2 border border-slate-700 bg-slate-900 text-slate-300 cursor-pointer select-none">
-                        <input id="readHideAnswer" type="checkbox" onchange="toggleReadHide(this.checked)" class="accent-sky-400"> 答えを隠す
+                        <input id="readHideAnswer" type="checkbox" onchange="toggleReadHide(this.checked)" class="accent-sky-400"> 答えを隠す（タップで表示）
                     </label>
                 </div>
-                <div class="flex items-center gap-2">
-                    <div class="flex-1 h-2 rounded-full bg-slate-800 overflow-hidden xp-track"><div id="readProgressBar" class="h-full xp-fill" style="width:0%"></div></div>
-                    <span id="readCounter" class="font-game text-[11px] text-slate-400">0 / 0</span>
+                <div class="flex flex-wrap items-center gap-2 pt-1">
+                    <span id="readCount" class="font-game text-[11px] text-slate-400"></span>
+                    <span id="readActions" class="ml-auto flex flex-wrap gap-1.5"></span>
                 </div>
             </section>
-
-            <div id="readCard" class="arena read-card border border-sky-400/25 bg-slate-900/80 p-5 sm:p-8 flex flex-col">
-                <div class="flex justify-between items-center gap-3 mb-5 text-[11px]">
-                    <span id="readSourceLabel" class="text-sky-300 font-mono truncate"></span>
-                    <span class="flex items-center gap-2 shrink-0"><span id="readTier"></span><button id="readWeakBtn" onclick="toggleReadWeak()" class="px-2 py-1 border border-slate-700 bg-slate-900 text-slate-400 text-[10px] font-bold cursor-pointer">⚠ 苦手</button></span>
-                </div>
-                <p id="readQuestion" class="text-lg sm:text-2xl font-bold leading-relaxed text-white whitespace-pre-wrap my-auto"></p>
-                <div id="readAnswerBox" class="mt-6 p-4 bg-sky-950/30 border border-sky-400/20">
-                    <p class="font-game text-[10px] text-sky-300 mb-1.5 tracking-widest">ANSWER</p>
-                    <p id="readAnswer" class="text-lg font-bold text-sky-100 whitespace-pre-wrap"></p>
-                    <p id="readMemo" class="text-xs text-slate-400 mt-3 whitespace-pre-wrap"></p>
-                </div>
-                <button id="readRevealBtn" onclick="revealReading()" class="hidden btn-game mx-auto mt-6 px-8 py-3 border border-sky-400/30 bg-sky-950/50 text-sky-200 text-sm font-bold cursor-pointer">答えを見る <span class="font-game text-[10px] opacity-70">SPACE</span></button>
-                <p id="readEmpty" class="hidden text-center text-sm text-slate-400 my-auto">この条件の問題はありません。</p>
-            </div>
-
-            <div class="grid grid-cols-3 gap-2">
-                <button id="readPrevBtn" onclick="stepReading(-1)" class="btn-game read-nav-btn">◀ 前 <span class="font-game text-[10px] opacity-60">←</span></button>
-                <button id="readDraftBtn" onclick="readToDraft()" class="btn-game read-nav-btn">🎯 ドラフトへ</button>
-                <button id="readNextBtn" onclick="stepReading(1)" class="btn-game read-nav-btn">次 ▶ <span class="font-game text-[10px] opacity-60">→</span></button>
-            </div>
-            <p id="readFootNote" class="text-center text-[10px] text-slate-500">読むだけなので等級は変わりません ・ 続きの位置は問題集ごとに覚えています</p>
+            <p id="readFootNote" class="text-[10px] text-slate-500 -mt-2"></p>
+            <div id="readList"></div>
+            <button id="readMore" onclick="readState.shown += READ_CHUNK; drawReadList()" class="hidden w-full py-3 border border-slate-800 bg-slate-950 text-slate-300 text-xs font-bold cursor-pointer">もっと見る</button>
+            <p id="readEmpty" class="hidden text-center text-sm text-slate-400 py-10"></p>
         </div>
 
         <!-- ==================== 記録 ==================== -->
@@ -984,8 +1001,8 @@
 
         <!-- カードの四方に矢印。押した方向にカードが飛ぶ -->
         <div id="sortStage" class="swipe-stage locked">
-            <button data-choice="maybe" onclick="draftChoose('maybe')" class="swipe-btn swipe-up" style="--c:#94a3b8"><span class="key-hint" data-arrow="↑" data-num="2"></span>△ 微妙<small>SILVER</small></button>
-            <button data-choice="unknown" onclick="draftChoose('unknown')" class="swipe-btn swipe-left" style="--c:#d0875c"><span class="key-hint" data-arrow="←" data-num="3"></span>✕<span>わから<br>ない</span><small>BRONZE</small></button>
+            <button data-choice="maybe" onclick="draftChoose('maybe')" class="swipe-btn swipe-up" style="--c:#94a3b8"><span class="chev" data-dir="up"></span><span class="key-hint" data-num="2"></span>△ 微妙<small>SILVER</small></button>
+            <button data-choice="unknown" onclick="draftChoose('unknown')" class="swipe-btn swipe-left" style="--c:#d0875c"><span class="chev" data-dir="left"></span><span class="key-hint" data-num="3"></span>✕<span>わから<br>ない</span><small>BRONZE</small></button>
             <div id="sortCard" onclick="revealSortAnswer()" class="swipe-card">
                 <p id="sortSource" class="text-[10px] text-slate-500 font-mono truncate mb-4"></p>
                 <p id="sortQuestion" class="text-lg sm:text-2xl font-bold leading-relaxed text-slate-100 text-center whitespace-pre-wrap"></p>
@@ -993,10 +1010,10 @@
                     <p id="sortAnswer" class="text-lg sm:text-xl font-bold text-cyan-100 whitespace-pre-wrap"></p>
                     <p id="sortMemo" class="text-xs text-slate-400 mt-2 whitespace-pre-wrap"></p>
                 </div>
-                <p id="sortRevealBtn" class="mt-6 text-center text-[11px] text-slate-500">タップ / Space で答え</p>
             </div>
-            <button data-choice="known" onclick="draftChoose('known')" class="swipe-btn swipe-right" style="--c:#5fb3ad"><span class="key-hint" data-arrow="→" data-num="1"></span>✓<span>わかる</span><small>PLATINA</small></button>
-            <button data-choice="skip" onclick="draftChoose('skip')" class="swipe-btn swipe-down" style="--c:#525252"><span class="key-hint" data-arrow="↓" data-num="4"></span>− 入れない<small>LIBRARY</small></button>
+            <button data-choice="known" onclick="draftChoose('known')" class="swipe-btn swipe-right" style="--c:#5fb3ad"><span class="chev" data-dir="right"></span><span class="key-hint" data-num="1"></span>✓<span>わかる</span><small>PLATINA</small></button>
+            <button id="sortRevealBtn" onclick="revealSortAnswer()" class="space-btn btn-game px-10 py-4 bg-gradient-to-r from-indigo-600 to-violet-600 text-white font-black text-sm rounded-2xl cursor-pointer border border-indigo-400/40">解答を見る <span class="font-game text-[10px] opacity-70">SPACE</span></button>
+            <button data-choice="skip" onclick="draftChoose('skip')" class="swipe-btn swipe-down" style="--c:#525252"><span class="chev" data-dir="down"></span><span class="key-hint" data-num="4"></span>− 入れない<small>LIBRARY</small></button>
         </div>
 
         <div id="sortComplete" class="hidden text-center py-10 space-y-4">
@@ -1342,7 +1359,7 @@
         let openedSourceFolder = null;
 
         let hideAnswer = loadJSON('quiz_hide_answer', true) === true;
-        let viewMode = 'groupSource';
+        let viewMode = 'list';
         let currentPage = 1;
         let selectedIds = new Set();
         let pendingParsedQuestions = [];
@@ -1678,16 +1695,17 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
 
         // ==================== 画面切り替え ====================
         // 活動は LIBRARY（本棚・READING）と GYM（DRAFT・TRAINING・REVIEW）の2つ
-        const SCREEN_TITLES = { library: '📚 LIBRARY', reading: '📖 READING', pickread: '⚠ PICK UP READING', training: '🔥 TRAINING', review: '💎 REVIEW', pickup: '⚠ PICK UP TRAINING', sort: '🎯 DRAFT', records: '📊 ANALYZE' };
+        const SCREEN_TITLES = { library: '🗂️ SHELF', search: '🔍 SEARCH', reading: '📖 READING', pickread: '⚠ PICK UP READING', training: '🔥 TRAINING', review: '💎 REVIEW', pickup: '⚠ PICK UP TRAINING', sort: '🎯 DRAFT', records: '📊 ANALYZE' };
         // [タブ, ラベル, 押したときの処理]
         const ZONE_TABS = {
             gym: [['sort', '🎯 DRAFT', "openDraft(draftState.source || '')"], ['training', '🔥 TRAINING'], ['review', '💎 REVIEW'], ['pickup', '⚠ PICK UP']],
-            library: [['library', '🗂️ SHELF'], ['reading', '📖 READING', "openReading(readState.source === '__weak' ? '' : undefined)"], ['pickread', '⚠ PICK UP', "openReading('__weak')"]]
+            library: [['library', '🗂️ SHELF'], ['reading', '📖 READING', "openReading(readState.source === '__weak' ? '' : undefined)"], ['search', '🔍 SEARCH'], ['pickread', '⚠ PICK UP', "openReading('__weak')"]]
         };
         const GYM_SCREENS = ['training', 'review', 'pickup'];
         function currentTab(mode) {
             if (mode === 'study') return settings.gymMode;
             if (mode === 'reading') return readState.source === '__weak' ? 'pickread' : 'reading';
+            if (mode === 'library') return libScreen === 'search' ? 'search' : 'library';
             return mode;
         }
         function renderZoneTabs(tab) {
@@ -1704,8 +1722,12 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             title.textContent = SCREEN_TITLES[tab];
             renderZoneTabs(tab);
         }
+        // LIBRARY の画面は SHELF（問題集の棚）と SEARCH（全問検索）で共通
+        var libScreen = 'shelf';
         window.switchMainMode = function(mode) {
             setFocusMode(false);
+            if (mode === 'search') { libScreen = 'search'; mode = 'library'; }
+            else if (mode === 'library') libScreen = 'shelf';
             // TRAINING / REVIEW / PICK UP は同じ画面（出題の範囲だけが違う）
             if (GYM_SCREENS.includes(mode)) {
                 if (settings.gymMode !== mode) { settings.gymMode = mode; saveSettings(); gymRun = null; showingRoundResult = false; }
@@ -1744,6 +1766,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
                 if (draftState.i >= draftState.ids.length) startDraft();
                 else renderSortCard();
             }
+            updateSelectedCount();
             window.scrollTo({ top: 0, behavior: 'instant' });
         };
 
@@ -1803,7 +1826,21 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         // 矢印の横に出すキー（十字キー or 数字）
         function renderKeyHints() {
             const num = settings.keyMode === 'num';
-            document.querySelectorAll('.key-hint').forEach(el => { el.textContent = num ? el.dataset.num : el.dataset.arrow; });
+            document.querySelectorAll('.key-hint').forEach(el => { el.textContent = num ? el.dataset.num : ''; });
+        }
+        // 矢印は 3つの「＞」がだんだん濃くなる形（ボタンの色 --c で塗る）
+        let chevSeq = 0;
+        function renderChevrons() {
+            const P = [[0, 0], [22, 0], [44, 30], [22, 60], [0, 60], [22, 30]];
+            document.querySelectorAll('.chev').forEach(el => {
+                const dir = el.dataset.dir, vert = dir === 'up' || dir === 'down';
+                const c = getComputedStyle(el.closest('.swipe-btn')).getPropertyValue('--c').trim() || '#999';
+                const map = ([x, y]) => dir === 'right' ? [x, y] : dir === 'left' ? [108 - x, y] : dir === 'down' ? [y, x] : [y, 108 - x];
+                const id = 'chg' + (++chevSeq);
+                const g = { right: 'x1="0" y1="0" x2="1" y2="0"', left: 'x1="1" y1="0" x2="0" y2="0"', down: 'x1="0" y1="0" x2="0" y2="1"', up: 'x1="0" y1="1" x2="0" y2="0"' }[dir];
+                const polys = [0, 32, 64].map((off, k) => `<polygon fill="url(#${id})" opacity="${[0.35, 0.65, 1][k]}" points="${P.map(([x, y]) => map([x + off, y]).join(',')).join(' ')}"/>`).join('');
+                el.innerHTML = `<svg viewBox="0 0 ${vert ? '60 108' : '108 60'}" aria-hidden="true"><defs><linearGradient id="${id}" ${g}><stop offset="0" stop-color="${c}" stop-opacity="0"/><stop offset=".75" stop-color="${c}"/></linearGradient></defs>${polys}</svg>`;
+            });
         }
         function shuffle(arr) {
             for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; }
@@ -2515,7 +2552,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
 
         // ==================== READING（読むだけ・等級は変わらない） ====================
         // source: '' = すべて / 問題集名 / '__sel' = Library で選んだ問題
-        let readState = { ids: null, i: 0, source: '', filter: 'all', order: 'seq', revealed: true, custom: [] };
+        let readState = { ids: null, source: loadJSON('quiz_read_pos', {}).lastSrc || '', filter: 'all', order: 'seq', shown: 200, custom: [] };
         function matchReadFilter(id, filter) {
             const t = getTier(id);
             if (filter === 'unsent') return t < 0 && !isExcluded(id);
@@ -2524,7 +2561,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             if (filter === 'excluded') return isExcluded(id);
             return true;
         }
-        function readKey() { return `${readState.source}|${readState.filter}`; }
+        const READ_CHUNK = 200;
         function readSourceLabel(src) { return src === '__sel' ? '選んだ問題' : src === '__weak' ? '苦手リスト' : (src || 'すべての問題集'); }
         function populateReadSelects() {
             const sel = document.getElementById('readSource');
@@ -2546,22 +2583,9 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
                 : st.source === '__weak' ? weakIds()
                 : questions.filter(q => !st.source || (q.source || '未分類') === st.source).sort((a, b) => a.id - b.id).map(q => q.id);
             st.ids = base.filter(id => matchReadFilter(id, st.filter));
-            st.i = 0;
             if (st.order === 'random') shuffle(st.ids);
-            else if (!st.source.startsWith('__')) {
-                const saved = Number(loadJSON('quiz_read_pos', {}).pos?.[readKey()]) || 0;
-                st.i = Math.min(Math.max(0, saved), Math.max(0, st.ids.length - 1));
-            }
-            st.revealed = !settings.readHide;
-        }
-        function saveReadPos() {
-            const st = readState;
-            if (st.order !== 'seq' || st.source.startsWith('__')) return;
-            const data = loadJSON('quiz_read_pos', {});
-            data.pos = data.pos || {};
-            data.pos[readKey()] = st.i;
-            data.last = readSourceLabel(st.source);
-            saveJSON('quiz_read_pos', data);
+            st.shown = READ_CHUNK;
+            if (!st.source.startsWith('__')) saveJSON('quiz_read_pos', { ...loadJSON('quiz_read_pos', {}), last: readSourceLabel(st.source), lastSrc: st.source });
         }
         window.openReading = function(source) {
             if (typeof source === 'string') {
@@ -2582,94 +2606,79 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         function renderReading() {
             populateReadSelects();
             if (!readState.ids) buildReading();
-            drawReadCard();
+            drawReadList();
         }
         window.startReading = function() {
             readState.source = document.getElementById('readSource').value;
             readState.filter = document.getElementById('readFilter').value;
             readState.order = document.getElementById('readOrder').value;
             buildReading();
-            drawReadCard();
+            drawReadList();
             renderScreenTitle(currentTab('reading'));
-        };
-        window.toggleReadWeak = function() {
-            const id = readState.ids?.[readState.i];
-            if (id == null) return;
-            setWeak(id, !isWeak(id));
-            saveTiers();
-            showToast(isWeak(id) ? '⚠ 苦手リストに入れました' : '苦手リストから外しました', 1100);
-            drawReadCard();
         };
         window.toggleReadHide = function(on) {
             settings.readHide = !!on;
             saveSettings();
-            readState.revealed = !on;
-            drawReadCard();
+            drawReadList();
         };
-        function drawReadCard() {
-            const st = readState;
-            const total = st.ids.length;
-            const q = total ? questionById(st.ids[st.i]) : null;
-            const $ = id => document.getElementById(id);
-            $('readCounter').textContent = total ? `${st.i + 1} / ${total}` : '0 / 0';
-            $('readProgressBar').style.width = `${total ? (st.i + 1) / total * 100 : 0}%`;
-            $('readPrevBtn').disabled = !q || st.i === 0;
-            $('readNextBtn').disabled = !q || st.i >= total - 1;
-            $('readEmpty').classList.toggle('hidden', !!q);
-            ['readQuestion', 'readAnswerBox', 'readSourceLabel', 'readTier', 'readWeakBtn'].forEach(id => $(id).classList.toggle('hidden', !q));
-            const weakMode = st.source === '__weak';
-            $('readEmpty').textContent = weakMode ? '苦手リストは空です 🎉 TRAINING・REVIEW で×になった問題がここに集まります。' : 'この条件の問題はありません。';
+        // 1問の行（答えを隠しているときはタップで表示）
+        function readRow(q, n) {
+            const t = getTier(q.id), sel = selectedIds.has(q.id), hide = !!settings.readHide;
+            const status = t >= 0 ? tierChip(t) : isExcluded(q.id) ? '<span class="tier-chip tier-x">除外</span>' : isDraftable(q.id) ? '<span class="text-cyan-300/80">ドラフト待ち</span>' : '';
+            const btn = (fn, text, title, cls = '') => `<button onclick="event.stopPropagation(); ${fn}(${q.id})" title="${title}" class="read-icon ${cls}">${text}</button>`;
+            return `<div class="read-row ${sel ? 'is-sel' : ''}" onclick="this.querySelector('.read-ans')?.classList.remove('is-hidden')">
+                <input type="checkbox" ${sel ? 'checked' : ''} onclick="event.stopPropagation()" onchange="toggleSelect(${q.id})" class="mt-0.5 w-4 h-4 shrink-0 cursor-pointer">
+                <span class="read-no font-game">${n}</span>
+                <div class="flex-1 min-w-0">
+                    <p class="text-sm text-slate-100 leading-snug whitespace-pre-wrap">${escapeHtml(q.question)}</p>
+                    <p class="read-ans ${hide ? 'is-hidden' : ''}"><span class="ans-tap">▶ タップで答え</span><span class="ans-body"><b>${escapeHtml(q.answer)}</b>${q.memo ? `<span class="block text-[11px] text-slate-500 mt-0.5">${escapeHtml(q.memo)}</span>` : ''}</span></p>
+                    ${status || readState.source === '' || readState.source.startsWith('__') ? `<p class="mt-0.5 text-[10px] text-slate-500 flex gap-2">${status}${readState.source === '' || readState.source.startsWith('__') ? `<span>${escapeHtml(q.source || '未分類')}</span>` : ''}</p>` : ''}
+                </div>
+                <div class="flex gap-1 shrink-0">
+                    ${btn('toggleWeakId', '⚠', isWeak(q.id) ? '苦手リストから外す' : '苦手リストに入れる', isWeak(q.id) ? 'is-weak' : '')}
+                    ${isUnsent(q.id) ? btn('readToDraftId', '🎯', 'ドラフト待ちに入れる') : ''}
+                    ${btn('openEditModal', '✎', '編集')}
+                </div>
+            </div>`;
+        }
+        function drawReadList() {
+            const st = readState, $ = id => document.getElementById(id);
+            if (!st.ids) buildReading();
+            const qs = st.ids.map(questionById).filter(Boolean);
+            const weakMode = st.source === '__weak', isBook = st.source && !st.source.startsWith('__');
+            $('readCount').textContent = `${qs.length.toLocaleString('ja-JP')} 問`;
             $('readFootNote').textContent = weakMode
-                ? '苦手リストを読むだけ（等級は変わりません）。外すのは PICK UP TRAINING で○、または ⚠ ボタン'
-                : '読むだけなので等級は変わりません ・ 続きの位置は問題集ごとに覚えています';
-            const dBtn = $('readDraftBtn');
-            if (!q) { $('readRevealBtn').classList.add('hidden'); dBtn.disabled = true; dBtn.textContent = '🎯 ドラフトへ'; return; }
-            $('readSourceLabel').textContent = q.source || '未分類';
-            const t = getTier(q.id);
-            $('readTier').innerHTML = t >= 0
-                ? tierChip(t) + (lines.length > 1 ? ` <span class="text-[10px] text-slate-500 font-bold">${escapeHtml(lineName(getLine(q.id)))}</span>` : '')
-                : isExcluded(q.id) ? '<span class="tier-chip tier-x">除外</span>'
-                : isDraftable(q.id) ? '<span class="text-[10px] text-cyan-300 font-bold">ドラフト待ち</span>' : '';
-            $('readQuestion').textContent = q.question;
-            $('readAnswer').textContent = q.answer;
-            $('readMemo').textContent = q.memo ? `メモ：${q.memo}` : '';
-            $('readAnswerBox').classList.toggle('hidden', !st.revealed);
-            $('readRevealBtn').classList.toggle('hidden', st.revealed);
-            $('readWeakBtn').className = `px-2 py-1 text-[10px] font-bold cursor-pointer ${isWeak(q.id) ? 'weak-chip' : 'border border-slate-700 bg-slate-900 text-slate-400'}`;
-            $('readWeakBtn').title = isWeak(q.id) ? '苦手リストから外す' : '苦手リストに入れる';
-            dBtn.disabled = !isUnsent(q.id);
-            dBtn.textContent = isUnsent(q.id) ? '🎯 ドラフトへ' : isDraftable(q.id) ? '✓ ドラフト待ち' : t >= 0 ? '✓ ライン入り' : '除外中';
-            const card = $('readCard');
-            card.classList.remove('card-in'); void card.offsetWidth; card.classList.add('card-in');
+                ? '苦手リスト（読むだけ）。外すのは PICK UP TRAINING で○、または ⚠ ボタン'
+                : '読むだけなので等級は変わりません ・ ☑ で選ぶと上にまとめて操作のバーが出ます';
+            const act = (on, label, cls = '') => `<button onclick="${on}" class="read-act ${cls}">${label}</button>`;
+            const esc = isBook ? escapeAttr(st.source) : '';
+            const prog = isBook ? sourceProgress(st.source) : null;
+            $('readActions').innerHTML = [
+                qs.length ? act('selectAllVisible()', '☑ 全て選択') : '',
+                isBook ? act(`openSourceMetaModal(event, '${esc}')`, '⚙ 属性') : '',
+                prog?.draftable ? act(`draftSource(event, '${esc}')`, '🎯 ドラフトの続き', 'is-main')
+                    : prog?.unsent ? act(`sendSourceToDraft(event, '${esc}')`, '🎯 ドラフトに送る', 'is-main') : '',
+                prog?.learning ? act(`trainSource(event, '${esc}', 'learn')`, `🔥 TRAINING ${prog.learning}`) : ''
+            ].join('');
+            $('readEmpty').classList.toggle('hidden', qs.length > 0);
+            $('readEmpty').textContent = weakMode ? '苦手リストは空です 🎉 TRAINING・REVIEW で×になった問題がここに集まります。' : 'この条件の問題はありません。';
+            $('readList').innerHTML = qs.slice(0, st.shown).map((q, i) => readRow(q, i + 1)).join('');
+            const rest = qs.length - st.shown;
+            $('readMore').classList.toggle('hidden', rest <= 0);
+            $('readMore').textContent = `もっと見る（残り ${rest.toLocaleString('ja-JP')} 問）`;
         }
-        window.revealReading = function() {
-            readState.revealed = true;
-            document.getElementById('readAnswerBox').classList.remove('hidden');
-            document.getElementById('readRevealBtn').classList.add('hidden');
+        window.toggleWeakId = function(id) {
+            setWeak(id, !isWeak(id));
+            saveTiers();
+            showToast(isWeak(id) ? '⚠ 苦手リストに入れました' : '苦手リストから外しました', 1100);
+            drawReadList();
         };
-        window.stepReading = function(d) {
-            const st = readState;
-            if (!st.ids || !st.ids.length) return;
-            const next = st.i + d;
-            if (next >= st.ids.length) { showToast('📖 最後まで読みました！', 1600); return; }
-            if (next < 0) return;
-            st.i = next;
-            st.revealed = !settings.readHide;
-            saveReadPos();
-            drawReadCard();
-        };
-        function readSpace() {
-            if (!readState.revealed) revealReading();
-            else stepReading(1);
-        }
-        window.readToDraft = function() {
-            const id = readState.ids?.[readState.i];
-            if (id == null || !isUnsent(id)) return;
+        window.readToDraftId = function(id) {
+            if (!isUnsent(id)) return;
             queueForDraft([id]);
             showToast('🎯 ドラフト待ちに入れました', 1200);
-            drawReadCard();
+            drawReadList();
         };
-
         // ==================== Gym（等級ラダー + ラウンド制） ====================
         const ROUND_SIZE = 10;
         let buzzTimer = null;
@@ -3055,12 +3064,7 @@ function renderStatsPanel() {
             const n = Number(event.key);
             const space = event.key === ' ' || event.key === 'Enter';
 
-            if (visible('readingView')) {
-                if (event.key === 'ArrowRight') { event.preventDefault(); stepReading(1); }
-                else if (event.key === 'ArrowLeft') { event.preventDefault(); stepReading(-1); }
-                else if (space) { event.preventDefault(); readSpace(); }
-                return;
-            }
+
             if (visible('sortView')) {
                 // Space=答え / 十字キー: ←わからない ↑微妙 →わかる ↓入れない / 1234キー: 1わかる 2微妙 3わからない 4入れない / Z・B=1つ戻す
                 const choice = settings.keyMode === 'num'
@@ -3090,7 +3094,7 @@ function renderStatsPanel() {
             viewMode = mode;
             openedSourceFolder = null;
             currentPage = 1;
-            ['list', 'groupSource', 'groupGenre'].forEach(m => {
+            ['list', 'groupGenre'].forEach(m => {
                 const btn = document.getElementById(`viewMode${m.charAt(0).toUpperCase() + m.slice(1)}`);
                 if (m === mode) {
                     btn.className = "flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg font-medium transition-all cursor-pointer bg-indigo-600 text-white shadow-sm";
@@ -3103,7 +3107,8 @@ function renderStatsPanel() {
 
         function updateSelectedCount() {
             selectedCountText.textContent = `${selectedIds.size}問 選択中`;
-            document.getElementById('selectionBar').classList.toggle('hidden', selectedIds.size === 0);
+            const listScreen = document.body.dataset.screen === 'reading' || (document.body.dataset.screen === 'library' && libScreen === 'search');
+            document.getElementById('selectionBar').classList.toggle('hidden', selectedIds.size === 0 || !listScreen);
         }
 
         window.toggleSelect = function(id) {
@@ -3114,10 +3119,8 @@ function renderStatsPanel() {
         };
 
         window.selectAllVisible = function() {
-            const list = openedSourceFolder
-                ? getFilteredAndSortedQuestions().filter(q => q.source === openedSourceFolder)
-                : getFilteredAndSortedQuestions();
-            list.forEach(q => selectedIds.add(q.id));
+            if (document.body.dataset.screen === 'reading') (readState.ids || []).forEach(id => selectedIds.add(id));
+            else getFilteredAndSortedQuestions().forEach(q => selectedIds.add(q.id));
             renderQuestions();
             updateSelectedCount();
         };
@@ -3194,8 +3197,62 @@ function renderStatsPanel() {
             window.scrollTo({ top: 0, behavior: 'smooth' });
         };
 
+        // 問題集の本（SHELF の1冊）。押すと READING で一覧
+        function bookCard(sourceName, i) {
+            const meta = getSourceMeta(sourceName);
+            const prog = sourceProgress(sourceName);
+            const done = prog.total > 0 && prog.knowledge === prog.total;
+            const esc = escapeAttr(sourceName);
+            const actions = [];
+            if (prog.draftable) actions.push(`<button onclick="draftSource(event, '${esc}')" class="btn-game flex-1 py-2 text-xs font-black text-white bg-gradient-to-r from-cyan-600 to-teal-500 cursor-pointer">🎯 ドラフトの続き</button>`);
+            else if (prog.unsent) actions.push(`<button onclick="sendSourceToDraft(event, '${esc}')" class="btn-game flex-1 py-2 text-xs font-black text-cyan-100 bg-cyan-950/50 border border-cyan-400/40 cursor-pointer">🎯 ドラフトに送る</button>`);
+            if (prog.learning) actions.push(`<button onclick="trainSource(event, '${esc}', 'learn')" class="btn-game flex-1 py-2 text-xs font-black text-white bg-gradient-to-r from-orange-500 to-rose-500 cursor-pointer">🔥 TRAINING <span class="font-game text-[10px] opacity-80">${prog.learning}</span></button>`);
+            if (actions.length < 2 && prog.mastered) actions.push(`<button onclick="trainSource(event, '${esc}', 'master')" class="btn-game flex-1 py-2 text-xs font-bold text-violet-200 bg-violet-950/40 border border-violet-400/30 cursor-pointer">💎 REVIEW <span class="font-game text-[10px] opacity-80">${prog.mastered}</span></button>`);
+            if (actions.length < 2 && !prog.draftable && prog.excluded) actions.push(`<button onclick="draftSource(event, '${esc}', 'review')" class="btn-game flex-1 py-2 text-xs font-bold text-cyan-200 bg-cyan-950/40 border border-cyan-400/30 cursor-pointer">🔁 見直す <span class="font-game text-[10px] opacity-80">${prog.excluded}</span></button>`);
+            return `
+                <div onclick="openReading('${esc}')" class="book-card book-hue-${i % 6} bg-slate-900/90 border border-slate-800 p-4 pl-6 cursor-pointer relative overflow-hidden" title="押すと READING で一覧">
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="space-y-1.5 min-w-0">
+                            <h3 class="text-base font-black text-slate-100 truncate">${done ? '🏅 ' : ''}${escapeHtml(sourceName)}</h3>
+                            <div class="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-400 font-mono">
+                                <span class="px-2 py-0.5 bg-slate-950 border border-slate-800">${prog.total}問</span>
+                                ${meta.year ? `<span class="px-2 py-0.5 bg-slate-950 border border-slate-800">📅 ${escapeHtml(meta.year)}</span>` : ''}
+                                ${meta.author ? `<span class="px-2 py-0.5 bg-slate-950 border border-slate-800">✍️ ${escapeHtml(meta.author)}</span>` : ''}
+                            </div>
+                        </div>
+                        <button onclick="openSourceMetaModal(event, '${esc}')" class="px-2.5 py-1 bg-slate-950 text-slate-400 text-[11px] border border-slate-800 cursor-pointer shrink-0">属性</button>
+                    </div>
+                    <div class="mt-3">
+                        <div class="flex justify-between items-baseline text-[10px] text-slate-400 mb-1">
+                            <span><span class="font-game">PD</span> <span class="font-game text-xs font-black text-slate-100">${prog.knowledge}</span> / ${prog.total}問</span>
+                            <span class="flex gap-1">${[4, 3, 2, 1, 0].filter(t => prog.counts[t]).map(t => `<span class="tier-chip tier-${t}" title="${TIERS[t]}">${prog.counts[t]}</span>`).join('')}</span>
+                        </div>
+                        ${tierStackBar(prog.counts, prog.total)}
+                    </div>
+                    ${actions.length ? `<div class="mt-3 flex gap-2">${actions.slice(0, 2).join('')}</div>` : ''}
+                </div>`;
+        }
+        function renderShelf() {
+            const qWord = document.getElementById('shelfSearch').value.trim().toLowerCase();
+            const all = [...new Set(questions.map(q => q.source || '未分類'))].sort((a, b) => a.localeCompare(b, 'ja'));
+            const names = all.filter(s => {
+                if (!qWord) return true;
+                const m = getSourceMeta(s);
+                return [s, m.year, m.author].some(v => String(v || '').toLowerCase().includes(qWord));
+            });
+            document.getElementById('shelfCount').textContent = qWord ? `${names.length} / ${all.length}冊` : `${all.length}冊`;
+            paginationArea.innerHTML = '';
+            emptyState.classList.toggle('hidden', names.length > 0);
+            mainDisplayArea.innerHTML = names.length ? `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${names.map(bookCard).join('')}</div>` : '';
+        }
+
         function renderQuestions() {
             updateMasteryDashboard();
+            if (document.body.dataset.screen === 'reading') drawReadList();
+            const shelf = libScreen !== 'search';
+            document.getElementById('shelfBar').classList.toggle('hidden', !shelf);
+            document.getElementById('searchPanel').classList.toggle('hidden', shelf);
+            if (shelf) { renderShelf(); return; }
             const filtered = getFilteredAndSortedQuestions();
             resultCount.textContent = `MATCHED: ${filtered.length} / ${questions.length}`;
 
@@ -3239,94 +3296,6 @@ function renderStatsPanel() {
                 }
 
                 mainDisplayArea.innerHTML = paginatedItems.map(q => renderCard(q)).join('');
-
-            } else if (viewMode === 'groupSource') {
-                paginationArea.innerHTML = '';
-                const groups = {};
-                filtered.forEach(q => {
-                    const key = q.source || '未分類';
-                    if (!groups[key]) groups[key] = [];
-                    groups[key].push(q);
-                });
-
-                if (openedSourceFolder && groups[openedSourceFolder]) {
-                    const meta = getSourceMeta(openedSourceFolder);
-                    const folderItems = groups[openedSourceFolder];
-                    mainDisplayArea.innerHTML = `
-                        <div class="bg-slate-900/90 border border-indigo-500/30 rounded-2xl p-4 mb-4 flex flex-wrap items-center justify-between gap-3">
-                            <div class="flex items-center gap-3">
-                                <button onclick="closeSourceFolder()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-indigo-300 text-xs font-bold rounded-xl border border-slate-700 cursor-pointer transition-all">
-                                    ← 問題集一覧へ戻る
-                                </button>
-                                <div>
-                                    <div class="text-sm font-black text-slate-100 flex items-center gap-2">
-                                        <span>📂 ${escapeHtml(openedSourceFolder)}</span>
-                                        <span class="text-xs font-mono text-slate-400">(${folderItems.length}問)</span>
-                                    </div>
-                                    <div class="text-[11px] text-slate-400 font-mono">
-                                        出版年: ${escapeHtml(meta.year || '未設定')} / 作問者: ${escapeHtml(meta.author || '未設定')}
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="flex items-center gap-2">
-                                <button onclick="openSourceMetaModal(event, '${escapeAttr(openedSourceFolder)}')" class="px-3 py-1.5 bg-slate-950 hover:bg-slate-800 text-slate-300 text-xs rounded-xl border border-slate-800 cursor-pointer">
-                                    ⚙️ 属性編集
-                                </button>
-                                <button onclick="selectAllVisible()" class="btn-game px-3 py-1.5 bg-slate-800 border border-slate-700 text-slate-200 text-xs font-bold cursor-pointer" title="この問題集の問題をすべて選ぶ">☑ 全て選択</button>
-                                <button onclick="openReading('${escapeAttr(openedSourceFolder)}')" class="btn-game px-3 py-1.5 bg-sky-950/50 border border-sky-400/40 text-sky-200 text-xs font-bold cursor-pointer">📖 読む</button>
-                                <button onclick="sendSourceToDraft(event, '${escapeAttr(openedSourceFolder)}')" class="btn-game px-3 py-1.5 bg-gradient-to-r from-cyan-600 to-teal-500 text-white text-xs font-black rounded-xl cursor-pointer">🎯 ドラフトに送る</button>
-                                <button onclick="trainSource(event, '${escapeAttr(openedSourceFolder)}', 'learn')" class="btn-game px-3 py-1.5 bg-gradient-to-r from-orange-500 to-rose-500 text-white text-xs font-black rounded-xl cursor-pointer">🔥 TRAINING</button>
-                            </div>
-                        </div>
-                        <div>
-                            ${folderItems.map(q => renderCard(q)).join('')}
-                        </div>
-                    `;
-                } else {
-                    openedSourceFolder = null;
-                    const sourceNames = Object.keys(groups);
-                    mainDisplayArea.innerHTML = `
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                            ${sourceNames.map((sourceName, i) => {
-                                const meta = getSourceMeta(sourceName);
-                                const count = groups[sourceName].length;
-                                const prog = sourceProgress(sourceName);
-                                const done = prog.total > 0 && prog.knowledge === prog.total;
-                                const esc = escapeAttr(sourceName);
-                                const actions = [];
-                                if (prog.draftable) actions.push(`<button onclick="draftSource(event, '${esc}')" class="btn-game flex-1 py-2 text-xs font-black text-white bg-gradient-to-r from-cyan-600 to-teal-500 cursor-pointer">🎯 ドラフトの続き</button>`);
-                                else if (prog.unsent) actions.push(`<button onclick="sendSourceToDraft(event, '${esc}')" class="btn-game flex-1 py-2 text-xs font-black text-cyan-100 bg-cyan-950/50 border border-cyan-400/40 cursor-pointer">🎯 ドラフトに送る</button>`);
-                                if (prog.learning) actions.push(`<button onclick="trainSource(event, '${esc}', 'learn')" class="btn-game flex-1 py-2 text-xs font-black text-white bg-gradient-to-r from-orange-500 to-rose-500 cursor-pointer">🔥 TRAINING <span class="font-game text-[10px] opacity-80">${prog.learning}</span></button>`);
-                                if (actions.length < 2 && prog.mastered) actions.push(`<button onclick="trainSource(event, '${esc}', 'master')" class="btn-game flex-1 py-2 text-xs font-bold text-violet-200 bg-violet-950/40 border border-violet-400/30 cursor-pointer">💎 REVIEW <span class="font-game text-[10px] opacity-80">${prog.mastered}</span></button>`);
-                                if (actions.length < 2 && !prog.draftable && prog.excluded) actions.push(`<button onclick="draftSource(event, '${esc}', 'review')" class="btn-game flex-1 py-2 text-xs font-bold text-cyan-200 bg-cyan-950/40 border border-cyan-400/30 cursor-pointer">🔁 見直す <span class="font-game text-[10px] opacity-80">${prog.excluded}</span></button>`);
-                                if (actions.length < 2) actions.push(`<button onclick="event.stopPropagation(); openReading('${esc}')" class="btn-game flex-1 py-2 text-xs font-bold text-sky-200 bg-sky-950/40 border border-sky-400/30 cursor-pointer">📖 読む</button>`);
-                                return `
-                                    <div onclick="openSourceFolder('${escapeAttr(sourceName)}')" class="book-card book-hue-${i % 6} bg-slate-900/90 border border-slate-800 rounded-2xl p-4 pl-6 cursor-pointer group shadow-sm relative overflow-hidden">
-                                        <div class="flex items-start justify-between gap-3">
-                                            <div class="space-y-1.5 min-w-0">
-                                                <h3 class="text-base font-black text-slate-100 truncate">${done ? '🏅 ' : ''}${escapeHtml(sourceName)}</h3>
-                                                <div class="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-400 font-mono">
-                                                    <span class="px-2 py-0.5 bg-slate-950 rounded-md border border-slate-800">${count}問</span>
-                                                    ${meta.year ? `<span class="px-2 py-0.5 bg-slate-950 rounded-md border border-slate-800">📅 ${escapeHtml(meta.year)}</span>` : ''}
-                                                    ${meta.author ? `<span class="px-2 py-0.5 bg-slate-950 rounded-md border border-slate-800">✍️ ${escapeHtml(meta.author)}</span>` : ''}
-                                                </div>
-                                            </div>
-                                            <button onclick="openSourceMetaModal(event, '${escapeAttr(sourceName)}')" class="px-2.5 py-1 bg-slate-950 hover:bg-slate-800 text-slate-400 text-[11px] rounded-lg border border-slate-800 cursor-pointer shrink-0">属性</button>
-                                        </div>
-                                        <div class="mt-3">
-                                            <div class="flex justify-between items-baseline text-[10px] text-slate-400 mb-1">
-                                                <span><span class="font-game">PD</span> <span class="font-game text-xs font-black text-slate-100">${prog.knowledge}</span> / ${prog.total}問</span>
-                                                <span class="flex gap-1">${[4, 3, 2, 1, 0].filter(t => prog.counts[t]).map(t => `<span class="tier-chip tier-${t}" title="${TIERS[t]}">${prog.counts[t]}</span>`).join('')}</span>
-                                            </div>
-                                            ${tierStackBar(prog.counts, prog.total)}
-                                        </div>
-                                        ${actions.length ? `<div class="mt-3 flex gap-2">${actions.slice(0, 2).join('')}</div>` : ''}
-                                    </div>
-                                `;
-                            }).join('')}
-                        </div>
-                    `;
-                }
 
             } else {
                 paginationArea.innerHTML = '';
@@ -3946,6 +3915,7 @@ function renderStatsPanel() {
         window.syncNow = force => runSync(force);
 
         renderKeyHints();
+        renderChevrons();
         fillYearSelects();
         initGenres();
         renderQuestions();
