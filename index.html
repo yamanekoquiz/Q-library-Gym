@@ -560,6 +560,62 @@
             .swipe-card { padding: 1.1rem .8rem; }
             .swipe-btn { font-size: .72rem; }
         }
+        /* ==== カードの大きさ: 1行 20〜26文字くらいで折り返す（PC）／スマホは 15文字前後 ==== */
+        .swipe-stage { grid-template-columns: minmax(4.6rem, 1fr) minmax(0, 46rem) minmax(4.6rem, 1fr); column-gap: .9rem; }
+        .swipe-stage .swipe-card { padding: 1.6rem 2.2rem; }
+        .q-text { font-size: clamp(1.15rem, 1rem + .9vw, 1.6rem); line-height: 1.75; font-weight: 700; color: #f1f5f9; text-align: center; white-space: pre-wrap; overflow-wrap: anywhere; }
+        .q-text-wrap { width: 100%; }
+        .q-text { max-width: 24em; margin: 0 auto; } /* 1行が長くなりすぎないように（PCで24文字くらい） */
+        .swipe-card .answer-box .a-text { font-size: clamp(1.1rem, 1rem + .6vw, 1.4rem); }
+        /* 矢印: 枠なし・大きく・光る */
+        .swipe-btn { background: transparent !important; border: 0 !important; color: #d4d4d4; padding: .4rem .2rem; }
+        .swipe-btn:hover { color: #fff; }
+        .swipe-left { justify-self: end; } .swipe-right { justify-self: start; }
+        .swipe-up, .swipe-down { justify-self: center; }
+        .swipe-btn > span:not(.chev):not(.key-hint), .swipe-btn { text-shadow: 0 0 10px color-mix(in srgb, var(--c) 45%, transparent); }
+        .swipe-btn small { color: color-mix(in srgb, var(--c) 70%, #9ca3af); font-size: 9px; }
+        .swipe-left .chev, .swipe-right .chev { width: 4.6rem; height: 2.6rem; }
+        .swipe-up .chev, .swipe-down .chev { width: 1.7rem; height: 3rem; }
+        .chev svg { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--c) 70%, transparent)); }
+        .swipe-btn .chev { animation: chev-nudge 1.6s ease-in-out infinite; }
+        .swipe-left .chev { --nx: -5px; --ny: 0; } .swipe-right .chev { --nx: 5px; --ny: 0; }
+        .swipe-up .chev { --nx: 0; --ny: -4px; } .swipe-down .chev { --nx: 0; --ny: 4px; }
+        @keyframes chev-nudge { 50% { transform: translate(var(--nx), var(--ny)); } }
+        .swipe-stage.locked .swipe-btn { opacity: .28; }
+        .swipe-stage.locked .swipe-btn .chev { animation: none; }
+        .swipe-btn.flash { background: transparent !important; color: #fff; }
+        .swipe-btn.flash .chev { animation: none; }
+        .swipe-btn.flash .chev svg { filter: drop-shadow(0 0 14px var(--c)) brightness(1.4); }
+        @media (prefers-reduced-motion: reduce) { .swipe-btn .chev { animation: none; } }
+        @media (max-width: 640px) {
+            body.focus-mode > .max-w-4xl { padding-left: .5rem; padding-right: .5rem; }
+            .swipe-stage { grid-template-columns: 2.25rem minmax(0, 1fr) 2.25rem; column-gap: .2rem; row-gap: .25rem; }
+            .swipe-stage .swipe-card { padding: 1rem .85rem; }
+            .q-text { font-size: 1.12rem; line-height: 1.7; }
+            .swipe-left .chev, .swipe-right .chev { width: 2.3rem; height: 1.5rem; }
+            .swipe-up .chev, .swipe-down .chev { width: 1.2rem; height: 2.1rem; }
+            .swipe-left, .swipe-right { font-size: .66rem; }
+            .swipe-left small, .swipe-right small { display: none; }
+        }
+        /* ==== 何問回すか ==== */
+        .count-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .4rem; }
+        .count-chip { min-width: 3.2rem; padding: .5rem .7rem; background: #111; border: 1px solid #2f2f2f; color: #bdbdbd; font-family: 'Orbitron', sans-serif; font-size: .8rem; font-weight: 800; cursor: pointer; }
+        .count-chip:hover { border-color: #555; color: #fff; }
+        .count-chip.is-on { border-color: #7c86e0; background: #171a33; color: #eef0ff; box-shadow: 0 0 14px rgba(110,120,230,.25); }
+        .count-chip .jp { font-family: inherit; font-size: .7rem; }
+        /* ==== 修得バッジ ==== */
+        .mastery { display: inline-flex; align-items: center; gap: .15em; padding: .12rem .5rem; font-size: 11px; font-weight: 900; letter-spacing: .06em; border: 1px solid; white-space: nowrap; vertical-align: middle; }
+        .mastery-1 { color: #c9d7ff; border-color: #4d5c9a; background: #121833; }
+        .mastery-2 { color: #d9f3ff; border-color: #3f8fb0; background: linear-gradient(120deg, #0f2531, #182046); box-shadow: 0 0 10px rgba(80,170,220,.25); }
+        .mastery-3 { color: #fff; border-color: transparent; background: linear-gradient(#0d1020, #0d1020) padding-box, linear-gradient(120deg, #7dd3fc, #a78bfa, #f0abfc, #7dd3fc) border-box; box-shadow: 0 0 16px rgba(167,139,250,.4); }
+        .mastery.is-new { animation: mastery-pop .6s ease-out both; }
+        @keyframes mastery-pop { 0% { transform: scale(.6); opacity: 0; } 60% { transform: scale(1.15); opacity: 1; } }
+        /* ==== 結果画面 ==== */
+        .result-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; width: 100%; max-width: 30rem; }
+        .result-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 26rem; }
+        .result-acc { font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: 3rem; line-height: 1; color: #fff; }
+        .result-books { display: flex; flex-direction: column; gap: .35rem; width: 100%; max-width: 26rem; font-size: .75rem; color: #cbd5e1; }
+        .result-books > div { display: flex; justify-content: space-between; align-items: center; gap: .5rem; padding: .45rem .7rem; background: #101010; border: 1px solid #222; }
         /* カードに集中: 出題中は周りを隠す */
         body.focus-mode #zoneTabs, body.focus-mode header, body.focus-mode footer, body.focus-mode #selectionBar { display: none !important; }
         body.focus-mode > .max-w-4xl { padding-top: .6rem; padding-bottom: 0; max-width: 68rem; }
@@ -890,6 +946,7 @@
                 <p id="gymIdleScope" class="text-xs font-bold text-slate-400"></p>
                 <p><span id="gymIdleCount" class="font-game text-5xl font-black text-white tabular-nums">0</span><span class="text-sm font-bold text-slate-400 ml-1">問</span></p>
                 <p id="gymIdleEmpty" class="hidden text-xs text-slate-400"></p>
+                <div id="gymCountRow" class="count-row"></div>
                 <button id="gymStartBtn" onclick="startGym()" class="setup-start"><span id="gymStartLabel">このラインでトレーニングを始める</span><span class="rv-key font-game">SPACE</span></button>
                 <button id="completeDraftBtn" class="btn-game px-6 py-3 border border-cyan-400/30 bg-cyan-950/40 text-cyan-200 text-xs font-bold cursor-pointer">🎯 ドラフト</button>
                 <p id="gymIdleRule" class="text-[10px] text-slate-500 leading-relaxed"></p>
@@ -898,19 +955,19 @@
             <!-- 出題（全画面）: 戻るボタンと残り問題数だけ -->
             <div id="studyMainCard" class="hidden">
                 <div class="play-bar">
-                    <button onclick="endGym()" class="play-back">◀ ライン選択</button>
+                    <button onclick="quitGym()" class="play-back" title="ここで終わって結果を見る（Esc）">■ 終了</button>
                     <span class="play-remain">残り <b id="gymRemain" class="font-game">0</b></span>
                 </div>
                 <div id="studyStage" class="swipe-stage two locked">
                     <button onclick="judgeChoose(false)" class="swipe-btn swipe-left" style="--c:#c2626b"><span class="chev" data-dir="left"></span><span class="key-hint" data-num="2"></span>✕<span>わから<br>ない</span><small id="judgeNgSub">2回×で降格</small></button>
                     <div id="studyCardBody" onclick="studyCardTap()" class="swipe-card">
                         <p id="studySourceBadge" class="text-[10px] text-slate-500 font-mono truncate mb-4"></p>
-                        <div id="studyQuestionText" class="text-xl sm:text-2xl font-bold text-slate-100 leading-relaxed text-center whitespace-pre-wrap"></div>
+                        <div class="q-text-wrap"><div id="studyQuestionText" class="q-text"></div></div>
                         <p id="studyBuzzInfo" class="hidden mt-3 text-center text-xs text-amber-300/80 font-mono"></p>
                         <button id="showAnswerBtn" onclick="event.stopPropagation(); revealStudyAnswer()" class="hidden reveal-panel"><span class="rv-en font-game">ANSWER</span><span class="rv-jp">解答を見る</span><span class="rv-key font-game">SPACE</span></button>
                         <button id="buzzBtn" onclick="event.stopPropagation(); buzzIn()" class="hidden reveal-panel is-buzz"><span class="rv-en font-game">BUZZ</span><span class="rv-jp">押す！</span><span class="rv-key font-game">SPACE</span></button>
                         <div id="studyAnswerBox" class="hidden answer-box space-y-2">
-                            <div id="studyAnswerText" class="text-lg sm:text-xl font-bold text-indigo-200"></div>
+                            <div id="studyAnswerText" class="a-text text-lg sm:text-xl font-bold text-indigo-200"></div>
                             <div id="studyMemoText" class="text-xs text-slate-400 leading-relaxed"></div>
                         </div>
                     </div>
@@ -942,14 +999,17 @@
             <div id="roundResultBox" class="hidden setup-panel">
                 <p id="roundResultLabel" class="setup-kicker font-game">COMPLETE</p>
                 <h2 id="roundResultTitle" class="font-game text-3xl font-black text-white">TRAINING</h2>
+                <p id="roundAccWrap" class="flex items-baseline gap-2"><span id="roundAcc" class="result-acc">0</span><span class="text-sm font-bold text-slate-400">% 正解</span></p>
+                <p id="roundOkMiss" class="text-xs text-slate-400 -mt-2"></p>
                 <div class="grid grid-cols-3 gap-2 w-full max-w-md mx-auto">
                     <div class="stat-tile"><div id="roundAnswered" class="font-game text-2xl font-black text-cyan-200">0</div><div class="text-[10px] text-slate-400">解いた問題</div></div>
                     <div class="stat-tile"><div id="roundMaxCombo" class="font-game text-2xl font-black text-amber-300">0</div><div class="text-[10px] text-slate-400">MAX COMBO</div></div>
                     <div class="stat-tile"><div id="roundRankUps" class="font-game text-2xl font-black text-emerald-300">0</div><div class="text-[10px] text-slate-400">ランクアップ</div></div>
                 </div>
                 <div id="roundRankUpList" class="flex flex-wrap justify-center gap-1.5 max-w-lg mx-auto"></div>
+                <div id="roundBooks" class="result-books"></div>
                 <div class="flex flex-wrap justify-center gap-3 pt-2">
-                    <button onclick="nextRound()" class="setup-start" style="width:auto"><span>もう一度</span><span class="rv-key font-game">SPACE</span></button>
+                    <button id="roundAgainBtn" onclick="nextRound()" class="setup-start" style="width:auto"><span id="roundAgainLabel">もう一度</span><span class="rv-key font-game">SPACE</span></button>
                     <button onclick="endGym()" class="px-6 py-3 border border-slate-700 bg-slate-900 text-slate-300 font-bold text-sm cursor-pointer">ライン選択に戻る</button>
                 </div>
             </div>
@@ -1052,6 +1112,7 @@
             </div>
             <p><span id="draftReadyCount" class="font-game text-5xl font-black text-white tabular-nums">0</span><span class="text-sm font-bold text-slate-400 ml-1">問</span></p>
             <p id="draftReadyNote" class="text-xs text-slate-400"></p>
+            <div id="draftCountRow" class="count-row"></div>
             <button id="draftStartBtn" onclick="startDraft()" class="setup-start"><span>このラインでドラフトを始める</span><span class="rv-key font-game">SPACE</span></button>
             <p class="text-[10px] text-slate-500 leading-relaxed">ドラフトに送るときに決めたラインの問題だけが出ます<br>→わかる PLATINA ・ ↑微妙 SILVER ・ ←わからない BRONZE ・ ↓入れない</p>
         </div>
@@ -1059,7 +1120,7 @@
         <!-- 仕分け（全画面）: 戻るボタンと残り問題数だけ -->
         <div id="draftPlay" class="hidden">
             <div class="play-bar">
-                <button onclick="draftBack()" class="play-back">◀ ライン選択</button>
+                <button onclick="draftQuit()" class="play-back" title="ここで終わって結果を見る（Esc）">■ 終了</button>
                 <span class="flex items-center gap-2"><button id="draftUndoBtn" onclick="draftUndo()" disabled class="play-back disabled:opacity-30 disabled:cursor-default" title="1つ戻す（Z / B）">↶ 1つ戻す</button><span class="play-remain">残り <b id="draftRemain" class="font-game">0</b></span></span>
             </div>
             <div id="sortStage" class="swipe-stage locked">
@@ -1067,10 +1128,10 @@
                 <button data-choice="unknown" onclick="draftChoose('unknown')" class="swipe-btn swipe-left" style="--c:#d0875c"><span class="chev" data-dir="left"></span><span class="key-hint" data-num="3"></span>✕<span>わから<br>ない</span><small>BRONZE</small></button>
                 <div id="sortCard" onclick="revealSortAnswer()" class="swipe-card">
                     <p id="sortSource" class="text-[10px] text-slate-500 font-mono truncate mb-4"></p>
-                    <p id="sortQuestion" class="text-lg sm:text-2xl font-bold leading-relaxed text-slate-100 text-center whitespace-pre-wrap"></p>
+                    <div class="q-text-wrap"><p id="sortQuestion" class="q-text"></p></div>
                     <button id="sortRevealBtn" onclick="event.stopPropagation(); revealSortAnswer()" class="reveal-panel"><span class="rv-en font-game">ANSWER</span><span class="rv-jp">解答を見る</span><span class="rv-key font-game">SPACE</span></button>
                     <div id="sortAnswerBox" class="hidden answer-box">
-                        <p id="sortAnswer" class="text-lg sm:text-xl font-bold text-cyan-100 whitespace-pre-wrap"></p>
+                        <p id="sortAnswer" class="a-text text-lg sm:text-xl font-bold text-cyan-100 whitespace-pre-wrap"></p>
                         <p id="sortMemo" class="text-xs text-slate-400 mt-2 whitespace-pre-wrap"></p>
                     </div>
                 </div>
@@ -1080,11 +1141,19 @@
         </div>
 
         <div id="sortComplete" class="hidden setup-panel">
-            <p class="setup-kicker font-game">DRAFT COMPLETE</p>
-            <h3 id="draftCompleteTitle" class="text-2xl font-black text-white">ドラフト終了！</h3>
+            <p id="draftCompleteKicker" class="setup-kicker font-game">COMPLETE</p>
+            <h3 id="draftCompleteTitle" class="font-game text-3xl font-black text-white">DRAFT</h3>
             <p id="draftCompleteText" class="text-sm text-slate-400"></p>
+            <div id="draftResultGrid" class="result-grid">
+                <div class="stat-tile"><div id="drKnown" class="font-game text-2xl font-black text-teal-200">0</div><div class="text-[10px] text-slate-400">わかる → PLATINA</div></div>
+                <div class="stat-tile"><div id="drMaybe" class="font-game text-2xl font-black text-slate-200">0</div><div class="text-[10px] text-slate-400">微妙 → SILVER</div></div>
+                <div class="stat-tile"><div id="drUnknown" class="font-game text-2xl font-black text-orange-200">0</div><div class="text-[10px] text-slate-400">わからない → BRONZE</div></div>
+                <div class="stat-tile"><div id="drSkip" class="font-game text-2xl font-black text-neutral-400">0</div><div class="text-[10px] text-slate-400">入れない</div></div>
+            </div>
+            <div id="draftBooks" class="result-books"></div>
             <div class="flex flex-wrap justify-center gap-3 pt-2">
-                <button onclick="openGym(draftState.source, 'learn')" class="setup-start" style="width:auto"><span>🔥 このラインで TRAINING</span></button>
+                <button id="draftAgainBtn" onclick="startDraft()" class="setup-start" style="width:auto"><span id="draftAgainLabel">続けてドラフト</span><span class="rv-key font-game">SPACE</span></button>
+                <button onclick="openGym(draftState.source, 'learn')" class="px-5 py-3 border border-orange-400/30 bg-orange-950/30 text-orange-200 font-bold text-sm cursor-pointer">🔥 このラインで TRAINING</button>
                 <button id="draftReviewBtn" onclick="openDraft(draftState.source, 'review')" class="hidden px-5 py-3 border border-cyan-400/30 bg-cyan-950/40 text-cyan-200 font-bold text-sm cursor-pointer">🔁 総ざらい</button>
                 <button onclick="draftBack()" class="px-5 py-3 border border-slate-700 bg-slate-900 text-slate-300 font-bold text-sm cursor-pointer">ライン選択に戻る</button>
             </div>
@@ -2570,6 +2639,60 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             set('homeReadingSub', rp.last ? `続き: ${rp.last}` : '問題集をパラパラ読む');
         }
 
+        // ==================== 修得（問題集ごと。「入れない」にした問題は数えない） ====================
+        // 修得: 全部 PLATINA 以上 ／ 修得+: さらに 95% 以上が DIAMOND ／ 修得++: 全部 DIAMOND
+        const MASTERY_NAME = ['', '修得', '修得+', '修得++'];
+        function masteryInfo(ids) {
+            const base = ids.filter(id => !isExcluded(id));
+            let plat = 0, dia = 0;
+            base.forEach(id => { const t = getTier(id); if (t >= T_PLATINA) plat++; if (t >= T_DIAMOND) dia++; });
+            const n = base.length;
+            const lv = !n || plat < n ? 0 : dia === n ? 3 : dia >= n * 0.95 ? 2 : 1;
+            return { lv, n, plat, dia };
+        }
+        function sourceIds(name) { return questions.filter(q => (q.source || '未分類') === name).map(q => q.id); }
+        function masteryBadge(lv, isNew = false) {
+            return lv ? `<span class="mastery mastery-${lv}${isNew ? ' is-new' : ''}" title="修得: 全問PLATINA以上 ／ 修得+: 95%以上がDIAMOND ／ 修得++: 全問DIAMOND（入れない問題は除く）">${MASTERY_NAME[lv]}</span>` : '';
+        }
+        // 次の段階まであとどれくらいか
+        function masteryNext(m) {
+            if (!m.n) return '';
+            if (m.lv === 0) return `PLATINA以上 ${m.plat}/${m.n}`;
+            if (m.lv < 3) return `DIAMOND ${m.dia}/${m.n}`;
+            return '';
+        }
+        function masterySnapshot(ids) {
+            const srcs = [...new Set(ids.map(id => questionById(id)?.source || '未分類'))];
+            return Object.fromEntries(srcs.map(s => [s, masteryInfo(sourceIds(s)).lv]));
+        }
+        // 結果画面: 今回出た問題集の修得状況（上がったものは 🎉）
+        function booksResultHtml(before) {
+            const rows = Object.keys(before || {}).map(s => ({ s, m: masteryInfo(sourceIds(s)) }))
+                .map(r => ({ ...r, up: r.m.lv > (before[r.s] || 0) }))
+                .sort((a, b) => b.up - a.up || b.m.lv - a.m.lv);
+            return rows.slice(0, 6).map(({ s, m, up }) =>
+                `<div><span class="truncate">${up ? '🎉 ' : ''}${escapeHtml(s)}</span><span class="flex items-center gap-2 shrink-0"><span class="font-game text-[10px] text-slate-500">${masteryNext(m)}</span>${masteryBadge(m.lv, up)}</span></div>`).join('');
+        }
+        // ==================== 何問回すか（0 = 全部） ====================
+        const COUNT_OPTS = [10, 20, 30, 50];
+        function runCount(kind) { const v = settings[kind + 'Count']; return v === 0 ? 0 : (Number(v) || 20); }
+        function effCount(kind, avail) { const n = runCount(kind); return n && n < avail ? n : avail; }
+        function takeCount(ids, kind) { return ids.slice(0, effCount(kind, ids.length)); }
+        function drawCountRow(rowId, kind, avail) {
+            const row = document.getElementById(rowId);
+            row.classList.toggle('hidden', !avail);
+            if (!avail) return;
+            const eff = effCount(kind, avail);
+            row.innerHTML = '<span class="setup-label font-game mr-1">COUNT</span>' +
+                COUNT_OPTS.filter(n => n < avail).map(n => `<button class="count-chip ${n === eff ? 'is-on' : ''}" onclick="setRunCount('${kind}', ${n})">${n}</button>`).join('') +
+                `<button class="count-chip ${eff === avail ? 'is-on' : ''}" onclick="setRunCount('${kind}', 0)"><span class="jp">全部</span> ${avail}</button>`;
+        }
+        window.setRunCount = function(kind, n) {
+            settings[kind + 'Count'] = n;
+            saveSettings();
+            if (kind === 'draft') updateDraftSetup(); else renderGymIdle();
+        };
+
         // ==================== 問題集ごとの状況 ====================
         function sourceProgress(sourceName) {
             const qs = questions.filter(q => (q.source || '未分類') === sourceName);
@@ -2712,6 +2835,8 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             const n = draftCandidates(draftState.source, document.getElementById('draftModeSelect').value).length;
             document.getElementById('draftReadyCount').textContent = n.toLocaleString('ja-JP');
             document.getElementById('draftStartBtn').classList.toggle('hidden', n === 0);
+            drawCountRow('draftCountRow', 'draft', n);
+            document.querySelector('#draftStartBtn span').textContent = `このラインで ${effCount('draft', n)}問 ドラフト`;
             document.getElementById('draftReadyNote').textContent = n ? `ライン「${lineName(curLine())}」` :
                 document.getElementById('draftModeSelect').value === 'review' ? 'このラインで「入れない」にした問題はありません。'
                 : 'このラインのドラフト待ちはありません。Library で問題を選んで「ドラフトに送る」とここに来ます。';
@@ -2725,10 +2850,19 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         window.startDraft = function() {
             const source = document.getElementById('draftSourceSelect').value;
             const mode = document.getElementById('draftModeSelect').value;
-            const ids = draftCandidates(source, mode);
+            const ids = takeCount(draftCandidates(source, mode), 'draft');
             if (!ids.length) { showToast('このラインに仕分ける問題がありません', 1800); return; }
-            draftState = { ids, i: 0, c: { known: 0, maybe: 0, unknown: 0, skip: 0 }, source, mode, line: curLine(), history: [], started: true };
+            draftState = { ids, i: 0, c: { known: 0, maybe: 0, unknown: 0, skip: 0 }, source, mode, line: curLine(), history: [], started: true, quit: false, before: masterySnapshot(ids) };
             enterFullscreen();
+            renderSortCard();
+        };
+        // 途中でやめる: 1問でも仕分けていれば結果を出す
+        window.draftQuit = function() {
+            const st = draftState;
+            if (!st.started) return;
+            if (!DRAFT_CHOICES.some(k => st.c[k])) { draftBack(); return; }
+            st.quit = st.i < st.ids.length;
+            st.i = st.ids.length;
             renderSortCard();
         };
         window.draftBack = function() {
@@ -2754,10 +2888,15 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
                 exitFullscreen();
                 showDraftPart('sortComplete');
                 const decided = DRAFT_CHOICES.reduce((a, k) => a + st.c[k], 0);
-                document.getElementById('draftCompleteTitle').textContent = decided ? 'ドラフト終了！' : '仕分ける問題はありません';
-                document.getElementById('draftCompleteText').innerHTML = decided
-                    ? `${tierChip(3)} ${st.c.known} ・ ${tierChip(1)} ${st.c.maybe} ・ ${tierChip(0)} ${st.c.unknown} ・ 入れない ${st.c.skip}`
-                    : '';
+                document.getElementById('draftCompleteKicker').textContent = st.quit ? 'FINISH' : 'COMPLETE';
+                document.getElementById('draftCompleteTitle').textContent = decided ? 'DRAFT' : '仕分ける問題はありません';
+                document.getElementById('draftCompleteText').textContent = decided ? `${decided}問を仕分けました${st.quit ? '（途中で終了）' : ''} ・ ライン「${lineName(st.line)}」` : '';
+                document.getElementById('draftResultGrid').classList.toggle('hidden', !decided);
+                [['drKnown', 'known'], ['drMaybe', 'maybe'], ['drUnknown', 'unknown'], ['drSkip', 'skip']].forEach(([el, k]) => { document.getElementById(el).textContent = st.c[k]; });
+                document.getElementById('draftBooks').innerHTML = decided ? booksResultHtml(st.before) : '';
+                const left = draftCandidates(st.source, st.mode, st.line).length;
+                document.getElementById('draftAgainBtn').classList.toggle('hidden', !left);
+                document.getElementById('draftAgainLabel').textContent = `続けて ${effCount('draft', left)}問（残り ${left}問）`;
                 const excluded = draftCandidates(st.source, 'review').length;
                 const reviewBtn = document.getElementById('draftReviewBtn');
                 reviewBtn.classList.toggle('hidden', st.mode === 'review' || excluded === 0);
@@ -2821,6 +2960,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             log.drafted = Math.max(0, (log.drafted || 0) - 1);
             st.c[h.choice] = Math.max(0, st.c[h.choice] - 1);
             st.i = Math.max(0, st.ids.lastIndexOf(h.id) >= 0 ? st.ids.lastIndexOf(h.id) : st.i - 1);
+            st.quit = false;
             syncKnowledgeSet();
             commitTierChanges();
             renderSortCard();
@@ -3133,12 +3273,21 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             if (gymRun && !studyAnswered && !showingRoundResult) renderStudyCard();
         };
         window.startGym = function() {
-            const ids = buildRound();
+            const ids = takeCount(buildRound(), 'gym');
             if (!ids.length) { showToast('この範囲に問題がありません', 1800); renderStudyCard(); return; }
             gymRun = { ids, i: 0 };
             showingRoundResult = false;
-            round = { no: round.no, count: 0, maxCombo: 0, ups: [], downs: 0, missed: [], graduated: 0 };
+            round = { no: round.no, count: 0, ok: 0, maxCombo: 0, ups: [], downs: 0, missed: [], graduated: 0, quit: false, before: masterySnapshot(ids) };
             enterFullscreen();
+            renderStudyCard();
+        };
+        // 途中でやめる: 1問でも解いていれば（×の並べ替えをしてから）結果を出す
+        window.quitGym = function() {
+            if (!gymRun || showingRoundResult || scr) return;
+            if (!round.count) { endGym(); return; }
+            stopBuzzTimer();
+            round.quit = gymRun.i < gymRun.ids.length;
+            gymRun.ids = gymRun.ids.slice(0, gymRun.i);
             renderStudyCard();
         };
         window.endGym = function() {
@@ -3208,8 +3357,9 @@ function renderStatsPanel() {
                 .sort((a, b) => b.p.knowledge / b.p.total - a.p.knowledge / a.p.total || b.p.total - a.p.total)
                 .map(({ name, p }) => {
                     const pct = Math.round(p.knowledge / p.total * 100);
-                    const done = p.total >= 1 && p.knowledge + p.excluded === p.total;
-                    return `<div class="text-xs"><div class="flex justify-between text-slate-300 mb-1 gap-2"><span class="truncate">${done ? '🏅 ' : ''}${escapeHtml(name)}</span><span class="font-game text-[10px] text-slate-400 shrink-0">${p.knowledge}/${p.total} · ${pct}%</span></div>
+                    const mlv = masteryInfo(sourceIds(name)).lv;
+                    return `<div class="text-xs"><div class="flex justify-between text-slate-300 mb-1 gap-2"><span class="truncate flex items-center gap-1.5 min-w-0"><span class="truncate">${escapeHtml(name)}</span>${masteryBadge(mlv)}</span>
+<span class="font-game text-[10px] text-slate-400 shrink-0">${p.knowledge}/${p.total} · ${pct}%</span></div>
                         ${tierStackBar(p.counts, p.total)}</div>`;
                 }).join('') || '<p class="text-xs text-slate-500">問題がまだありません。</p>';
 
@@ -3324,6 +3474,8 @@ function renderStatsPanel() {
             document.getElementById('gymIdleScope').textContent = `${line} ／ ${isPickup() ? '⚠ 苦手リスト（○で外れる）' : gymGroup().label}`;
             document.getElementById('gymIdleCount').textContent = n.toLocaleString('ja-JP');
             document.getElementById('gymStartBtn').classList.toggle('hidden', n === 0);
+            drawCountRow('gymCountRow', 'gym', n);
+            document.getElementById('gymStartLabel').textContent = `このラインで ${effCount('gym', n)}問 ${label}`;
             document.getElementById('gymIdleEmpty').classList.toggle('hidden', n > 0);
             document.getElementById('gymIdleEmpty').textContent = {
                 review: 'PLATINA・DIAMOND の問題はまだありません。TRAINING で GOLD から上げるか、ドラフトで「わかる」にした問題がここに来ます。',
@@ -3343,7 +3495,14 @@ function renderStatsPanel() {
             stopBuzzTimer();
             showOnly('roundResultBox');
             exitFullscreen();
-            document.getElementById('roundResultLabel').textContent = 'COMPLETE';
+            document.getElementById('roundResultLabel').textContent = round.quit ? 'FINISH' : 'COMPLETE';
+            const okN = round.ok || 0, missN = round.count - okN;
+            document.getElementById('roundAcc').textContent = round.count ? Math.round(okN / round.count * 100) : 0;
+            document.getElementById('roundOkMiss').textContent = `○ ${okN} ・ ✕ ${missN}${round.quit ? ' ・ 途中で終了' : ''}`;
+            document.getElementById('roundBooks').innerHTML = isPickup() ? '' : booksResultHtml(round.before);
+            const nextN = effCount('gym', gymScopeIds().length);
+            document.getElementById('roundAgainBtn').classList.toggle('hidden', !nextN);
+            document.getElementById('roundAgainLabel').textContent = `もう一度 ${nextN}問`;
             document.getElementById('roundResultTitle').textContent = { training: 'TRAINING', review: 'REVIEW', pickup: 'PICK UP' }[settings.gymMode] || 'TRAINING';
             document.getElementById('roundAnswered').textContent = round.count;
             document.getElementById('roundMaxCombo').textContent = round.maxCombo;
@@ -3517,6 +3676,7 @@ function renderStatsPanel() {
             if (ok) e.correct = (e.correct || 0) + 1;
             bumpCombo(ok);
             round.count++;
+            if (ok) round.ok = (round.ok || 0) + 1;
             const ups = commitTierChanges({ overlay: true });
             round.ups.push(...ups);
             if (pickup) showToast(ok ? '✓ 苦手リストから外しました' : '⚠ 苦手リストに残ります', 1100);
@@ -3549,14 +3709,16 @@ function renderStatsPanel() {
                     : { ArrowLeft: 'unknown', ArrowUp: 'maybe', ArrowRight: 'known', ArrowDown: 'skip' }[event.key];
                 const key = event.key.toLowerCase();
                 if (visible('draftSetup')) { if (space && visible('draftStartBtn')) { event.preventDefault(); startDraft(); } return; }
-                if (event.key === 'Escape' && visible('draftPlay')) { event.preventDefault(); draftBack(); return; }
+                if (event.key === 'Escape' && visible('draftPlay')) { event.preventDefault(); draftQuit(); return; }
+                if (visible('sortComplete')) { if (space && visible('draftAgainBtn')) { event.preventDefault(); startDraft(); } else if (event.key === 'Escape') { event.preventDefault(); draftBack(); } return; }
                 if (space && visible('sortRevealBtn') && visible('draftPlay')) { event.preventDefault(); revealSortAnswer(); }
                 else if (choice && visible('draftPlay')) { event.preventDefault(); draftChoose(choice); }
                 else if (key === 'z' || key === 'b') { event.preventDefault(); draftUndo(); }
                 return;
             }
             if (!visible('studyView')) return;
-            if (event.key === 'Escape' && visible('studyMainCard')) { event.preventDefault(); endGym(); return; }
+            if (event.key === 'Escape' && visible('studyMainCard')) { event.preventDefault(); quitGym(); return; }
+            if (event.key === 'Escape' && visible('roundResultBox')) { event.preventDefault(); endGym(); return; }
             if (visible('scrambleBox')) {
                 if (space && scr?.done) { event.preventDefault(); scrNext(); }
                 else if (event.key === 'Backspace') { event.preventDefault(); scrUndo(); }
@@ -3564,7 +3726,7 @@ function renderStatsPanel() {
                 return;
             }
             if (space) {
-                if (visible('roundResultBox')) { event.preventDefault(); nextRound(); }
+                if (visible('roundResultBox')) { event.preventDefault(); if (visible('roundAgainBtn')) nextRound(); }
                 else if (visible('studyCompleteBox') && visible('gymStartBtn')) { event.preventDefault(); startGym(); }
                 else if (visible('studyMainCard')) { event.preventDefault(); studyCardTap(); }
                 return;
@@ -3687,7 +3849,7 @@ function renderStatsPanel() {
         function bookCard(sourceName, i) {
             const meta = getSourceMeta(sourceName);
             const prog = sourceProgress(sourceName);
-            const done = prog.total > 0 && prog.knowledge === prog.total;
+            const mInfo = masteryInfo(sourceIds(sourceName));
             const esc = escapeAttr(sourceName);
             const actions = [];
             if (prog.draftable) actions.push(`<button onclick="draftSource(event, '${esc}')" class="btn-game flex-1 py-2 text-xs font-black text-white bg-gradient-to-r from-cyan-600 to-teal-500 cursor-pointer">🎯 ドラフトの続き</button>`);
@@ -3699,7 +3861,7 @@ function renderStatsPanel() {
                 <div onclick="openReading('${esc}')" class="book-card book-hue-${i % 6} bg-slate-900/90 border border-slate-800 p-4 pl-6 cursor-pointer relative overflow-hidden" title="押すと READING で一覧">
                     <div class="flex items-start justify-between gap-3">
                         <div class="space-y-1.5 min-w-0">
-                            <h3 class="text-base font-black text-slate-100 truncate">${done ? '🏅 ' : ''}${escapeHtml(sourceName)}</h3>
+                            <h3 class="text-base font-black text-slate-100 flex items-center gap-2 min-w-0"><span class="truncate">${escapeHtml(sourceName)}</span>${masteryBadge(mInfo.lv)}</h3>
                             <div class="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-400 font-mono">
                                 <span class="px-2 py-0.5 bg-slate-950 border border-slate-800">${prog.total}問</span>
                                 ${meta.year ? `<span class="px-2 py-0.5 bg-slate-950 border border-slate-800">📅 ${escapeHtml(meta.year)}</span>` : ''}
