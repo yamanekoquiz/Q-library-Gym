@@ -1,6 +1,6 @@
 // オフライン用 Service Worker（アイコンと manifest もここから配信する）
 // 更新を配信するときは CACHE の番号を上げる
-const CACHE = 'quiz-lib-v23';
+const CACHE = 'quiz-lib-v24';
 const CORE = ['./', './index.html'];
 
 const ICON_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset=".55" stop-color="#6366f1"/><stop offset="1" stop-color="#f97316"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#g)"/><g transform="translate(16 16.5) scale(.78) translate(-16 -16)"><path d="M5 7h7a3 3 0 0 1 3 3v15a2.5 2.5 0 0 0-2.5-2.5H5z" fill="#fff" opacity=".6"/><path d="M27 7h-7a3 3 0 0 0-3 3v15a2.5 2.5 0 0 1 2.5-2.5H27z" fill="#fff"/><rect x="2" y="13" width="3" height="7" rx="1" fill="#fff"/><rect x="27" y="13" width="3" height="7" rx="1" fill="#fff"/></g></svg>';

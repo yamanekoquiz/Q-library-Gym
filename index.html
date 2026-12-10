@@ -321,8 +321,8 @@
         #studyMainCard[data-tier="2"] { border-color: rgba(245,197,66,.55) !important; box-shadow: 0 0 40px rgba(245,197,66,.12) !important; }
         #studyMainCard[data-tier="3"] { border-color: rgba(94,234,212,.55) !important; box-shadow: 0 0 40px rgba(94,234,212,.12) !important; }
         #studyMainCard[data-tier="4"] { border-color: rgba(196,181,253,.7) !important; box-shadow: 0 0 50px rgba(167,139,250,.22) !important; }
-        .card-in { animation: card-in .28s ease both; }
-        @keyframes card-in { from { opacity: 0; transform: translateY(10px) scale(.985); } to { opacity: 1; transform: none; } }
+        .card-in { animation: card-in .34s cubic-bezier(.2, .75, .25, 1) both; }
+        @keyframes card-in { from { opacity: 0; transform: perspective(900px) translateZ(-320px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
         .buzz-mark { color: #fbbf24; font-weight: 900; text-shadow: 0 0 12px rgba(251,191,36,.8); }
 
         /* ---- コンボ ---- */
@@ -551,10 +551,7 @@
             background: #0d0d0d; border: 1px solid #262626; cursor: pointer;
             transition: transform .2s ease-in, opacity .2s ease-in;
         }
-        .swipe-card.fly-left { transform: translateX(-70%) rotate(-7deg); opacity: 0; }
-        .swipe-card.fly-right { transform: translateX(70%) rotate(7deg); opacity: 0; }
-        .swipe-card.fly-up { transform: translateY(-45%); opacity: 0; }
-        .swipe-card.fly-down { transform: translateY(45%); opacity: 0; }
+
         @media (max-width: 480px) {
             .swipe-stage { grid-template-columns: 3.3rem minmax(0, 1fr) 3.3rem; gap: .35rem; }
             .swipe-card { padding: 1.1rem .8rem; }
@@ -562,7 +559,9 @@
         }
         /* カードに集中: 出題中は周りを隠す */
         body.focus-mode #zoneTabs, body.focus-mode header, body.focus-mode footer, body.focus-mode #selectionBar { display: none !important; }
-        body.focus-mode > .max-w-4xl { padding-top: .6rem; padding-bottom: 0; }
+        body.focus-mode > .max-w-4xl { padding-top: .6rem; padding-bottom: 0; max-width: 68rem; }
+        html:has(body.focus-mode), body.focus-mode { overflow: hidden; }
+        body.focus-mode #sortView, body.focus-mode #studyView { max-width: none; }
         /* ==== スタート画面（ラインを選んで始める） ==== */
         .setup-panel { display: flex; flex-direction: column; align-items: center; gap: 1rem; text-align: center; padding: 2rem 1.25rem; background: #0b0b0b; border: 1px solid #1f1f1f; }
         .setup-kicker { font-size: .7rem; letter-spacing: .45em; color: #8b93c9; }
@@ -612,6 +611,15 @@
         .scr-slot.is-on { border-bottom-color: #6b5a33; animation: slot-pop .18s ease-out; }
         .scr-card.is-done .scr-slot { color: #b7f0c4; border-bottom-color: #3d6b47; }
         .scr-gap { width: .8rem; }
+        /* タグ入力 */
+        .tag-box { padding: .5rem; background: #0b0b0b; border: 1px solid #262626; cursor: text; font-size: .75rem; }
+        .tag-row { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
+        .tag-chip { display: inline-flex; align-items: center; gap: .3rem; padding: .25rem .25rem .25rem .55rem; background: #172033; border: 1px solid #2f4266; color: #c7d4f5; font-weight: 700; }
+        .tag-chip button { padding: 0 .35rem; color: #8a9bc4; cursor: pointer; } .tag-chip button:hover { color: #fff; }
+        .tag-input { flex: 1; min-width: 8rem; background: transparent; border: 0; outline: none; color: #f5f5f5; padding: .25rem; }
+        .tag-sug { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .5rem; padding-top: .45rem; border-top: 1px dashed #222; }
+        .tag-sug button { padding: .2rem .5rem; border: 1px solid #2a2a2a; color: #8f8f8f; font-size: 11px; cursor: pointer; }
+        .tag-sug button:hover { color: #e5e5e5; border-color: #4b5563; }
         @media (max-width: 480px) { .scr-slots { gap: .15rem; } .scr-slot { min-width: 1.6rem; height: 2.2rem; font-size: 1.1rem; padding: 0; } .scr-tile { min-width: 2.6rem; height: 2.6rem; } }
         .scr-tiles { display: flex; flex-wrap: wrap; justify-content: center; gap: .45rem; }
         .scr-tile { min-width: 2.8rem; height: 2.8rem; padding: 0 .55rem; background: #151515; border: 1px solid #3a3326; color: #f5f5f5; font-size: 1.2rem; font-weight: 800; cursor: pointer; transition: transform .1s ease, opacity .15s ease; }
@@ -624,7 +632,7 @@
         @keyframes tile-miss { 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
         /* スワイプ中のカード */
         .swipe-card.dragging { transition: none !important; }
-        .swipe-card.snap-back { transition: transform .18s ease; }
+        .swipe-card.snap-back { transition: transform .18s ease, opacity .18s ease; }
         @keyframes rv-sweep { 0%, 35% { transform: translateX(-100%); } 75%, 100% { transform: translateX(100%); } }
         .answer-box { margin-top: 1.75rem; padding-top: 1.1rem; border-top: 1px solid #262626; text-align: center; animation: ans-in .32s ease both; }
         @keyframes ans-in { from { opacity: 0; transform: translateY(8px); filter: blur(5px); } }
@@ -747,7 +755,7 @@
             <!-- SHELF: 問題集を探す -->
             <div id="shelfBar" class="flex items-center gap-2">
                 <div class="relative flex-1">
-                    <input type="text" id="shelfSearch" oninput="renderQuestions()" placeholder="問題集名・出版年・作問者で探す..." class="w-full pl-9 pr-3 py-2.5 bg-slate-950 border border-slate-800 text-sm text-slate-100 placeholder-slate-500 focus:outline-none">
+                    <input type="text" id="shelfSearch" oninput="renderQuestions()" placeholder="問題集名・出版年・作問者タグで探す..." class="w-full pl-9 pr-3 py-2.5 bg-slate-950 border border-slate-800 text-sm text-slate-100 placeholder-slate-500 focus:outline-none">
                     <span class="absolute left-3 top-2.5 text-slate-500 text-sm">🔍</span>
                 </div>
                 <span id="shelfCount" class="font-game text-[11px] text-slate-400 shrink-0"></span>
@@ -758,7 +766,7 @@
                 <div class="flex flex-col sm:flex-row justify-between items-center gap-3 border-b border-slate-800/80 pb-3">
                     <div class="flex bg-slate-950 p-1 rounded-xl border border-slate-800 text-xs w-full sm:w-auto shadow-inner">
                         <button id="viewModeList" onclick="switchViewMode('list')" class="flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg font-medium transition-all cursor-pointer bg-indigo-600 text-white shadow-sm">📜 全問一覧</button>
-                        <button id="viewModeGroupGenre" onclick="switchViewMode('groupGenre')" class="flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg font-medium transition-all cursor-pointer text-slate-400 hover:text-slate-200">🏷️ ジャンルごと</button>
+                        <button id="viewModeGroupGenre" onclick="switchViewMode('groupGenre')" class="flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg font-medium transition-all cursor-pointer text-slate-400 hover:text-slate-200">🏷️ ジャンルタグごと</button>
                     </div>
                     <div class="flex items-center gap-2"><button onclick="selectAllVisible()" class="btn-game px-3 py-2 bg-slate-800 border border-slate-700 text-slate-200 text-xs font-bold cursor-pointer" title="今表示している条件の問題をすべて選ぶ">☑ 全て選択</button><span id="resultCount" class="text-xs font-mono font-bold text-indigo-300 bg-indigo-950/60 px-3 py-1 rounded-full border border-indigo-900/50">MATCHED: 0 / 0</span>
                     <button id="openImportModalBtn" class="btn-game px-3.5 py-2 bg-gradient-to-r from-indigo-600 to-violet-600 text-white text-xs font-bold rounded-xl cursor-pointer">＋ 問題を追加</button></div>
@@ -780,7 +788,7 @@
                     </div>
 
                     <div class="relative flex-grow">
-                        <input type="text" id="searchInput" placeholder="キーワード・問題集名・出版年・作問者で検索..." 
+                        <input type="text" id="searchInput" placeholder="キーワード・問題集名・出版年・作問者タグで検索..." 
                             class="w-full pl-10 pr-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50 text-sm text-slate-100 placeholder-slate-500 transition-all shadow-inner">
                         <svg class="absolute left-3.5 top-3.5 h-4 w-4 text-indigo-400/70" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
@@ -789,7 +797,7 @@
 
                     <div class="w-full md:w-38">
                         <select id="genreFilter" class="w-full px-3 py-2.5 bg-slate-950 border border-slate-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50 text-xs text-slate-200 cursor-pointer shadow-inner">
-                            <option value="">すべてのジャンル</option>
+                            <option value="">すべてのジャンルタグ</option>
                         </select>
                     </div>
                 </div>
@@ -803,7 +811,7 @@
                 <!-- 問題集メタデータ絞り込みバー -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                     <select id="metaYearFilter" class="px-3 py-1.5 bg-slate-950 border border-slate-800/90 rounded-xl text-xs text-slate-200 cursor-pointer" data-year-select="filter"></select>
-                    <input type="text" id="metaAuthorFilter" placeholder="作問者・団体で絞り込み (例: 慶應)" 
+                    <input type="text" id="metaAuthorFilter" placeholder="作問者タグで絞り込み (例: 慶應)" 
                         class="px-3 py-1.5 bg-slate-950 border border-slate-800/90 rounded-xl text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-indigo-500">
                 </div>
 
@@ -868,7 +876,7 @@
                     <summary>絞り込み・早押し表示</summary>
                     <div class="flex flex-wrap items-center gap-2 text-xs pt-2">
                         <select id="studyFilterSource" onchange="setStudyFilter()" class="flex-1 min-w-[8rem] bg-slate-900 border border-slate-700 px-2.5 py-2 text-slate-200"><option value="">すべての問題集</option></select>
-                        <select id="studyFilterGenre" onchange="setStudyFilter()" class="flex-1 min-w-[8rem] bg-slate-900 border border-slate-700 px-2.5 py-2 text-slate-200"><option value="">すべてのジャンル</option></select>
+                        <select id="studyFilterGenre" onchange="setStudyFilter()" class="flex-1 min-w-[8rem] bg-slate-900 border border-slate-700 px-2.5 py-2 text-slate-200"><option value="">すべてのジャンルタグ</option></select>
                         <label class="flex items-center gap-1.5 px-2.5 py-2 border border-slate-700 bg-slate-900 text-slate-200 cursor-pointer select-none">
                             <input id="buzzModeToggle" type="checkbox" onchange="toggleBuzzMode(this.checked)"> 早押し表示
                         </label>
@@ -1237,12 +1245,12 @@ service cloud.firestore {
                         <select id="defaultYearInput" class="w-full px-3.5 py-2 bg-slate-900 border border-slate-800 rounded-xl text-xs text-slate-100 cursor-pointer" data-year-select="edit"></select>
                     </div>
                     <div>
-                        <label class="block text-[11px] font-bold text-slate-300 mb-1.5">✍️ 作問者・団体</label>
-                        <input type="text" id="defaultAuthorInput" placeholder="例: 〇〇クイズ研" class="w-full px-3.5 py-2 bg-slate-900 border border-slate-800 rounded-xl text-xs text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/50">
+                        <label class="block text-[11px] font-bold text-slate-300 mb-1.5">✍️ 作問者タグ（複数可）</label>
+                        <div id="defaultAuthorInput" data-tag-kind="author" class="tag-box"></div>
                     </div>
                 </div>
                 <div>
-                    <label class="block text-[11px] font-bold text-slate-300 mb-1.5">🏷️ ジャンル複数選択 (一括用デフォルト)</label>
+                    <label class="block text-[11px] font-bold text-slate-300 mb-1.5">🏷️ ジャンルタグ（一括用・複数可）</label>
                     <div id="batchGenreCheckboxes" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 mt-1 text-xs text-slate-300 p-2.5 bg-slate-900/60 rounded-xl border border-slate-800"></div>
                 </div>
                 <div class="p-2.5 bg-slate-900/60 border border-slate-800 space-y-2 text-xs text-slate-300">
@@ -1267,12 +1275,12 @@ service cloud.firestore {
                         <select id="manualYear" class="w-full px-3.5 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-100 cursor-pointer" data-year-select="edit"></select>
                     </div>
                     <div>
-                        <label class="block text-[11px] font-bold text-slate-300 mb-1.5">✍️ 作問者・団体 (問題集属性)</label>
-                        <input type="text" id="manualAuthor" placeholder="例: 〇〇研究会" class="w-full px-3.5 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/50">
+                        <label class="block text-[11px] font-bold text-slate-300 mb-1.5">✍️ 作問者タグ（複数可）</label>
+                        <div id="manualAuthor" data-tag-kind="author" class="tag-box"></div>
                     </div>
                 </div>
                 <div>
-                    <label class="block text-[11px] font-bold text-slate-300 mb-1.5">🏷️ ジャンル (複数選択)</label>
+                    <label class="block text-[11px] font-bold text-slate-300 mb-1.5">🏷️ ジャンルタグ（複数可）</label>
                     <div id="manualGenreCheckboxes" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 mt-1 text-xs text-slate-300 p-3 bg-slate-950 rounded-xl border border-slate-800"></div>
                 </div>
                 <div>
@@ -1328,8 +1336,8 @@ service cloud.firestore {
                     <select id="metaEditYear" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-slate-100 cursor-pointer" data-year-select="edit"></select>
                 </div>
                 <div>
-                    <label class="block font-bold text-slate-300 mb-1.5">✍️ 作問者・団体</label>
-                    <input type="text" id="metaEditAuthor" placeholder="例: 〇〇クイズ研究会" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/50">
+                    <label class="block font-bold text-slate-300 mb-1.5">✍️ 作問者タグ（複数可）</label>
+                    <div id="metaEditAuthor" data-tag-kind="author" class="tag-box"></div>
                 </div>
             </div>
             <div class="mt-6 flex justify-end gap-2.5">
@@ -1350,7 +1358,7 @@ service cloud.firestore {
                     <input type="text" id="editSource" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/50">
                 </div>
                 <div>
-                    <label class="block font-bold text-slate-300 mb-1.5">🏷️ ジャンル (複数選択)</label>
+                    <label class="block font-bold text-slate-300 mb-1.5">🏷️ ジャンルタグ（複数可）</label>
                     <div id="editGenreCheckboxes" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 p-3 bg-slate-950 rounded-xl border border-slate-800"></div>
                 </div>
                 <div>
@@ -1389,16 +1397,16 @@ service cloud.firestore {
                         <select id="bulkYearInput" class="w-full px-3.5 py-2 bg-slate-950 border border-slate-800 rounded-xl text-slate-100 cursor-pointer" data-year-select="bulk"></select>
                     </div>
                     <div>
-                        <label class="block font-bold text-slate-300 mb-1.5">✍️ 作問者・団体を設定</label>
-                        <input type="text" id="bulkAuthorInput" placeholder="例: 〇〇クイズ研" class="w-full px-3.5 py-2 bg-slate-950 border border-slate-800 rounded-xl text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/50">
+                        <label class="block font-bold text-slate-300 mb-1.5">✍️ 作問者タグを設定（複数可）</label>
+                        <div id="bulkAuthorInput" data-tag-kind="author" class="tag-box"></div>
                     </div>
                 </div>
                 <div>
-                    <label class="block font-bold text-slate-300 mb-1.5">🏷️ ジャンルを一括置換する場合に選択</label>
+                    <label class="block font-bold text-slate-300 mb-1.5">🏷️ ジャンルタグを一括で置き換える</label>
                     <div class="flex items-center gap-2 mb-2">
                         <label class="flex items-center gap-1.5 text-slate-400 cursor-pointer">
                             <input type="checkbox" id="bulkOverrideGenre" class="rounded bg-slate-950 border-slate-700 text-indigo-600 focus:ring-indigo-500">
-                            選択したジャンルで完全に上書きする
+                            下のジャンルタグで完全に上書きする
                         </label>
                     </div>
                     <div id="bulkGenreCheckboxes" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 p-3 bg-slate-950 rounded-xl border border-slate-800"></div>
@@ -1514,10 +1522,10 @@ service cloud.firestore {
 document.getElementById('openImportModalBtn').addEventListener('click', () => {
             document.getElementById('manualSource').value = '';
             document.getElementById('manualYear').value = '';
-            document.getElementById('manualAuthor').value = '';
+            setTags('manualAuthor', []);
             document.getElementById('defaultSourceInput').value = '';
             document.getElementById('defaultYearInput').value = '';
-            document.getElementById('defaultAuthorInput').value = '';
+            setTags('defaultAuthorInput', []);
             openModal('import');
         });
 
@@ -1627,27 +1635,73 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             event.target.value = '';
         });
 
+        // ==== タグ入力（ジャンルタグ・作問者タグ。いくつでもつけられる） ====
+        function splitTags(s) {
+            return [...new Set(String(s || '').split(/[、,，\/／;；\n]+/).map(x => x.trim()).filter(Boolean))];
+        }
+        function tagSuggestions(kind) {
+            if (kind === 'genre') return [...new Set([...AVAILABLE_GENRES, ...questions.flatMap(q => q.genre || [])])].filter(Boolean);
+            return [...new Set(Object.values(sourceMetaMap || {}).flatMap(m => splitTags(m.author)))];
+        }
+        function setTags(id, list) {
+            const box = document.getElementById(id);
+            if (!box) return;
+            box.classList.add('tag-box');
+            box._tags = [...new Set((list || []).map(x => String(x).trim()).filter(Boolean))];
+            drawTagBox(box);
+        }
+        function getTags(id) {
+            const box = document.getElementById(id);
+            if (!box) return [];
+            commitTagInput(box, false); // 入力途中の文字もタグにする
+            return [...(box._tags || [])];
+        }
+        function drawTagBox(box, focus = false) {
+            const kind = box.dataset.tagKind || 'genre';
+            const tags = box._tags || [];
+            const sug = tagSuggestions(kind).filter(x => !tags.includes(x)).slice(0, 40);
+            box.innerHTML = `<div class="tag-row">${tags.map((x, i) => `<span class="tag-chip">${kind === 'author' ? '✍️' : '#'}${escapeHtml(x)}<button type="button" data-rm="${i}" title="外す">×</button></span>`).join('')}` +
+                `<input class="tag-input" enterkeyhint="done" placeholder="${kind === 'author' ? '作問者を入力して Enter' : 'タグを入力して Enter'}"></div>` +
+                (sug.length ? `<div class="tag-sug">${sug.map(x => `<button type="button" data-add="${escapeAttr(x)}">＋ ${escapeHtml(x)}</button>`).join('')}</div>` : '');
+            if (focus) box.querySelector('.tag-input').focus();
+        }
+        function commitTagInput(box, redraw = true) {
+            const inp = box.querySelector('.tag-input');
+            if (!inp || !inp.value.trim()) return;
+            box._tags = [...new Set([...(box._tags || []), ...splitTags(inp.value)])];
+            inp.value = '';
+            if (redraw) drawTagBox(box, true);
+        }
+        document.addEventListener('click', e => {
+            const box = e.target.closest?.('.tag-box');
+            if (!box) return;
+            const rm = e.target.closest('[data-rm]'), add = e.target.closest('[data-add]');
+            if (rm) { box._tags.splice(Number(rm.dataset.rm), 1); drawTagBox(box); }
+            else if (add) { box._tags = [...(box._tags || []), add.dataset.add]; drawTagBox(box); }
+            else if (!e.target.closest('.tag-input')) box.querySelector('.tag-input')?.focus();
+        });
+        document.addEventListener('keydown', e => {
+            if (!e.target.classList?.contains('tag-input') || e.isComposing) return;
+            const box = e.target.closest('.tag-box');
+            if (e.key === 'Enter' || e.key === ',' || e.key === '、') { e.preventDefault(); commitTagInput(box); }
+            else if (e.key === 'Backspace' && !e.target.value && box._tags?.length) { box._tags.pop(); drawTagBox(box, true); }
+        });
+        document.addEventListener('focusout', e => {
+            if (e.target.classList?.contains('tag-input')) { const box = e.target.closest('.tag-box'); if (box) setTimeout(() => { if (!box.contains(document.activeElement)) commitTagInput(box, false) || drawTagBox(box); }, 120); }
+        });
+        // 旧: ジャンルのチェックボックス → タグ入力
         function initGenreCheckboxes(containerId, selectedList = []) {
-            const container = document.getElementById(containerId);
-            if (!container) return;
-            container.innerHTML = AVAILABLE_GENRES.map(g => `
-                <label class="flex items-center gap-2 cursor-pointer hover:text-indigo-300 transition-colors select-none">
-                    <input type="checkbox" value="${g}" ${selectedList.includes(g) ? 'checked' : ''} class="rounded bg-slate-900 border-slate-700 text-indigo-600 focus:ring-indigo-500 cursor-pointer">
-                    ${g}
-                </label>
-            `).join('');
+            const box = document.getElementById(containerId);
+            if (!box) return;
+            box.className = 'tag-box';
+            box.dataset.tagKind = 'genre';
+            setTags(containerId, selectedList);
         }
-
-        function getCheckedGenres(containerId) {
-            const container = document.getElementById(containerId);
-            if (!container) return [];
-            const checkboxes = container.querySelectorAll('input[type="checkbox"]:checked');
-            return Array.from(checkboxes).map(cb => cb.value);
-        }
-
+        function getCheckedGenres(containerId) { return getTags(containerId); }
         initGenreCheckboxes('batchGenreCheckboxes', []);
         initGenreCheckboxes('manualGenreCheckboxes', []);
         initGenreCheckboxes('bulkGenreCheckboxes', []);
+        ['defaultAuthorInput', 'manualAuthor', 'metaEditAuthor', 'bulkAuthorInput'].forEach(id => setTags(id, []));
 
         function saveToStorage() {
             saveJSON('quiz_questions', questions);
@@ -1689,7 +1743,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
                 }
             });
             
-            genreFilter.innerHTML = '<option value="">すべてのジャンル</option>';
+            genreFilter.innerHTML = '<option value="">すべてのジャンルタグ</option>';
             Array.from(genreSet).filter(Boolean).forEach(genre => {
                 const option = document.createElement('option');
                 option.value = genre;
@@ -1795,14 +1849,14 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             document.getElementById('metaEditOriginalSource').value = sourceName;
             document.getElementById('metaModalSourceName').textContent = `📁 ${sourceName}`;
             setYearValue(document.getElementById('metaEditYear'), meta.year || '');
-            document.getElementById('metaEditAuthor').value = meta.author || '';
+            setTags('metaEditAuthor', splitTags(meta.author));
             document.getElementById('sourceMetaModal').classList.remove('hidden');
         };
 
         window.saveSourceMeta = function() {
             const sourceName = document.getElementById('metaEditOriginalSource').value;
             const year = document.getElementById('metaEditYear').value;
-            const author = document.getElementById('metaEditAuthor').value;
+            const author = getTags('metaEditAuthor').join('、');
             setSourceMeta(sourceName, year, author);
             closeModal('sourceMeta');
             renderQuestions();
@@ -1918,7 +1972,8 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         }
         // ==== カード操作の共通部品 ====
         function cardIn(card) {
-            card.classList.remove('fly-left', 'fly-right', 'fly-up', 'fly-down', 'card-in');
+            card.classList.remove('card-in', 'dragging', 'snap-back');
+            card.style.transition = ''; card.style.transform = ''; card.style.opacity = '';
             void card.offsetWidth;
             card.classList.add('card-in');
         }
@@ -1927,8 +1982,14 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             cardFlying = true;
             stage.classList.add('locked');
             btn?.classList.add('flash');
-            card.classList.remove('card-in');
-            card.classList.add('fly-' + dir);
+            card.classList.remove('card-in', 'dragging', 'snap-back');
+            // 十字の向きにまっすぐ進みながら消える（スワイプ途中の位置からそのまま続く）
+            const far = { left: 'translate(-55%, 0)', right: 'translate(55%, 0)', up: 'translate(0, -40%)', down: 'translate(0, 40%)' }[dir];
+            if (!card.style.transform) card.style.transform = 'translate(0, 0)';
+            void card.offsetWidth;
+            card.style.transition = 'transform .19s linear, opacity .19s linear';
+            card.style.transform = far;
+            card.style.opacity = '0';
             const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
             setTimeout(() => {
                 btn?.classList.remove('flash');
@@ -1939,9 +2000,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         // 出題中はタブなどを隠してカードに集中
         // 出題中は画面いっぱいに（対応している端末ではブラウザの全画面も使う）
         function enterFullscreen() {
-            const el = document.documentElement;
-            if (document.fullscreenElement || !el.requestFullscreen) return;
-            el.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
+            // ブラウザの全画面は使わない（表示がうっとうしいので）。画面いっぱいの表示は focus-mode で
         }
         function exitFullscreen() {
             if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
@@ -1962,7 +2021,9 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
                 if (!dirs.includes('up') && !dirs.includes('down')) dy = 0;
                 if (!moved && Math.hypot(dx, dy) < 8) return;
                 if (!moved) { moved = true; try { card.setPointerCapture(e.pointerId); } catch {} card.classList.remove('card-in', 'snap-back'); card.classList.add('dragging'); }
-                card.style.transform = `translate(${dx}px, ${dy}px) rotate(${dx / 30}deg)`;
+                if (Math.abs(dx) >= Math.abs(dy)) dy = 0; else dx = 0; // 十字の向きにだけ動く
+                card.style.transform = `translate(${dx}px, ${dy}px)`;
+                card.style.opacity = String(Math.max(.35, 1 - Math.hypot(dx, dy) / (card.offsetWidth * 1.4)));
                 const d = swipeDir(dx, dy, dirs, 0);
                 stage.querySelectorAll('.swipe-btn').forEach(b => b.classList.toggle('flash', !!d && b.classList.contains('swipe-' + d)));
             });
@@ -1975,9 +2036,9 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
                 stage.querySelectorAll('.swipe-btn.flash').forEach(b => b.classList.remove('flash'));
                 if (!moved) return;
                 const d = e.type === 'pointerup' ? swipeDir(dx, dy, dirs, Math.min(90, card.offsetWidth * .22)) : null;
-                card.style.transform = '';
                 if (d) choose(d);
-                else { card.classList.add('snap-back'); setTimeout(() => card.classList.remove('snap-back'), 200); }
+                else { card.style.transform = ''; card.style.opacity = ''; }
+                if (!d) { card.classList.add('snap-back'); setTimeout(() => card.classList.remove('snap-back'), 200); }
             };
             card.addEventListener('pointerup', end);
             card.addEventListener('pointercancel', end);
@@ -2947,7 +3008,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             const genres = [...new Set([...AVAILABLE_GENRES, ...questions.flatMap(q => q.genre || [])])].filter(Boolean);
             if (settings.filterSource && !sources.includes(settings.filterSource)) settings.filterSource = '';
             srcSel.innerHTML = '<option value="">すべての問題集</option>' + sources.map(s => `<option value="${escapeAttr(s)}">${escapeHtml(s)}</option>`).join('');
-            genSel.innerHTML = '<option value="">すべてのジャンル</option>' + genres.map(g => `<option value="${escapeAttr(g)}">${escapeHtml(g)}</option>`).join('');
+            genSel.innerHTML = '<option value="">すべてのジャンルタグ</option>' + genres.map(g => `<option value="${escapeAttr(g)}">${escapeHtml(g)}</option>`).join('');
             srcSel.value = settings.filterSource;
             genSel.value = settings.filterGenre;
             const lineSel = document.getElementById('gymLineSelect');
@@ -3016,7 +3077,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
 
         function renderTrainingPanel() {
             const extra = [settings.filterSource, settings.filterGenre].filter(Boolean).join(' ・ ');
-            document.getElementById('studyScopeNote').textContent = extra ? `絞り込み中：${extra}` : '問題集・ジャンルで絞り込めます';
+            document.getElementById('studyScopeNote').textContent = extra ? `絞り込み中：${extra}` : '問題集・ジャンルタグで絞り込めます';
         }
 
 function renderStatsPanel() {
@@ -3365,12 +3426,12 @@ function renderStatsPanel() {
             const ups = commitTierChanges({ overlay: true });
             round.ups.push(...ups);
             if (pickup) showToast(ok ? '✓ 苦手リストから外しました' : '⚠ 苦手リストに残ります', 1100);
-            else if (r < 0) { round.downs++; showToast(`▼ ${TIERS[before]} → ${TIERS[before - 1]}`, 1400); }
-            else if (!ok) showToast(before === T_PLATINA ? 'PLATINA はキープ' : before === T_BRONZE ? 'BRONZE で再挑戦' : 'ステイ（次も×だと降格）', 1300);
+            else if (r < 0) round.downs++;
             else if (before === T_DIAMOND) showToast('💎 DIAMOND キープ！', 900);
             gymRun.i++;
             const last = gymRun.i >= gymRun.ids.length;
-            setTimeout(renderStudyCard, ups.length && last ? 900 : 0);
+            const run = gymRun;
+            setTimeout(() => { if (gymRun === run) renderStudyCard(); }, ups.length && last ? 900 : 0);
         };
 
         // ==================== キーボード操作 ====================
@@ -3544,7 +3605,7 @@ function renderStatsPanel() {
                             <div class="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-400 font-mono">
                                 <span class="px-2 py-0.5 bg-slate-950 border border-slate-800">${prog.total}問</span>
                                 ${meta.year ? `<span class="px-2 py-0.5 bg-slate-950 border border-slate-800">📅 ${escapeHtml(meta.year)}</span>` : ''}
-                                ${meta.author ? `<span class="px-2 py-0.5 bg-slate-950 border border-slate-800">✍️ ${escapeHtml(meta.author)}</span>` : ''}
+                                ${splitTags(meta.author).map(a => `<span class="px-2 py-0.5 bg-slate-950 border border-slate-800">✍️ ${escapeHtml(a)}</span>`).join('')}
                             </div>
                         </div>
                         <button onclick="openSourceMetaModal(event, '${esc}')" class="px-2.5 py-1 bg-slate-950 text-slate-400 text-[11px] border border-slate-800 cursor-pointer shrink-0">属性</button>
@@ -3720,7 +3781,7 @@ function renderStatsPanel() {
         window.addSingleQuestion = function() {
             const source = document.getElementById('manualSource').value.trim();
             const year = document.getElementById('manualYear').value.trim();
-            const author = document.getElementById('manualAuthor').value.trim();
+            const author = getTags('manualAuthor').join('、');
             const genres = getCheckedGenres('manualGenreCheckboxes');
             const question = document.getElementById('manualQuestion').value.trim();
             const answer = document.getElementById('manualAnswer').value.trim();
@@ -3809,16 +3870,17 @@ function renderStatsPanel() {
             document.getElementById('bulkTargetCount').textContent = selectedIds.size;
             document.getElementById('bulkSourceInput').value = '';
             document.getElementById('bulkYearInput').value = '';
-            document.getElementById('bulkAuthorInput').value = '';
+            setTags('bulkAuthorInput', []);
             document.getElementById('bulkOverrideGenre').checked = false;
             initGenreCheckboxes('bulkGenreCheckboxes', []);
+        ['defaultAuthorInput', 'manualAuthor', 'metaEditAuthor', 'bulkAuthorInput'].forEach(id => setTags(id, []));
             document.getElementById('bulkEditModal').classList.remove('hidden');
         };
 
         window.commitBulkEdit = function() {
             const newSource = document.getElementById('bulkSourceInput').value.trim();
             const newYear = document.getElementById('bulkYearInput').value.trim();
-            const newAuthor = document.getElementById('bulkAuthorInput').value.trim();
+            const newAuthor = getTags('bulkAuthorInput').join('、');
             const overrideGenre = document.getElementById('bulkOverrideGenre').checked;
             const newGenres = getCheckedGenres('bulkGenreCheckboxes');
 
@@ -3995,7 +4057,7 @@ function renderStatsPanel() {
 
             const defaultSource = document.getElementById('defaultSourceInput').value.trim();
             const defaultYear = document.getElementById('defaultYearInput').value.trim();
-            const defaultAuthor = document.getElementById('defaultAuthorInput').value.trim();
+            const defaultAuthor = getTags('defaultAuthorInput').join('、');
 
             if (defaultSource && (defaultYear || defaultAuthor)) {
                 setSourceMeta(defaultSource, defaultYear || undefined, defaultAuthor || undefined);
