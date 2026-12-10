@@ -728,6 +728,7 @@
                         <button onclick="openSyncModal(); this.closest('details').open = false" class="w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800 cursor-pointer">☁ 端末間の同期</button>
                         <button id="exportBackupBtn" class="w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800 cursor-pointer">💾 JSONバックアップ</button>
                         <button id="importBackupBtn" class="w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800 cursor-pointer">📂 JSONから復元</button>
+                        <button onclick="openSnapModal(); this.closest('details').open = false" class="w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800 cursor-pointer">🕘 自動バックアップから戻す</button>
                     </div>
                 </details>
                 <input type="file" id="backupFileInput" accept=".json,application/json" class="hidden">
@@ -1228,6 +1229,21 @@ service cloud.firestore {
         </div>
     </div>
 
+    <!-- 自動バックアップ（この端末の中に保存。同期でデータが変わる前などに自動で取る） -->
+    <div id="snapModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-slate-900 border border-slate-700 max-w-md w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto text-xs text-slate-300">
+            <div>
+                <h3 class="text-lg font-black text-white">🕘 自動バックアップ</h3>
+                <p class="mt-1 text-slate-400">起動したとき（6時間おき）と、同期でデータが書き換わる前に、この端末の中へ自動で保存しています（新しい順に最大12個）。消えてしまったときは、消える前の時点に戻せます。</p>
+            </div>
+            <div id="snapList" class="space-y-1.5"></div>
+            <div class="flex justify-between gap-2">
+                <button onclick="takeSnapshot('手動').then(drawSnapList)" class="px-4 py-2.5 border border-slate-700 bg-slate-950 text-slate-200 font-bold cursor-pointer">＋ 今の状態を保存</button>
+                <button onclick="document.getElementById('snapModal').classList.add('hidden')" class="px-4 py-2.5 bg-slate-800 text-slate-300 font-semibold border border-slate-700 cursor-pointer">閉じる</button>
+            </div>
+        </div>
+    </div>
+
     <!-- ドラフトに送るときに、どのラインに入れるか選ぶ -->
     <div id="sendLineModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
         <div class="bg-slate-900 border border-slate-700 max-w-sm w-full p-6 shadow-2xl space-y-4">
@@ -1635,7 +1651,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             const question = String(item.question ?? '').trim();
             const answer = String(item.answer ?? '').trim();
             const source = String(item.source ?? '').trim();
-            if (!question || !answer || !source) return null;
+            if (!question || !answer) return null;
             return {
                 id: Number.isFinite(Number(item.id)) ? Number(item.id) : index + 1,
                 source,
@@ -1693,7 +1709,9 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             const reader = new FileReader();
             reader.onload = event => {
                 try {
-                    if (applyBackup(JSON.parse(String(event.target.result || '')))) alert('バックアップを復元しました。');
+                    const parsed = JSON.parse(String(event.target.result || ''));
+                    takeSnapshot('JSON復元の前');
+                    if (applyBackup(parsed)) { alert('バックアップを復元しました。'); if (syncOn()) runSync('up'); }
                 } catch (error) {
                     console.error(error);
                     alert('バックアップを読み込めませんでした。');
@@ -1783,6 +1801,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
 
         window.resetAllData = function() {
             if (confirm('【注意】登録されているすべての問題データ・問題集属性・暗記キューが削除されます。本当にリセットしますか？')) {
+                takeSnapshot('リセットの前');
                 ['questions', 'source_meta', 'study_pool', 'knowledge_status', 'mastered_question_ids', 'study_log', 'tiers', 'tiers_v', 'lines', 'achievements', 'records', 'last_level', 'read_pos']
                     .forEach(k => localStorage.removeItem('quiz_' + k));
                 studyLog = {};
@@ -2223,7 +2242,11 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
                 if (localStorage.getItem(key) === s) return;
                 localStorage.setItem(key, s);
                 if (!NO_SYNC_KEYS.test(key)) markDirty();
-            } catch (e) { console.warn(key + ' の保存に失敗:', e); }
+            } catch (e) {
+                console.warn(key + ' の保存に失敗:', e);
+                // 容量オーバーなどで保存できないと、閉じたときに変更が消える → 1回だけ知らせる
+                if (!window.__saveWarned) { window.__saveWarned = true; alert('この端末に変更を保存できませんでした（保存容量がいっぱいの可能性があります）。\nこのまま閉じると最近の変更が消えるので、メニューの「💾 JSONバックアップ」で書き出しておいてください。'); }
+            }
         }
 
         // ==================== ライン ====================
@@ -4431,8 +4454,11 @@ function renderStatsPanel() {
         function saveSyncCfg() { saveJSON('quiz_sync', syncCfg); }
         function syncOn() { return !!(fbUser && syncCfg.uid === fbUser.uid); }
         function isDirty() { return Number(localStorage.getItem('quiz_sync_dirty')) > 0; }
+        function dirtyAt() { return Number(localStorage.getItem('quiz_sync_dirty')) || 0; }
+        var dirtySeq = 0; // 変更のたびに増える。送っている最中の変更を「送った」ことにしないため
         function markDirty() {
             if (syncApplying) return;
+            dirtySeq++;
             try { localStorage.setItem('quiz_sync_dirty', String(Date.now())); } catch {}
             if (!syncCfg?.uid) return;
             setSyncState('dirty');
@@ -4554,9 +4580,14 @@ function renderStatsPanel() {
             setSyncState('busy');
             const remote = await fetchRemote();
             if (remote.data) {
-                const n = remote.data.questions?.length || 0;
-                if (!questions.length || confirm(`クラウドに保存済みのデータ（${n}問）が見つかりました。\n\nOK → それを読み込む（この端末のデータは置き換え）\nキャンセル → この端末のデータでクラウドを上書き`)) applyRemote(remote);
-                else await uploadNow();
+                if (!questions.length) applyRemote(remote);
+                else {
+                    // この端末とクラウドの両方にデータがある → どちらも消さずに1つにまとめる
+                    await takeSnapshot('同期を始める前');
+                    const merged = mergeData(null, buildBackup(), remote.data, false);
+                    applyRemote({ data: merged, updatedAt: remote.updatedAt });
+                    await uploadNow(remote.parts);
+                }
             } else await uploadNow();
             saveSyncCfg();
             setSyncState('ok');
@@ -4573,9 +4604,10 @@ function renderStatsPanel() {
             const byId = {};
             parts.forEach(d => { byId[d.id] = d.data().s; });
             const text = Array.from({ length: m.parts }, (_, i) => byId[i] ?? '').join('');
-            return { updatedAt: m.updatedAt, parts: m.parts, data: text ? JSON.parse(text) : null };
+            return { updatedAt: m.updatedAt, parts: m.parts, data: text ? JSON.parse(text) : null, text };
         }
         async function uploadNow(prevParts) {
+            const seq = dirtySeq;
             const text = JSON.stringify(buildBackup());
             const parts = [];
             for (let i = 0; i < text.length;) {
@@ -4594,7 +4626,10 @@ function renderStatsPanel() {
             batch.set(userDoc(), { updatedAt, parts: parts.length, device: deviceId });
             try { await batch.commit(); } catch (e) { syncCfg.lastSyncAt = before; throw e; }
             saveSyncCfg();
-            clearDirty();
+            setBase(text);
+            // 送っている間に変わったぶんは、まだ送っていない → 印を残して、すぐもう一度送る
+            if (dirtySeq === seq) clearDirty();
+            else { clearTimeout(syncTimer); syncTimer = setTimeout(() => runSync(), 1500); }
         }
         function applyRemote(remote) {
             syncApplying = true;
@@ -4602,6 +4637,7 @@ function renderStatsPanel() {
             syncCfg.lastSyncAt = remote.updatedAt;
             saveSyncCfg();
             clearDirty();
+            if (remote.text) setBase(remote.text);
             if (!document.getElementById('studyView').classList.contains('hidden')) renderStudyCard();
             if (!document.getElementById('readingView').classList.contains('hidden')) renderReading();
         }
@@ -4618,14 +4654,23 @@ function renderStatsPanel() {
                 if (force === 'up' || !remote.data) { await uploadNow(remote.parts || 0); setSyncState('ok'); if (force) showToast('☁ この端末の内容で保存しました', 1400); return; }
                 const remoteChanged = remote.updatedAt !== syncCfg.lastSyncAt;
                 const localChanged = isDirty();
+                // 出題中は画面を書き換えない（終わってから読み込む）
+                const playing = document.body.classList.contains('focus-mode');
+                if (!force && remoteChanged && playing) { remotePending = true; setSyncState(localChanged ? 'dirty' : 'ok'); return; }
                 if (force === 'down' || (remoteChanged && !localChanged)) {
+                    await takeSnapshot('クラウドを読み込む前');
                     applyRemote(remote);
                     showToast('☁ 他の端末のデータを読み込みました', 1600);
                 } else if (localChanged && !remoteChanged) {
                     await uploadNow(remote.parts);
                 } else if (localChanged && remoteChanged) {
-                    const useRemote = confirm('この端末と他の端末の両方で変更があります。\n\nOK → 他の端末（クラウド）のデータを読み込む\nキャンセル → この端末のデータでクラウドを上書きする');
-                    if (useRemote) applyRemote(remote); else await uploadNow(remote.parts);
+                    // 両方で変わった → 前回の同期の時点と比べて、それぞれの変更を1つにまとめる（どちらも消さない）
+                    const base = await getBase();
+                    await takeSnapshot('変更をまとめる前');
+                    const merged = mergeData(base, buildBackup(), remote.data, dirtyAt() > remote.updatedAt);
+                    applyRemote({ data: merged, updatedAt: remote.updatedAt });
+                    await uploadNow(remote.parts);
+                    showToast('☁ この端末と他の端末の変更をまとめました', 1800);
                 }
                 setSyncState('ok');
             } catch (e) {
@@ -4699,6 +4744,138 @@ function renderStatsPanel() {
             navigator.clipboard?.writeText(document.getElementById('syncRules').textContent).then(() => showToast('ルールをコピーしました', 1200));
         };
         window.setSyncAuto = function(on) { syncCfg.auto = !!on; saveSyncCfg(); };
+
+        // ==================== 3方向マージ ====================
+        // base = 前回の同期のときのデータ。そこから「この端末だけ」「クラウドだけ」が変えたものはそのまま取り込み、
+        // 同じものを両方で変えたときだけ新しそうな方を使う。base がないときは足し合わせ（何も消さない）
+        function merge3(b, l, r, pick) {
+            const J = v => v === undefined ? undefined : JSON.stringify(v);
+            const out = {};
+            new Set([...Object.keys(b || {}), ...Object.keys(l || {}), ...Object.keys(r || {})]).forEach(k => {
+                const bv = b?.[k], lv = l?.[k], rv = r?.[k];
+                const sl = J(lv), sr = J(rv), sb = J(bv);
+                let v;
+                if (sl === sr) v = lv;
+                else if (sl === sb) v = rv;
+                else if (sr === sb) v = lv;
+                else v = lv === undefined ? rv : rv === undefined ? lv : pick(lv, rv, k); // 片方が消して片方が直した → 直した方を残す
+                if (v !== undefined) out[k] = v;
+            });
+            return out;
+        }
+        function mergeData(base, local, remote, localNewer) {
+            const pickNewer = (l, r) => localNewer ? l : r;
+            const byId = arr => Object.fromEntries((Array.isArray(arr) ? arr : []).map(x => [x.id, x]));
+            const qB = byId(base?.questions), qL = byId(local.questions), qR = byId(remote.questions);
+            const tL = { ...(local.questionTiers || {}) };
+            // 両方の端末で同じ番号の新しい問題を作っていたら、この端末の方に新しい番号をつける
+            let next = Math.max(0, ...[...Object.keys(qL), ...Object.keys(qR), ...Object.keys(qB)].map(Number).filter(Number.isFinite)) + 1;
+            Object.keys(qL).forEach(id => {
+                if (qB[id] || !qR[id]) return;
+                const a = qL[id], c = qR[id];
+                if (a.question === c.question && a.answer === c.answer) return;
+                const nid = next++;
+                qL[nid] = { ...a, id: nid };
+                delete qL[id];
+                if (tL[id]) { tL[nid] = tL[id]; delete tL[id]; }
+            });
+            const questions = Object.values(merge3(qB, qL, qR, pickNewer)).sort((a, b) => a.id - b.id);
+            // 等級: 最後に解いた（seen）・苦手に入れた（w）のが新しい方
+            const stamp = e => Math.max(Number(e?.seen) || 0, Number(e?.w) || 0);
+            const questionTiers = merge3(base?.questionTiers, tL, remote.questionTiers, (l, r) => stamp(l) !== stamp(r) ? (stamp(l) > stamp(r) ? l : r) : pickNewer(l, r));
+            // 学習ログ: 同じ日を両方で変えたら、数の大きい方を項目ごとに
+            const studyLog = merge3(base?.studyLog, local.studyLog, remote.studyLog, (l, r) => {
+                const o = { ...r, ...l };
+                Object.keys(o).forEach(k => { if (typeof l[k] === 'number' || typeof r[k] === 'number') o[k] = Math.max(Number(l[k]) || 0, Number(r[k]) || 0); });
+                return o;
+            });
+            const lineMap = merge3(byId(base?.lines), byId(local.lines), byId(remote.lines), pickNewer);
+            const order = [...(local.lines || []), ...(remote.lines || [])].map(x => x.id);
+            const lines = [...new Set(order)].filter(id => lineMap[id]).map(id => lineMap[id]);
+            const rec = (local.records || {}), rrec = (remote.records || {});
+            const buzz = [rec.bestBuzz, rrec.bestBuzz].filter(v => v != null);
+            return {
+                app: 'Quiz Library & Gym', version: 5, exportedAt: new Date().toISOString(),
+                questions, questionTiers, studyLog,
+                sourceMetaMap: merge3(base?.sourceMetaMap, local.sourceMetaMap, remote.sourceMetaMap, pickNewer),
+                settings: merge3(base?.settings, local.settings, remote.settings, pickNewer),
+                lines: lines.length ? lines : [{ id: 'main', name: 'メイン' }],
+                achievements: [...new Set([...(local.achievements || []), ...(remote.achievements || [])])],
+                records: { ...rrec, ...rec, bestCombo: Math.max(Number(rec.bestCombo) || 0, Number(rrec.bestCombo) || 0), bestBuzz: buzz.length ? Math.min(...buzz) : null },
+                readPos: local.readPos || remote.readPos || {}
+            };
+        }
+
+        // ==================== 端末の中の安全な保存場所（IndexedDB） ====================
+        let _idb = null;
+        function idb() {
+            if (_idb) return _idb;
+            _idb = new Promise((ok, ng) => {
+                const req = indexedDB.open('qlib-safe', 1);
+                req.onupgradeneeded = () => req.result.createObjectStore('kv');
+                req.onsuccess = () => ok(req.result);
+                req.onerror = () => ng(req.error);
+            });
+            return _idb;
+        }
+        async function idbGet(key) {
+            try { const db = await idb(); return await new Promise((ok, ng) => { const r = db.transaction('kv').objectStore('kv').get(key); r.onsuccess = () => ok(r.result); r.onerror = () => ng(r.error); }); }
+            catch (e) { console.warn('IndexedDB', e); return undefined; }
+        }
+        async function idbSet(key, val) {
+            try { const db = await idb(); await new Promise((ok, ng) => { const tx = db.transaction('kv', 'readwrite'); val === undefined ? tx.objectStore('kv').delete(key) : tx.objectStore('kv').put(val, key); tx.oncomplete = ok; tx.onerror = () => ng(tx.error); }); }
+            catch (e) { console.warn('IndexedDB', e); }
+        }
+        function setBase(text) { return idbSet('syncBase', { uid: syncCfg.uid, text }); }
+        async function getBase() {
+            const b = await idbGet('syncBase');
+            if (!b || b.uid !== syncCfg.uid || !b.text) return null;
+            try { return JSON.parse(b.text); } catch { return null; }
+        }
+        // 自動バックアップ: 中身は呼んだ瞬間のデータ（あとで await しても変わらない）
+        const SNAP_MAX = 12;
+        window.takeSnapshot = async function(reason) {
+            const text = JSON.stringify(buildBackup());
+            const meta = { at: Date.now(), reason, n: questions.length, r: Object.values(questionTiers).filter(e => e && e.t >= 0).length, size: text.length };
+            const list = (await idbGet('snaps')) || [];
+            const last = list[0] && await idbGet('snap:' + list[0].at);
+            if (last === text) return; // 前回と同じなら取らない
+            await idbSet('snap:' + meta.at, text);
+            list.unshift(meta);
+            for (const old of list.splice(SNAP_MAX)) await idbSet('snap:' + old.at, undefined);
+            await idbSet('snaps', list);
+        };
+        window.openSnapModal = async function() {
+            document.getElementById('snapModal').classList.remove('hidden');
+            await drawSnapList();
+        };
+        window.drawSnapList = async function() {
+            const list = (await idbGet('snaps')) || [];
+            document.getElementById('snapList').innerHTML = list.length ? list.map(s =>
+                `<div class="flex items-center gap-2 px-3 py-2 bg-slate-950 border border-slate-800">
+                    <div class="flex-1 min-w-0"><p class="font-bold text-slate-100">${escapeHtml(new Date(s.at).toLocaleString('ja-JP'))}</p>
+                    <p class="text-[11px] text-slate-400">${escapeHtml(s.reason || '')} ・ ${s.n}問（ラインに入っている ${s.r}問）</p></div>
+                    <button onclick="restoreSnapshot(${s.at})" class="shrink-0 px-3 py-1.5 border border-sky-500/40 bg-sky-950/40 text-sky-200 font-bold cursor-pointer">この時点に戻す</button></div>`).join('')
+                : '<p class="text-slate-500">まだありません。</p>';
+        };
+        window.restoreSnapshot = async function(at) {
+            const text = await idbGet('snap:' + at);
+            if (!text) { alert('このバックアップは見つかりませんでした。'); return; }
+            const data = JSON.parse(text);
+            if (!confirm(`${new Date(at).toLocaleString('ja-JP')} の状態（${data.questions?.length || 0}問）に戻します。今のデータは置き換えられます（今の状態も自動バックアップに残します）。`)) return;
+            await takeSnapshot('戻す前');
+            applyBackup(data, false);
+            document.getElementById('snapModal').classList.add('hidden');
+            showToast('🕘 戻しました', 1600);
+            if (syncOn()) runSync('up'); // 戻した内容をほかの端末にも
+        };
+        // 起動時: 6時間ぶりなら自動バックアップ。ブラウザに勝手に消されないようにお願いもする
+        setTimeout(async () => {
+            try { await navigator.storage?.persist?.(); } catch {}
+            const list = (await idbGet('snaps')) || [];
+            if (questions.length && (!list[0] || Date.now() - list[0].at > 6 * 3600e3)) takeSnapshot('起動時');
+        }, 1500);
+
         window.syncNow = force => runSync(force);
         renderKeyHints();
         renderChevrons();
