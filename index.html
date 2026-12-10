@@ -602,7 +602,15 @@
         .count-chip { min-width: 3.2rem; padding: .5rem .7rem; background: #111; border: 1px solid #2f2f2f; color: #bdbdbd; font-family: 'Orbitron', sans-serif; font-size: .8rem; font-weight: 800; cursor: pointer; }
         .count-chip:hover { border-color: #555; color: #fff; }
         .count-chip.is-on { border-color: #7c86e0; background: #171a33; color: #eef0ff; box-shadow: 0 0 14px rgba(110,120,230,.25); }
-        .count-chip .jp { font-family: inherit; font-size: .7rem; }
+        .count-chip .jp { font-family: 'Noto Sans JP', system-ui, sans-serif; font-size: .74rem; }
+        /* ON / OFF がひと目でわかるスイッチ */
+        .opt-toggle { display: inline-flex; align-items: center; gap: .55rem; padding: .5rem .85rem .5rem .6rem; background: #111; border: 1px solid #2f2f2f; color: #9a9a9a; font-size: .8rem; font-weight: 800; cursor: pointer; }
+        .opt-toggle .sw { position: relative; width: 2.1rem; height: 1.15rem; border-radius: 999px; background: #2a2a2a; transition: background .15s ease; flex-shrink: 0; }
+        .opt-toggle .sw::after { content: ''; position: absolute; top: .15rem; left: .15rem; width: .85rem; height: .85rem; border-radius: 50%; background: #777; transition: transform .15s ease, background .15s ease; }
+        .opt-toggle::after { content: 'OFF'; font-family: 'Orbitron', sans-serif; font-size: 9px; color: #666; letter-spacing: .1em; }
+        .opt-toggle.is-on { color: #fff; border-color: #7c86e0; background: #151832; }
+        .opt-toggle.is-on .sw { background: #5b63c9; } .opt-toggle.is-on .sw::after { transform: translateX(.95rem); background: #fff; }
+        .opt-toggle.is-on::after { content: 'ON'; color: #b9c0ff; }
         /* ==== 修得バッジ ==== */
         .mastery { display: inline-flex; align-items: center; gap: .15em; padding: .12rem .5rem; font-size: 11px; font-weight: 900; letter-spacing: .06em; border: 1px solid; white-space: nowrap; vertical-align: middle; }
         .mastery-1 { color: #c9d7ff; border-color: #4d5c9a; background: #121833; }
@@ -933,14 +941,17 @@
                     <button onclick="openLineManager()" class="setup-mini" title="ラインの名前変更・移動・削除">管理</button>
                 </div>
                 <div class="flex flex-wrap justify-center gap-1.5"><span id="gymTierBtns" class="contents"></span></div>
+                <div id="gymOrderRow" class="count-row"></div>
+                <div class="count-row">
+                    <button id="buzzModeBtn" onclick="toggleBuzzMode(!settings.buzzMode)" class="opt-toggle"><span class="sw"></span>早押し表示</button>
+                    <button id="gradBtn" onclick="toggleGrad()" class="opt-toggle" title="全問 DIAMOND（修得++）になった問題集は REVIEW に出さない。等級はそのまま"><span class="sw"></span>修得++ は卒業</button>
+                </div>
+                <p id="gymGradNote" class="hidden text-[11px] text-slate-400 -mt-2"></p>
                 <details class="setup-more">
-                    <summary>絞り込み・早押し表示</summary>
+                    <summary>問題集・ジャンルタグで絞り込む</summary>
                     <div class="flex flex-wrap items-center gap-2 text-xs pt-2">
                         <select id="studyFilterSource" onchange="setStudyFilter()" class="flex-1 min-w-[8rem] bg-slate-900 border border-slate-700 px-2.5 py-2 text-slate-200"><option value="">すべての問題集</option></select>
                         <select id="studyFilterGenre" onchange="setStudyFilter()" class="flex-1 min-w-[8rem] bg-slate-900 border border-slate-700 px-2.5 py-2 text-slate-200"><option value="">すべてのジャンルタグ</option></select>
-                        <label class="flex items-center gap-1.5 px-2.5 py-2 border border-slate-700 bg-slate-900 text-slate-200 cursor-pointer select-none">
-                            <input id="buzzModeToggle" type="checkbox" onchange="toggleBuzzMode(this.checked)"> 早押し表示
-                        </label>
                     </div>
                     <p id="studyScopeNote" class="text-[10px] text-slate-500 mt-1.5"></p>
                 </details>
@@ -959,7 +970,8 @@
                     <button onclick="quitGym()" class="play-back" title="ここで終わって結果を見る（Esc）">■ 終了</button>
                     <span class="play-remain">残り <b id="gymRemain" class="font-game">0</b></span>
                 </div>
-                <div id="studyStage" class="swipe-stage two locked">
+                <div id="studyStage" class="swipe-stage locked">
+                    <button onclick="judgeChoose('maybe')" class="swipe-btn swipe-up" style="--c:#94a3b8"><span class="chev" data-dir="up"></span><span class="key-hint" data-num="3"></span>△ 微妙<small id="judgeMaybeSub">ステイ</small></button>
                     <button onclick="judgeChoose(false)" class="swipe-btn swipe-left" style="--c:#c2626b"><span class="chev" data-dir="left"></span><span class="key-hint" data-num="2"></span>✕<span>わから<br>ない</span><small id="judgeNgSub">2回×で降格</small></button>
                     <div id="studyCardBody" onclick="studyCardTap()" class="swipe-card">
                         <p id="studySourceBadge" class="text-[10px] text-slate-500 font-mono truncate mb-4"></p>
@@ -973,6 +985,7 @@
                         </div>
                     </div>
                     <button onclick="judgeChoose(true)" class="swipe-btn swipe-right" style="--c:#4e9e7f"><span class="chev" data-dir="right"></span><span class="key-hint" data-num="1"></span>○<span>わかった</span><small id="judgeOkSub">等級 +1</small></button>
+                    <div class="swipe-btn swipe-down" style="visibility:hidden" aria-hidden="true"><span class="chev" data-dir="down"></span>−<small>&nbsp;</small></div>
                 </div>
             </div>
 
@@ -1296,8 +1309,8 @@ service cloud.firestore {
             <h3 class="text-lg font-black text-white">⚙️ 設定</h3>
             <label class="block text-xs text-slate-300">キー操作
                 <select id="settingKeyMode" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white">
-                    <option value="arrow">十字キー（ドラフト ←↑→↓ ／ TRAINING ← ✕ → ○）</option>
-                    <option value="num">1234キー（ドラフト 1わかる 2微妙 3わからない 4入れない ／ TRAINING 1 ○ 2 ✕）</option>
+                    <option value="arrow">十字キー（ドラフト ←↑→↓ / TRAINING ← ✕ ↑ △ → ○）</option>
+                    <option value="num">1234キー（ドラフト 1わかる 2微妙 3わからない 4入れない / TRAINING 1 ○ 2 ✕ 3 △）</option>
                 </select>
             </label>
             <label class="block text-xs text-slate-300">早押し表示の速さ（文字/秒）
@@ -1513,9 +1526,9 @@ service cloud.firestore {
         // 古い名前のタグを新しい名前に
         const GENRE_RENAME = { '敗者復活': '敗者復活筆記', '早押し': '早押し問題' };
 
-        function loadQuestionsFromStorage() {
+        function loadQuestionsFromStorage(text = localStorage.getItem('quiz_questions')) {
             try {
-                const parsed = JSON.parse(localStorage.getItem('quiz_questions') || '[]');
+                const parsed = JSON.parse(text || '[]');
                 if (!Array.isArray(parsed)) return [];
                 return parsed.filter(q => q && typeof q === 'object').map((q, index) => ({
                     id: Number.isFinite(Number(q.id)) ? Number(q.id) : index + 1,
@@ -1539,7 +1552,7 @@ service cloud.firestore {
 
         // 学習ログ: { 'YYYY-MM-DD': { reviews, correct, gained, drafted } }
         function saveStudyLog() { saveJSON('quiz_study_log', studyLog); }
-        const DEFAULT_SETTINGS = { buzzSpeed: 8, buzzMode: false, filterSource: '', filterGenre: '', line: '', keyMode: 'arrow', gymMode: 'training', trainTier: 'learn', reviewTier: 'master', readHide: false };
+        const DEFAULT_SETTINGS = { gradOn: true, buzzSpeed: 8, buzzMode: false, filterSource: '', filterGenre: '', line: '', keyMode: 'arrow', gymMode: 'training', trainTier: 'learn', reviewTier: 'master', readHide: false };
         function saveSettings() { saveJSON('quiz_settings', settings); }
         function saveMasteredQuestionIds() { saveJSON('quiz_mastered_question_ids', [...masteredQuestionIds]); }
 
@@ -1794,8 +1807,24 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         initGenreCheckboxes('bulkGenreCheckboxes', []);
         ['defaultAuthorInput', 'manualAuthor', 'metaEditAuthor', 'bulkAuthorInput'].forEach(id => setTags(id, []));
 
+        // 問題は量が多いので、容量の大きい IndexedDB にも保存する（localStorage がいっぱいでも消えない）
+        // 起動時は rev（保存の通し番号）が新しい方を使う
+        var qStoreReady = false, qSavePending = false, qRev = 0, lastQText = null;
         function saveToStorage() {
-            saveJSON('quiz_questions', questions);
+            if (!qStoreReady) { qSavePending = true; return true; }
+            const text = JSON.stringify(questions);
+            if (text === lastQText) return true;
+            lastQText = text;
+            qRev = Math.max(qRev, Number(localStorage.getItem('quiz_q_rev')) || 0) + 1;
+            idbSet('questions', { rev: qRev, text });
+            try { localStorage.setItem('quiz_questions', text); }
+            catch (e) {
+                // いっぱいで入らない → 古い写しが残らないように消す（本体は IndexedDB）
+                console.warn('localStorage がいっぱいなので問題は IndexedDB だけに保存します', e);
+                try { localStorage.removeItem('quiz_questions'); } catch {}
+            }
+            try { localStorage.setItem('quiz_q_rev', String(qRev)); } catch {}
+            markDirty();
             return true;
         }
 
@@ -1810,6 +1839,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
                 unlockedAchievements = new Set();
                 records = { bestCombo: 0, bestBuzz: null };
                 questions = [];
+                saveToStorage();
                 sourceMetaMap = {};
                 studyPool = [];
                 knowledgeStatus = {};
@@ -2144,7 +2174,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         document.addEventListener('DOMContentLoaded', () => {
             attachSwipe(document.getElementById('sortCard'), document.getElementById('sortStage'), ['left', 'right', 'up', 'down'],
                 d => draftChoose({ left: 'unknown', up: 'maybe', right: 'known', down: 'skip' }[d]));
-            attachSwipe(document.getElementById('studyCardBody'), document.getElementById('studyStage'), ['left', 'right'], d => judgeChoose(d === 'right'));
+            attachSwipe(document.getElementById('studyCardBody'), document.getElementById('studyStage'), ['left', 'right', 'up'], d => judgeChoose(d === 'up' ? 'maybe' : d === 'right'));
         });
         function setFocusMode(on) { document.body.classList.toggle('focus-mode', !!on); fitStage(); setTimeout(fitStage, 0); setTimeout(fitStage, 150); }
         // DRAFT / TRAINING はスクロールなしで1画面に収める（カードの高さを画面の残りに合わせる）
@@ -2482,6 +2512,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             else if (!e.l) e.l = lines[0].id;
             if (cur < T_PLATINA && t >= T_PLATINA) gainKnowledge(id);
             if (cur >= 0 && t > cur) pendingRankUps.push({ id, from: cur, to: t });
+            if (cur < 0 || (cur < T_PLATINA) !== (t < T_PLATINA)) e.g = Date.now(); // TRAINING / REVIEW に入った時刻（新入り優先用）
         }
         function excludeQuestion(id) {
             questionTiers[id] = { x: true, ...(isWeak(id) ? { w: questionTiers[id].w } : {}) };
@@ -2497,7 +2528,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
                 if (e.t >= T_DIAMOND) { e.dp = (e.dp || 0) + 1; return 2; }
                 pendingRankUps.push({ id, from: e.t, to: e.t + 1 });
                 e.t++;
-                if (e.t === T_PLATINA) gainKnowledge(id);
+                if (e.t === T_PLATINA) { gainKnowledge(id); e.g = Date.now(); }
                 return 1;
             }
             e.w = Date.now();
@@ -2675,7 +2706,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         }
         function sourceIds(name) { return questions.filter(q => (q.source || '未分類') === name).map(q => q.id); }
         function masteryBadge(lv, isNew = false) {
-            return lv ? `<span class="mastery mastery-${lv}${isNew ? ' is-new' : ''}" title="修得: 全問PLATINA以上 ／ 修得+: 95%以上がDIAMOND ／ 修得++: 全問DIAMOND（入れない問題は除く）">${MASTERY_NAME[lv]}</span>` : '';
+            return lv ? `<span class="mastery mastery-${lv}${isNew ? ' is-new' : ''}" title="修得: 全問PLATINA以上 / 修得+: 95%以上がDIAMOND / 修得++: 全問DIAMOND（入れない問題は除く）${lv === 3 && settings.gradOn ? ' → 卒業中（REVIEW に出ません）' : ''}">${MASTERY_NAME[lv]}${lv === 3 && settings.gradOn ? ' 🎓' : ''}</span>` : '';
         }
         // 次の段階まであとどれくらいか
         function masteryNext(m) {
@@ -3245,17 +3276,53 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             const tiers = gymGroup().tiers;
             const line = curLine();
             const pickup = isPickup();
+            const grad = pickup || gymOrder() === 'all' ? new Set() : gradSources();
             return questions.filter(q => {
                 const t = getTier(q.id);
                 if (pickup ? !isWeak(q.id) : (t < 0 || !tiers.includes(t))) return false;
+                if (grad.has(q.source || '未分類')) return false; // 卒業中の問題集は出さない
                 if (t >= 0 && getLine(q.id) !== line) return false; // ラインに入っていない苦手問題は PICK UP ならどのラインでも出る
                 return questionInScope(q);
             }).map(q => q.id);
         }
+        // 出す順番: old = しばらく出ていない順 / new = 新しく入ってまだ解いていない問題を先に / random / all = 卒業した問題集も入れて完全ランダム（REVIEW）
+        const ORDER_OPTS = { old: '古い順', new: '新入り優先', random: 'ランダム', all: '卒業も含めてランダム' };
+        function gymOrderKey() { return settings.gymMode === 'review' ? 'reviewOrder' : 'trainOrder'; }
+        function gymOrderOpts() { return settings.gymMode === 'review' ? ['old', 'new', 'random', 'all'] : ['old', 'new', 'random']; }
+        function gymOrder() { const o = settings[gymOrderKey()]; return gymOrderOpts().includes(o) ? o : 'old'; }
+        window.setGymOrder = function(o) { settings[gymOrderKey()] = o; saveSettings(); drawGymOptions(); renderGymIdle(); };
+        window.toggleGrad = function() { settings.gradOn = !settings.gradOn; saveSettings(); drawGymOptions(); renderGymIdle(); };
+        function drawGymOptions() {
+            const pickup = isPickup();
+            const o = gymOrder();
+            const row = document.getElementById('gymOrderRow');
+            row.classList.toggle('hidden', pickup);
+            row.innerHTML = '<span class="setup-label font-game mr-1">ORDER</span>' + gymOrderOpts().map(k =>
+                `<button class="count-chip ${k === o ? 'is-on' : ''}" onclick="setGymOrder('${k}')"><span class="jp">${ORDER_OPTS[k]}</span></button>`).join('');
+            const set = (id, on) => { const b = document.getElementById(id); b.classList.toggle('is-on', !!on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); };
+            set('buzzModeBtn', settings.buzzMode);
+            set('gradBtn', settings.gradOn);
+            document.getElementById('gradBtn').classList.toggle('hidden', settings.gymMode !== 'review');
+        }
+        // 修得++ の問題集（＝卒業中）
+        function gradSources() {
+            if (!settings.gradOn) return new Set();
+            const by = {};
+            questions.forEach(q => (by[q.source || '未分類'] ||= []).push(q.id));
+            return new Set(Object.keys(by).filter(s => masteryInfo(by[s]).lv === 3));
+        }
         function buildRound() {
-            // しばらく出ていない問題から。未出題が最優先、同じくらいならランダム
+            const ids = gymScopeIds();
+            const o = gymOrder();
             const seen = id => questionTiers[id]?.seen || 0;
-            return shuffle(gymScopeIds()).sort((a, b) => seen(a) - seen(b));
+            if (o === 'random' || o === 'all') return shuffle(ids);
+            if (o === 'new') {
+                // 入ってから一度も解いていない問題 → 新しく入った順。そのあとは古い順
+                const ent = id => questionTiers[id]?.g || 0;
+                const fresh = id => ent(id) > 0 && seen(id) < ent(id);
+                return shuffle(ids).sort((a, b) => fresh(b) - fresh(a) || (fresh(a) ? ent(b) - ent(a) : seen(a) - seen(b)));
+            }
+            return shuffle(ids).sort((a, b) => seen(a) - seen(b)); // 未出題が最優先、同じくらいならランダム
         }
 
         function populateStudyFilters() {
@@ -3274,7 +3341,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             const cur = gymTierKey();
             document.getElementById('gymTierBtns').innerHTML = gymModeDef().tiers.map(k =>
                 `<button data-gym-tier="${k}" onclick="setGymTier('${k}')" class="gym-tier-btn ${k[0] === 't' ? 'gym-tier-' + k.slice(1) : ''} ${k === cur ? 'is-on' : ''}">${TIER_BTN_LABEL[k]}</button>`).join('');
-            document.getElementById('buzzModeToggle').checked = !!settings.buzzMode;
+            drawGymOptions();
         }
 
         window.setGymTier = function(key) {
@@ -3438,10 +3505,12 @@ function renderStatsPanel() {
             else if (shown('showAnswerBtn')) revealStudyAnswer();
         };
         // ○ / ✕ を選ぶ → カードを右 / 左に飛ばしてから判定
+        // ok: true = ○ / false = ✕ / 'maybe' = △ 微妙（何回でもステイ）
         window.judgeChoose = function(ok) {
             const stage = document.getElementById('studyStage');
             if (cardFlying || studyAnswered || !gymRun || stage.classList.contains('locked')) return;
-            flyCard(stage, document.getElementById('studyCardBody'), ok ? 'right' : 'left', stage.querySelector(ok ? '.swipe-right' : '.swipe-left'), () => judgeCard(ok));
+            const dir = ok === 'maybe' ? 'up' : ok ? 'right' : 'left';
+            flyCard(stage, document.getElementById('studyCardBody'), dir, stage.querySelector('.swipe-' + dir), () => judgeCard(ok));
         };
         function currentGymId() { return gymRun ? gymRun.ids[gymRun.i] : null; }
 
@@ -3493,8 +3562,8 @@ function renderStatsPanel() {
             document.getElementById('gymSetupKicker').textContent = { training: 'TRAINING', review: 'REVIEW', pickup: 'PICK UP TRAINING' }[settings.gymMode] || 'TRAINING';
             document.getElementById('gymIdleRule').innerHTML = isPickup()
                 ? 'さっき見た問題なので答えやすい → 等級は動きません<br>○で苦手リストから外れる ・ ×ならリストに残る'
-                : '○で等級が1つ上がる ・ ×1回はステイ ・ 2回続けて×で1つ下がる<br>×だった問題は最後に解答を並べ替えて復習（PICK UP）→ 次のトレーニングで○なら卒業';
-            document.getElementById('gymIdleScope').textContent = `${line} ／ ${isPickup() ? '⚠ 苦手リスト（○で外れる）' : gymGroup().label}`;
+                : '○で等級が1つ上がる ・ △微妙は何回でもステイ ・ ×1回はステイ、2回続けて×で1つ下がる<br>×だった問題は最後に解答を並べ替えて復習（PICK UP）→ 次のトレーニングで○なら卒業';
+            document.getElementById('gymIdleScope').textContent = `${line} / ${isPickup() ? '⚠ 苦手リスト（○で外れる）' : gymGroup().label}`;
             document.getElementById('gymIdleCount').textContent = n.toLocaleString('ja-JP');
             document.getElementById('gymStartBtn').classList.toggle('hidden', n === 0);
             drawCountRow('gymCountRow', 'gym', n);
@@ -3509,6 +3578,12 @@ function renderStatsPanel() {
             dBtn.textContent = draftable ? `🎯 ドラフト（待ち ${draftable}問）` : '📚 Library で問題を選ぶ';
             dBtn.onclick = draftable ? () => openDraft(settings.filterSource) : () => switchMainMode('library');
             dBtn.classList.toggle('hidden', isPickup() || (!draftable && n > 0));
+            // 卒業中の問題集の数
+            const gNote = document.getElementById('gymGradNote');
+            const gs = settings.gymMode === 'review' && gymOrder() !== 'all' ? gradSources() : new Set();
+            const gq = gs.size ? questions.filter(q => gs.has(q.source || '未分類') && isRanked(q.id) && getLine(q.id) === curLine()).length : 0;
+            gNote.classList.toggle('hidden', !gq);
+            gNote.textContent = `🎓 卒業中の問題集 ${gs.size}冊（${gq}問）は出ません`;
         }
 
         function showRoundResult() {
@@ -3519,9 +3594,9 @@ function renderStatsPanel() {
             showOnly('roundResultBox');
             exitFullscreen();
             document.getElementById('roundResultLabel').textContent = round.quit ? 'FINISH' : 'COMPLETE';
-            const okN = round.ok || 0, missN = round.count - okN;
+            const okN = round.ok || 0, maybeN = round.maybe || 0, missN = round.count - okN - maybeN;
             document.getElementById('roundAcc').textContent = round.count ? Math.round(okN / round.count * 100) : 0;
-            document.getElementById('roundOkMiss').textContent = `○ ${okN} ・ ✕ ${missN}${round.quit ? ' ・ 途中で終了' : ''}`;
+            document.getElementById('roundOkMiss').textContent = `○ ${okN} ・ △ ${maybeN} ・ ✕ ${missN}${round.quit ? ' ・ 途中で終了' : ''}`;
             document.getElementById('roundBooks').innerHTML = isPickup() ? '' : booksResultHtml(round.before);
             const nextN = effCount('gym', gymScopeIds().length);
             document.getElementById('roundAgainBtn').classList.toggle('hidden', !nextN);
@@ -3647,7 +3722,7 @@ function renderStatsPanel() {
             const pos = Math.min(buzzPos, chars.length);
             if (gymRun) gymRun.ratio = chars.length ? pos / chars.length : 1;
             document.getElementById('studyQuestionText').innerHTML =
-                `${escapeHtml(chars.slice(0, pos).join(''))}<span class="buzz-mark">／</span><span class="text-slate-500">${escapeHtml(chars.slice(pos).join(''))}</span>`;
+                `${escapeHtml(chars.slice(0, pos).join(''))}<span class="buzz-mark">/</span><span class="text-slate-500">${escapeHtml(chars.slice(pos).join(''))}</span>`;
             const info = document.getElementById('studyBuzzInfo');
             info.textContent = pos >= chars.length
                 ? '全文を聞いてから押しました'
@@ -3675,14 +3750,18 @@ function renderStatsPanel() {
             const id = currentGymId();
             if (id == null) return;
             studyAnswered = true;
+            const maybe = ok === 'maybe';
+            if (maybe) ok = false;
             const before = getTier(id);
             // PICK UP は直前に見た問題なので答えやすい → 等級は動かさず、○なら苦手リストから外すだけ
             const pickup = isPickup();
             let r = 0;
             if (pickup) {
                 if (ok) setWeak(id, false);
-                else if (questionTiers[id]) questionTiers[id].w = Date.now();
+                else if (!maybe && questionTiers[id]) questionTiers[id].w = Date.now();
                 if (questionTiers[id]) questionTiers[id].seen = Date.now();
+            } else if (maybe) {
+                if (questionTiers[id]) questionTiers[id].seen = Date.now(); // 等級も×の回数も変えない
             } else {
                 // 前のトレーニングで×だった（PICK UP の）問題を、ふつうの回しで○ → 卒業
                 if (ok && isWeak(id)) { setWeak(id, false); round.graduated = (round.graduated || 0) + 1; }
@@ -3697,12 +3776,14 @@ function renderStatsPanel() {
             const e = todayEntry();
             e.reviews = (e.reviews || 0) + 1;
             if (ok) e.correct = (e.correct || 0) + 1;
-            bumpCombo(ok);
+            if (!maybe) bumpCombo(ok); // 微妙はコンボを切らない
             round.count++;
             if (ok) round.ok = (round.ok || 0) + 1;
+            if (maybe) round.maybe = (round.maybe || 0) + 1;
             const ups = commitTierChanges({ overlay: true });
             round.ups.push(...ups);
             if (pickup) showToast(ok ? '✓ 苦手リストから外しました' : '⚠ 苦手リストに残ります', 1100);
+            else if (maybe) { /* ステイ */ }
             else if (r === -1) round.downs++;
             gymRun.i++;
             const last = gymRun.i >= gymRun.ids.length;
@@ -3754,10 +3835,10 @@ function renderStatsPanel() {
                 else if (visible('studyMainCard')) { event.preventDefault(); studyCardTap(); }
                 return;
             }
-            // 十字キー: → ○ / ← ✕ ・ 1234キー: 1 ○ / 2 ✕
+            // 十字キー: → ○ / ← ✕ / ↑ △ ・ 1234キー: 1 ○ / 2 ✕ / 3 △
             const ok = settings.keyMode === 'num'
-                ? (n === 1 ? true : n === 2 ? false : null)
-                : (event.key === 'ArrowRight' ? true : event.key === 'ArrowLeft' ? false : null);
+                ? (n === 1 ? true : n === 2 ? false : n === 3 ? 'maybe' : null)
+                : ({ ArrowRight: true, ArrowLeft: false, ArrowUp: 'maybe' }[event.key] ?? null);
             if (ok !== null && visible('studyMainCard')) { event.preventDefault(); judgeChoose(ok); }
         });
 
@@ -4558,6 +4639,7 @@ function renderStatsPanel() {
             fbUnsub?.(); fbUnsub = null;
             if (!user) { if (syncCfg.uid) setSyncState('error', 'ログインが切れました。もう一度 Google でログインしてください'); renderSyncModal(); return; }
             try {
+                await qReadyPromise; // 問題を読み込み終わってから
                 if (syncCfg.uid !== user.uid) await firstConnect(user);
                 // 他の端末が保存したら、すぐ知らせが来る
                 fbUnsub = userDoc().onSnapshot(snap => {
@@ -4649,6 +4731,7 @@ function renderStatsPanel() {
             clearTimeout(syncTimer);
             setSyncState('busy');
             try {
+                await qReadyPromise;
                 const remote = await fetchRemote();
                 remotePending = false;
                 if (force === 'up' || !remote.data) { await uploadNow(remote.parts || 0); setSyncState('ok'); if (force) showToast('☁ この端末の内容で保存しました', 1400); return; }
@@ -4807,7 +4890,8 @@ function renderStatsPanel() {
         }
 
         // ==================== 端末の中の安全な保存場所（IndexedDB） ====================
-        let _idb = null;
+        var _idb = null;
+
         function idb() {
             if (_idb) return _idb;
             _idb = new Promise((ok, ng) => {
@@ -4884,6 +4968,35 @@ function renderStatsPanel() {
         renderQuestions();
         updateSelectedCount();
         updateMasteryDashboard();
+
+        // IndexedDB の問題を確かめる（localStorage より新しい・localStorage に無いならそちらを使う）
+        var qReadyPromise = (async () => {
+            try {
+                const rec = await idbGet('questions');
+                const lsText = localStorage.getItem('quiz_questions');
+                const lsRev = Number(localStorage.getItem('quiz_q_rev')) || 0;
+                qRev = Math.max(lsRev, rec?.rev || 0);
+                if (rec?.text && rec.text !== lsText && (rec.rev > lsRev || !lsText)) {
+                    const loaded = loadQuestionsFromStorage(rec.text);
+                    if (loaded.length || !questions.length) {
+                        questions = loaded;
+                        lastQText = JSON.stringify(questions);
+                        qStoreReady = true;
+                        qSavePending = false;
+                        try { localStorage.setItem('quiz_questions', rec.text); localStorage.setItem('quiz_q_rev', String(qRev)); } catch {}
+                        readState.ids = null;
+                        initGenres();
+                        updateMasteryDashboard();
+                        if (!document.body.classList.contains('focus-mode')) switchMainMode(document.body.dataset.screen || 'home');
+                        return;
+                    }
+                }
+                const cur = JSON.stringify(questions);
+                qStoreReady = true;
+                if (qSavePending) { qSavePending = false; lastQText = lsText; saveToStorage(); }
+                else { lastQText = cur; if (!rec || rec.text !== cur) await idbSet('questions', { rev: qRev, text: cur }); }
+            } catch (e) { console.warn('問題の読み込み（IndexedDB）', e); qStoreReady = true; }
+        })();
 
         // 起動時と、アプリに戻ってきたときに同期
         setSyncState(isDirty() ? 'dirty' : 'ok');
