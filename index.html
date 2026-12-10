@@ -536,7 +536,10 @@
         .swipe-stage .space-btn.hidden { display: none; }
         /* READING の一覧 */
         .read-row { display: flex; align-items: flex-start; gap: .6rem; padding: .6rem .75rem; margin-bottom: 4px; background: #0d0d0d; border: 1px solid #1f1f1f; cursor: default; }
-        .read-row.is-sel { border-color: #5b63a8; }
+        .read-row.is-sel { border-color: #5b63a8; background: #11131f; }
+        .read-row.is-picking { cursor: pointer; user-select: none; }
+        body.drag-selecting, body.drag-selecting * { user-select: none !important; cursor: crosshair !important; }
+        .drag-box { position: fixed; z-index: 60; pointer-events: none; border: 1px solid #7c86e0; background: rgba(110, 120, 220, .14); }
         .read-no { width: 2.2rem; flex-shrink: 0; text-align: right; font-size: 10px; color: #5c5c5c; padding-top: .2rem; }
         .read-ans { margin-top: .25rem; font-size: .875rem; color: #a5b4fc; }
         .read-ans .ans-tap { display: none; font-size: 11px; font-weight: 700; color: #6b7280; cursor: pointer; }
@@ -611,6 +614,7 @@
         .scr-slot.is-on { border-bottom-color: #6b5a33; animation: slot-pop .18s ease-out; }
         .scr-card.is-done .scr-slot { color: #b7f0c4; border-bottom-color: #3d6b47; }
         .scr-gap { width: .8rem; }
+        .dia-plus { margin-left: .2em; font-weight: 900; }
         /* タグ入力 */
         .tag-box { padding: .5rem; background: #0b0b0b; border: 1px solid #262626; cursor: text; font-size: .75rem; }
         .tag-row { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
@@ -2133,9 +2137,12 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         };
         const TIER_BTN_LABEL = { learn: 'BRONZE〜GOLD', master: 'PLATINA・DIAMOND', t0: 'BRONZE', t1: 'SILVER', t2: 'GOLD', t3: 'PLATINA', t4: 'DIAMOND' };
 
-        function tierChip(t, extra = '') {
-            return `<span class="tier-chip tier-${t} ${extra}">${TIERS[t]}</span>`;
+        function tierChip(t, extra = '', plus = 0) {
+            return `<span class="tier-chip tier-${t} ${extra}">${TIERS[t]}${plus > 0 ? `<b class="dia-plus">+${plus}</b>` : ''}</span>`;
         }
+        // DIAMOND から先は ○ で +1、× で -1（DIAMOND+0 のときの×はいつも通り）
+        function diamondPlus(id) { const e = questionTiers[id]; return e && e.t >= T_DIAMOND ? (e.dp || 0) : 0; }
+        function tierChipFor(id, extra = '') { return tierChip(getTier(id), extra, diamondPlus(id)); }
         function loadJSON(key, fallback) {
             try { const v = JSON.parse(localStorage.getItem(key) || 'null'); return v ?? fallback; } catch { return fallback; }
         }
@@ -2378,6 +2385,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             delete e.d;
             e.t = t;
             e.m = 0;
+            delete e.dp;
             if (line) e.l = line;
             else if (!e.l) e.l = lines[0].id;
             if (cur < T_PLATINA && t >= T_PLATINA) gainKnowledge(id);
@@ -2394,14 +2402,15 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             e.seen = Date.now();
             if (ok) {
                 e.m = 0;
-                if (e.t >= T_DIAMOND) return 0;
+                if (e.t >= T_DIAMOND) { e.dp = (e.dp || 0) + 1; return 2; }
                 pendingRankUps.push({ id, from: e.t, to: e.t + 1 });
                 e.t++;
                 if (e.t === T_PLATINA) gainKnowledge(id);
                 return 1;
             }
-            e.m = (e.m || 0) + 1;
             e.w = Date.now();
+            if (e.t >= T_DIAMOND && e.dp > 0) { e.dp--; if (!e.dp) delete e.dp; e.m = 0; return -2; }
+            e.m = (e.m || 0) + 1;
             if (e.m < MISS_TO_DROP) return 0;
             e.m = 0;
             if (e.t === T_PLATINA || e.t === T_BRONZE) return 0; // PLATINA は床。BRONZE はそれ以上下がらない
@@ -2904,11 +2913,11 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         };
         // 1問の行（答えを隠しているときはタップで表示）
         function readRow(q, n) {
-            const t = getTier(q.id), sel = selectedIds.has(q.id), hide = !!settings.readHide;
-            const status = t >= 0 ? tierChip(t) : isExcluded(q.id) ? '<span class="tier-chip tier-x">除外</span>' : isDraftable(q.id) ? '<span class="text-cyan-300/80">ドラフト待ち</span>' : '';
+            const t = getTier(q.id), sel = selectedIds.has(q.id), hide = !!settings.readHide, picking = readState.selecting;
+            const status = t >= 0 ? tierChipFor(q.id) : isExcluded(q.id) ? '<span class="tier-chip tier-x">除外</span>' : isDraftable(q.id) ? '<span class="text-cyan-300/80">ドラフト待ち</span>' : '';
             const btn = (fn, text, title, cls = '') => `<button onclick="event.stopPropagation(); ${fn}(${q.id})" title="${title}" class="read-icon ${cls}">${text}</button>`;
-            return `<div class="read-row ${sel ? 'is-sel' : ''}" onclick="this.querySelector('.read-ans')?.classList.remove('is-hidden')">
-                <input type="checkbox" ${sel ? 'checked' : ''} onclick="event.stopPropagation()" onchange="toggleSelect(${q.id})" class="mt-0.5 w-4 h-4 shrink-0 cursor-pointer">
+            return `<div class="read-row ${sel ? 'is-sel' : ''} ${picking ? 'is-picking' : ''}" data-id="${q.id}" onclick="readRowClick(this, ${q.id})">
+                ${picking ? `<input type="checkbox" ${sel ? 'checked' : ''} onclick="event.stopPropagation()" onchange="readPick(${q.id})" class="mt-0.5 w-4 h-4 shrink-0 cursor-pointer">` : ''}
                 <span class="read-no font-game">${n}</span>
                 <div class="flex-1 min-w-0">
                     <p class="text-sm text-slate-100 leading-snug whitespace-pre-wrap">${escapeHtml(q.question)}</p>
@@ -2929,13 +2938,15 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             const weakMode = st.source === '__weak', isBook = st.source && !st.source.startsWith('__');
             $('readCount').textContent = `${qs.length.toLocaleString('ja-JP')} 問`;
             $('readFootNote').textContent = weakMode
-                ? '苦手リスト（読むだけ）。外すのは PICK UP TRAINING で○、または ⚠ ボタン'
-                : '読むだけなので等級は変わりません ・ ☑ で選ぶと上にまとめて操作のバーが出ます';
+                ? '苦手リスト（読むだけ）。TRAINING で○になると卒業、または ⚠ ボタンで外す'
+                : '読むだけなので等級は変わりません ・ 「☑ 選択」かマウスでドラッグして囲むと、まとめて操作できます';
             const act = (on, label, cls = '') => `<button onclick="${on}" class="read-act ${cls}">${label}</button>`;
             const esc = isBook ? escapeAttr(st.source) : '';
             const prog = isBook ? sourceProgress(st.source) : null;
             $('readActions').innerHTML = [
-                qs.length ? act('selectAllVisible()', '☑ 全て選択') : '',
+                qs.length && !st.selecting ? act('setReadSelecting(true)', '☑ 選択') : '',
+                st.selecting ? act('selectAllVisible()', '☑ 全て選択') : '',
+                st.selecting ? act('setReadSelecting(false)', '✕ 選択をやめる') : '',
                 isBook ? act(`openSourceMetaModal(event, '${esc}')`, '⚙ 属性') : '',
                 prog?.draftable ? act(`draftSource(event, '${esc}')`, '🎯 ドラフトの続き', 'is-main')
                     : prog?.unsent ? act(`sendSourceToDraft(event, '${esc}')`, '🎯 ドラフトに送る', 'is-main') : '',
@@ -2948,6 +2959,89 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             $('readMore').classList.toggle('hidden', rest <= 0);
             $('readMore').textContent = `もっと見る（残り ${rest.toLocaleString('ja-JP')} 問）`;
         }
+        // 選択モード（☑ 選択 を押すとチェックボックスが出る）
+        window.setReadSelecting = function(on) {
+            readState.selecting = !!on;
+            if (!on) { selectedIds.clear(); updateSelectedCount(); }
+            drawReadList();
+        };
+        window.readRowClick = function(row, id) {
+            if (readState.selecting) { readPick(id); return; }
+            row.querySelector('.read-ans')?.classList.remove('is-hidden');
+        };
+        // 行の見た目だけ更新（一覧を描き直さない）
+        function paintReadSelection() {
+            document.querySelectorAll('#readList .read-row').forEach(row => {
+                const on = selectedIds.has(Number(row.dataset.id));
+                row.classList.toggle('is-sel', on);
+                const cb = row.querySelector('input[type=checkbox]');
+                if (cb) cb.checked = on;
+            });
+            updateSelectedCount();
+        }
+        window.readPick = function(id) {
+            if (selectedIds.has(id)) selectedIds.delete(id); else selectedIds.add(id);
+            paintReadSelection();
+        };
+        // マウスでドラッグ → 四角で囲んだ行を選ぶ（選んである行から始めると、囲んだ行を外す）
+        (function() {
+            let d = null, box = null, raf = 0;
+            const list = () => document.getElementById('readList');
+            document.addEventListener('pointerdown', e => {
+                if (e.pointerType !== 'mouse' || e.button !== 0) return;
+                const l = list();
+                if (!l || !l.offsetParent || !l.contains(e.target) || e.target.closest('button, input, a, select, textarea')) return;
+                const row = e.target.closest('.read-row');
+                // 始点は一覧からの位置で覚える（選択バーが出て一覧がずれても始点がずれない）
+                d = { x: e.pageX, y: e.pageY, ly: e.pageY - (l.getBoundingClientRect().top + scrollY), lt0: l.getBoundingClientRect().top, cx: e.clientX, cy: e.clientY, on: false,
+                    remove: !!row && selectedIds.has(Number(row.dataset.id)), base: new Set(selectedIds) };
+            });
+            document.addEventListener('pointermove', e => {
+                if (!d) return;
+                d.cx = e.clientX; d.cy = e.clientY;
+                if (!d.on) {
+                    if (Math.hypot(e.pageX - d.x, e.pageY - d.y) < 6) return;
+                    d.on = true;
+                    document.body.classList.add('drag-selecting');
+                    window.getSelection()?.removeAllRanges();
+                    if (!readState.selecting) { readState.selecting = true; drawReadList(); }
+                    box = document.createElement('div');
+                    box.className = 'drag-box';
+                    document.body.appendChild(box);
+                    const loop = () => { if (!d?.on) return; const edge = 56; if (d.cy < edge) scrollBy({ top: -14, behavior: 'instant' }); else if (d.cy > innerHeight - edge) scrollBy({ top: 14, behavior: 'instant' }); update(); raf = requestAnimationFrame(loop); };
+                    raf = requestAnimationFrame(loop);
+                }
+                update();
+            });
+            function update() {
+                const x2 = d.cx + scrollX, y2 = d.cy + scrollY, y1 = list().getBoundingClientRect().top + scrollY + d.ly;
+                const L = Math.min(d.x, x2), R = Math.max(d.x, x2), T = Math.min(y1, y2), B = Math.max(y1, y2);
+                Object.assign(box.style, { left: (L - scrollX) + 'px', top: (T - scrollY) + 'px', width: (R - L) + 'px', height: (B - T) + 'px' });
+                selectedIds.clear();
+                d.base.forEach(id => selectedIds.add(id));
+                document.querySelectorAll('#readList .read-row').forEach(row => {
+                    const r = row.getBoundingClientRect(), top = r.top + scrollY, bottom = r.bottom + scrollY;
+                    if (bottom < T || top > B || r.right + scrollX < L || r.left + scrollX > R) return;
+                    const id = Number(row.dataset.id);
+                    if (d.remove) selectedIds.delete(id); else selectedIds.add(id);
+                });
+                paintReadSelection();
+                // 選択バーが出て一覧が下にずれたら、その分スクロールして行を画面上の同じ位置に保つ
+                const shift = list().getBoundingClientRect().top - d.lt0;
+                if (Math.abs(shift) > 1) scrollBy({ top: shift, behavior: 'instant' });
+            }
+            const end = () => {
+                if (!d) return;
+                const was = d.on;
+                d = null;
+                cancelAnimationFrame(raf);
+                box?.remove(); box = null;
+                document.body.classList.remove('drag-selecting');
+                if (was) { const stop = ev => { ev.stopPropagation(); ev.preventDefault(); }; document.addEventListener('click', stop, { capture: true, once: true }); setTimeout(() => document.removeEventListener('click', stop, { capture: true }), 0); }
+            };
+            document.addEventListener('pointerup', end);
+            document.addEventListener('pointercancel', end);
+        })();
         window.toggleWeakId = function(id) {
             setWeak(id, !isWeak(id));
             saveTiers();
@@ -3426,8 +3520,7 @@ function renderStatsPanel() {
             const ups = commitTierChanges({ overlay: true });
             round.ups.push(...ups);
             if (pickup) showToast(ok ? '✓ 苦手リストから外しました' : '⚠ 苦手リストに残ります', 1100);
-            else if (r < 0) round.downs++;
-            else if (before === T_DIAMOND) showToast('💎 DIAMOND キープ！', 900);
+            else if (r === -1) round.downs++;
             gymRun.i++;
             const last = gymRun.i >= gymRun.ids.length;
             const run = gymRun;
@@ -3436,7 +3529,12 @@ function renderStatsPanel() {
 
         // ==================== キーボード操作 ====================
         document.addEventListener('keydown', event => {
-            if (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable]')) return;
+            const onPlayScreen = ['sortView', 'studyView'].some(id => !document.getElementById(id).classList.contains('hidden'));
+            if ((event.key === ' ' || event.key === 'Enter') && onPlayScreen && event.target instanceof Element && event.target.matches('input[type=checkbox], button, summary')) {
+                // チェックを切り替えたりボタンを押し直したりせず、SPACE はいつもの操作（ラインを始める・答えを見る）に使う
+                event.preventDefault();
+                event.target.blur();
+            } else if (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable]')) return;
             if (document.querySelector('.fixed.inset-0:not(.hidden)')) return;
             if (event.ctrlKey || event.metaKey || event.altKey) return;
             const visible = id => { const el = document.getElementById(id); return el && !el.classList.contains('hidden'); };
@@ -3551,7 +3649,7 @@ function renderStatsPanel() {
             const meta = getSourceMeta(q.source);
             const metaLabel = [meta.year ? `${meta.year}年` : '', meta.author || ''].filter(Boolean).join('・');
             const answer = `<span class="font-bold text-indigo-300">${escapeHtml(q.answer)}</span>${q.memo ? `<span class="block text-[11px] text-slate-400 mt-0.5">${escapeHtml(q.memo)}</span>` : ''}`;
-            const status = isRanked(q.id) ? tierChip(getTier(q.id)) + (lines.length > 1 ? ` ${escapeHtml(lineName(getLine(q.id)))}` : '')
+            const status = isRanked(q.id) ? tierChipFor(q.id) + (lines.length > 1 ? ` ${escapeHtml(lineName(getLine(q.id)))}` : '')
                 : isExcluded(q.id) ? '<span class="tier-chip tier-x">除外</span>' : '';
             const iconBtn = (fn, text, title, cls = 'text-slate-400 hover:text-slate-200') =>
                 `<button onclick="${fn}(${q.id})" title="${title}" class="w-7 h-7 grid place-items-center text-xs bg-slate-950 border border-slate-800 cursor-pointer ${cls}">${text}</button>`;
