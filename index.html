@@ -322,7 +322,7 @@
         #studyMainCard[data-tier="3"] { border-color: rgba(94,234,212,.55) !important; box-shadow: 0 0 40px rgba(94,234,212,.12) !important; }
         #studyMainCard[data-tier="4"] { border-color: rgba(196,181,253,.7) !important; box-shadow: 0 0 50px rgba(167,139,250,.22) !important; }
         .card-in { animation: card-in .34s cubic-bezier(.2, .75, .25, 1) both; }
-        @keyframes card-in { from { opacity: 0; transform: perspective(900px) translateZ(-320px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+        @keyframes card-in { from { opacity: 0; transform: scale(.82); } to { opacity: 1; transform: none; } } /* 奥から（Safari でも重くならないよう blur・3D はなし） */
         .buzz-mark { color: #fbbf24; font-weight: 900; text-shadow: 0 0 12px rgba(251,191,36,.8); }
 
         /* ---- コンボ ---- */
@@ -586,6 +586,15 @@
         .swipe-btn.flash { background: transparent !important; color: #fff; }
         .swipe-btn.flash .chev { animation: none; }
         .swipe-btn.flash .chev svg { filter: drop-shadow(0 0 14px var(--c)) brightness(1.4); }
+        /* 選んだ方向の矢印がぐっと大きくなる */
+        .swipe-btn .chev { transition: transform .14s cubic-bezier(.3, 1.6, .5, 1); }
+        .swipe-left.flash .chev { transform: translateX(-6px) scale(1.45) !important; }
+        .swipe-right.flash .chev { transform: translateX(6px) scale(1.45) !important; }
+        .swipe-up.flash .chev { transform: translateY(-5px) scale(1.45) !important; }
+        .swipe-down.flash .chev { transform: translateY(5px) scale(1.45) !important; }
+        .swipe-btn.flash { color: #fff; }
+        button, .swipe-card { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+
         @media (prefers-reduced-motion: reduce) { .swipe-btn .chev { animation: none; } }
         @media (max-width: 640px) {
             body.focus-mode > .max-w-4xl { padding-left: .5rem; padding-right: .5rem; }
@@ -968,7 +977,7 @@
             <div id="studyMainCard" class="hidden">
                 <div class="play-bar">
                     <button onclick="quitGym()" class="play-back" title="ここで終わって結果を見る（Esc）">■ 終了</button>
-                    <span class="play-remain">残り <b id="gymRemain" class="font-game">0</b></span>
+                    <span class="flex items-center gap-2"><button id="gymUndoBtn" onclick="gymUndo()" disabled class="play-back disabled:opacity-30 disabled:cursor-default" title="1つ戻す（Z / B）">↶ 1つ戻す</button><span class="play-remain">残り <b id="gymRemain" class="font-game">0</b></span></span>
                 </div>
                 <div id="studyStage" class="swipe-stage locked">
                     <button onclick="judgeChoose('maybe')" class="swipe-btn swipe-up" style="--c:#94a3b8"><span class="chev" data-dir="up"></span><span class="key-hint" data-num="3"></span>△ 微妙<small id="judgeMaybeSub">ステイ</small></button>
@@ -2085,7 +2094,10 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             while (isActiveDay(studyLog[dateKey(d)])) { n++; d.setDate(d.getDate() - 1); }
             return n;
         }
+        // 出題中はポップアップを出さない（実績・レベルアップなどは出題が終わってから）
+        let toastQueue = [];
         function showToast(text, ms = 1500) {
+            if (document.body.classList.contains('focus-mode')) { toastQueue.push([text, ms]); return; }
             const el = document.createElement('div');
             el.textContent = text;
             el.className = 'game-toast';
@@ -2095,8 +2107,10 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         // ==== カード操作の共通部品 ====
         function cardIn(card) {
             card.classList.remove('card-in', 'dragging', 'snap-back');
-            card.style.transition = ''; card.style.transform = ''; card.style.opacity = '';
+            // 飛んでいった位置から「戻ってくる」動きが出ないように、動きを止めてから元の位置に戻す（Safari で目立つ）
+            card.style.transition = 'none'; card.style.transform = ''; card.style.opacity = '';
             void card.offsetWidth;
+            card.style.transition = '';
             card.classList.add('card-in');
         }
         // カードを dir の方向へ飛ばし、押したボタンを光らせてから done()
@@ -2129,19 +2143,22 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         }
         document.addEventListener('fullscreenchange', () => setTimeout(fitStage, 50));
         // スマホ・タブレット: カードをその方向にスワイプして選ぶ（答えを出してから）
-        function attachSwipe(card, stage, dirs, choose) {
-            let s = null, moved = false;
+        // onTap: 指で1回タップしたとき（iPad の Safari などで click が1回目に来ないことがあるので自分で判定する）
+        function attachSwipe(card, stage, dirs, choose, onTap) {
+            let s = null, moved = false, tappedAt = 0;
             card.style.touchAction = 'none';
             card.addEventListener('pointerdown', e => {
-                if (e.pointerType === 'mouse' || cardFlying || stage.classList.contains('locked')) return;
-                s = { x: e.clientX, y: e.clientY, id: e.pointerId };
+                if (e.pointerType === 'mouse' || cardFlying) return;
+                // 答えを出す前（locked）はスワイプはしないが、タップは受け付ける
+                s = { x: e.clientX, y: e.clientY, id: e.pointerId, swipe: !stage.classList.contains('locked') };
                 moved = false;
             });
             card.addEventListener('pointermove', e => {
                 if (!s || e.pointerId !== s.id) return;
                 let dx = e.clientX - s.x, dy = e.clientY - s.y;
                 if (!dirs.includes('up') && !dirs.includes('down')) dy = 0;
-                if (!moved && Math.hypot(dx, dy) < 8) return;
+                if (!moved && Math.hypot(dx, dy) < 10) return;
+                if (!s.swipe) { moved = true; return; }
                 if (!moved) { moved = true; try { card.setPointerCapture(e.pointerId); } catch {} card.classList.remove('card-in', 'snap-back'); card.classList.add('dragging'); }
                 if (Math.abs(dx) >= Math.abs(dy)) dy = 0; else dx = 0; // 十字の向きにだけ動く
                 card.style.transform = `translate(${dx}px, ${dy}px)`;
@@ -2153,10 +2170,15 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
                 if (!s || e.pointerId !== s.id) return;
                 let dx = e.clientX - s.x, dy = e.clientY - s.y;
                 if (!dirs.includes('up') && !dirs.includes('down')) dy = 0;
+                const swipe = s.swipe;
                 s = null;
                 card.classList.remove('dragging');
                 stage.querySelectorAll('.swipe-btn.flash').forEach(b => b.classList.remove('flash'));
-                if (!moved) return;
+                if (!moved) {
+                    if (e.type === 'pointerup' && onTap && !cardFlying) { tappedAt = Date.now(); onTap(); }
+                    return;
+                }
+                if (!swipe) return;
                 const d = e.type === 'pointerup' ? swipeDir(dx, dy, dirs, Math.min(90, card.offsetWidth * .22)) : null;
                 if (d) choose(d);
                 else { card.style.transform = ''; card.style.opacity = ''; }
@@ -2165,7 +2187,8 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             card.addEventListener('pointerup', end);
             card.addEventListener('pointercancel', end);
             // スワイプした指を離したときに「答えを見る」などのタップが起きないように
-            card.addEventListener('click', e => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
+            // タップは上で処理済みなので、あとから来る click では二重に動かさない
+            card.addEventListener('click', e => { if (moved || Date.now() - tappedAt < 700) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
         }
         function swipeDir(dx, dy, dirs, min) {
             const d = Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
@@ -2173,10 +2196,12 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         }
         document.addEventListener('DOMContentLoaded', () => {
             attachSwipe(document.getElementById('sortCard'), document.getElementById('sortStage'), ['left', 'right', 'up', 'down'],
-                d => draftChoose({ left: 'unknown', up: 'maybe', right: 'known', down: 'skip' }[d]));
-            attachSwipe(document.getElementById('studyCardBody'), document.getElementById('studyStage'), ['left', 'right', 'up'], d => judgeChoose(d === 'up' ? 'maybe' : d === 'right'));
+                d => draftChoose({ left: 'unknown', up: 'maybe', right: 'known', down: 'skip' }[d]), () => revealSortAnswer());
+            attachSwipe(document.getElementById('studyCardBody'), document.getElementById('studyStage'), ['left', 'right', 'up'], d => judgeChoose(d === 'up' ? 'maybe' : d === 'right'), () => studyCardTap());
         });
-        function setFocusMode(on) { document.body.classList.toggle('focus-mode', !!on); fitStage(); setTimeout(fitStage, 0); setTimeout(fitStage, 150); }
+        function setFocusMode(on) {
+            document.body.classList.toggle('focus-mode', !!on);
+            if (!on && toastQueue.length) { const q = toastQueue; toastQueue = []; q.slice(0, 4).forEach(([t, m], i) => setTimeout(() => showToast(t, m), 400 + i * 900)); } fitStage(); setTimeout(fitStage, 0); setTimeout(fitStage, 150); }
         // DRAFT / TRAINING はスクロールなしで1画面に収める（カードの高さを画面の残りに合わせる）
         function fitStage() {
             ['sortStage', 'studyStage'].forEach(id => {
@@ -3000,7 +3025,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             st.c[choice]++;
             todayEntry().drafted = (todayEntry().drafted || 0) + 1;
             commitTierChanges();
-            if (choice === 'known') showToast('💠 PLATINA +1', 900);
+            // 操作のたびのポップアップは出さない（矢印のエフェクトで知らせる）
             st.i++;
             renderSortCard();
         };
@@ -3019,7 +3044,6 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             commitTierChanges();
             renderSortCard();
             revealSortAnswer();
-            showToast('↶ 1つ戻しました', 900);
         };
 
         window.sendSelectedToStudyPool = function() {
@@ -3513,6 +3537,24 @@ function renderStatsPanel() {
             flyCard(stage, document.getElementById('studyCardBody'), dir, stage.querySelector('.swipe-' + dir), () => judgeCard(ok));
         };
         function currentGymId() { return gymRun ? gymRun.ids[gymRun.i] : null; }
+        // TRAINING / REVIEW の「1つ戻す」
+        window.gymUndo = function() {
+            if (!gymRun || cardFlying || showingRoundResult || scr || document.getElementById('studyMainCard').classList.contains('hidden')) return;
+            const h = gymRun.history?.pop();
+            if (!h) return;
+            if (h.entry) questionTiers[h.id] = h.entry; else delete questionTiers[h.id];
+            studyLog[h.logKey] = h.log;
+            combo = h.combo;
+            round = h.round;
+            records = h.records;
+            saveJSON('quiz_records', records);
+            pendingRankUps = [];
+            gymRun.i = h.i;
+            syncKnowledgeSet();
+            commitTierChanges();
+            renderStudyCard();
+            if (settings.buzzMode) buzzIn(); else revealStudyAnswer();
+        };
 
         function renderStudyCard() {
             stopBuzzTimer();
@@ -3536,6 +3578,7 @@ function renderStatsPanel() {
             document.getElementById('judgeOkSub').textContent = pickup ? 'リストから外す' : '等級 +1';
             document.getElementById('judgeNgSub').textContent = pickup ? 'リストに残る' : '2回×で降格';
             document.getElementById('gymRemain').textContent = (gymRun.ids.length - gymRun.i).toLocaleString('ja-JP');
+            document.getElementById('gymUndoBtn').disabled = !gymRun.history?.length;
             document.getElementById('studySourceBadge').textContent = q.source || '未分類';
             const qBox = document.getElementById('studyQuestionText');
             cardIn(document.getElementById('studyCardBody'));
@@ -3750,6 +3793,12 @@ function renderStatsPanel() {
             const id = currentGymId();
             if (id == null) return;
             studyAnswered = true;
+            // 1つ戻す用に、変える前の状態を覚えておく
+            (gymRun.history ||= []).push({
+                id, i: gymRun.i, combo, logKey: dateKey(), log: { ...todayEntry() },
+                entry: questionTiers[id] ? JSON.parse(JSON.stringify(questionTiers[id])) : null,
+                round: JSON.parse(JSON.stringify(round)), records: { ...records }
+            });
             const maybe = ok === 'maybe';
             if (maybe) ok = false;
             const before = getTier(id);
@@ -3782,9 +3831,7 @@ function renderStatsPanel() {
             if (maybe) round.maybe = (round.maybe || 0) + 1;
             const ups = commitTierChanges({ overlay: true });
             round.ups.push(...ups);
-            if (pickup) showToast(ok ? '✓ 苦手リストから外しました' : '⚠ 苦手リストに残ります', 1100);
-            else if (maybe) { /* ステイ */ }
-            else if (r === -1) round.downs++;
+            if (!pickup && !maybe && r === -1) round.downs++;
             gymRun.i++;
             const last = gymRun.i >= gymRun.ids.length;
             const run = gymRun;
@@ -3829,6 +3876,8 @@ function renderStatsPanel() {
                 else if (event.key.length === 1 && event.key !== ' ' && scrTypeChar(event.key)) event.preventDefault();
                 return;
             }
+            const lk = event.key.toLowerCase();
+            if ((lk === 'z' || lk === 'b') && visible('studyMainCard')) { event.preventDefault(); gymUndo(); return; }
             if (space) {
                 if (visible('roundResultBox')) { event.preventDefault(); if (visible('roundAgainBtn')) nextRound(); }
                 else if (visible('studyCompleteBox') && visible('gymStartBtn')) { event.preventDefault(); startGym(); }
