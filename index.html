@@ -604,7 +604,21 @@
         .swipe-card.editing .g-search { display: none; }
         /* 本棚アイコン */
         .shelf-icon { display: inline-block; width: 1em; height: 1em; vertical-align: -.14em; }
+        /* 問題集を選ぶ */
+        .set-pick-btn { display: inline-flex; align-items: center; justify-content: space-between; gap: .5rem; min-width: 12rem; max-width: 100%; text-align: left; cursor: pointer; }
+        .set-pick-list { overflow-y: auto; min-height: 8rem; max-height: 50vh; border: 1px solid #1e293b; background: #020617; }
+        .set-pick-row { display: flex; align-items: center; gap: .6rem; padding: .55rem .7rem; border-bottom: 1px solid #111827; font-size: .8rem; color: #e2e8f0; cursor: pointer; }
+        .set-pick-row:hover { background: #0b1222; }
+        .set-pick-row.is-on { background: #0c1f2a; }
+        .set-pick-row.is-empty { opacity: .5; }
+        .set-pick-row input { width: 1rem; height: 1rem; flex-shrink: 0; }
+        .set-genre { font-size: 10px; padding: .05rem .4rem; border: 1px solid #3b4170; color: #c7d2fe; background: #11142a; }
+        .type-chip { font-size: 10px; padding: 0 .35rem; border: 1px solid #334155; color: #cbd5e1; font-family: inherit; }
+        .type-chip.type-paper { border-color: #5b6b3a; color: #d9f99d; }
+        .type-chip.type-buzz { border-color: #7c4a2a; color: #fdba74; }
+        .type-chip.type-revival { border-color: #5b3a6b; color: #f0abfc; }
         /* スマホ: 選んだ方向の大きな矢印をカードの真ん中に */
+
         .swipe-stage { position: relative; }
         .chev.ghost { display: none; }
         .swipe-stage.locked .swipe-btn.flash { opacity: 1; }
@@ -844,7 +858,7 @@
                     <span class="home-start font-game">START ▶</span>
                 </button>
                 <div class="grid grid-cols-2 gap-2.5 mt-3">
-                    <button onclick="openDraft('')" class="home-tile home-tile-sm home-tile-draft">
+                    <button onclick="openDraft()" class="home-tile home-tile-sm home-tile-draft">
                         <span class="home-tile-icon">🎯</span>
                         <span class="min-w-0 text-left"><span class="home-tile-title font-game">DRAFT</span><span id="homeDraftSub" class="home-tile-sub"></span></span>
                     </button>
@@ -874,7 +888,7 @@
                 <div class="flex items-center gap-2 flex-wrap">
                     <button onclick="sendSelectedToDraft()" class="btn-game px-3 py-2 bg-gradient-to-r from-cyan-600 to-teal-500 text-white font-bold cursor-pointer">🎯 ドラフトに送る</button>
                     <button onclick="sendSelectedToStudyPool()" class="btn-game px-3 py-2 bg-gradient-to-r from-orange-500 to-rose-500 text-white font-bold rounded-xl cursor-pointer">＋ TRAININGへ（BRONZE）</button>
-                    <button onclick="openMoveLine('selected')" class="btn-game px-3 py-2 bg-slate-800 text-slate-200 font-semibold border border-slate-700 cursor-pointer">↪ ラインを移す</button>
+                    <!-- （ラインはなくなった） -->
                     <button onclick="markSelectedWeak()" class="btn-game px-3 py-2 bg-amber-950/50 text-amber-200 font-semibold border border-amber-500/40 cursor-pointer">⚠ 苦手リストへ</button>
                     <button onclick="readSelected()" class="btn-game px-3 py-2 bg-slate-800 text-slate-200 font-semibold border border-slate-700 cursor-pointer">📖 読む</button>
                     <button onclick="openBulkEditModal()" class="btn-game px-3 py-2 bg-slate-800 text-slate-200 font-semibold rounded-xl border border-slate-700 cursor-pointer">✏️ 一括編集</button>
@@ -886,20 +900,32 @@
         <!-- ==================== 【画面A】ライブラリビュー ==================== -->
         <div id="libraryView" class="hidden space-y-4">
             <!-- SHELF: 問題集を探す -->
-            <div id="shelfBar" class="flex items-center gap-2">
-                <div class="relative flex-1">
-                    <input type="text" id="shelfSearch" oninput="renderQuestions()" placeholder="問題集名・出版年・作問者タグで探す..." class="w-full pl-9 pr-3 py-2.5 bg-slate-950 border border-slate-800 text-sm text-slate-100 placeholder-slate-500 focus:outline-none">
-                    <span class="absolute left-3 top-2.5 text-slate-500 text-sm">🔍</span>
+            <div id="shelfBar" class="space-y-2">
+                <div class="flex items-center gap-2">
+                    <div class="relative flex-1">
+                        <input type="text" id="shelfSearch" oninput="shelfState.shown = 40; renderQuestions()" placeholder="問題集名・ジャンル・出版年・作問者で探す..." class="w-full pl-9 pr-3 py-2.5 bg-slate-950 border border-slate-800 text-sm text-slate-100 placeholder-slate-500 focus:outline-none">
+                        <span class="absolute left-3 top-2.5 text-slate-500 text-sm">🔍</span>
+                    </div>
+                    <span id="shelfCount" class="font-game text-[11px] text-slate-400 shrink-0"></span>
+                    <button onclick="document.getElementById('openImportModalBtn').click()" class="btn-game px-3.5 py-2.5 bg-gradient-to-r from-indigo-600 to-violet-600 text-white text-xs font-bold cursor-pointer shrink-0">＋ 追加</button>
                 </div>
-                <span id="shelfCount" class="font-game text-[11px] text-slate-400 shrink-0"></span>
-                <button onclick="document.getElementById('openImportModalBtn').click()" class="btn-game px-3.5 py-2.5 bg-gradient-to-r from-indigo-600 to-violet-600 text-white text-xs font-bold cursor-pointer shrink-0">＋ 追加</button>
+                <div class="flex items-start gap-2">
+                    <div id="shelfGenres" class="flex flex-wrap gap-1.5 flex-1"></div>
+                    <select id="shelfSort" onchange="setShelf('sort', this.value)" class="shrink-0 px-2 py-1.5 bg-slate-950 border border-slate-800 text-[11px] text-slate-300 cursor-pointer">
+                        <option value="name">名前順</option>
+                        <option value="year">出版年が新しい順</option>
+                        <option value="size">問題数が多い順</option>
+                        <option value="progress">PD 率が高い順</option>
+                        <option value="todo">やることが多い順</option>
+                    </select>
+                </div>
             </div>
             <!-- SEARCH: 全問から検索 -->
             <div id="searchPanel" class="bg-slate-900/90 border border-indigo-500/20 rounded-2xl p-4 sm:p-5 tournament-glow space-y-3.5">
                 <div class="flex flex-col sm:flex-row justify-between items-center gap-3 border-b border-slate-800/80 pb-3">
                     <div class="flex bg-slate-950 p-1 rounded-xl border border-slate-800 text-xs w-full sm:w-auto shadow-inner">
                         <button id="viewModeList" onclick="switchViewMode('list')" class="flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg font-medium transition-all cursor-pointer bg-indigo-600 text-white shadow-sm">📜 全問一覧</button>
-                        <button id="viewModeGroupGenre" onclick="switchViewMode('groupGenre')" class="flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg font-medium transition-all cursor-pointer text-slate-400 hover:text-slate-200">🏷️ ジャンルタグごと</button>
+                        <button id="viewModeGroupGenre" onclick="switchViewMode('groupGenre')" class="flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg font-medium transition-all cursor-pointer text-slate-400 hover:text-slate-200">📁 問題集ごと</button>
                     </div>
                     <div class="flex items-center gap-2"><button onclick="selectAllVisible()" class="btn-game px-3 py-2 bg-slate-800 border border-slate-700 text-slate-200 text-xs font-bold cursor-pointer" title="今表示している条件の問題をすべて選ぶ">☑ 全て選択</button><span id="resultCount" class="text-xs font-mono font-bold text-indigo-300 bg-indigo-950/60 px-3 py-1 rounded-full border border-indigo-900/50">MATCHED: 0 / 0</span>
                     <button id="openImportModalBtn" class="btn-game px-3.5 py-2 bg-gradient-to-r from-indigo-600 to-violet-600 text-white text-xs font-bold rounded-xl cursor-pointer">＋ 問題を追加</button></div>
@@ -929,10 +955,30 @@
                     </div>
 
                     <div class="w-full md:w-38">
-                        <select id="genreFilter" class="w-full px-3 py-2.5 bg-slate-950 border border-slate-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50 text-xs text-slate-200 cursor-pointer shadow-inner">
-                            <option value="">すべてのジャンルタグ</option>
+                        <select id="genreFilter" class="w-full px-3 py-2.5 bg-slate-950 border border-slate-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50 text-xs text-slate-200 cursor-pointer shadow-inner" title="問題集のジャンル">
+                            <option value="">すべてのジャンル</option>
                         </select>
                     </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <select id="typeFilter" class="px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-200 cursor-pointer" title="問題の種類">
+                        <option value="">すべての種類</option>
+                        <option value="paper">ペーパー</option>
+                        <option value="buzz">早押し</option>
+                        <option value="revival">敗者復活筆記</option>
+                        <option value="none">種類なし</option>
+                    </select>
+                    <select id="tierFilter" class="px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-200 cursor-pointer" title="等級">
+                        <option value="">すべての等級</option>
+                        <option value="none">まだ等級なし</option>
+                        <option value="0">BRONZE</option>
+                        <option value="1">SILVER</option>
+                        <option value="2">GOLD</option>
+                        <option value="3">PLATINA</option>
+                        <option value="4">DIAMOND</option>
+                        <option value="weak">⚠ 苦手</option>
+                        <option value="x">入れない（除外）</option>
+                    </select>
                 </div>
 
                 <details id="advancedFilters" class="group/adv">
@@ -999,10 +1045,8 @@
             <div id="studyCompleteBox" class="hidden setup-panel">
                 <p id="gymSetupKicker" class="setup-kicker font-game">TRAINING</p>
                 <div class="setup-row">
-                    <span class="setup-label font-game">LINE</span>
-                    <select id="gymLineSelect" onchange="setLine(this.value)" class="setup-select"></select>
-                    <button onclick="createLine('gymLineSelect')" class="setup-mini" title="新しいライン">＋</button>
-                    <button onclick="openLineManager()" class="setup-mini" title="ラインの名前変更・移動・削除">管理</button>
+                    <span class="setup-label font-game">SETS</span>
+                    <button onclick="openSetPicker('gym')" class="setup-select set-pick-btn" title="回す問題集を選ぶ"><span id="gymSetsLabel" class="truncate"></span><span class="shrink-0 opacity-60">▾</span></button>
                 </div>
                 <div class="flex flex-wrap justify-center gap-1.5"><span id="gymTierBtns" class="contents"></span></div>
                 <div id="gymOrderRow" class="count-row"></div>
@@ -1011,19 +1055,12 @@
                     <button id="gradBtn" onclick="toggleGrad()" class="opt-toggle" title="全問 DIAMOND（修得++）になった問題集は REVIEW に出さない。等級はそのまま"><span class="sw"></span>修得++ は卒業</button>
                 </div>
                 <p id="gymGradNote" class="hidden text-[11px] text-slate-400 -mt-2"></p>
-                <details class="setup-more">
-                    <summary>問題集・ジャンルタグで絞り込む</summary>
-                    <div class="flex flex-wrap items-center gap-2 text-xs pt-2">
-                        <select id="studyFilterSource" onchange="setStudyFilter()" class="flex-1 min-w-[8rem] bg-slate-900 border border-slate-700 px-2.5 py-2 text-slate-200"><option value="">すべての問題集</option></select>
-                        <select id="studyFilterGenre" onchange="setStudyFilter()" class="flex-1 min-w-[8rem] bg-slate-900 border border-slate-700 px-2.5 py-2 text-slate-200"><option value="">すべてのジャンルタグ</option></select>
-                    </div>
-                    <p id="studyScopeNote" class="text-[10px] text-slate-500 mt-1.5"></p>
-                </details>
+                <!-- 問題集は SETS で選ぶ -->
                 <p id="gymIdleScope" class="text-xs font-bold text-slate-400"></p>
                 <p><span id="gymIdleCount" class="font-game text-5xl font-black text-white tabular-nums">0</span><span class="text-sm font-bold text-slate-400 ml-1">問</span></p>
                 <p id="gymIdleEmpty" class="hidden text-xs text-slate-400"></p>
                 <div id="gymCountRow" class="count-row"></div>
-                <button id="gymStartBtn" onclick="startGym()" class="setup-start"><span id="gymStartLabel">このラインでトレーニングを始める</span><span class="rv-key font-game">SPACE</span></button>
+                <button id="gymStartBtn" onclick="startGym()" class="setup-start"><span id="gymStartLabel">トレーニングを始める</span><span class="rv-key font-game">SPACE</span></button>
                 <button id="completeDraftBtn" class="btn-game px-6 py-3 border border-cyan-400/30 bg-cyan-950/40 text-cyan-200 text-xs font-bold cursor-pointer">🎯 ドラフト</button>
                 <p id="gymIdleRule" class="text-[10px] text-slate-500 leading-relaxed"></p>
             </div>
@@ -1173,17 +1210,14 @@
 
     <!-- ==================== 【画面C】ドラフト ==================== -->
     <div id="sortView" class="hidden max-w-3xl mx-auto px-4 w-full">
-        <!-- スタート画面: ラインを選んで始める -->
+        <!-- スタート画面: 問題集を選んで始める -->
         <div id="draftSetup" class="setup-panel">
             <p class="setup-kicker font-game">DRAFT</p>
             <div class="setup-row">
-                <span class="setup-label font-game">LINE</span>
-                <select id="draftLineSelect" onchange="setLine(this.value)" class="setup-select"></select>
-                <button onclick="createLine('draftLineSelect')" class="setup-mini" title="新しいライン">＋</button>
-                <button onclick="openLineManager()" class="setup-mini" title="ラインの名前変更・移動・削除">管理</button>
+                <span class="setup-label font-game">SETS</span>
+                <button onclick="openSetPicker('draft')" class="setup-select set-pick-btn" title="ドラフトする問題集を選ぶ"><span id="draftSetsLabel" class="truncate"></span><span class="shrink-0 opacity-60">▾</span></button>
             </div>
             <div class="flex flex-wrap justify-center gap-2 w-full text-xs">
-                <select id="draftSourceSelect" onchange="updateDraftSetup()" class="flex-1 min-w-[10rem] bg-slate-900 border border-slate-700 px-2.5 py-2 text-slate-200"></select>
                 <select id="draftModeSelect" onchange="updateDraftSetup()" class="bg-slate-900 border border-slate-700 px-2.5 py-2 text-slate-200">
                     <option value="new">ドラフト待ちの問題</option>
                     <option value="review">🔁 入れなかった問題を見直す</option>
@@ -1192,8 +1226,8 @@
             <p><span id="draftReadyCount" class="font-game text-5xl font-black text-white tabular-nums">0</span><span class="text-sm font-bold text-slate-400 ml-1">問</span></p>
             <p id="draftReadyNote" class="text-xs text-slate-400"></p>
             <div id="draftCountRow" class="count-row"></div>
-            <button id="draftStartBtn" onclick="startDraft()" class="setup-start"><span>このラインでドラフトを始める</span><span class="rv-key font-game">SPACE</span></button>
-            <p class="text-[10px] text-slate-500 leading-relaxed">ドラフトに送るときに決めたラインの問題だけが出ます<br>→わかる PLATINA ・ ↑微妙 SILVER ・ ←わからない BRONZE ・ ↓入れない</p>
+            <button id="draftStartBtn" onclick="startDraft()" class="setup-start"><span>ドラフトを始める</span><span class="rv-key font-game">SPACE</span></button>
+            <p class="text-[10px] text-slate-500 leading-relaxed">選んだ問題集のドラフト待ちが出ます<br>→わかる PLATINA ・ ↑微妙 SILVER ・ ←わからない BRONZE ・ ↓入れない</p>
         </div>
 
         <!-- 仕分け（全画面）: 戻るボタンと残り問題数だけ -->
@@ -1233,9 +1267,9 @@
             <div id="draftBooks" class="result-books"></div>
             <div class="flex flex-wrap justify-center gap-3 pt-2">
                 <button id="draftAgainBtn" onclick="startDraft()" class="setup-start" style="width:auto"><span id="draftAgainLabel">続けてドラフト</span><span class="rv-key font-game">SPACE</span></button>
-                <button onclick="openGym(draftState.source, 'learn')" class="px-5 py-3 border border-orange-400/30 bg-orange-950/30 text-orange-200 font-bold text-sm cursor-pointer">🔥 このラインで TRAINING</button>
-                <button id="draftReviewBtn" onclick="openDraft(draftState.source, 'review')" class="hidden px-5 py-3 border border-cyan-400/30 bg-cyan-950/40 text-cyan-200 font-bold text-sm cursor-pointer">🔁 総ざらい</button>
-                <button onclick="draftBack()" class="px-5 py-3 border border-slate-700 bg-slate-900 text-slate-300 font-bold text-sm cursor-pointer">ライン選択に戻る</button>
+                <button onclick="openGym(null, 'learn')" class="px-5 py-3 border border-orange-400/30 bg-orange-950/30 text-orange-200 font-bold text-sm cursor-pointer">🔥 この問題集で TRAINING</button>
+                <button id="draftReviewBtn" onclick="openDraft('review')" class="hidden px-5 py-3 border border-cyan-400/30 bg-cyan-950/40 text-cyan-200 font-bold text-sm cursor-pointer">🔁 総ざらい</button>
+                <button onclick="draftBack()" class="px-5 py-3 border border-slate-700 bg-slate-900 text-slate-300 font-bold text-sm cursor-pointer">最初の画面に戻る</button>
             </div>
         </div>
     </div>
@@ -1313,7 +1347,7 @@ service cloud.firestore {
         <div class="bg-slate-900 border border-slate-700 max-w-md w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto text-xs text-slate-300">
             <div>
                 <h3 class="text-lg font-black text-white">🕘 自動バックアップ</h3>
-                <p class="mt-1 text-slate-400">起動したとき（6時間おき）と、同期でデータが書き換わる前に、この端末の中へ自動で保存しています（新しい順に最大12個）。消えてしまったときは、消える前の時点に戻せます。</p>
+                <p class="mt-1 text-slate-400">起動したとき（6時間おき）と、同期でデータが書き換わる前に、この端末の中へ自動で保存しています（新しい順に最大12個。問題がとても多いときは少なめ）。消えてしまったときは、消える前の時点に戻せます。</p>
             </div>
             <div id="snapList" class="space-y-1.5"></div>
             <div class="flex justify-between gap-2">
@@ -1323,52 +1357,27 @@ service cloud.firestore {
         </div>
     </div>
 
-    <!-- ドラフトに送るときに、どのラインに入れるか選ぶ -->
-    <div id="sendLineModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
-        <div class="bg-slate-900 border border-slate-700 max-w-sm w-full p-6 shadow-2xl space-y-4">
-            <h3 id="sendLineTitle" class="text-lg font-black text-white">🎯 どのラインに送る？</h3>
-            <p id="sendLineText" class="text-xs text-slate-300"></p>
-            <div class="flex gap-2">
-                <select id="sendLineDest" class="flex-1 min-w-0 bg-slate-950 border border-slate-700 px-3 py-2.5 text-slate-100 font-bold"></select>
-                <button onclick="createLine('sendLineDest')" class="px-3 py-2.5 border border-slate-600 bg-slate-950 text-slate-200 text-xs font-bold cursor-pointer shrink-0">＋ 新しいライン</button>
+    <!-- 回す問題集を選ぶ（DRAFT・TRAINING・REVIEW） -->
+    <div id="setPickModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-slate-900 border border-slate-700 max-w-lg w-full p-5 shadow-2xl flex flex-col gap-3 max-h-[90vh]">
+            <div class="flex items-center justify-between gap-2">
+                <h3 class="text-lg font-black text-white">📚 回す問題集を選ぶ</h3>
+                <button onclick="closeSetPicker()" class="px-2.5 py-1 text-slate-400 border border-slate-700 cursor-pointer">✕</button>
             </div>
-            <p class="text-[10px] text-slate-500">DRAFT・TRAINING・REVIEW・PICK UP はラインごとに回ります。</p>
+            <input id="setPickSearch" oninput="setPickFilter('q', this.value)" placeholder="問題集名・ジャンル・作問者で探す..." class="w-full px-3 py-2 bg-slate-950 border border-slate-800 text-sm text-slate-100">
+            <div id="setPickGenres" class="flex flex-wrap gap-1.5"></div>
+            <div class="flex items-center justify-between gap-2 text-[11px] text-slate-400">
+                <label class="flex items-center gap-1.5 cursor-pointer select-none"><input id="setPickOnlyHas" type="checkbox" onchange="setPickFilter('onlyHas', this.checked)"> 出す問題がある冊だけ</label>
+                <span class="flex gap-3"><button onclick="pickAllShown(true)" class="underline cursor-pointer text-indigo-300">表示中を全部選ぶ</button><button onclick="pickAllShown(false)" class="underline cursor-pointer">外す</button></span>
+            </div>
+            <div id="setPickList" class="set-pick-list"></div>
+            <p id="setPickNote" class="text-[10px] text-slate-500"></p>
             <div class="flex justify-end gap-2">
-                <button onclick="closeSendLine()" class="px-4 py-2.5 bg-slate-800 text-slate-300 text-xs font-semibold border border-slate-700 cursor-pointer">キャンセル</button>
-                <button id="sendLineOk" onclick="confirmSendLine()" class="btn-game px-5 py-2.5 bg-gradient-to-r from-cyan-600 to-teal-500 text-white font-bold text-xs cursor-pointer">送る</button>
+                <button onclick="pick && (pick.sel.clear(), drawSetPicker())" class="px-4 py-2.5 bg-slate-800 text-slate-300 text-xs font-semibold border border-slate-700 cursor-pointer">選択をクリア</button>
+                <button id="setPickOk" onclick="confirmSetPicker()" class="btn-game px-5 py-2.5 bg-gradient-to-r from-cyan-600 to-teal-500 text-white font-bold text-xs cursor-pointer">決定</button>
             </div>
         </div>
     </div>
-
-    <!-- ライン管理 -->
-    <div id="lineManagerModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
-        <div class="bg-slate-900 border border-cyan-400/30 max-w-md w-full p-6 shadow-2xl space-y-4 tournament-glow max-h-[90vh] overflow-y-auto">
-            <div>
-                <h3 class="text-lg font-black text-white">ライン管理</h3>
-                <p class="text-[11px] text-slate-400 mt-1">問題は等級そのままで別のラインに移せます。問題が 0 になったラインは削除できます。</p>
-            </div>
-            <div id="lineManagerList" class="space-y-2"></div>
-            <div class="flex justify-between gap-2 pt-1">
-                <button onclick="createLine('manager')" class="btn-game px-4 py-2.5 border border-cyan-400/40 bg-cyan-950/50 text-cyan-200 text-xs font-bold cursor-pointer">＋ 新しいライン</button>
-                <button onclick="closeLineManager()" class="px-4 py-2.5 bg-slate-800 text-slate-300 text-xs font-semibold border border-slate-700 cursor-pointer">閉じる</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- ラインを移す -->
-    <div id="moveLineModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
-        <div class="bg-slate-900 border border-cyan-400/30 max-w-sm w-full p-6 shadow-2xl space-y-4 tournament-glow">
-            <h3 class="text-lg font-black text-white">↪ ラインを移す</h3>
-            <p id="moveLineText" class="text-xs text-slate-300"></p>
-            <select id="moveLineDest" class="w-full bg-slate-950 border border-slate-700 px-3 py-2.5 text-slate-100 font-bold"></select>
-            <p class="text-[10px] text-slate-500">等級・ミス回数はそのまま移ります。</p>
-            <div class="flex justify-end gap-2">
-                <button onclick="closeMoveLine()" class="px-4 py-2.5 bg-slate-800 text-slate-300 text-xs font-semibold border border-slate-700 cursor-pointer">キャンセル</button>
-                <button onclick="confirmMoveLine()" class="btn-game px-5 py-2.5 bg-gradient-to-r from-cyan-600 to-teal-500 text-white font-bold text-xs cursor-pointer">移す</button>
-            </div>
-        </div>
-    </div>
-
     <!-- Gym 設定モーダル -->
     <div id="studySettingsModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
         <div class="bg-slate-900 border border-indigo-500/30 rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4 tournament-glow">
@@ -1418,11 +1427,11 @@ service cloud.firestore {
                     </div>
                 </div>
                 <div>
-                    <label class="block text-[11px] font-bold text-slate-300 mb-1.5">🏷️ ジャンルタグ（一括用・複数可）</label>
+                    <label class="block text-[11px] font-bold text-slate-300 mb-1.5">🏷️ 問題集のジャンル（複数可・問題集につきます）</label>
                     <div id="batchGenreCheckboxes" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 mt-1 text-xs text-slate-300 p-2.5 bg-slate-900/60 rounded-xl border border-slate-800"></div>
                 </div>
                 <div class="p-2.5 bg-slate-900/60 border border-slate-800 space-y-2 text-xs text-slate-300">
-                    <label class="flex items-center gap-2 font-bold cursor-pointer select-none"><input type="checkbox" id="formatTagToggle" onchange="document.getElementById('formatTagBox').classList.toggle('hidden', !this.checked)" class="cursor-pointer"> 🎤 出題形式のタグを自動でつける</label>
+                    <label class="flex items-center gap-2 font-bold cursor-pointer select-none"><input type="checkbox" id="formatTagToggle" onchange="document.getElementById('formatTagBox').classList.toggle('hidden', !this.checked)" class="cursor-pointer"> 🎤 問題の種類（ペーパー・早押し・敗者復活筆記）を自動でつける</label>
                     <div id="formatTagBox" class="hidden space-y-1.5 pl-6">
                         <p>最初の <input type="number" id="formatPaperN" min="0" value="0" class="w-16 px-2 py-1 bg-slate-950 border border-slate-700 text-slate-100 text-right"> 問 → <b class="text-slate-100">ペーパー</b></p>
                         <p>最後の <input type="number" id="formatRevivalN" min="0" value="0" class="w-16 px-2 py-1 bg-slate-950 border border-slate-700 text-slate-100 text-right"> 問 → <b class="text-slate-100">敗者復活筆記</b></p>
@@ -1448,8 +1457,17 @@ service cloud.firestore {
                     </div>
                 </div>
                 <div>
-                    <label class="block text-[11px] font-bold text-slate-300 mb-1.5">🏷️ ジャンルタグ（複数可）</label>
+                    <label class="block text-[11px] font-bold text-slate-300 mb-1.5">🏷️ 問題集のジャンル（複数可・問題集につきます）</label>
                     <div id="manualGenreCheckboxes" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 mt-1 text-xs text-slate-300 p-3 bg-slate-950 rounded-xl border border-slate-800"></div>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-300 mb-1.5">🎤 問題の種類</label>
+                    <select id="manualType" class="w-full px-3.5 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-100 cursor-pointer">
+                        <option value="">種類なし</option>
+                        <option value="paper">ペーパー</option>
+                        <option value="buzz">早押し</option>
+                        <option value="revival">敗者復活筆記</option>
+                    </select>
                 </div>
                 <div>
                     <label class="block text-[11px] font-bold text-slate-300 mb-1.5">❓ 問題文</label>
@@ -1507,6 +1525,14 @@ service cloud.firestore {
                     <label class="block font-bold text-slate-300 mb-1.5">✍️ 作問者タグ（複数可）</label>
                     <div id="metaEditAuthor" data-tag-kind="author" class="tag-box"></div>
                 </div>
+                <div>
+                    <label class="block font-bold text-slate-300 mb-1.5">🏷️ ジャンル（複数可。例: 短文基本・学生系）</label>
+                    <div id="metaEditGenres" data-tag-kind="genre" class="tag-box"></div>
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-300 mb-1.5">✎ 問題集の名前</label>
+                    <input id="metaEditName" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-slate-100">
+                </div>
             </div>
             <div class="mt-6 flex justify-end gap-2.5">
                 <button onclick="closeModal('sourceMeta')" class="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold rounded-xl transition-all cursor-pointer border border-slate-700">キャンセル</button>
@@ -1526,8 +1552,13 @@ service cloud.firestore {
                     <input type="text" id="editSource" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/50">
                 </div>
                 <div>
-                    <label class="block font-bold text-slate-300 mb-1.5">🏷️ ジャンルタグ（複数可）</label>
-                    <div id="editGenreCheckboxes" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 p-3 bg-slate-950 rounded-xl border border-slate-800"></div>
+                    <label class="block font-bold text-slate-300 mb-1.5">🎤 問題の種類</label>
+                    <select id="editType" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-slate-100 cursor-pointer">
+                        <option value="">種類なし</option>
+                        <option value="paper">ペーパー</option>
+                        <option value="buzz">早押し</option>
+                        <option value="revival">敗者復活筆記</option>
+                    </select>
                 </div>
                 <div>
                     <label class="block font-bold text-slate-300 mb-1.5">❓ 問題文</label>
@@ -1570,14 +1601,15 @@ service cloud.firestore {
                     </div>
                 </div>
                 <div>
-                    <label class="block font-bold text-slate-300 mb-1.5">🏷️ ジャンルタグを一括で置き換える</label>
-                    <div class="flex items-center gap-2 mb-2">
-                        <label class="flex items-center gap-1.5 text-slate-400 cursor-pointer">
-                            <input type="checkbox" id="bulkOverrideGenre" class="rounded bg-slate-950 border-slate-700 text-indigo-600 focus:ring-indigo-500">
-                            下のジャンルタグで完全に上書きする
-                        </label>
-                    </div>
-                    <div id="bulkGenreCheckboxes" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 p-3 bg-slate-950 rounded-xl border border-slate-800"></div>
+                    <label class="block font-bold text-slate-300 mb-1.5">🎤 問題の種類を一括で変える</label>
+                    <select id="bulkType" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-slate-100 cursor-pointer">
+                        <option value="__keep">（変更しない）</option>
+                        <option value="paper">ペーパー</option>
+                        <option value="buzz">早押し</option>
+                        <option value="revival">敗者復活筆記</option>
+                        <option value="">種類なし</option>
+                    </select>
+                    <p class="text-[10px] text-slate-500 mt-1">問題集のジャンル（短文基本など）は SHELF の「属性」で問題集ごとに決めます。</p>
                 </div>
             </div>
             <div class="mt-6 flex justify-end gap-2.5">
@@ -1588,29 +1620,87 @@ service cloud.firestore {
     </div>
 
     <script>
-        const AVAILABLE_GENRES = ["短文基本", "短文", "長文難問", "学生系", "ユニーク", "カルト", "早押し問題", "ペーパー", "敗者復活筆記", "その他"];
+        // 問題集のジャンル（問題集ごとに複数つけられる）
+        const SET_GENRES = ["短文基本", "短文", "長文難問", "学生系", "ユニーク", "カルト", "その他"];
+        const AVAILABLE_GENRES = SET_GENRES;
+        // 問題の種類（問題集の中の、1問ごと）
+        const Q_TYPES = { paper: 'ペーパー', buzz: '早押し', revival: '敗者復活筆記' };
+        const TYPE_FROM_TAG = { 'ペーパー': 'paper', '早押し問題': 'buzz', '早押し': 'buzz', '敗者復活筆記': 'revival', '敗者復活': 'revival' };
         // 古い名前のタグを新しい名前に
         const GENRE_RENAME = { '敗者復活': '敗者復活筆記', '早押し': '早押し問題' };
+        const JA = new Intl.Collator('ja');
 
+        // 1問の形をそろえる（genre は古い形式。migrateModel で種類と問題集のジャンルに移す）
+        function normQ(q, index = 0) {
+            if (!q || typeof q !== 'object') return null;
+            const question = String(q.question ?? '').trim(), answer = String(q.answer ?? '').trim();
+            if (!question || !answer) return null;
+            const o = { id: Number.isFinite(Number(q.id)) ? Number(q.id) : index + 1, source: String(q.source ?? '').trim(), question, answer, memo: String(q.memo ?? '') };
+            if (Q_TYPES[q.type]) o.type = q.type;
+            const g = Array.isArray(q.genre) ? q.genre.map(String) : q.genre ? String(q.genre).split(',').map(s => s.trim()) : [];
+            if (g.length) o.genre = [...new Set(g.map(x => GENRE_RENAME[x] || x).filter(Boolean))];
+            if (Number.isInteger(q.sl) && q.sl > 0) o.sl = q.sl;
+            return o;
+        }
         function loadQuestionsFromStorage(text = localStorage.getItem('quiz_questions')) {
             try {
                 const parsed = JSON.parse(text || '[]');
                 if (!Array.isArray(parsed)) return [];
-                return parsed.filter(q => q && typeof q === 'object').map((q, index) => ({
-                    id: Number.isFinite(Number(q.id)) ? Number(q.id) : index + 1,
-                    source: String(q.source ?? '').trim(),
-                    genre: Array.isArray(q.genre) ? [...new Set(q.genre.map(g => GENRE_RENAME[String(g)] || String(g)))]
-                        : (q.genre ? String(q.genre).split(',').map(s => s.trim()).filter(Boolean) : []),
-                    question: String(q.question ?? ''),
-                    answer: String(q.answer ?? ''),
-                    memo: String(q.memo ?? ''),
-                    ...(Number.isInteger(q.sl) && q.sl > 0 ? { sl: q.sl } : {})
-                })).filter(q => q.question && q.answer);
+                return parsed.map(normQ).filter(Boolean);
             } catch (error) {
                 console.error('問題データの読み込みに失敗しました:', error);
                 return [];
             }
         }
+        // 古い形式（1問ごとのジャンルタグ）→ 種類（ペーパー・早押し・敗者復活筆記）＋ 問題集のジャンル
+        // 問題集の半分以上の問題についていたタグを、その問題集のジャンルにする
+        function migrateModel() {
+            const counts = new Map();
+            let changed = false;
+            questions.forEach(q => {
+                if (!q.genre) return;
+                changed = true;
+                const k = q.source || '未分類';
+                const c = counts.get(k) || {};
+                q.genre.forEach(g => {
+                    const t = TYPE_FROM_TAG[g];
+                    if (t) { if (!q.type) q.type = t; }
+                    else c[g] = (c[g] || 0) + 1;
+                });
+                counts.set(k, c);
+                delete q.genre;
+            });
+            let tiersChanged = false;
+            Object.values(questionTiers).forEach(e => { if (e && 'l' in e) { delete e.l; tiersChanged = true; } }); // ラインはなくなった
+            if (tiersChanged) saveTiers();
+            if (!changed) return false;
+            const idx = setIndex(true);
+            counts.forEach((c, name) => {
+                const n = (idx.get(name) || []).length;
+                const add = Object.keys(c).filter(g => c[g] >= n * 0.5);
+                if (add.length) setSourceGenres(name, [...new Set([...getSourceMeta(name).genres || [], ...add])], false);
+            });
+            saveSourceMetaToStorage();
+            saveToStorage();
+            return true;
+        }
+        // ---- 問題集の一覧（索引）。問題が変わるたびに作り直す ----
+        var qVer = 0, _setIdx = null;
+        function setIndex(force = false) {
+            if (!force && _setIdx && _setIdx.src === questions && _setIdx.ver === qVer && _setIdx.len === questions.length) return _setIdx.map;
+            const map = new Map();
+            for (const q of questions) { const k = q.source || '未分類'; let a = map.get(k); if (!a) map.set(k, a = []); a.push(q.id); }
+            _setIdx = { map, src: questions, ver: qVer, len: questions.length };
+            return map;
+        }
+        function setNames() { return [...setIndex().keys()].sort(JA.compare); }
+        function maxQid() { let m = 0; for (const q of questions) if (q.id > m) m = q.id; return m; }
+        // 新しい問題の番号: 時刻をもとにするので、別々の端末で同時に追加しても番号がかぶらない
+        function newQids(n) {
+            const base = Math.max(maxQid() + 1, Date.now() * 100 + Math.floor(Math.random() * 100));
+            return Array.from({ length: n }, (_, i) => base + i);
+        }
+        function typeLabel(t) { return Q_TYPES[t] || ''; }
 
         function saveSourceMetaToStorage() {
             saveJSON('quiz_source_meta', sourceMetaMap);
@@ -1619,9 +1709,10 @@ service cloud.firestore {
 
         // 学習ログ: { 'YYYY-MM-DD': { reviews, correct, gained, drafted } }
         function saveStudyLog() { saveJSON('quiz_study_log', studyLog); }
-        const DEFAULT_SETTINGS = { gradOn: true, buzzSpeed: 8, buzzMode: false, filterSource: '', filterGenre: '', line: '', keyMode: 'arrow', gymMode: 'training', trainTier: 'learn', reviewTier: 'master', readHide: false };
+        const DEFAULT_SETTINGS = { gradOn: true, buzzSpeed: 8, buzzMode: false, sets: [], keyMode: 'arrow', gymMode: 'training', trainTier: 'learn', reviewTier: 'master', readHide: false };
         function saveSettings() { saveJSON('quiz_settings', settings); }
-        function saveMasteredQuestionIds() { saveJSON('quiz_mastered_question_ids', [...masteredQuestionIds]); }
+        function saveMasteredQuestionIds() {} // 等級から毎回作るので保存しない
+        try { localStorage.removeItem('quiz_mastered_question_ids'); } catch {}
 
         function updateMasteryDashboard() {
             const existingIds = new Set(questions.map(q => q.id));
@@ -1643,9 +1734,11 @@ service cloud.firestore {
             Object.keys(knowledgeStatus).filter(id => knowledgeStatus[id] === 'known')).map(Number).filter(Number.isFinite));
         let studyLog = loadJSON('quiz_study_log', {});
         let settings = { ...DEFAULT_SETTINGS, ...loadJSON('quiz_settings', {}) };
-        // 旧: ドラフトと Gym で別々だったライン → 1つに
-        if (!settings.line) settings.line = settings.draftLine || settings.gymLine || '';
-        delete settings.draftLine; delete settings.gymLine;
+        // 旧: ライン・問題集の絞り込み → 回す問題集の選択に
+        if (!Array.isArray(settings.sets)) settings.sets = [];
+        if (settings.filterSource && !settings.sets.length) settings.sets = [settings.filterSource];
+        ['draftLine', 'gymLine', 'line', 'filterSource', 'filterGenre'].forEach(k => delete settings[k]);
+        try { localStorage.removeItem('quiz_lines'); } catch {}
         if (settings.gymMode === 'pickup') settings.gymMode = 'training';
 
         let openedSourceFolder = null;
@@ -1677,15 +1770,25 @@ service cloud.firestore {
         function getSourceMeta(sourceName) {
             return sourceMetaMap[sourceName] || { year: '', author: '' };
         }
+        function sourceGenres(name) { return getSourceMeta(name).genres || []; }
 
         function setSourceMeta(sourceName, year, author) {
             if (!sourceName) return;
             const current = getSourceMeta(sourceName);
             sourceMetaMap[sourceName] = {
+                ...current,
                 year: year !== undefined ? String(year).trim() : current.year,
                 author: author !== undefined ? String(author).trim() : current.author
             };
             saveSourceMetaToStorage();
+        }
+        function setSourceGenres(name, list, save = true) {
+            if (!name) return;
+            const g = [...new Set((list || []).map(x => String(x).trim()).filter(Boolean))];
+            const cur = { year: '', author: '', ...getSourceMeta(name) };
+            if (g.length) cur.genres = g; else delete cur.genres;
+            sourceMetaMap[name] = cur;
+            if (save) saveSourceMetaToStorage();
         }
 
 document.getElementById('openImportModalBtn').addEventListener('click', () => {
@@ -1702,14 +1805,13 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         function buildBackup() {
             return {
                 app: 'Quiz Library & Gym',
-                version: 5,
+                version: 6,
                 exportedAt: new Date().toISOString(),
                 questions,
                 sourceMetaMap,
                 studyLog,
                 settings,
                 questionTiers,
-                lines,
                 achievements: [...unlockedAchievements],
                 records,
                 readPos: loadJSON('quiz_read_pos', {})
@@ -1726,21 +1828,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             a.remove();
             setTimeout(() => URL.revokeObjectURL(url), 1000);
         }
-        function normalizeBackupRecord(item, index) {
-            if (!item || typeof item !== 'object') return null;
-            const question = String(item.question ?? '').trim();
-            const answer = String(item.answer ?? '').trim();
-            const source = String(item.source ?? '').trim();
-            if (!question || !answer) return null;
-            return {
-                id: Number.isFinite(Number(item.id)) ? Number(item.id) : index + 1,
-                source,
-                genre: [...new Set((Array.isArray(item.genre) ? item.genre.map(String)
-                    : (item.genre ? String(item.genre).split(',').map(s => s.trim()) : [])).map(g => GENRE_RENAME[g] || g))],
-                question, answer, memo: String(item.memo ?? ''),
-                ...(Number.isInteger(item.sl) && item.sl > 0 ? { sl: item.sl } : {})
-            };
-        }
+        function normalizeBackupRecord(item, index) { return normQ(item, index); }
 
         // 全データを置き換える。ask=true なら確認してから
         function applyBackup(parsed, ask = true) {
@@ -1765,8 +1853,6 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
                 renderKeyHints();
             }
             questionTiers = parsed.questionTiers && typeof parsed.questionTiers === 'object' ? (Number(parsed.version) >= 5 ? parsed.questionTiers : migrateTiersV2(parsed.questionTiers)) : migrateTiers();
-            lines = Array.isArray(parsed.lines) && parsed.lines.length ? parsed.lines : [{ id: 'main', name: 'メイン' }];
-            saveLines();
             saveTiers();
             syncKnowledgeSet();
             unlockedAchievements = new Set(Array.isArray(parsed.achievements) ? parsed.achievements : []);
@@ -1779,6 +1865,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             gymRun = null;
             draftState.ids = []; draftState.i = 0;
             saveToStorage();
+            migrateModel();
             initGenres();
             renderQuestions();
             updateSelectedCount();
@@ -1812,7 +1899,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             return [...new Set(String(s || '').split(/[、,，\/／;；\n]+/).map(x => x.trim()).filter(Boolean))];
         }
         function tagSuggestions(kind) {
-            if (kind === 'genre') return [...new Set([...AVAILABLE_GENRES, ...questions.flatMap(q => q.genre || [])])].filter(Boolean);
+            if (kind === 'genre') return [...new Set([...SET_GENRES, ...usedSetGenres()])].filter(Boolean);
             return [...new Set(Object.values(sourceMetaMap || {}).flatMap(m => splitTags(m.author)))];
         }
         function setTags(id, list) {
@@ -1872,29 +1959,77 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         function getCheckedGenres(containerId) { return getTags(containerId); }
         initGenreCheckboxes('batchGenreCheckboxes', []);
         initGenreCheckboxes('manualGenreCheckboxes', []);
-        initGenreCheckboxes('bulkGenreCheckboxes', []);
+        initGenreCheckboxes('metaEditGenres', []);
         ['defaultAuthorInput', 'manualAuthor', 'metaEditAuthor', 'bulkAuthorInput'].forEach(id => setTags(id, []));
 
-        // 問題は量が多いので、容量の大きい IndexedDB にも保存する（localStorage がいっぱいでも消えない）
-        // 起動時は rev（保存の通し番号）が新しい方を使う
-        var qStoreReady = false, qSavePending = false, qRev = 0, lastQText = null;
-        function saveToStorage() {
-            if (!qStoreReady) { qSavePending = true; return true; }
-            const text = JSON.stringify(questions);
-            if (text === lastQText) return true;
-            lastQText = text;
-            qRev = Math.max(qRev, Number(localStorage.getItem('quiz_q_rev')) || 0) + 1;
-            idbSet('questions', { rev: qRev, text });
-            try { localStorage.setItem('quiz_questions', text); }
-            catch (e) {
-                // いっぱいで入らない → 古い写しが残らないように消す（本体は IndexedDB）
-                console.warn('localStorage がいっぱいなので問題は IndexedDB だけに保存します', e);
-                try { localStorage.removeItem('quiz_questions'); } catch {}
-            }
-            try { localStorage.setItem('quiz_q_rev', String(qRev)); } catch {}
-            markDirty();
-            return true;
+        // ==================== 保存（IndexedDB に問題集ごと） ====================
+        // 問題と等級は量が多いので、容量の大きい IndexedDB に「問題集ごとのかたまり」で保存する。
+        // 変わったかたまりだけ書き直す（10万問でも1問ぶんの操作は軽い）。同期もこのかたまりの単位で送る。
+        var storeReady = false, storePending = false, storeTimer = null, storeFlushing = null;
+        var bucketCache = new Map(); // かたまりの id → 最後に保存した中身
+        var bucketNames = new Map(); // かたまりの id → 問題集名
+        // storeFull = 全部の問題集を作り直す / tierTouched = 等級だけ変わった問題（その問題集の等級だけ作り直す）
+        var storeFull = true, tierTouched = new Set();
+        function touchTier(id) { tierTouched.add(Number(id)); }
+        function saveToStorage() { qVer++; storeFull = true; scheduleStore(); return true; }
+        function scheduleStore(ms = 400) { clearTimeout(storeTimer); storeTimer = setTimeout(() => flushStore(), ms); }
+        function strHash(s) {
+            let h1 = 0x811c9dc5, h2 = 0x9e3779b9 ^ s.length;
+            for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); h1 = Math.imul(h1 ^ c, 16777619); h2 = Math.imul(h2 ^ c, 2246822519); h2 ^= h2 >>> 15; }
+            return (h1 >>> 0).toString(36) + (h2 >>> 0).toString(36);
         }
+        function bucketId(kind, name) { return kind + '.' + strHash(String(name)); }
+        // q.〇〇 = その問題集の問題 / t.〇〇 = その問題集の等級
+        function tierBucket(name, ids) {
+            const t = {};
+            for (const id of ids) { const e = questionTiers[id]; if (e) t[id] = e; }
+            return { name, kind: 't', text: JSON.stringify({ name, t }) };
+        }
+        function buildBuckets() {
+            const by = new Map();
+            for (const q of questions) { const k = q.source || '未分類'; let a = by.get(k); if (!a) by.set(k, a = []); a.push(q); }
+            const out = new Map();
+            by.forEach((qs, name) => {
+                out.set(bucketId('q', name), { name, kind: 'q', text: JSON.stringify({ name, q: qs }) });
+                out.set(bucketId('t', name), tierBucket(name, qs.map(q => q.id)));
+            });
+            return out;
+        }
+        function flushStore(force = false) {
+            clearTimeout(storeTimer); storeTimer = null;
+            if (!storeReady) { storePending = true; return Promise.resolve(); }
+            const full = force || storeFull;
+            let b;
+            if (full) b = buildBuckets();
+            else {
+                // 等級だけが変わった → その問題の問題集の等級だけ作り直す（10万問でも軽い）
+                b = new Map();
+                const names = new Set();
+                tierTouched.forEach(id => { const q = questionById(id); if (q) names.add(q.source || '未分類'); });
+                const idx = setIndex();
+                names.forEach(name => { if (idx.has(name)) b.set(bucketId('t', name), tierBucket(name, idx.get(name))); });
+            }
+            storeFull = false;
+            tierTouched.clear();
+            const puts = [], dels = [];
+            b.forEach((v, bid) => { bucketNames.set(bid, v.name); if (bucketCache.get(bid) !== v.text) puts.push(['b:' + bid, v.text]); });
+            if (full) bucketCache.forEach((_, bid) => { if (!b.has(bid)) { dels.push('b:' + bid); bucketNames.delete(bid); } });
+            if (!puts.length && !dels.length && !force) return storeFlushing || Promise.resolve();
+            puts.forEach(([k, text]) => bucketCache.set(k.slice(2), text));
+            dels.forEach(k => bucketCache.delete(k.slice(2)));
+            if (puts.length || dels.length) markDirty();
+            if (full) puts.push(['bidx', [...b.keys()]]);
+            const p = idbWrite(puts, dels).then(ok => {
+                if (!ok && !window.__idbWarned) { window.__idbWarned = true; alert('この端末に変更を保存できませんでした（保存容量がいっぱいの可能性があります）。\nこのまま閉じると最近の変更が消えるので、メニューの「💾 JSONバックアップ」で書き出しておいてください。'); }
+                return ok;
+            });
+            storeFlushing = p;
+            return p;
+        }
+        // 閉じる・別のアプリに切り替えるときは、待たずにすぐ保存
+        // 隠れるときは念のため全部を見直す（変わったかたまりだけ書く）
+        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushStore(true); });
+        window.addEventListener('pagehide', () => { if (storeTimer) flushStore(); });
 
         window.resetAllData = function() {
             if (confirm('【注意】登録されているすべての問題データ・問題集属性・暗記キューが削除されます。本当にリセットしますか？')) {
@@ -1903,7 +2038,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
                     .forEach(k => localStorage.removeItem('quiz_' + k));
                 studyLog = {};
                 questionTiers = {};
-                lines = [{ id: 'main', name: 'メイン' }];
+                saveTiers();
                 unlockedAchievements = new Set();
                 records = { bestCombo: 0, bestBuzz: null };
                 questions = [];
@@ -1922,30 +2057,27 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             }
         };
 
-        function initGenres() {
-            const currentVal = genreFilter.value;
-            const genreSet = new Set();
-            questions.forEach(q => {
-                if (Array.isArray(q.genre)) {
-                    q.genre.forEach(g => genreSet.add(g));
-                } else if (typeof q.genre === 'string') {
-                    q.genre.split(',').forEach(g => genreSet.add(g.trim()));
-                }
-            });
-            
-            genreFilter.innerHTML = '<option value="">すべてのジャンルタグ</option>';
-            Array.from(genreSet).filter(Boolean).forEach(genre => {
-                const option = document.createElement('option');
-                option.value = genre;
-                option.textContent = genre;
-                if (genre === currentVal) option.selected = true;
-                genreFilter.appendChild(option);
-            });
+        // 問題集のジャンル（使われているものだけ、決まった順に）
+        function usedSetGenres() {
+            const used = new Set();
+            setIndex().forEach((_, name) => sourceGenres(name).forEach(g => used.add(g)));
+            return [...SET_GENRES.filter(g => used.has(g)), ...[...used].filter(g => !SET_GENRES.includes(g)).sort(JA.compare)];
         }
-
+        function initGenres() {
+            const cur = genreFilter.value;
+            genreFilter.innerHTML = '<option value="">すべてのジャンル</option>' + usedSetGenres().map(g => `<option value="${escapeAttr(g)}">${escapeHtml(g)}</option>`).join('');
+            genreFilter.value = [...genreFilter.options].some(o => o.value === cur) ? cur : '';
+        }
+        // 小文字にした文字列を覚えておく（10万問を検索するとき毎回作り直さない）
+        const lcCache = new Map();
+        function lc(s) {
+            let v = lcCache.get(s);
+            if (v === undefined) { v = s.toLowerCase(); if (lcCache.size > 400000) lcCache.clear(); lcCache.set(s, v); }
+            return v;
+        }
         function checkMatch(text, query, mode) {
             if (!text) return false;
-            const t = text.toLowerCase();
+            const t = lc(text);
             const q = query.toLowerCase();
 
             switch (mode) {
@@ -1968,14 +2100,32 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             const keyword = searchInput.value.trim();
             const mode = searchModeSelect.value;
             const selectedGenre = genreFilter.value;
+            const typeQ = document.getElementById('typeFilter').value;
+            const tierQ = document.getElementById('tierFilter').value;
             const yearQuery = metaYearFilter.value.trim().toLowerCase();
             const authorQuery = metaAuthorFilter.value.trim().toLowerCase();
             const sortOrder = sortOrderSelect.value;
+            // ジャンルは問題集につくので、先に当てはまる問題集を決めておく
+            const genreSets = selectedGenre ? new Set([...setIndex().keys()].filter(s => sourceGenres(s).includes(selectedGenre))) : null;
+            const tierOk = id => {
+                if (!tierQ) return true;
+                const t = getTier(id);
+                if (tierQ === 'none') return t < 0 && !isExcluded(id);
+                if (tierQ === 'x') return isExcluded(id);
+                if (tierQ === 'weak') return isWeak(id);
+                return t === Number(tierQ);
+            };
 
+            // 問題集ごとの属性は1回だけ作る
+            const metaBy = new Map();
+            const metaOf = s => { let v = metaBy.get(s); if (!v) { const m = getSourceMeta(s); v = { m, text: `${s} ${m.year} ${m.author} ${sourceGenres(s || '未分類').join(' ')}` }; metaBy.set(s, v); } return v; };
             let filtered = questions.filter(q => {
-                const genresArr = Array.isArray(q.genre) ? q.genre : (q.genre ? q.genre.split(',').map(s => s.trim()) : []);
-                const meta = getSourceMeta(q.source);
-                const metaCombined = `${q.source} ${meta.year} ${meta.author}`;
+                if (genreSets && !genreSets.has(q.source || '未分類')) return false;
+                if (typeQ && (typeQ === 'none' ? !!q.type : q.type !== typeQ)) return false;
+                if (!tierOk(q.id)) return false;
+                const mo = metaOf(q.source), meta = mo.m;
+                const metaCombined = mo.text;
+
 
                 let matchKeyword = true;
                 if (keyword) {
@@ -1997,17 +2147,16 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
                     }
                 }
 
-                const matchGenre = !selectedGenre || genresArr.includes(selectedGenre);
                 const matchYear = !yearQuery || (meta.year || '').toLowerCase().includes(yearQuery);
                 const matchAuthor = !authorQuery || (meta.author || '').toLowerCase().includes(authorQuery);
 
-                return matchKeyword && matchGenre && matchYear && matchAuthor;
+                return matchKeyword && matchYear && matchAuthor;
             });
 
             if (sortOrder === 'source') {
-                filtered.sort((a, b) => (a.source || '').localeCompare(b.source || '', 'ja'));
+                filtered.sort((a, b) => JA.compare(a.source || '', b.source || '') || a.id - b.id);
             } else if (sortOrder === 'alphabetical') {
-                filtered.sort((a, b) => (a.question || '').localeCompare(b.question || '', 'ja'));
+                filtered.sort((a, b) => JA.compare(a.question || '', b.question || ''));
             } else if (sortOrder === 'random') {
                 filtered.forEach(q => {
                     if (!randomOrderCache.has(q.id)) randomOrderCache.set(q.id, Math.random());
@@ -2040,6 +2189,8 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             document.getElementById('metaModalSourceName').textContent = `📁 ${sourceName}`;
             setYearValue(document.getElementById('metaEditYear'), meta.year || '');
             setTags('metaEditAuthor', splitTags(meta.author));
+            setTags('metaEditGenres', meta.genres || []);
+            document.getElementById('metaEditName').value = sourceName;
             document.getElementById('sourceMetaModal').classList.remove('hidden');
         };
 
@@ -2048,8 +2199,28 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             const year = document.getElementById('metaEditYear').value;
             const author = getTags('metaEditAuthor').join('、');
             setSourceMeta(sourceName, year, author);
+            setSourceGenres(sourceName, getTags('metaEditGenres'));
+            const newName = document.getElementById('metaEditName').value.trim();
+            if (newName && newName !== sourceName && !(sourceName === '未分類' && !newName)) renameSet(sourceName, newName);
             closeModal('sourceMeta');
+            initGenres();
             renderQuestions();
+            if (document.body.dataset.screen === 'reading') renderReading();
+        };
+        // 問題集の名前を変える（同じ名前の問題集があれば1つにまとまる）
+        function renameSet(from, to) {
+            if (setIndex().has(to) && !confirm(`「${to}」はすでにあります。2つの問題集を1つにまとめますか？`)) return;
+            sourceIds(from).forEach(id => { const q = questionById(id); if (q) q.source = to; });
+            const m = getSourceMeta(from), m2 = sourceMetaMap[to];
+            sourceMetaMap[to] = m2 ? { ...m, ...m2, genres: [...new Set([...(m2.genres || []), ...(m.genres || [])])] } : m;
+            delete sourceMetaMap[from];
+            saveSourceMetaToStorage();
+            settings.sets = (settings.sets || []).map(s => s === from ? to : s);
+            saveSettings();
+            if (readState.source === from) { readState.source = to; readState.ids = null; }
+            saveToStorage();
+        }
+        window.__unusedSaveMeta = function() {
         };
 
         // ==================== 画面切り替え ====================
@@ -2058,7 +2229,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         const SCREEN_TITLES = { library: '%SHELF% SHELF', search: '🔍 SEARCH', reading: '📖 READING', pickread: '⚠ PICK UP READING', training: '🔥 TRAINING', review: '💎 REVIEW', pickup: '⚠ PICK UP TRAINING', sort: '🎯 DRAFT', records: '📊 ANALYZE' };
         // [タブ, ラベル, 押したときの処理]
         const ZONE_TABS = {
-            gym: [['sort', '🎯 DRAFT', "openDraft(draftState.source || '')"], ['training', '🔥 TRAINING'], ['review', '💎 REVIEW']],
+            gym: [['sort', '🎯 DRAFT', "openDraft()"], ['training', '🔥 TRAINING'], ['review', '💎 REVIEW']],
             library: [['library', '%SHELF% SHELF'], ['reading', '📖 READING', "openReading(readState.source === '__weak' ? '' : undefined)"], ['search', '🔍 SEARCH'], ['pickread', '⚠ PICK UP', "openReading('__weak')"]]
         };
         const GYM_SCREENS = ['training', 'review'];
@@ -2320,9 +2491,10 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         function questionById(id) {
             return questionIndex().get(id);
         }
-        let _qIndex = null, _qIndexSrc = null;
+        let _qIndex = null, _qIndexSrc = null, _qIndexVer = -1;
         function questionIndex() {
-            if (_qIndexSrc !== questions || !_qIndex || _qIndex.size !== questions.length) {
+            if (_qIndexSrc !== questions || !_qIndex || _qIndex.size !== questions.length || _qIndexVer !== qVer) {
+                _qIndexVer = qVer;
                 _qIndex = new Map(questions.map(q => [q.id, q]));
                 _qIndexSrc = questions;
             }
@@ -2380,158 +2552,69 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             }
         }
 
-        // ==================== ライン ====================
-        // 暗記の「ライン」= 問題をまとめて回す単位。ドラフトの前にどのラインに入れるか決める
-        let lines = loadJSON('quiz_lines', null);
-        if (!Array.isArray(lines) || !lines.length) lines = [{ id: 'main', name: 'メイン' }];
-        function saveLines() { saveJSON('quiz_lines', lines); }
-        function lineName(id) { return (lines.find(l => l.id === id) || lines[0]).name; }
-        function lineExists(id) { return lines.some(l => l.id === id); }
-        function lineOptionsHtml(withAll) {
-            return (withAll ? '<option value="">すべてのライン</option>' : '') +
-                lines.map(l => `<option value="${escapeAttr(l.id)}">${escapeHtml(l.name)}</option>`).join('');
+        // ==================== 回す問題集（DRAFT・TRAINING・REVIEW で共通） ====================
+        // settings.sets = 選んだ問題集の名前。空ならすべての問題集
+        function selSets() { const idx = setIndex(); return (settings.sets || []).filter(n => idx.has(n)); }
+        function selSetFilter() { const s = selSets(); return s.length ? new Set(s) : null; }
+        function scopeLabel() {
+            const s = selSets();
+            if (!s.length) return `すべての問題集（${setIndex().size}冊）`;
+            return s.length === 1 ? `「${s[0]}」` : `「${s[0]}」ほか ${s.length - 1}冊`;
         }
-        window.createLine = function(selectId) {
-            const name = (prompt('新しいラインの名前（例：○○杯対策、基本問題、長文）') || '').trim();
-            if (!name) return;
-            if (lines.some(l => l.name === name)) { showToast('同じ名前のラインがあります'); return; }
-            const id = 'l' + Date.now().toString(36);
-            lines.push({ id, name });
-            saveLines();
-            if (selectId === 'sendLineDest') {
-                const sel = document.getElementById('sendLineDest');
-                sel.innerHTML = lineOptionsHtml(false);
-                sel.value = id;
-            } else { settings.line = id; gymRun = null; }
-            saveSettings();
-            refreshLineUi();
-            showToast(`ライン「${name}」を作りました`);
-        };
-        // ラインが変わったら、開いている画面を描き直す
-        // DRAFT・TRAINING・REVIEW・PICK UP で共通の「いまのライン」
-        function curLine() { return lineExists(settings.line) ? settings.line : lines[0].id; }
-        window.setLine = function(id) {
-            if (!lineExists(id)) return;
-            settings.line = id;
-            saveSettings();
-            gymRun = null;
-            refreshLineUi();
-        };
-        function refreshLineUi() {
-            populateDraftSelects();
-            populateStudyFilters();
+        function setSel(list) { settings.sets = [...new Set(list || [])]; saveSettings(); gymRun = null; }
+        // 選んだ問題集が変わったら、開いている画面を描き直す
+        function refreshSetUi() {
             const visible = id => !document.getElementById(id).classList.contains('hidden');
             if (visible('sortView')) renderSortCard();
-            if (visible('studyView')) renderStudyCard();
-            if (visible('libraryView')) renderQuestions();
-            if (visible('lineManagerModal')) renderLineManager();
+            if (visible('studyView')) { populateStudyFilters(); renderStudyCard(); }
         }
-        function lineIds(lineId) {
-            // ラインに入っている問題（等級のある問題 ＋ ドラフト待ち）
-            return questions.filter(q => (isRanked(q.id) || isDraftable(q.id)) && getLine(q.id) === lineId).map(q => q.id);
+        // ---- 問題集を選ぶ小窓 ----
+        var pick = null; // { ctx, sel:Set, q, genre }
+        function pickCount(ctx, ids) {
+            if (ctx === 'draft') { const m = document.getElementById('draftModeSelect').value; return ids.filter(id => m === 'review' ? isExcluded(id) : isDraftable(id)).length; }
+            const tiers = gymGroup().tiers;
+            return ids.filter(id => { const t = getTier(id); return t >= 0 && tiers.includes(t); }).length;
         }
-        window.renameLine = function(id) {
-            const line = lines.find(l => l.id === id);
-            if (!line) return;
-            const name = (prompt('ラインの新しい名前', line.name) || '').trim();
-            if (!name || name === line.name) return;
-            if (lines.some(l => l.name === name)) { showToast('同じ名前のラインがあります'); return; }
-            line.name = name;
-            saveLines();
-            refreshLineUi();
+        window.openSetPicker = function(ctx) {
+            pick = { ctx, sel: new Set(selSets()), q: '', genre: '', onlyHas: true };
+            document.getElementById('setPickSearch').value = '';
+            document.getElementById('setPickModal').classList.remove('hidden');
+            drawSetPicker();
         };
-        // 問題が 0 になったラインだけ削除できる
-        window.deleteLine = function(id) {
-            const line = lines.find(l => l.id === id);
-            if (!line) return;
-            if (lines.length <= 1) { showToast('ラインが1つだけのときは削除できません', 2000); return; }
-            const n = lineIds(id).length;
-            if (n) { showToast(`まだ ${n}問入っています。先に別のラインへ移してください`, 2400); return; }
-            if (!confirm(`ライン「${line.name}」を削除しますか？`)) return;
-            lines = lines.filter(l => l.id !== id);
-            // 等級のない問題に残った古いライン情報も消す
-            Object.values(questionTiers).forEach(e => { if (e && e.l === id) e.l = lines[0].id; });
-            saveLines();
-            saveTiers();
-            if (settings.line === id) settings.line = lines[0].id;
-            saveSettings();
-            gymRun = null;
-            refreshLineUi();
-            showToast(`ライン「${line.name}」を削除しました`, 1800);
-        };
-        function moveToLine(ids, dest) {
-            let n = 0;
-            ids.forEach(id => {
-                if (!(isRanked(id) || isDraftable(id)) || getLine(id) === dest) return;
-                questionTiers[id].l = dest;
-                n++;
-            });
-            saveTiers();
-            gymRun = null;
-            return n;
+        window.closeSetPicker = function() { pick = null; document.getElementById('setPickModal').classList.add('hidden'); };
+        window.setPickFilter = function(key, v) { if (!pick) return; pick[key] = v; drawSetPicker(); };
+        function pickRows() {
+            const idx = setIndex(), w = pick.q.trim().toLowerCase();
+            return setNames().map(name => ({ name, n: pickCount(pick.ctx, idx.get(name)), g: sourceGenres(name) }))
+                .filter(r => (!pick.genre || (pick.genre === '__none' ? !r.g.length : r.g.includes(pick.genre)))
+                    && (!w || [r.name, ...r.g, getSourceMeta(r.name).author, getSourceMeta(r.name).year].some(v => String(v || '').toLowerCase().includes(w)))
+                    && (!pick.onlyHas || r.n > 0 || pick.sel.has(r.name)));
         }
-
-        window.openLineManager = function() {
-            renderLineManager();
-            document.getElementById('lineManagerModal').classList.remove('hidden');
-        };
-        window.closeLineManager = function() {
-            document.getElementById('lineManagerModal').classList.add('hidden');
-        };
-        function renderLineManager() {
-            const one = lines.length <= 1;
-            document.getElementById('lineManagerList').innerHTML = lines.map(l => {
-                const ids = lineIds(l.id);
-                const c = [0, 0, 0, 0, 0];
-                let waiting = 0;
-                ids.forEach(id => { if (isRanked(id)) c[getTier(id)]++; else waiting++; });
-                const id = escapeAttr(l.id);
-                const canDelete = !one && ids.length === 0;
-                return `<div class="p-3 border border-slate-700 bg-slate-950/60 space-y-2">
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="font-bold text-slate-100 truncate">${escapeHtml(l.name)}</span>
-                        <span class="font-game text-[11px] text-slate-400 shrink-0">${ids.length.toLocaleString('ja-JP')} 問</span>
-                    </div>
-                    <div class="flex flex-wrap gap-1">${c.map((n, t) => n ? `<span class="tier-chip tier-${t}" title="${TIERS[t]}">${n}</span>` : '').join('')}${waiting ? `<span class="text-[10px] text-cyan-300">ドラフト待ち ${waiting}</span>` : ''}${ids.length ? '' : '<span class="text-[10px] text-slate-500">空のライン</span>'}</div>
-                    <div class="flex flex-wrap gap-1.5 text-[11px]">
-                        <button onclick="renameLine('${id}')" class="px-2.5 py-1.5 border border-slate-700 bg-slate-900 text-slate-300 cursor-pointer">✎ 名前</button>
-                        ${ids.length && !one ? `<button onclick="openMoveLine('line', '${id}')" class="px-2.5 py-1.5 border border-cyan-400/40 bg-cyan-950/40 text-cyan-200 cursor-pointer">↪ 全部を別ラインへ</button>` : ''}
-                        <button onclick="deleteLine('${id}')" ${canDelete ? '' : 'disabled'} class="px-2.5 py-1.5 border border-rose-500/40 bg-rose-950/30 text-rose-300 cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed" title="${canDelete ? '' : one ? '最後のラインは削除できません' : '問題を0にすると削除できます'}">🗑 削除</button>
-                    </div>
-                </div>`;
-            }).join('');
+        function drawSetPicker() {
+            if (!pick) return;
+            const rows = pickRows();
+            const genres = usedSetGenres();
+            const chip = (v, label) => `<button class="count-chip ${pick.genre === v ? 'is-on' : ''}" onclick="setPickFilter('genre', '${escapeAttr(v)}')"><span class="jp">${escapeHtml(label)}</span></button>`;
+            document.getElementById('setPickGenres').innerHTML = genres.length ? chip('', 'すべて') + genres.map(g => chip(g, g)).join('') + chip('__none', 'ジャンルなし') : '';
+            const unit = pick.ctx === 'draft' ? (document.getElementById('draftModeSelect').value === 'review' ? '入れない' : 'ドラフト待ち') : gymGroup().label;
+            document.getElementById('setPickList').innerHTML = rows.length ? rows.map(r => {
+                const on = pick.sel.has(r.name), m = masteryInfo(setIndex().get(r.name));
+                return `<label class="set-pick-row ${on ? 'is-on' : ''} ${r.n ? '' : 'is-empty'}"><input type="checkbox" ${on ? 'checked' : ''} onchange="togglePickSet(this.dataset.n)" data-n="${escapeAttr(r.name)}">
+                    <span class="flex-1 min-w-0"><span class="block truncate font-bold">${escapeHtml(r.name)} ${masteryBadge(m.lv)}</span>${r.g.length ? `<span class="block text-[10px] text-slate-500 truncate">${r.g.map(escapeHtml).join('・')}</span>` : ''}</span>
+                    <span class="font-game text-xs shrink-0 ${r.n ? 'text-slate-200' : 'text-slate-600'}">${r.n.toLocaleString('ja-JP')}</span></label>`;
+            }).join('') : '<p class="text-slate-500 text-xs p-3">この条件の問題集はありません。</p>';
+            document.getElementById('setPickNote').textContent = `数字 = ${unit}の問題数`;
+            document.getElementById('setPickOnlyHas').checked = pick.onlyHas;
+            const n = pick.sel.size;
+            document.getElementById('setPickOk').textContent = n ? `${n}冊で回す` : 'すべての問題集で回す';
         }
-
-        // 移す対象: 'selected' = Library で選んだ問題 / 'line' = そのラインの全問
-        let moveLineTarget = null;
-        window.openMoveLine = function(kind, lineId) {
-            let ids;
-            if (kind === 'line') ids = lineIds(lineId);
-            else ids = [...selectedIds].filter(id => isRanked(id) || isDraftable(id));
-            if (kind === 'selected' && selectedIds.size && !ids.length) { showToast('選んだ問題はまだラインに入っていません（ドラフトかTRAININGへ）', 2400); return; }
-            if (!ids.length) { showToast('移す問題がありません'); return; }
-            const others = lines.filter(l => kind !== 'line' || l.id !== lineId);
-            if (!others.length) { showToast('移し先のラインがありません。先にラインを作ってください', 2400); return; }
-            moveLineTarget = { kind, lineId, ids };
-            document.getElementById('moveLineText').textContent = kind === 'line'
-                ? `ライン「${lineName(lineId)}」の ${ids.length}問を移します。`
-                : `選んだ問題のうち、ラインに入っている ${ids.length}問を移します。`;
-            const sel = document.getElementById('moveLineDest');
-            sel.innerHTML = others.map(l => `<option value="${escapeAttr(l.id)}">${escapeHtml(l.name)}</option>`).join('');
-            document.getElementById('moveLineModal').classList.remove('hidden');
-        };
-        window.closeMoveLine = function() {
-            moveLineTarget = null;
-            document.getElementById('moveLineModal').classList.add('hidden');
-        };
-        window.confirmMoveLine = function() {
-            if (!moveLineTarget) return;
-            const dest = document.getElementById('moveLineDest').value;
-            if (!lineExists(dest)) return;
-            const n = moveToLine(moveLineTarget.ids, dest);
-            closeMoveLine();
-            showToast(`↪ ${n}問をライン「${lineName(dest)}」に移しました`, 1800);
-            refreshLineUi();
+        window.togglePickSet = function(name) { if (!pick) return; pick.sel.has(name) ? pick.sel.delete(name) : pick.sel.add(name); drawSetPicker(); };
+        window.pickAllShown = function(on) { if (!pick) return; pickRows().forEach(r => on ? pick.sel.add(r.name) : pick.sel.delete(r.name)); drawSetPicker(); };
+        window.confirmSetPicker = function() {
+            if (!pick) return;
+            setSel([...pick.sel]);
+            closeSetPicker();
+            refreshSetUi();
         };
 
         function migrateTiers() {
@@ -2555,29 +2638,30 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             });
             return map;
         }
+        // 古い版は localStorage に等級があった（新しい版は IndexedDB。起動後に読み込む）
         let questionTiers = loadJSON('quiz_tiers', null);
         if (!questionTiers || typeof questionTiers !== 'object' || Array.isArray(questionTiers)) {
             questionTiers = migrateTiers();
         } else if (Number(loadJSON('quiz_tiers_v', 1)) < 2) {
             questionTiers = migrateTiersV2(questionTiers);
         }
-        saveJSON('quiz_tiers', questionTiers);
-        saveJSON('quiz_tiers_v', 2);
         let unlockedAchievements = new Set(loadJSON('quiz_achievements', []));
         let records = { bestCombo: 0, bestBuzz: null, ...loadJSON('quiz_records', {}) };
 
-        function saveTiers() { saveJSON('quiz_tiers', questionTiers); }
+        // どの問題が変わったか分からないとき（touchTier を通っていない）は全部を見直す
+        function saveTiers() { if (!tierTouched.size) storeFull = true; scheduleStore(); }
         function getTier(id) { const e = questionTiers[id]; return e && Number.isInteger(e.t) ? e.t : -1; }
         function isRanked(id) { return getTier(id) >= 0; }
         function isExcluded(id) { return !!questionTiers[id]?.x; }
         // ドラフト待ち = Library から「ドラフトに送る」をした問題だけ
         function isDraftable(id) { return !isRanked(id) && !isExcluded(id) && !!questionTiers[id]?.d; }
         function isUnsent(id) { return !isRanked(id) && !isExcluded(id) && !questionTiers[id]?.d; }
-        function getLine(id) { const l = questionTiers[id]?.l; return l && lineExists(l) ? l : lines[0].id; }
+        // （ラインはなくなった）
         function missCount(id) { return questionTiers[id]?.m || 0; }
         // 苦手リスト: TRAINING / REVIEW で×になった問題（手動でも入れられる）。PICK UP TRAINING で○なら外れる
         function isWeak(id) { return !!questionTiers[id]?.w; }
         function setWeak(id, on) {
+            touchTier(id);
             if (on) (questionTiers[id] || (questionTiers[id] = {})).w = Date.now();
             else if (questionTiers[id]) delete questionTiers[id].w;
         }
@@ -2601,21 +2685,22 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             todayEntry().gained = (todayEntry().gained || 0) + 1;
         }
         // ドラフトなどで等級を決める
-        function setTier(id, t, line) {
+        function setTier(id, t) {
             const cur = getTier(id);
+            touchTier(id);
             const e = questionTiers[id] || (questionTiers[id] = {});
             delete e.x;
             delete e.d;
+            delete e.l;
             e.t = t;
             e.m = 0;
             delete e.dp;
-            if (line) e.l = line;
-            else if (!e.l) e.l = lines[0].id;
             if (cur < T_PLATINA && t >= T_PLATINA) gainKnowledge(id);
             if (cur >= 0 && t > cur) pendingRankUps.push({ id, from: cur, to: t });
             if (cur < 0 || (cur < T_PLATINA) !== (t < T_PLATINA)) e.g = Date.now(); // TRAINING / REVIEW に入った時刻（新入り優先用）
         }
         function excludeQuestion(id) {
+            touchTier(id);
             questionTiers[id] = { x: true, ...(isWeak(id) ? { w: questionTiers[id].w } : {}) };
             masteredQuestionIds.delete(id);
         }
@@ -2623,6 +2708,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         function judgeTier(id, ok) {
             const e = questionTiers[id];
             if (!e || !Number.isInteger(e.t)) return 0;
+            touchTier(id);
             e.seen = Date.now();
             if (ok) {
                 e.m = 0;
@@ -2808,7 +2894,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             const lv = !n || plat < n ? 0 : dia === n ? 3 : dia >= n * 0.95 ? 2 : 1;
             return { lv, n, plat, dia };
         }
-        function sourceIds(name) { return questions.filter(q => (q.source || '未分類') === name).map(q => q.id); }
+        function sourceIds(name) { return setIndex().get(name) || []; }
         function masteryBadge(lv, isNew = false) {
             return lv ? `<span class="mastery mastery-${lv}${isNew ? ' is-new' : ''}" title="修得: 全問PLATINA以上 / 修得+: 95%以上がDIAMOND / 修得++: 全問DIAMOND（入れない問題は除く）${lv === 3 && settings.gradOn ? ' → 卒業中（REVIEW に出ません）' : ''}">${MASTERY_NAME[lv]}${lv === 3 && settings.gradOn ? ' 🎓' : ''}</span>` : '';
         }
@@ -2853,16 +2939,23 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
 
         // ==================== 問題集ごとの状況 ====================
         function sourceProgress(sourceName) {
-            const qs = questions.filter(q => (q.source || '未分類') === sourceName);
-            const counts = tierCounts(qs);
-            const ids = qs.map(q => q.id);
+            const ids = sourceIds(sourceName);
+            const counts = [0, 0, 0, 0, 0], types = { paper: 0, buzz: 0, revival: 0 };
+            let draftable = 0, unsent = 0, excluded = 0;
+            for (const id of ids) {
+                const t = getTier(id);
+                if (t >= 0) counts[t]++;
+                else if (isExcluded(id)) excluded++;
+                else if (questionTiers[id]?.d) draftable++;
+                else unsent++;
+                const ty = questionById(id)?.type;
+                if (ty) types[ty]++;
+            }
             return {
-                total: qs.length,
-                counts,
+                total: ids.length,
+                counts, types,
                 knowledge: counts[3] + counts[4],
-                draftable: ids.filter(isDraftable).length,
-                unsent: ids.filter(isUnsent).length,
-                excluded: ids.filter(isExcluded).length,
+                draftable, unsent, excluded,
                 learning: counts[0] + counts[1] + counts[2],
                 mastered: counts[3] + counts[4]
             };
@@ -2880,9 +2973,9 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             settings.gymMode = mode;
             settings[mode === 'review' ? 'reviewTier' : 'trainTier'] = tierKey;
         }
-        window.openGym = function(sourceName, tierKey) {
-            settings.filterSource = sourceName || '';
-            settings.filterGenre = '';
+        // sets: 回す問題集（配列）。null なら今の選択のまま
+        window.openGym = function(sets, tierKey) {
+            if (Array.isArray(sets)) settings.sets = sets;
             applyGymTierKey(tierKey || 'learn');
             saveSettings();
             gymRun = null;
@@ -2890,8 +2983,6 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             switchMainMode('study');
         };
         window.startGymPreset = function(tierKey) {
-            settings.filterSource = '';
-            settings.filterGenre = '';
             applyGymTierKey(tierKey);
             saveSettings();
             gymRun = null;
@@ -2901,116 +2992,89 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         };
         window.trainSource = function(event, sourceName, tierKey) {
             event?.stopPropagation();
-            openGym(sourceName, tierKey);
+            openGym([sourceName], tierKey);
         };
         window.draftSource = function(event, sourceName, mode = 'new') {
             event?.stopPropagation();
-            openDraft(sourceName, mode);
+            setSel([sourceName]);
+            openDraft(mode);
         };
+        // その問題の問題集（重ならないように）
+        function setsOf(ids) { return [...new Set(ids.map(id => questionById(id)?.source || '未分類'))]; }
 
         // Library → ドラフトに送る
-        // ドラフトに送る（どのラインに入れるかはここで決める）
-        function queueForDraft(ids, line = curLine()) {
+        function queueForDraft(ids) {
             let n = 0;
             ids.forEach(id => {
                 if (isRanked(id) || isDraftable(id)) return;
-                questionTiers[id] = { ...questionTiers[id], d: true, l: line };
+                touchTier(id);
+                questionTiers[id] = { ...questionTiers[id], d: true };
                 delete questionTiers[id].x;
+                delete questionTiers[id].l;
                 n++;
             });
             saveTiers();
             return n;
         }
-        // ラインを選ぶ小窓。決まったら done(lineId)
-        let sendLineDone = null;
-        function chooseLine(text, okLabel, done) {
-            sendLineDone = done;
-            document.getElementById('sendLineText').textContent = text;
-            document.getElementById('sendLineOk').textContent = okLabel;
-            const sel = document.getElementById('sendLineDest');
-            sel.innerHTML = lineOptionsHtml(false);
-            sel.value = curLine();
-            document.getElementById('sendLineModal').classList.remove('hidden');
-        }
-        window.closeSendLine = function() { sendLineDone = null; document.getElementById('sendLineModal').classList.add('hidden'); };
-        window.confirmSendLine = function() {
-            const line = document.getElementById('sendLineDest').value, done = sendLineDone;
-            if (!lineExists(line) || !done) return;
-            closeSendLine();
-            settings.line = line; // 送ったラインをそのまま開く
-            saveSettings();
-            done(line);
-        };
         window.sendSourceToDraft = function(event, sourceName) {
             event?.stopPropagation();
-            const ids = questions.filter(q => (q.source || '未分類') === sourceName && isUnsent(q.id)).map(q => q.id);
-            if (!ids.length) { openDraft(sourceName); return; }
-            chooseLine(`「${sourceName}」のまだドラフトしていない ${ids.length}問を送ります。`, `🎯 ${ids.length}問を送る`, line => {
-                const n = queueForDraft(ids, line);
-                if (n) showToast(`🎯 ${n}問をライン「${lineName(line)}」のドラフトに送りました`, 1800);
-                openDraft(sourceName);
-            });
+            const ids = sourceIds(sourceName).filter(isUnsent);
+            const n = queueForDraft(ids);
+            if (n) showToast(`🎯 ${n}問をドラフトに送りました`, 1600);
+            setSel([sourceName]);
+            openDraft();
         };
         window.sendSelectedToDraft = function() {
             if (selectedIds.size === 0) { alert('ドラフトに送る問題が選択されていません。'); return; }
             const ids = [...selectedIds].filter(isUnsent);
             if (!ids.length) { showToast('選んだ問題はすでにドラフト済みか、ドラフト待ちです', 2000); return; }
-            chooseLine(`選んだ問題のうち ${ids.length}問を送ります。`, `🎯 ${ids.length}問を送る`, line => {
-                const n = queueForDraft(ids, line);
-                selectedIds.clear();
-                updateSelectedCount();
-                showToast(`🎯 ${n}問をライン「${lineName(line)}」のドラフトに送りました`, 1800);
-                openDraft('');
-            });
+            const n = queueForDraft(ids);
+            selectedIds.clear();
+            updateSelectedCount();
+            showToast(`🎯 ${n}問をドラフトに送りました`, 1600);
+            setSel(setsOf(ids));
+            openDraft();
         };
 
         // ==================== ドラフト ====================
         const DRAFT_CHOICES = ['known', 'maybe', 'unknown', 'skip'];
-        let draftState = { ids: [], i: 0, c: { known: 0, maybe: 0, unknown: 0, skip: 0 }, source: '', mode: 'new', line: '', history: [] };
+        let draftState = { ids: [], i: 0, c: { known: 0, maybe: 0, unknown: 0, skip: 0 }, mode: 'new', history: [] };
 
-        function draftCandidates(source, mode, line = curLine()) {
-            return questions
-                .filter(q => (!source || (q.source || '未分類') === source) && (mode === 'review' ? isExcluded(q.id) : isDraftable(q.id)) && getLine(q.id) === line)
-                .sort((a, b) => a.id - b.id)
-                .map(q => q.id);
+        // 選んだ問題集の、ドラフト待ち（mode='review' なら「入れない」にした問題）
+        function draftCandidates(mode) {
+            const sel = selSetFilter(), out = [];
+            setIndex().forEach((ids, name) => {
+                if (sel && !sel.has(name)) return;
+                for (const id of ids) if (mode === 'review' ? isExcluded(id) : isDraftable(id)) out.push(id);
+            });
+            return out.sort((a, b) => a - b);
         }
         function populateDraftSelects() {
-            const sel = document.getElementById('draftSourceSelect');
-            const sources = [...new Set(questions.map(q => q.source || '未分類'))].sort((a, b) => a.localeCompare(b, 'ja'));
-            const mode = document.getElementById('draftModeSelect').value || 'new';
-            const count = s => draftCandidates(s, mode).length;
-            sel.innerHTML = `<option value="">すべての問題集（${count('')}問）</option>` +
-                sources.map(s => `<option value="${escapeAttr(s)}">${escapeHtml(s)}（${count(s)}問）</option>`).join('');
-            sel.value = sources.includes(draftState.source) ? draftState.source : '';
-            const lineSel = document.getElementById('draftLineSelect');
-            lineSel.innerHTML = lineOptionsHtml(false);
-            lineSel.value = curLine();
+            document.getElementById('draftSetsLabel').textContent = scopeLabel();
         }
         // スタート画面の問題数を更新
         window.updateDraftSetup = function() {
-            draftState.source = document.getElementById('draftSourceSelect').value;
             populateDraftSelects();
-            const n = draftCandidates(draftState.source, document.getElementById('draftModeSelect').value).length;
+            const review = document.getElementById('draftModeSelect').value === 'review';
+            const n = draftCandidates(review ? 'review' : 'new').length;
             document.getElementById('draftReadyCount').textContent = n.toLocaleString('ja-JP');
             document.getElementById('draftStartBtn').classList.toggle('hidden', n === 0);
             drawCountRow('draftCountRow', 'draft', n);
-            document.querySelector('#draftStartBtn span').textContent = `このラインで ${effCount('draft', n)}問 ドラフト`;
-            document.getElementById('draftReadyNote').textContent = n ? `ライン「${lineName(curLine())}」` :
-                document.getElementById('draftModeSelect').value === 'review' ? 'このラインで「入れない」にした問題はありません。'
-                : 'このラインのドラフト待ちはありません。Library で問題を選んで「ドラフトに送る」とここに来ます。';
+            document.querySelector('#draftStartBtn span').textContent = `${effCount('draft', n)}問 ドラフト`;
+            document.getElementById('draftReadyNote').textContent = n ? '' :
+                review ? 'この問題集で「入れない」にした問題はありません。'
+                : 'ドラフト待ちはありません。SHELF の問題集で「ドラフトに送る」か、SEARCH で問題を選んで送るとここに来ます。';
         };
-        window.openDraft = function(sourceName = '', mode = 'new') {
-            draftState.source = sourceName || '';
+        window.openDraft = function(mode = 'new') {
             draftState.started = false;
-            document.getElementById('draftModeSelect').value = mode;
+            document.getElementById('draftModeSelect').value = mode === 'review' ? 'review' : 'new';
             switchMainMode('sort');
         };
         window.startDraft = function() {
-            const source = document.getElementById('draftSourceSelect').value;
             const mode = document.getElementById('draftModeSelect').value;
-            const ids = takeCount(draftCandidates(source, mode), 'draft');
-            if (!ids.length) { showToast('このラインに仕分ける問題がありません', 1800); return; }
-            draftState = { ids, i: 0, c: { known: 0, maybe: 0, unknown: 0, skip: 0 }, source, mode, line: curLine(), history: [], started: true, quit: false, before: masterySnapshot(ids) };
+            const ids = takeCount(draftCandidates(mode), 'draft');
+            if (!ids.length) { showToast('仕分ける問題がありません', 1800); return; }
+            draftState = { ids, i: 0, c: { known: 0, maybe: 0, unknown: 0, skip: 0 }, mode, history: [], started: true, quit: false, before: masterySnapshot(ids) };
             enterFullscreen();
             renderSortCard();
         };
@@ -3049,14 +3113,14 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
                 const decided = DRAFT_CHOICES.reduce((a, k) => a + st.c[k], 0);
                 document.getElementById('draftCompleteKicker').textContent = st.quit ? 'FINISH' : 'COMPLETE';
                 document.getElementById('draftCompleteTitle').textContent = decided ? 'DRAFT' : '仕分ける問題はありません';
-                document.getElementById('draftCompleteText').textContent = decided ? `${decided}問を仕分けました${st.quit ? '（途中で終了）' : ''} ・ ライン「${lineName(st.line)}」` : '';
+                document.getElementById('draftCompleteText').textContent = decided ? `${decided}問を仕分けました${st.quit ? '（途中で終了）' : ''}` : '';
                 document.getElementById('draftResultGrid').classList.toggle('hidden', !decided);
                 [['drKnown', 'known'], ['drMaybe', 'maybe'], ['drUnknown', 'unknown'], ['drSkip', 'skip']].forEach(([el, k]) => { document.getElementById(el).textContent = st.c[k]; });
                 document.getElementById('draftBooks').innerHTML = decided ? booksResultHtml(st.before) : '';
-                const left = draftCandidates(st.source, st.mode, st.line).length;
+                const left = draftCandidates(st.mode).length;
                 document.getElementById('draftAgainBtn').classList.toggle('hidden', !left);
                 document.getElementById('draftAgainLabel').textContent = `続けて ${effCount('draft', left)}問（残り ${left}問）`;
-                const excluded = draftCandidates(st.source, 'review').length;
+                const excluded = draftCandidates('review').length;
                 const reviewBtn = document.getElementById('draftReviewBtn');
                 reviewBtn.classList.toggle('hidden', st.mode === 'review' || excluded === 0);
                 reviewBtn.textContent = `🔁 入れなかった問題を見直す（${excluded}問）`;
@@ -3099,9 +3163,9 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             // 1つ戻す用に、変更前の状態を覚えておく
             const log = todayEntry();
             st.history.push({ id, choice, entry: questionTiers[id] ? { ...questionTiers[id] } : null, gained: log.gained || 0 });
-            if (choice === 'known') setTier(id, T_PLATINA, st.line);
-            else if (choice === 'maybe') setTier(id, T_SILVER, st.line);
-            else if (choice === 'unknown') setTier(id, T_BRONZE, st.line);
+            if (choice === 'known') setTier(id, T_PLATINA);
+            else if (choice === 'maybe') setTier(id, T_SILVER);
+            else if (choice === 'unknown') setTier(id, T_BRONZE);
             else excludeQuestion(id);
             st.c[choice]++;
             todayEntry().drafted = (todayEntry().drafted || 0) + 1;
@@ -3115,6 +3179,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             if (qe) return;
             const h = st.history.pop();
             if (!h) return;
+            touchTier(h.id);
             if (h.entry) questionTiers[h.id] = h.entry; else delete questionTiers[h.id];
             const log = todayEntry();
             log.gained = h.gained;
@@ -3131,13 +3196,11 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         window.sendSelectedToStudyPool = function() {
             if (selectedIds.size === 0) { alert('TRAINING に入れる問題が選択されていません。'); return; }
             const ids = [...selectedIds].filter(id => !isRanked(id));
-            if (!ids.length) { showToast('選んだ問題はすでにラインに入っています'); return; }
-            chooseLine(`選んだ問題のうち ${ids.length}問を BRONZE として入れます。`, `＋ ${ids.length}問を入れる`, line => {
-                ids.forEach(id => setTier(id, T_BRONZE, line));
-                commitTierChanges();
-                renderQuestions();
-                if (confirm(`${ids.length}問を BRONZE としてライン「${lineName(line)}」に入れました。今すぐ TRAINING に移動しますか？`)) openGym('', 'learn');
-            });
+            if (!ids.length) { showToast('選んだ問題はすでに TRAINING・REVIEW に入っています'); return; }
+            ids.forEach(id => setTier(id, T_BRONZE));
+            commitTierChanges();
+            renderQuestions();
+            if (confirm(`${ids.length}問を BRONZE として入れました。今すぐ TRAINING に移動しますか？`)) openGym(setsOf(ids), 'learn');
         };
 
         // ==================== READING（読むだけ・等級は変わらない） ====================
@@ -3155,7 +3218,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         function readSourceLabel(src) { return src === '__sel' ? '選んだ問題' : src === '__weak' ? '苦手リスト' : (src || 'すべての問題集'); }
         function populateReadSelects() {
             const sel = document.getElementById('readSource');
-            const sources = [...new Set(questions.map(q => q.source || '未分類'))].sort((a, b) => a.localeCompare(b, 'ja'));
+            const sources = setNames();
             if (readState.source && !readState.source.startsWith('__') && !sources.includes(readState.source)) readState.source = '';
             if (readState.source === '__sel' && !readState.custom.length) readState.source = '';
             sel.innerHTML = `<option value="__weak">⚠ 苦手リスト（${weakIds().length}問）</option>` +
@@ -3171,7 +3234,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             const st = readState;
             const base = st.source === '__sel' ? st.custom.filter(id => questionById(id))
                 : st.source === '__weak' ? weakIds()
-                : questions.filter(q => !st.source || (q.source || '未分類') === st.source).sort((a, b) => a.id - b.id).map(q => q.id);
+                : (st.source ? [...sourceIds(st.source)] : questions.map(q => q.id)).sort((a, b) => a - b);
             st.ids = base.filter(id => matchReadFilter(id, st.filter));
             if (st.order === 'random') shuffle(st.ids);
             st.shown = READ_CHUNK;
@@ -3350,11 +3413,9 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         };
         window.readToDraftId = function(id) {
             if (!isUnsent(id)) return;
-            chooseLine('この1問をドラフト待ちに入れます。', '🎯 送る', line => {
-                queueForDraft([id], line);
-                showToast(`🎯 ライン「${lineName(line)}」のドラフト待ちに入れました`, 1400);
-                drawReadList();
-            });
+            queueForDraft([id]);
+            showToast('🎯 ドラフト待ちに入れました', 1400);
+            drawReadList();
         };
         // ==================== Gym（等級ラダー + ラウンド制） ====================
         let buzzTimer = null;
@@ -3367,9 +3428,8 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
 
         function questionInScope(q) {
             if (!q) return false;
-            if (settings.filterSource && (q.source || '未分類') !== settings.filterSource) return false;
-            if (settings.filterGenre && !(q.genre || []).includes(settings.filterGenre)) return false;
-            return true;
+            const sel = selSetFilter();
+            return !sel || sel.has(q.source || '未分類');
         }
         function gymModeDef() { return GYM_MODES[settings.gymMode] || GYM_MODES.training; }
         function isPickup() { return settings.gymMode === 'pickup'; }
@@ -3380,16 +3440,17 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         function gymGroup() { return TIER_GROUPS[gymTierKey()]; }
         function gymScopeIds() {
             const tiers = gymGroup().tiers;
-            const line = curLine();
             const pickup = isPickup();
             const grad = pickup || gymOrder() === 'all' ? new Set() : gradSources();
-            return questions.filter(q => {
-                const t = getTier(q.id);
-                if (pickup ? !isWeak(q.id) : (t < 0 || !tiers.includes(t))) return false;
-                if (grad.has(q.source || '未分類')) return false; // 卒業中の問題集は出さない
-                if (t >= 0 && getLine(q.id) !== line) return false; // ラインに入っていない苦手問題は PICK UP ならどのラインでも出る
-                return questionInScope(q);
-            }).map(q => q.id);
+            const sel = selSetFilter(), out = [];
+            setIndex().forEach((ids, name) => {
+                if ((sel && !sel.has(name)) || grad.has(name)) return; // 卒業中の問題集は出さない
+                for (const id of ids) {
+                    const t = getTier(id);
+                    if (pickup ? isWeak(id) : (t >= 0 && tiers.includes(t))) out.push(id);
+                }
+            });
+            return out;
         }
         // 出す順番: old = しばらく出ていない順 / new = 新しく入ってまだ解いていない問題を先に / random / all = 卒業した問題集も入れて完全ランダム（REVIEW）
         const ORDER_OPTS = { old: '古い順', new: '新入り優先', random: 'ランダム', all: '卒業も含めてランダム' };
@@ -3413,10 +3474,11 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         // 修得++ の問題集（＝卒業中）
         function gradSources() {
             if (!settings.gradOn) return new Set();
-            const by = {};
-            questions.forEach(q => (by[q.source || '未分類'] ||= []).push(q.id));
-            return new Set(Object.keys(by).filter(s => masteryInfo(by[s]).lv === 3));
+            const out = new Set();
+            setIndex().forEach((ids, s) => { if (masteryInfo(ids).lv === 3) out.add(s); });
+            return out;
         }
+
         function buildRound() {
             const ids = gymScopeIds();
             const o = gymOrder();
@@ -3432,18 +3494,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         }
 
         function populateStudyFilters() {
-            const srcSel = document.getElementById('studyFilterSource');
-            const genSel = document.getElementById('studyFilterGenre');
-            const sources = [...new Set(questions.map(q => q.source || '未分類'))].sort((a, b) => a.localeCompare(b, 'ja'));
-            const genres = [...new Set([...AVAILABLE_GENRES, ...questions.flatMap(q => q.genre || [])])].filter(Boolean);
-            if (settings.filterSource && !sources.includes(settings.filterSource)) settings.filterSource = '';
-            srcSel.innerHTML = '<option value="">すべての問題集</option>' + sources.map(s => `<option value="${escapeAttr(s)}">${escapeHtml(s)}</option>`).join('');
-            genSel.innerHTML = '<option value="">すべてのジャンルタグ</option>' + genres.map(g => `<option value="${escapeAttr(g)}">${escapeHtml(g)}</option>`).join('');
-            srcSel.value = settings.filterSource;
-            genSel.value = settings.filterGenre;
-            const lineSel = document.getElementById('gymLineSelect');
-            lineSel.innerHTML = lineOptionsHtml(false);
-            lineSel.value = curLine();
+            document.getElementById('gymSetsLabel').textContent = scopeLabel();
             const cur = gymTierKey();
             document.getElementById('gymTierBtns').innerHTML = gymModeDef().tiers.map(k =>
                 `<button data-gym-tier="${k}" onclick="setGymTier('${k}')" class="gym-tier-btn ${k[0] === 't' ? 'gym-tier-' + k.slice(1) : ''} ${k === cur ? 'is-on' : ''}">${TIER_BTN_LABEL[k]}</button>`).join('');
@@ -3457,12 +3508,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             populateStudyFilters();
             endGym();
         };
-        window.setStudyFilter = function() {
-            settings.filterSource = document.getElementById('studyFilterSource').value;
-            settings.filterGenre = document.getElementById('studyFilterGenre').value;
-            saveSettings();
-            endGym();
-        };
+        // （問題集の絞り込みは「回す問題集」の選択に）
         window.toggleBuzzMode = function(on) {
             settings.buzzMode = !!on;
             saveSettings();
@@ -3515,10 +3561,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             if (gymRun && !studyAnswered) renderStudyCard();
         };
 
-        function renderTrainingPanel() {
-            const extra = [settings.filterSource, settings.filterGenre].filter(Boolean).join(' ・ ');
-            document.getElementById('studyScopeNote').textContent = extra ? `絞り込み中：${extra}` : '問題集・ジャンルタグで絞り込めます';
-        }
+        function renderTrainingPanel() {}
 
 function renderStatsPanel() {
             const counts = tierCounts();
@@ -3625,6 +3668,7 @@ function renderStatsPanel() {
             if (!gymRun || cardFlying || showingRoundResult || scr || qe || document.getElementById('studyMainCard').classList.contains('hidden')) return;
             const h = gymRun.history?.pop();
             if (!h) return;
+            touchTier(h.id);
             if (h.entry) questionTiers[h.id] = h.entry; else delete questionTiers[h.id];
             studyLog[h.logKey] = h.log;
             combo = h.combo;
@@ -3685,34 +3729,34 @@ function renderStatsPanel() {
         function renderGymIdle() {
             showOnly('studyCompleteBox');
             const n = gymScopeIds().length;
-            const line = lineName(curLine());
             const label = { training: 'トレーニング', review: 'レビュー', pickup: 'ピックアップ' }[settings.gymMode] || 'トレーニング';
-            document.getElementById('gymStartLabel').textContent = `このラインで${label}を始める`;
             document.getElementById('gymSetupKicker').textContent = { training: 'TRAINING', review: 'REVIEW', pickup: 'PICK UP TRAINING' }[settings.gymMode] || 'TRAINING';
             document.getElementById('gymIdleRule').innerHTML = isPickup()
                 ? 'さっき見た問題なので答えやすい → 等級は動きません<br>○で苦手リストから外れる ・ ×ならリストに残る'
                 : '○で等級が1つ上がる ・ △微妙は何回でもステイ ・ ×1回はステイ、2回続けて×で1つ下がる<br>2回続けて×の問題は PICK UP へ → 最後に解答を並べ替える CHECK → 次のトレーニングで○なら卒業';
-            document.getElementById('gymIdleScope').textContent = `${line} / ${isPickup() ? '⚠ 苦手リスト（○で外れる）' : gymGroup().label}`;
+            document.getElementById('gymIdleScope').textContent = isPickup() ? '⚠ 苦手リスト（○で外れる）' : gymGroup().label;
             document.getElementById('gymIdleCount').textContent = n.toLocaleString('ja-JP');
             document.getElementById('gymStartBtn').classList.toggle('hidden', n === 0);
             drawCountRow('gymCountRow', 'gym', n);
-            document.getElementById('gymStartLabel').textContent = `このラインで ${effCount('gym', n)}問 ${label}`;
+            document.getElementById('gymStartLabel').textContent = `${effCount('gym', n)}問 ${label}`;
             document.getElementById('gymIdleEmpty').classList.toggle('hidden', n > 0);
             document.getElementById('gymIdleEmpty').textContent = {
                 review: 'PLATINA・DIAMOND の問題はまだありません。TRAINING で GOLD から上げるか、ドラフトで「わかる」にした問題がここに来ます。',
                 pickup: '苦手リストは空です 🎉 TRAINING・REVIEW で×になった問題がここに集まります。'
-            }[settings.gymMode] || 'この範囲にはまだ問題がありません。等級やラインを変えるか、ドラフトで入れよう。';
-            const draftable = questions.filter(q => isDraftable(q.id) && questionInScope(q)).length;
+            }[settings.gymMode] || 'この範囲にはまだ問題がありません。等級や問題集を変えるか、ドラフトで入れよう。';
+            const draftable = draftCandidates('new').length;
             const dBtn = document.getElementById('completeDraftBtn');
-            dBtn.textContent = draftable ? `🎯 ドラフト（待ち ${draftable}問）` : '📚 Library で問題を選ぶ';
-            dBtn.onclick = draftable ? () => openDraft(settings.filterSource) : () => switchMainMode('library');
+            dBtn.textContent = draftable ? `🎯 ドラフト（待ち ${draftable}問）` : '📚 SHELF で問題集を選ぶ';
+            dBtn.onclick = draftable ? () => openDraft() : () => switchMainMode('library');
             dBtn.classList.toggle('hidden', isPickup() || (!draftable && n > 0));
             // 卒業中の問題集の数
             const gNote = document.getElementById('gymGradNote');
             const gs = settings.gymMode === 'review' && gymOrder() !== 'all' ? gradSources() : new Set();
-            const gq = gs.size ? questions.filter(q => gs.has(q.source || '未分類') && isRanked(q.id) && getLine(q.id) === curLine()).length : 0;
+            const sel = selSetFilter();
+            let gq = 0, gn = 0;
+            gs.forEach(s => { if (sel && !sel.has(s)) return; gn++; gq += sourceIds(s).filter(isRanked).length; });
             gNote.classList.toggle('hidden', !gq);
-            gNote.textContent = `🎓 卒業中の問題集 ${gs.size}冊（${gq}問）は出ません`;
+            gNote.textContent = `🎓 卒業中の問題集 ${gn}冊（${gq}問）は出ません`;
         }
 
         function showRoundResult() {
@@ -4223,7 +4267,7 @@ function renderStatsPanel() {
             const targetQuestions = questions.filter(q => selectedIds.has(q.id));
             const cleanField = value => String(value ?? '').replace(/[\t\r\n]/g, ' ').trim();
             const rows = targetQuestions.map(q => {
-                const genres = Array.isArray(q.genre) ? q.genre.join(', ') : String(q.genre ?? '');
+                const genres = [...sourceGenres(q.source || '未分類'), typeLabel(q.type)].filter(Boolean).join(', ');
                 const meta = getSourceMeta(q.source);
                 const metaStr = [meta.year, meta.author].filter(Boolean).join(' / ');
                 const extra = [q.memo, `[出典: ${q.source}${metaStr ? ` (${metaStr})` : ''} / ジャンル: ${genres}]`].filter(Boolean).join(' ');
@@ -4243,11 +4287,11 @@ function renderStatsPanel() {
         // Library の1問カード（コンパクト版: 1画面にたくさん並ぶように）
         function renderCard(q) {
             const isChecked = selectedIds.has(q.id);
-            const genresArr = Array.isArray(q.genre) ? q.genre : (q.genre ? q.genre.split(',').map(s => s.trim()) : []);
+            const genresArr = sourceGenres(q.source || '未分類');
             const meta = getSourceMeta(q.source);
             const metaLabel = [meta.year ? `${meta.year}年` : '', meta.author || ''].filter(Boolean).join('・');
             const answer = `<span class="font-bold text-indigo-300">${rubyHtml(q.answer)}</span>${q.memo ? `<span class="block text-[11px] text-slate-400 mt-0.5">${escapeHtml(q.memo)}</span>` : ''}`;
-            const status = isRanked(q.id) ? tierChipFor(q.id) + (lines.length > 1 ? ` ${escapeHtml(lineName(getLine(q.id)))}` : '')
+            const status = isRanked(q.id) ? tierChipFor(q.id)
                 : isExcluded(q.id) ? '<span class="tier-chip tier-x">除外</span>' : '';
             const iconBtn = (fn, text, title, cls = 'text-slate-400 hover:text-slate-200') =>
                 `<button onclick="${fn}(${q.id})" title="${title}" class="w-7 h-7 grid place-items-center text-xs bg-slate-950 border border-slate-800 cursor-pointer ${cls}">${text}</button>`;
@@ -4263,6 +4307,7 @@ function renderStatsPanel() {
                             <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] text-slate-500">
                                 ${status ? `<span class="font-bold">${status}</span>` : ''}
                                 ${isWeak(q.id) ? '<span class="weak-chip">⚠ 苦手</span>' : ''}
+                                ${q.type ? `<span class="type-chip type-${q.type}">${typeLabel(q.type)}</span>` : ''}
                                 <span>${escapeHtml(q.source)}${metaLabel ? ` [${escapeHtml(metaLabel)}]` : ''}</span>
                                 ${genresArr.length ? `<span>${genresArr.map(escapeHtml).join('・')}</span>` : ''}
                             </div>
@@ -4298,8 +4343,10 @@ function renderStatsPanel() {
                     <div class="flex items-start justify-between gap-3">
                         <div class="space-y-1.5 min-w-0">
                             <h3 class="text-base font-black text-slate-100 flex items-center gap-2 min-w-0"><span class="truncate">${escapeHtml(sourceName)}</span>${masteryBadge(mInfo.lv)}</h3>
+                            ${sourceGenres(sourceName).length ? `<div class="flex flex-wrap gap-1">${sourceGenres(sourceName).map(x => `<span class="set-genre">${escapeHtml(x)}</span>`).join('')}</div>` : ''}
                             <div class="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-400 font-mono">
                                 <span class="px-2 py-0.5 bg-slate-950 border border-slate-800">${prog.total}問</span>
+                                ${Object.entries(prog.types).filter(([, n]) => n).map(([k, n]) => `<span class="type-chip type-${k}">${typeLabel(k)} ${n}</span>`).join('')}
                                 ${meta.year ? `<span class="px-2 py-0.5 bg-slate-950 border border-slate-800">📅 ${escapeHtml(meta.year)}</span>` : ''}
                                 ${splitTags(meta.author).map(a => `<span class="px-2 py-0.5 bg-slate-950 border border-slate-800">✍️ ${escapeHtml(a)}</span>`).join('')}
                             </div>
@@ -4316,18 +4363,38 @@ function renderStatsPanel() {
                     ${actions.length ? `<div class="mt-3 flex gap-2">${actions.slice(0, 2).join('')}</div>` : ''}
                 </div>`;
         }
+        // SHELF = 問題集を探す（ジャンル・名前・出版年・作問者・並び順）
+        var shelfState = { genre: '', sort: 'name', shown: 40 };
+        window.setShelf = function(key, v) { shelfState[key] = v; shelfState.shown = 40; renderShelf(); };
+        window.shelfMore = function() { shelfState.shown += 60; renderShelf(); };
         function renderShelf() {
             const qWord = document.getElementById('shelfSearch').value.trim().toLowerCase();
-            const all = [...new Set(questions.map(q => q.source || '未分類'))].sort((a, b) => a.localeCompare(b, 'ja'));
-            const names = all.filter(s => {
+            const all = setNames();
+            const idx = setIndex();
+            const g = shelfState.genre;
+            let names = all.filter(s => {
+                const gs = sourceGenres(s);
+                if (g && (g === '__none' ? gs.length : !gs.includes(g))) return false;
                 if (!qWord) return true;
                 const m = getSourceMeta(s);
-                return [s, m.year, m.author].some(v => String(v || '').toLowerCase().includes(qWord));
+                return [s, m.year, m.author, ...gs].some(v => String(v || '').toLowerCase().includes(qWord));
             });
-            document.getElementById('shelfCount').textContent = qWord ? `${names.length} / ${all.length}冊` : `${all.length}冊`;
-            paginationArea.innerHTML = '';
+            const prog = new Map();
+            const P = s => prog.get(s) || (prog.set(s, sourceProgress(s)), prog.get(s));
+            if (shelfState.sort === 'year') names.sort((a, b) => String(getSourceMeta(b).year || '').localeCompare(String(getSourceMeta(a).year || '')) || JA.compare(a, b));
+            else if (shelfState.sort === 'size') names.sort((a, b) => idx.get(b).length - idx.get(a).length || JA.compare(a, b));
+            else if (shelfState.sort === 'progress') names.sort((a, b) => P(b).knowledge / P(b).total - P(a).knowledge / P(a).total || JA.compare(a, b));
+            else if (shelfState.sort === 'todo') names.sort((a, b) => (P(b).learning + P(b).draftable) - (P(a).learning + P(a).draftable) || JA.compare(a, b));
+            // ジャンルの絞り込み
+            const used = usedSetGenres();
+            const count = gg => all.filter(s => gg === '__none' ? !sourceGenres(s).length : sourceGenres(s).includes(gg)).length;
+            const chip = (v, label, n) => `<button class="count-chip ${g === v ? 'is-on' : ''}" onclick="setShelf('genre', '${escapeAttr(v)}')"><span class="jp">${escapeHtml(label)}</span>${n != null ? ` <span class="opacity-60">${n}</span>` : ''}</button>`;
+            document.getElementById('shelfGenres').innerHTML = used.length ? chip('', 'すべて', all.length) + used.map(x => chip(x, x, count(x))).join('') + chip('__none', 'ジャンルなし', count('__none')) : '';
+            document.getElementById('shelfSort').value = shelfState.sort;
+            document.getElementById('shelfCount').textContent = names.length !== all.length ? `${names.length} / ${all.length}冊` : `${all.length}冊`;
+            paginationArea.innerHTML = names.length > shelfState.shown ? `<button onclick="shelfMore()" class="read-act">もっと見る（残り ${names.length - shelfState.shown}冊）</button>` : '';
             emptyState.classList.toggle('hidden', names.length > 0);
-            mainDisplayArea.innerHTML = names.length ? `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${names.map(bookCard).join('')}</div>` : '';
+            mainDisplayArea.innerHTML = names.length ? `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${names.slice(0, shelfState.shown).map(bookCard).join('')}</div>` : '';
         }
 
         function renderQuestions() {
@@ -4384,13 +4451,7 @@ function renderStatsPanel() {
             } else {
                 paginationArea.innerHTML = '';
                 const groups = {};
-                filtered.forEach(q => {
-                    const keys = Array.isArray(q.genre) ? q.genre : (q.genre ? q.genre.split(',').map(s => s.trim()) : ['未分類']);
-                    keys.forEach(k => {
-                        if (!groups[k]) groups[k] = [];
-                        groups[k].push(q);
-                    });
-                });
+                filtered.forEach(q => { (groups[q.source || '未分類'] ||= []).push(q); });
 
                 mainDisplayArea.innerHTML = Object.keys(groups).map(groupName => `
                     <details class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 sm:p-5 mb-4 shadow-sm group backdrop-blur-sm">
@@ -4402,7 +4463,7 @@ function renderStatsPanel() {
                             </span>
                         </summary>
                         <div class="mt-3 pt-3 border-t border-slate-800/80">
-                            ${groups[groupName].map(q => renderCard(q)).join('')}
+                            ${groups[groupName].slice(0, 300).map(q => renderCard(q)).join('')}${groups[groupName].length > 300 ? `<p class="text-[11px] text-slate-500 p-2">ほか ${groups[groupName].length - 300}問（「全問一覧」で見られます）</p>` : ''}
                         </div>
                     </details>
                 `).join('');
@@ -4422,7 +4483,7 @@ function renderStatsPanel() {
         window.copyToClipboard = function(id) {
             const q = questions.find(item => item.id === id);
             if (!q) return;
-            const genreStr = Array.isArray(q.genre) ? q.genre.join(', ') : q.genre;
+            const genreStr = [...sourceGenres(q.source || '未分類'), typeLabel(q.type)].filter(Boolean).join(', ');
             const text = `【問題】${q.question}\n【解答】${q.answer}${q.memo ? '\n【解説】' + q.memo : ''}（出典: ${q.source} / ジャンル: ${genreStr}）`;
             navigator.clipboard.writeText(text).then(() => {
                 alert('問題をクリップボードにコピーしました！');
@@ -4479,6 +4540,7 @@ function renderStatsPanel() {
             const year = document.getElementById('manualYear').value.trim();
             const author = getTags('manualAuthor').join('、');
             const genres = getCheckedGenres('manualGenreCheckboxes');
+            const qType = document.getElementById('manualType').value;
             const question = document.getElementById('manualQuestion').value.trim();
             const answer = document.getElementById('manualAnswer').value.trim();
             const memo = document.getElementById('manualMemo').value.trim();
@@ -4497,11 +4559,11 @@ function renderStatsPanel() {
                 setSourceMeta(source, year || undefined, author || undefined);
             }
 
-            const maxId = questions.length > 0 ? Math.max(...questions.map(q => q.id)) : 0;
+            if (genres.length) setSourceGenres(source, [...sourceGenres(source), ...genres]);
             questions.push({
-                id: maxId + 1,
+                id: newQids(1)[0],
                 source,
-                genre: genres,
+                ...(Q_TYPES[qType] ? { type: qType } : {}),
                 question,
                 answer,
                 memo
@@ -4528,8 +4590,7 @@ function renderStatsPanel() {
             document.getElementById('editAnswer').value = q.answer || '';
             document.getElementById('editMemo').value = q.memo || '';
 
-            const currentGenres = Array.isArray(q.genre) ? q.genre : (q.genre ? q.genre.split(',').map(s => s.trim()) : []);
-            initGenreCheckboxes('editGenreCheckboxes', currentGenres);
+            document.getElementById('editType').value = q.type || '';
 
             document.getElementById('editModal').classList.remove('hidden');
         };
@@ -4546,7 +4607,8 @@ function renderStatsPanel() {
             }
 
             q.source = source;
-            q.genre = getCheckedGenres('editGenreCheckboxes');
+            const ty = document.getElementById('editType').value;
+            if (Q_TYPES[ty]) q.type = ty; else delete q.type;
             q.question = document.getElementById('editQuestion').value.trim();
             q.answer = document.getElementById('editAnswer').value.trim();
             q.memo = document.getElementById('editMemo').value.trim();
@@ -4567,8 +4629,7 @@ function renderStatsPanel() {
             document.getElementById('bulkSourceInput').value = '';
             document.getElementById('bulkYearInput').value = '';
             setTags('bulkAuthorInput', []);
-            document.getElementById('bulkOverrideGenre').checked = false;
-            initGenreCheckboxes('bulkGenreCheckboxes', []);
+            document.getElementById('bulkType').value = '__keep';
         ['defaultAuthorInput', 'manualAuthor', 'metaEditAuthor', 'bulkAuthorInput'].forEach(id => setTags(id, []));
             document.getElementById('bulkEditModal').classList.remove('hidden');
         };
@@ -4577,8 +4638,8 @@ function renderStatsPanel() {
             const newSource = document.getElementById('bulkSourceInput').value.trim();
             const newYear = document.getElementById('bulkYearInput').value.trim();
             const newAuthor = getTags('bulkAuthorInput').join('、');
-            const overrideGenre = document.getElementById('bulkOverrideGenre').checked;
-            const newGenres = getCheckedGenres('bulkGenreCheckboxes');
+            const newType = document.getElementById('bulkType').value;
+            const overrideGenre = newType !== '__keep';
 
             if (!newSource && !newYear && !newAuthor && !overrideGenre) {
                 alert('変更する項目が入力（または選択）されていません。');
@@ -4591,7 +4652,7 @@ function renderStatsPanel() {
             questions.forEach(q => {
                 if (selectedIds.has(q.id)) {
                     if (newSource) q.source = newSource;
-                    if (overrideGenre) q.genre = newGenres;
+                    if (overrideGenre) { if (Q_TYPES[newType]) q.type = newType; else delete q.type; }
                     targetSources.add(q.source);
                     updatedCount++;
                 }
@@ -4669,7 +4730,7 @@ function renderStatsPanel() {
 
             const defaults = {
                 source: defaultSource,
-                genre: getCheckedGenres('batchGenreCheckboxes')
+                genre: []
             };
 
             if (text.startsWith('[') || text.startsWith('{')) {
@@ -4708,10 +4769,8 @@ function renderStatsPanel() {
             const num = id => Math.max(0, Math.floor(Number(document.getElementById(id).value) || 0));
             const paper = num('formatPaperN'), revival = num('formatRevivalN'), n = list.length;
             list.forEach((p, i) => {
-                const tag = i < paper ? 'ペーパー' : i >= n - revival ? '敗者復活筆記' : '早押し問題';
-                const g = (Array.isArray(p.genre) ? p.genre : []).filter(x => !FORMAT_TAGS.includes(x));
-                p.genre = [...g, tag];
-                p.format = tag;
+                p.type = i < paper ? 'paper' : i >= n - revival ? 'revival' : 'buzz';
+                p.format = typeLabel(p.type);
             });
         }
         window.previewParsedText = function() {
@@ -4734,7 +4793,7 @@ function renderStatsPanel() {
 
             previewCount.textContent = pendingParsedQuestions.length;
             if (pendingParsedQuestions.length > 0) {
-                previewList.innerHTML = pendingParsedQuestions.map((p, idx) => `
+                previewList.innerHTML = (pendingParsedQuestions.length > 300 ? `<p class="text-slate-500">最初の300件だけ表示しています</p>` : '') + pendingParsedQuestions.slice(0, 300).map((p, idx) => `
                     <div class="p-2.5 bg-slate-900 rounded-xl border border-slate-800">
                         <span class="text-indigo-400 font-bold">[${idx + 1}]</span> <strong>[${escapeHtml(p.source)}]</strong>${p.format ? ` <span class="text-amber-300">#${escapeHtml(p.format)}</span>` : ''} Q: ${escapeHtml(p.question)} / A: ${escapeHtml(p.answer)}
                     </div>
@@ -4759,13 +4818,15 @@ function renderStatsPanel() {
                 setSourceMeta(defaultSource, defaultYear || undefined, defaultAuthor || undefined);
             }
 
-            let maxId = questions.length > 0 ? Math.max(...questions.map(q => q.id)) : 0;
-            pendingParsedQuestions.forEach(p => {
-                maxId++;
+            const setGenres = getCheckedGenres('batchGenreCheckboxes');
+            if (setGenres.length) new Set(pendingParsedQuestions.map(p => p.source)).forEach(s => setSourceGenres(s, [...sourceGenres(s), ...setGenres], false));
+            const ids = newQids(pendingParsedQuestions.length);
+            pendingParsedQuestions.forEach((p, i) => {
                 questions.push({
-                    id: maxId,
+                    id: ids[i],
                     source: p.source,
-                    genre: p.genre,
+                    ...(p.genre?.length ? { genre: p.genre } : {}),
+                    ...(Q_TYPES[p.type] ? { type: p.type } : {}),
                     question: p.question,
                     answer: p.answer,
                     memo: p.memo
@@ -4773,6 +4834,8 @@ function renderStatsPanel() {
             });
 
             saveToStorage();
+            migrateModel(); // ファイルの「ジャンル」列 → 種類・問題集のジャンル
+            saveSourceMetaToStorage();
             initGenres();
             renderQuestions();
             alert(`${pendingParsedQuestions.length}件の問題を追加登録しました！`);
@@ -4822,9 +4885,12 @@ function renderStatsPanel() {
             renderQuestions();
         };
 
-        searchInput.addEventListener('input', onFilterChange);
+        let searchTimer = null;
+        searchInput.addEventListener('input', () => { clearTimeout(searchTimer); searchTimer = setTimeout(onFilterChange, questions.length > 20000 ? 250 : 80); });
         searchModeSelect.addEventListener('change', onFilterChange);
         genreFilter.addEventListener('change', onFilterChange);
+        document.getElementById('typeFilter').addEventListener('change', onFilterChange);
+        document.getElementById('tierFilter').addEventListener('change', onFilterChange);
         metaYearFilter.addEventListener('input', onFilterChange);
         metaAuthorFilter.addEventListener('input', onFilterChange);
         sortOrderSelect.addEventListener('change', onFilterChange);
@@ -4834,6 +4900,8 @@ function renderStatsPanel() {
             searchInput.value = '';
             searchModeSelect.value = 'all_fields';
             genreFilter.value = '';
+            document.getElementById('typeFilter').value = '';
+            document.getElementById('tierFilter').value = '';
             metaYearFilter.value = '';
             metaAuthorFilter.value = '';
             sortOrderSelect.value = 'default';
@@ -4988,41 +5056,46 @@ function renderStatsPanel() {
             }
             renderSyncModal();
         }
-        // はじめてログインした端末: クラウドにデータがあれば読み込むか聞く
+        // はじめてログインした端末: 前回の同期の記録を消してから同期（両方にデータがあれば、どちらも消さずに1つにまとめる）
         async function firstConnect(user) {
             syncCfg = { ...syncCfg, uid: user.uid, email: user.email || '', lastSyncAt: 0 };
-            setSyncState('busy');
-            const remote = await fetchRemote();
-            if (remote.data) {
-                if (!questions.length) applyRemote(remote);
-                else {
-                    // この端末とクラウドの両方にデータがある → どちらも消さずに1つにまとめる
-                    await takeSnapshot('同期を始める前');
-                    const merged = mergeData(null, buildBackup(), remote.data, false);
-                    applyRemote({ data: merged, updatedAt: remote.updatedAt });
-                    await uploadNow(remote.parts);
-                }
-            } else await uploadNow();
             saveSyncCfg();
-            setSyncState('ok');
+            await idbSet('sbase', undefined);
+            if (questions.length) await takeSnapshot('同期を始める前');
             showToast(`☁ ${user.email || 'Google アカウント'} で同期を始めました`, 2000);
         }
 
-        // ---- 保存場所: users/{uid}（いつ・何個に分けたか）と users/{uid}/parts/{0,1,…}（データ本体） ----
+        // ---- クラウドの保存場所（v2） ----
+        // users/{uid} = 目次 { v: 2, updatedAt, device, b: { かたまりid: [中身のハッシュ, 何個に分けたか, 問題集名] } }
+        // users/{uid}/bk/{かたまりid}_{ハッシュ}_{番号} = 中身（1文書 1MB を超えないように分ける）
+        // かたまり = 問題集ごとの「問題」と「等級」、それと core（設定・問題集の属性・学習ログなど）
+        // 変わったかたまりだけを送る・受け取るので、10万問あっても1回の同期は軽い
+        // 古い版（v1）は users/{uid}.parts と users/{uid}/parts/{番号} に全データを置いていた → 読み込んでまとめる
         function userDoc() { return fb.db.collection('users').doc(fbUser.uid); }
-        async function fetchRemote() {
-            const meta = await userDoc().get();
-            if (!meta.exists) return { updatedAt: 0, data: null };
-            const m = meta.data();
-            const parts = await userDoc().collection('parts').get();
-            const byId = {};
-            parts.forEach(d => { byId[d.id] = d.data().s; });
-            const text = Array.from({ length: m.parts }, (_, i) => byId[i] ?? '').join('');
-            return { updatedAt: m.updatedAt, parts: m.parts, data: text ? JSON.parse(text) : null, text };
+        function bkDoc(id) { return userDoc().collection('bk').doc(id); }
+        function coreData() { return { sourceMetaMap, studyLog, settings, achievements: [...unlockedAchievements], records, readPos: loadJSON('quiz_read_pos', {}) }; }
+        var hashCache = new Map();
+        function hashOf(bid, text) { const c = hashCache.get(bid); if (c && c.text === text) return c.h; const h = strHash(text); hashCache.set(bid, { text, h }); return h; }
+        // この端末のかたまり（flushStore のあとに呼ぶ）
+        function localBuckets() {
+            const out = new Map();
+            bucketCache.forEach((text, bid) => out.set(bid, { text, name: bucketNames.get(bid) || '', h: hashOf(bid, text) }));
+            const core = JSON.stringify(coreData());
+            out.set('core', { text: core, name: '', h: hashOf('core', core) });
+            return out;
         }
-        async function uploadNow(prevParts) {
-            const seq = dirtySeq;
-            const text = JSON.stringify(buildBackup());
+        function syncRetryError() { return Object.assign(new Error('同期中に他の端末が保存しました（もう一度同期します）'), { retry: true }); }
+        async function fetchBucketTexts(bids, R) {
+            const out = new Map();
+            await Promise.all(bids.map(async bid => {
+                const [h, n] = R[bid];
+                const snaps = await Promise.all(Array.from({ length: n }, (_, i) => bkDoc(`${bid}_${h}_${i}`).get()));
+                if (snaps.some(s => !s.exists)) throw syncRetryError();
+                out.set(bid, snaps.map(s => s.data().s).join(''));
+            }));
+            return out;
+        }
+        function splitParts(text) {
             const parts = [];
             for (let i = 0; i < text.length;) {
                 let end = Math.min(text.length, i + SYNC_PART);
@@ -5031,27 +5104,139 @@ function renderStatsPanel() {
                 parts.push(text.slice(i, end));
                 i = end;
             }
-            if (prevParts == null) prevParts = (await userDoc().get()).data()?.parts || 0;
-            const batch = fb.db.batch();
-            parts.forEach((s, i) => batch.set(userDoc().collection('parts').doc(String(i)), { s }));
-            for (let i = parts.length; i < prevParts; i++) batch.delete(userDoc().collection('parts').doc(String(i)));
-            const updatedAt = Date.now(), before = syncCfg.lastSyncAt;
-            syncCfg.lastSyncAt = updatedAt; // 自分の保存の知らせを「他の端末の変更」と間違えないように先に覚える
-            batch.set(userDoc(), { updatedAt, parts: parts.length, device: deviceId });
-            try { await batch.commit(); } catch (e) { syncCfg.lastSyncAt = before; throw e; }
-            saveSyncCfg();
-            setBase(text);
-            // 送っている間に変わったぶんは、まだ送っていない → 印を残して、すぐもう一度送る
-            if (dirtySeq === seq) clearDirty();
-            else { clearTimeout(syncTimer); syncTimer = setTimeout(() => runSync(), 1500); }
+            return parts.length ? parts : [''];
         }
-        function applyRemote(remote) {
+        // 書き込みをまとめて送る（1回 450件・約250万文字まで）
+        async function commitOps(ops) {
+            let batch = fb.db.batch(), n = 0, size = 0;
+            const flush = async () => { if (n) await batch.commit(); batch = fb.db.batch(); n = 0; size = 0; };
+            for (const op of ops) {
+                const sz = op.data ? op.data.s.length : 0;
+                if (n && (n >= 450 || size + sz > 2500000)) await flush();
+                if (op.del) batch.delete(op.ref); else batch.set(op.ref, op.data);
+                n++; size += sz;
+            }
+            await flush();
+        }
+        // 目次を書き換える。読み込んだあとに他の端末が書き換えていたらやり直し（どちらの変更も消さないため）
+        async function writeManifest(expectAt, b) {
+            const updatedAt = Math.max(Date.now(), expectAt + 1), before = syncCfg.lastSyncAt;
+            syncCfg.lastSyncAt = updatedAt; // 自分の保存の知らせを「他の端末の変更」と間違えないように先に覚える
+            try {
+                await fb.db.runTransaction(async tx => {
+                    const s = await tx.get(userDoc());
+                    const prev = s.exists ? s.data() : {};
+                    if ((prev.updatedAt || 0) !== expectAt) throw syncRetryError();
+                    // parts は古い版の端末のために残す（古い版はそれを読む。更新されるまでの間だけ）
+                    tx.set(userDoc(), { v: 2, updatedAt, device: deviceId, b, ...(prev.parts ? { parts: prev.parts } : {}) });
+                });
+            } catch (e) { syncCfg.lastSyncAt = before; throw e; }
+            return updatedAt;
+        }
+        async function getSyncBase() { const s = await idbGet('sbase'); return s && s.uid === syncCfg.uid && s.b ? s.b : {}; }
+        // 2つのかたまりを、前回の同期のとき（base）と比べてまとめる
+        function mergeBucket(bid, bt, lt, rt, localNewer, renames) {
+            const P = t => { try { return t ? JSON.parse(t) : null; } catch { return null; } };
+            const b = P(bt), l = P(lt), r = P(rt);
+            const pickNewer = (x, y) => localNewer ? x : y;
+            if (bid === 'core') {
+                const md = mergeData(b, l || {}, r || {}, localNewer);
+                return JSON.stringify({ sourceMetaMap: md.sourceMetaMap, studyLog: md.studyLog, settings: md.settings, achievements: md.achievements, records: md.records, readPos: md.readPos });
+            }
+            const name = (l || r || b)?.name ?? '';
+            if (bid.startsWith('q.')) {
+                const byId = o => Object.fromEntries((o?.q || []).map(x => [x.id, x]));
+                const qB = byId(b), qL = byId(l), qR = byId(r);
+                // 両方の端末で同じ番号の別の問題を作っていたら、この端末の方に新しい番号をつける
+                Object.keys(qL).forEach(id => {
+                    if (qB[id] || !qR[id]) return;
+                    const a = qL[id], c = qR[id];
+                    if (a.question === c.question && a.answer === c.answer) return;
+                    const nid = newQids(1)[0] + renames.size;
+                    qL[nid] = { ...a, id: nid };
+                    delete qL[id];
+                    renames.set(String(id), nid);
+                });
+                const out = Object.values(merge3(qB, qL, qR, pickNewer)).sort((x, y) => x.id - y.id);
+                return out.length ? JSON.stringify({ name, q: out }) : null;
+            }
+            const tL = { ...(l?.t || {}) };
+            renames.forEach((nid, id) => { if (tL[id]) { tL[nid] = tL[id]; delete tL[id]; } });
+            const stamp = e => Math.max(Number(e?.seen) || 0, Number(e?.w) || 0);
+            const out = merge3(b?.t, tL, r?.t, (x, y) => stamp(x) !== stamp(y) ? (stamp(x) > stamp(y) ? x : y) : pickNewer(x, y));
+            return JSON.stringify({ name, t: out });
+        }
+        // 受け取った（まとめた）かたまりをこの端末に入れる。list = [[かたまりid, 中身 or null（消えた）, 問題集名]]
+        async function applyBuckets(list) {
+            let p;
             syncApplying = true;
-            try { applyBackup(remote.data, false); } finally { syncApplying = false; }
-            syncCfg.lastSyncAt = remote.updatedAt;
-            saveSyncCfg();
-            clearDirty();
-            if (remote.text) setBase(remote.text);
+            try {
+                const P = t => t ? JSON.parse(t) : null;
+                const qs = list.filter(([bid]) => bid.startsWith('q.')), ts = list.filter(([bid]) => bid.startsWith('t.')), core = list.find(([bid]) => bid === 'core');
+                if (qs.length) {
+                    const rm = new Set(), add = [];
+                    qs.forEach(([, text, name]) => { const o = P(text); rm.add(o?.name ?? name); (o?.q || []).forEach(x => add.push(x)); });
+                    const incoming = new Map(add.map(x => [x.id, x]));
+                    const keep = [];
+                    for (const q of questions) {
+                        if (rm.has(q.source || '未分類')) continue;
+                        const c = incoming.get(q.id);
+                        if (c) {
+                            if (c.question === q.question && c.answer === q.answer) continue; // 別の問題集に移った問題
+                            // 番号がかぶった別の問題 → この端末の方に新しい番号
+                            const nid = newQids(1)[0] + keep.length;
+                            if (questionTiers[q.id]) { questionTiers[nid] = questionTiers[q.id]; delete questionTiers[q.id]; }
+                            keep.push({ ...q, id: nid });
+                            continue;
+                        }
+                        keep.push(q);
+                    }
+                    questions = keep.concat(add.map(normQ).filter(Boolean));
+                    qVer++;
+                }
+                ts.forEach(([, text, name]) => {
+                    const o = P(text);
+                    (setIndex().get(o?.name ?? name) || []).forEach(id => { delete questionTiers[id]; });
+                    if (o) Object.entries(o.t || {}).forEach(([id, e]) => { questionTiers[id] = e; });
+                });
+                if (core) {
+                    const o = P(core[1]);
+                    if (o) {
+                        sourceMetaMap = o.sourceMetaMap || {}; saveSourceMetaToStorage();
+                        studyLog = o.studyLog || {}; saveStudyLog();
+                        if (o.settings) { settings = { ...DEFAULT_SETTINGS, ...o.settings }; saveSettings(); renderKeyHints(); }
+                        unlockedAchievements = new Set(o.achievements || []); saveJSON('quiz_achievements', [...unlockedAchievements]);
+                        records = { bestCombo: 0, bestBuzz: null, ...(o.records || {}) }; saveJSON('quiz_records', records);
+                        if (o.readPos) saveJSON('quiz_read_pos', o.readPos);
+                    }
+                }
+                p = flushStore(true);
+            } finally { syncApplying = false; }
+
+            await p;
+            syncKnowledgeSet();
+            migrateModel();
+            readState.ids = null;
+            initGenres();
+            renderQuestions();
+            updateMasteryDashboard();
+            if (!document.getElementById('studyView').classList.contains('hidden')) renderStudyCard();
+            if (!document.getElementById('readingView').classList.contains('hidden')) renderReading();
+            if (!document.getElementById('sortView').classList.contains('hidden') && !draftState.started) renderSortCard();
+        }
+        // 古い版（v1）のクラウドのデータを読み込んで、この端末とまとめる
+        async function legacyMerge(m, force) {
+            const parts = await userDoc().collection('parts').get();
+            const byId = {};
+            parts.forEach(d => { byId[d.id] = d.data().s; });
+            const text = Array.from({ length: m.parts }, (_, i) => byId[i] ?? '').join('');
+            const remote = text ? JSON.parse(text) : null;
+            if (!remote || force === 'up') return;
+            await takeSnapshot('古い形式のクラウドとまとめる前');
+            const merged = force === 'down' ? remote : mergeData(questions.length ? await getBase() : null, buildBackup(), remote, dirtyAt() > (m.updatedAt || 0));
+            syncApplying = true;
+            try { applyBackup(merged, false); } finally { syncApplying = false; }
+            await flushStore();
             if (!document.getElementById('studyView').classList.contains('hidden')) renderStudyCard();
             if (!document.getElementById('readingView').classList.contains('hidden')) renderReading();
         }
@@ -5062,38 +5247,101 @@ function renderStatsPanel() {
             syncBusy = true;
             clearTimeout(syncTimer);
             setSyncState('busy');
+            let again = false;
             try {
                 await qReadyPromise;
-                const remote = await fetchRemote();
+                await flushStore();
+                const seq = dirtySeq;
+                const snap = await userDoc().get();
+                const m = snap.exists ? snap.data() : null;
                 remotePending = false;
-                if (force === 'up' || !remote.data) { await uploadNow(remote.parts || 0); setSyncState('ok'); if (force) showToast('☁ この端末の内容で保存しました', 1400); return; }
-                const remoteChanged = remote.updatedAt !== syncCfg.lastSyncAt;
-                const localChanged = isDirty();
-                // 出題中は画面を書き換えない（終わってから読み込む）
                 const playing = document.body.classList.contains('focus-mode');
-                if (!force && remoteChanged && playing) { remotePending = true; setSyncState(localChanged ? 'dirty' : 'ok'); return; }
-                if (force === 'down' || (remoteChanged && !localChanged)) {
-                    await takeSnapshot('クラウドを読み込む前');
-                    applyRemote(remote);
-                    showToast('☁ 他の端末のデータを読み込みました', 1600);
-                } else if (localChanged && !remoteChanged) {
-                    await uploadNow(remote.parts);
-                } else if (localChanged && remoteChanged) {
-                    // 両方で変わった → 前回の同期の時点と比べて、それぞれの変更を1つにまとめる（どちらも消さない）
-                    const base = await getBase();
-                    await takeSnapshot('変更をまとめる前');
-                    const merged = mergeData(base, buildBackup(), remote.data, dirtyAt() > remote.updatedAt);
-                    applyRemote({ data: merged, updatedAt: remote.updatedAt });
-                    await uploadNow(remote.parts);
-                    showToast('☁ この端末と他の端末の変更をまとめました', 1800);
+                if (m && m.v !== 2 && m.parts > 0) {
+                    // 出題中は画面を書き換えない（終わってから）
+                    if (playing && !force) { remotePending = true; setSyncState(isDirty() ? 'dirty' : 'ok'); return; }
+                    await legacyMerge(m, force);
+                    await idbSet('sbase', undefined); // 新しい形ではまだ何も送っていない
                 }
-                setSyncState('ok');
+                const R = (m && m.v === 2 && m.b) || {};
+                const expectAt = m ? (m.updatedAt || 0) : 0;
+                const base = await getSyncBase();
+                let L = localBuckets();
+                const down = [], up = [], merge = [], same = [];
+                new Set([...L.keys(), ...Object.keys(R), ...Object.keys(base)]).forEach(bid => {
+                    const l = L.get(bid)?.h ?? null, r = R[bid]?.[0] ?? null, b = base[bid] ?? null;
+                    if (l === r) { if (l && b !== l) same.push(bid); else if (!l && b) same.push(bid); return; }
+                    if (force === 'up') up.push(bid);
+                    else if (force === 'down') down.push(bid);
+                    else if (l === b) down.push(bid);
+                    else if (r === b) up.push(bid);
+                    else merge.push(bid);
+                });
+                // 出題中は、送るだけにする（受け取る・まとめるのは終わってから）
+                let deferred = 0;
+                if (playing && !force && (down.length || merge.length)) { remotePending = true; deferred = merge.length; down.length = 0; merge.length = 0; }
+                let rTexts = new Map();
+                if (down.length || merge.length) {
+                    rTexts = await fetchBucketTexts([...down, ...merge].filter(bid => R[bid]), R);
+                    await takeSnapshot('同期でデータが変わる前', 30 * MIN_MS);
+                    const localNewer = dirtyAt() > (m?.updatedAt || 0);
+                    const renames = new Map();
+                    const order = bid => bid.startsWith('q.') ? 0 : bid.startsWith('t.') ? 1 : 2; // 問題 → 等級 の順に（番号の付け替えを等級にも）
+                    const apply = down.map(bid => [bid, rTexts.get(bid) ?? null, R[bid]?.[2] ?? L.get(bid)?.name ?? '']);
+                    const sb = await idbGetMany(merge.map(bid => 'sb:' + bid));
+                    merge.map((bid, i) => [bid, i]).sort((x, y) => order(x[0]) - order(y[0])).forEach(([bid, i]) => {
+                        const text = mergeBucket(bid, typeof sb[i] === 'string' ? sb[i] : null, L.get(bid)?.text ?? null, rTexts.get(bid) ?? null, localNewer, renames);
+                        apply.push([bid, text, R[bid]?.[2] ?? L.get(bid)?.name ?? '']);
+                    });
+                    await applyBuckets(apply);
+                    L = localBuckets();
+                }
+                // 送る（変わったかたまりだけ）
+                const send = [...up, ...merge];
+                const b2 = { ...R }, ops = [], dels = [];
+                send.forEach(bid => {
+                    const lv = L.get(bid), old = R[bid];
+                    if (lv) {
+                        if (old && old[0] === lv.h) return;
+                        const parts = splitParts(lv.text);
+                        parts.forEach((s, i) => ops.push({ ref: bkDoc(`${bid}_${lv.h}_${i}`), data: { s } }));
+                        b2[bid] = [lv.h, parts.length, lv.name];
+                    } else delete b2[bid];
+                    if (old && (!lv || old[0] !== lv.h)) for (let i = 0; i < old[1]; i++) dels.push({ ref: bkDoc(`${bid}_${old[0]}_${i}`), del: true });
+                });
+                let updatedAt = m?.updatedAt || 0;
+                const changedRemote = ops.length || dels.length || !m || m.v !== 2;
+                if (changedRemote) {
+                    await commitOps(ops);
+                    updatedAt = await writeManifest(expectAt, b2);
+                    commitOps(dels).catch(e => console.warn('古いかたまりの削除に失敗', e));
+                }
+                // 「前回の同期の時点」を覚えておく（次にまとめるときの基準）
+                const nb = { ...base }, puts = [], rmKeys = [];
+                [...down, ...send, ...same].forEach(bid => {
+                    const h = b2[bid]?.[0];
+                    if (!h) { delete nb[bid]; rmKeys.push('sb:' + bid); return; }
+                    nb[bid] = h;
+                    const lv = L.get(bid);
+                    const t = lv && lv.h === h ? lv.text : rTexts.get(bid);
+                    if (t != null) puts.push(['sb:' + bid, t]);
+                });
+                await idbWrite([['sbase', { uid: syncCfg.uid, b: nb }], ...puts], rmKeys);
+                syncCfg.lastSyncAt = updatedAt;
+                saveSyncCfg();
+                if (dirtySeq === seq && !deferred) clearDirty();
+                else if (dirtySeq !== seq) again = true;
+                if (force === 'up') showToast('☁ この端末の内容で保存しました', 1400);
+                else if (force === 'down' || (down.length && !send.length)) showToast('☁ 他の端末のデータを読み込みました', 1600);
+                else if (merge.length) showToast('☁ この端末と他の端末の変更をまとめました', 1800);
+                setSyncState(isDirty() ? 'dirty' : 'ok');
             } catch (e) {
                 console.warn('同期に失敗:', e);
-                setSyncState('error', authMsg(e));
+                if (e?.retry) { again = true; setSyncState('busy'); }
+                else setSyncState('error', authMsg(e));
             } finally {
                 syncBusy = false;
                 renderSyncModal();
+                if (again) { clearTimeout(syncTimer); syncTimer = setTimeout(() => runSync(), 1500); }
             }
         }
 
@@ -5184,7 +5432,9 @@ function renderStatsPanel() {
             const qB = byId(base?.questions), qL = byId(local.questions), qR = byId(remote.questions);
             const tL = { ...(local.questionTiers || {}) };
             // 両方の端末で同じ番号の新しい問題を作っていたら、この端末の方に新しい番号をつける
-            let next = Math.max(0, ...[...Object.keys(qL), ...Object.keys(qR), ...Object.keys(qB)].map(Number).filter(Number.isFinite)) + 1;
+            let next = 0;
+            for (const o of [qL, qR, qB]) for (const k in o) { const n = Number(k); if (n > next) next = n; }
+            next = Math.max(next + 1, newQids(1)[0]);
             Object.keys(qL).forEach(id => {
                 if (qB[id] || !qR[id]) return;
                 const a = qL[id], c = qR[id];
@@ -5204,17 +5454,14 @@ function renderStatsPanel() {
                 Object.keys(o).forEach(k => { if (typeof l[k] === 'number' || typeof r[k] === 'number') o[k] = Math.max(Number(l[k]) || 0, Number(r[k]) || 0); });
                 return o;
             });
-            const lineMap = merge3(byId(base?.lines), byId(local.lines), byId(remote.lines), pickNewer);
-            const order = [...(local.lines || []), ...(remote.lines || [])].map(x => x.id);
-            const lines = [...new Set(order)].filter(id => lineMap[id]).map(id => lineMap[id]);
             const rec = (local.records || {}), rrec = (remote.records || {});
             const buzz = [rec.bestBuzz, rrec.bestBuzz].filter(v => v != null);
             return {
-                app: 'Quiz Library & Gym', version: 5, exportedAt: new Date().toISOString(),
+                app: 'Quiz Library & Gym', exportedAt: new Date().toISOString(),
                 questions, questionTiers, studyLog,
                 sourceMetaMap: merge3(base?.sourceMetaMap, local.sourceMetaMap, remote.sourceMetaMap, pickNewer),
                 settings: merge3(base?.settings, local.settings, remote.settings, pickNewer),
-                lines: lines.length ? lines : [{ id: 'main', name: 'メイン' }],
+                version: 6,
                 achievements: [...new Set([...(local.achievements || []), ...(remote.achievements || [])])],
                 records: { ...rrec, ...rec, bestCombo: Math.max(Number(rec.bestCombo) || 0, Number(rrec.bestCombo) || 0), bestBuzz: buzz.length ? Math.min(...buzz) : null },
                 readPos: local.readPos || remote.readPos || {}
@@ -5242,6 +5489,39 @@ function renderStatsPanel() {
             try { const db = await idb(); await new Promise((ok, ng) => { const tx = db.transaction('kv', 'readwrite'); val === undefined ? tx.objectStore('kv').delete(key) : tx.objectStore('kv').put(val, key); tx.oncomplete = ok; tx.onerror = () => ng(tx.error); }); }
             catch (e) { console.warn('IndexedDB', e); }
         }
+        async function idbGetMany(keys) {
+            if (!keys.length) return [];
+            try {
+                const db = await idb();
+                return await new Promise((ok, ng) => {
+                    const st = db.transaction('kv').objectStore('kv'), out = new Array(keys.length);
+                    let n = 0;
+                    keys.forEach((k, i) => { const r = st.get(k); r.onsuccess = () => { out[i] = r.result; if (++n === keys.length) ok(out); }; r.onerror = () => ng(r.error); });
+                });
+            } catch (e) { console.warn('IndexedDB', e); return keys.map(() => undefined); }
+        }
+        // まとめて書く（全部書けるか、何も書かないか）。成功したら true
+        async function idbWrite(puts, dels = []) {
+            try {
+                const db = await idb();
+                await new Promise((ok, ng) => {
+                    const tx = db.transaction('kv', 'readwrite'), st = tx.objectStore('kv');
+                    puts.forEach(([k, v]) => v === undefined ? st.delete(k) : st.put(v, k));
+                    dels.forEach(k => st.delete(k));
+                    tx.oncomplete = ok; tx.onerror = () => ng(tx.error); tx.onabort = () => ng(tx.error);
+                });
+                return true;
+            } catch (e) {
+                console.warn('IndexedDB', e);
+                // IndexedDB が使えない → せめて localStorage に（入る大きさなら）
+                try {
+                    localStorage.setItem('quiz_questions', JSON.stringify(questions));
+                    localStorage.setItem('quiz_tiers', JSON.stringify(questionTiers));
+                    localStorage.setItem('quiz_ls_fallback', '1');
+                    return true;
+                } catch { return false; }
+            }
+        }
         function setBase(text) { return idbSet('syncBase', { uid: syncCfg.uid, text }); }
         async function getBase() {
             const b = await idbGet('syncBase');
@@ -5249,16 +5529,20 @@ function renderStatsPanel() {
             try { return JSON.parse(b.text); } catch { return null; }
         }
         // 自動バックアップ: 中身は呼んだ瞬間のデータ（あとで await しても変わらない）
-        const SNAP_MAX = 12;
-        window.takeSnapshot = async function(reason) {
+        // 新しい順に最大12個。ただし全部で2億文字（10万問なら6〜7個）まで
+        const SNAP_MAX = 12, SNAP_TOTAL = 200e6;
+        window.takeSnapshot = async function(reason, minGapMs = 0) {
             const text = JSON.stringify(buildBackup());
             const meta = { at: Date.now(), reason, n: questions.length, r: Object.values(questionTiers).filter(e => e && e.t >= 0).length, size: text.length };
             const list = (await idbGet('snaps')) || [];
+            if (minGapMs && list[0] && meta.at - list[0].at < minGapMs) return;
             const last = list[0] && await idbGet('snap:' + list[0].at);
             if (last === text) return; // 前回と同じなら取らない
             await idbSet('snap:' + meta.at, text);
             list.unshift(meta);
-            for (const old of list.splice(SNAP_MAX)) await idbSet('snap:' + old.at, undefined);
+            let total = 0, keep = 0;
+            while (keep < list.length && keep < SNAP_MAX && (keep < 2 || total + (list[keep].size || 0) <= SNAP_TOTAL)) { total += list[keep].size || 0; keep++; }
+            for (const old of list.splice(keep)) await idbSet('snap:' + old.at, undefined);
             await idbSet('snaps', list);
         };
         window.openSnapModal = async function() {
@@ -5288,6 +5572,7 @@ function renderStatsPanel() {
         // 起動時: 6時間ぶりなら自動バックアップ。ブラウザに勝手に消されないようにお願いもする
         setTimeout(async () => {
             try { await navigator.storage?.persist?.(); } catch {}
+            await qReadyPromise;
             const list = (await idbGet('snaps')) || [];
             if (questions.length && (!list[0] || Date.now() - list[0].at > 6 * 3600e3)) takeSnapshot('起動時');
         }, 1500);
@@ -5301,33 +5586,58 @@ function renderStatsPanel() {
         updateSelectedCount();
         updateMasteryDashboard();
 
-        // IndexedDB の問題を確かめる（localStorage より新しい・localStorage に無いならそちらを使う）
+        // 起動時: IndexedDB の問題集ごとのかたまりを読み込む。
+        // まだ古い形式（localStorage・IndexedDB の questions）なら、新しい形式に移す
         var qReadyPromise = (async () => {
+            let legacy = false;
             try {
-                const rec = await idbGet('questions');
-                const lsText = localStorage.getItem('quiz_questions');
-                const lsRev = Number(localStorage.getItem('quiz_q_rev')) || 0;
-                qRev = Math.max(lsRev, rec?.rev || 0);
-                if (rec?.text && rec.text !== lsText && (rec.rev > lsRev || !lsText)) {
-                    const loaded = loadQuestionsFromStorage(rec.text);
-                    if (loaded.length || !questions.length) {
-                        questions = loaded;
-                        lastQText = JSON.stringify(questions);
-                        qStoreReady = true;
-                        qSavePending = false;
-                        try { localStorage.setItem('quiz_questions', rec.text); localStorage.setItem('quiz_q_rev', String(qRev)); } catch {}
-                        readState.ids = null;
-                        initGenres();
-                        updateMasteryDashboard();
-                        if (!document.body.classList.contains('focus-mode')) switchMainMode(document.body.dataset.screen || 'home');
-                        return;
+                const idx = await idbGet('bidx');
+                if (Array.isArray(idx) && !localStorage.getItem('quiz_ls_fallback')) {
+                    const texts = await idbGetMany(idx.map(b => 'b:' + b));
+                    const qs = [], tiers = {};
+                    idx.forEach((bid, i) => {
+                        const t = texts[i];
+                        if (typeof t !== 'string') return;
+                        try {
+                            const o = JSON.parse(t);
+                            bucketCache.set(bid, t);
+                            bucketNames.set(bid, o.name ?? '');
+                            if (o.q) for (const q of o.q) qs.push(q);
+                            if (o.t) Object.assign(tiers, o.t);
+                        } catch (e) { console.warn('読めないかたまり', bid, e); }
+                    });
+                    questions = qs;
+                    questionTiers = tiers;
+                } else {
+                    legacy = true;
+                    const rec = await idbGet('questions');
+                    const lsRev = Number(localStorage.getItem('quiz_q_rev')) || 0;
+                    if (rec?.text && !localStorage.getItem('quiz_ls_fallback') && (rec.rev > lsRev || !localStorage.getItem('quiz_questions'))) {
+                        const loaded = loadQuestionsFromStorage(rec.text);
+                        if (loaded.length || !questions.length) questions = loaded;
                     }
                 }
-                const cur = JSON.stringify(questions);
-                qStoreReady = true;
-                if (qSavePending) { qSavePending = false; lastQText = lsText; saveToStorage(); }
-                else { lastQText = cur; if (!rec || rec.text !== cur) await idbSet('questions', { rev: qRev, text: cur }); }
-            } catch (e) { console.warn('問題の読み込み（IndexedDB）', e); qStoreReady = true; }
+            } catch (e) { console.warn('読み込み（IndexedDB）', e); }
+            qVer++;
+            storeReady = true;
+            if (legacy) {
+                if (questions.length) await takeSnapshot('新しい保存形式に移す前');
+                migrateModel();
+                const ok = await flushStore(true);
+                if (ok) {
+                    ['quiz_questions', 'quiz_q_rev', 'quiz_tiers', 'quiz_tiers_v', 'quiz_ls_fallback'].forEach(k => { try { localStorage.removeItem(k); } catch {} });
+                    idbSet('questions', undefined);
+                }
+            } else {
+                migrateModel();
+                if (storePending) flushStore();
+            }
+            storePending = false;
+            syncKnowledgeSet();
+            readState.ids = null;
+            initGenres();
+            updateMasteryDashboard();
+            if (!document.body.classList.contains('focus-mode')) switchMainMode(document.body.dataset.screen || 'home');
         })();
 
         // 起動時と、アプリに戻ってきたときに同期
