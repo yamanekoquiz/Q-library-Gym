@@ -594,6 +594,16 @@
         .swipe-down.flash .chev { transform: translateY(5px) scale(1.45) !important; }
         .swipe-btn.flash { color: #fff; }
         button, .swipe-card { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+        /* カードはいつも矢印より前を通る（大きな矢印だけはさらに前） */
+        .swipe-stage .swipe-card { position: relative; z-index: 5; }
+        .swipe-stage .swipe-btn { position: static; z-index: auto; }
+        /* Google 検索 */
+        .g-search { display: inline-flex; align-items: center; gap: .35rem; margin: .6rem auto 0; padding: .35rem .75rem; font-size: 11px; font-weight: 800; color: #b8bfd6; background: #101218; border: 1px solid #2c3142; cursor: pointer; }
+        .g-search:hover { color: #fff; border-color: #4b5577; }
+        .g-logo { font-family: Arial, sans-serif; font-weight: 900; font-size: 13px; background: linear-gradient(90deg, #4285f4 0 30%, #ea4335 30% 55%, #fbbc05 55% 75%, #34a853 75%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .swipe-card.editing .g-search { display: none; }
+        /* 本棚アイコン */
+        .shelf-icon { display: inline-block; width: 1em; height: 1em; vertical-align: -.14em; }
         /* スマホ: 選んだ方向の大きな矢印をカードの真ん中に */
         .swipe-stage { position: relative; }
         .chev.ghost { display: none; }
@@ -654,6 +664,13 @@
         .opt-toggle { display: inline-flex; align-items: center; gap: .55rem; padding: .5rem .85rem .5rem .6rem; background: #111; border: 1px solid #2f2f2f; color: #9a9a9a; font-size: .8rem; font-weight: 800; cursor: pointer; }
         .opt-toggle .sw { position: relative; width: 2.1rem; height: 1.15rem; border-radius: 999px; background: #2a2a2a; transition: background .15s ease; flex-shrink: 0; }
         .opt-toggle .sw::after { content: ''; position: absolute; top: .15rem; left: .15rem; width: .85rem; height: .85rem; border-radius: 50%; background: #777; transition: transform .15s ease, background .15s ease; }
+        /* 押しやすく: ボタン全体を大きく、スイッチも大きく */
+        .opt-toggle { min-height: 3rem; padding: .7rem 1.1rem .7rem .8rem; font-size: .88rem; gap: .7rem; user-select: none; }
+        .opt-toggle .sw { width: 2.8rem; height: 1.55rem; }
+        .opt-toggle .sw::after { top: .2rem; left: .2rem; width: 1.15rem; height: 1.15rem; }
+        .opt-toggle.is-on .sw::after { transform: translateX(1.25rem) !important; }
+        .opt-toggle:active { transform: scale(.97); }
+        .opt-toggle::after { font-size: 10px; min-width: 1.8rem; text-align: left; }
         .opt-toggle::after { content: 'OFF'; font-family: 'Orbitron', sans-serif; font-size: 9px; color: #666; letter-spacing: .1em; }
         .opt-toggle.is-on { color: #fff; border-color: #7c86e0; background: #151832; }
         .opt-toggle.is-on .sw { background: #5b63c9; } .opt-toggle.is-on .sw::after { transform: translateX(.95rem); background: #fff; }
@@ -797,7 +814,7 @@
                 <p class="zone-label">📚 LIBRARY</p>
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                     <button onclick="switchMainMode('library')" class="home-tile home-tile-sm home-tile-library">
-                        <span class="home-tile-icon">🗂️</span>
+                        <span class="home-tile-icon"><svg class="shelf-icon" viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="2" width="26" height="28" rx="2" fill="#8a5330"/><rect x="5" y="4" width="22" height="11" fill="#2b1a10"/><rect x="5" y="17" width="22" height="11" fill="#2b1a10"/><rect x="6" y="6.5" width="3" height="8.5" fill="#e15b5b"/><rect x="9.4" y="5.5" width="2.6" height="9.5" fill="#4f8fe0"/><rect x="12.4" y="7.5" width="3.2" height="7.5" fill="#f0c24b"/><rect x="16" y="6" width="2.6" height="9" fill="#57b98a"/><rect x="20.6" y="7" width="2.6" height="8.4" fill="#a07ad8" transform="rotate(20 21.9 15)"/><rect x="6.5" y="19" width="3" height="9" fill="#5fb3c9"/><rect x="9.9" y="18.5" width="2.6" height="9.5" fill="#e88a4b"/><rect x="12.9" y="20" width="3.4" height="8" fill="#d65a8f"/><rect x="16.7" y="19" width="2.6" height="9" fill="#e15b5b"/><rect x="19.7" y="20.5" width="3" height="7.5" fill="#4f8fe0"/><rect x="23.1" y="19.5" width="2.6" height="8.5" fill="#f0c24b"/><rect x="3" y="14.6" width="26" height="2.4" fill="#b0703f"/><rect x="3" y="27.6" width="26" height="2.4" rx="1" fill="#b0703f"/></svg></span>
                         <span class="min-w-0 text-left"><span class="home-tile-title font-game">SHELF</span><span id="homeLibrarySub" class="home-tile-sub"></span></span>
                     </button>
                     <button onclick="openReading(readState.source === '__weak' ? '' : undefined)" class="home-tile home-tile-sm home-tile-reading">
@@ -1028,6 +1045,7 @@
                         <button id="buzzBtn" onclick="event.stopPropagation(); buzzIn()" class="hidden reveal-panel is-buzz"><span class="rv-en font-game">BUZZ</span><span class="rv-jp">押す！</span><span class="rv-key font-game">SPACE</span></button>
                         <div id="studyAnswerBox" class="hidden answer-box space-y-2">
                             <div id="studyAnswerText" class="a-text text-lg sm:text-xl font-bold text-indigo-200"></div>
+                            <button class="g-search" onclick="event.stopPropagation(); googleAnswer('study')" title="解答を Google で検索（G）"><span class="g-logo">G</span> 検索</button>
                             <div id="studyMemoText" class="text-xs text-slate-400 leading-relaxed"></div>
                         </div>
                     </div>
@@ -1041,7 +1059,7 @@
             <div id="scrambleBox" class="hidden">
                 <div class="play-bar">
                     <button onclick="skipScramble()" class="play-back">スキップ ▶▶</button>
-                    <span class="play-remain"><span class="font-game text-amber-300/80 tracking-widest mr-2">PICK UP</span>残り <b id="scrRemain" class="font-game">0</b></span>
+                    <span class="play-remain"><span class="font-game text-amber-300/80 tracking-widest mr-2">CHECK</span>残り <b id="scrRemain" class="font-game">0</b></span>
                 </div>
                 <div id="scrCard" class="scr-card">
                     <p id="scrSource" class="text-[10px] text-slate-500 font-mono truncate"></p>
@@ -1193,6 +1211,7 @@
                     <button id="sortRevealBtn" onclick="event.stopPropagation(); revealSortAnswer()" class="reveal-panel"><span class="rv-en font-game">ANSWER</span><span class="rv-jp">解答を見る</span><span class="rv-key font-game">SPACE</span></button>
                     <div id="sortAnswerBox" class="hidden answer-box">
                         <p id="sortAnswer" class="a-text text-lg sm:text-xl font-bold text-cyan-100 whitespace-pre-wrap"></p>
+                        <button class="g-search" onclick="event.stopPropagation(); googleAnswer('sort')" title="解答を Google で検索（G）"><span class="g-logo">G</span> 検索</button>
                         <p id="sortMemo" class="text-xs text-slate-400 mt-2 whitespace-pre-wrap"></p>
                     </div>
                 </div>
@@ -2035,11 +2054,12 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
 
         // ==================== 画面切り替え ====================
         // 活動は LIBRARY（本棚・READING）と GYM（DRAFT・TRAINING・REVIEW）の2つ
-        const SCREEN_TITLES = { library: '🗂️ SHELF', search: '🔍 SEARCH', reading: '📖 READING', pickread: '⚠ PICK UP READING', training: '🔥 TRAINING', review: '💎 REVIEW', pickup: '⚠ PICK UP TRAINING', sort: '🎯 DRAFT', records: '📊 ANALYZE' };
+        const SHELF_ICON = () => document.querySelector('.home-tile-icon .shelf-icon')?.outerHTML || '📚';
+        const SCREEN_TITLES = { library: '%SHELF% SHELF', search: '🔍 SEARCH', reading: '📖 READING', pickread: '⚠ PICK UP READING', training: '🔥 TRAINING', review: '💎 REVIEW', pickup: '⚠ PICK UP TRAINING', sort: '🎯 DRAFT', records: '📊 ANALYZE' };
         // [タブ, ラベル, 押したときの処理]
         const ZONE_TABS = {
             gym: [['sort', '🎯 DRAFT', "openDraft(draftState.source || '')"], ['training', '🔥 TRAINING'], ['review', '💎 REVIEW']],
-            library: [['library', '🗂️ SHELF'], ['reading', '📖 READING', "openReading(readState.source === '__weak' ? '' : undefined)"], ['search', '🔍 SEARCH'], ['pickread', '⚠ PICK UP', "openReading('__weak')"]]
+            library: [['library', '%SHELF% SHELF'], ['reading', '📖 READING', "openReading(readState.source === '__weak' ? '' : undefined)"], ['search', '🔍 SEARCH'], ['pickread', '⚠ PICK UP', "openReading('__weak')"]]
         };
         const GYM_SCREENS = ['training', 'review'];
         function currentTab(mode) {
@@ -2054,12 +2074,12 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             nav.classList.toggle('hidden', !zone);
             if (!zone) return;
             nav.innerHTML = ZONE_TABS[zone].map(([key, label, action]) =>
-                `<button data-tab="${key}" onclick="${action || `switchMainMode('${key}')`}" class="zone-tab ${key === tab ? 'is-on' : ''}">${label}</button>`).join('');
+                `<button data-tab="${key}" onclick="${action || `switchMainMode('${key}')`}" class="zone-tab ${key === tab ? 'is-on' : ''}">${label.replace('%SHELF%', SHELF_ICON())}</button>`).join('');
         }
         function renderScreenTitle(tab) {
             const title = document.getElementById('screenTitleText');
             title.className = `screen-title screen-title-${tab === 'training' ? 'study' : tab} font-game truncate`;
-            title.textContent = SCREEN_TITLES[tab];
+            title.innerHTML = String(SCREEN_TITLES[tab] ?? '').replace('%SHELF%', SHELF_ICON());
             renderZoneTabs(tab);
         }
         // LIBRARY の画面は SHELF（問題集の棚）と SEARCH（全問検索）で共通
@@ -2606,13 +2626,16 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             e.seen = Date.now();
             if (ok) {
                 e.m = 0;
+                delete e.c; // 連続×はリセット
                 if (e.t >= T_DIAMOND) { e.dp = (e.dp || 0) + 1; return 2; }
                 pendingRankUps.push({ id, from: e.t, to: e.t + 1 });
                 e.t++;
                 if (e.t === T_PLATINA) { gainKnowledge(id); e.g = Date.now(); }
                 return 1;
             }
-            e.w = Date.now();
+            // PICK UP は2回連続で×のときだけ（増えすぎないように）
+            e.c = (e.c || 0) + 1;
+            if (e.c >= 2) e.w = Date.now();
             if (e.t >= T_DIAMOND && e.dp > 0) { e.dp--; if (!e.dp) delete e.dp; e.m = 0; return -2; }
             e.m = (e.m || 0) + 1;
             if (e.m < MISS_TO_DROP) return 0;
@@ -3443,6 +3466,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         window.toggleBuzzMode = function(on) {
             settings.buzzMode = !!on;
             saveSettings();
+            drawGymOptions(); // スイッチの見た目をすぐ切り替える
             if (gymRun && !studyAnswered && !showingRoundResult) renderStudyCard();
         };
         window.startGym = function() {
@@ -3667,7 +3691,7 @@ function renderStatsPanel() {
             document.getElementById('gymSetupKicker').textContent = { training: 'TRAINING', review: 'REVIEW', pickup: 'PICK UP TRAINING' }[settings.gymMode] || 'TRAINING';
             document.getElementById('gymIdleRule').innerHTML = isPickup()
                 ? 'さっき見た問題なので答えやすい → 等級は動きません<br>○で苦手リストから外れる ・ ×ならリストに残る'
-                : '○で等級が1つ上がる ・ △微妙は何回でもステイ ・ ×1回はステイ、2回続けて×で1つ下がる<br>×だった問題は最後に解答を並べ替えて復習（PICK UP）→ 次のトレーニングで○なら卒業';
+                : '○で等級が1つ上がる ・ △微妙は何回でもステイ ・ ×1回はステイ、2回続けて×で1つ下がる<br>2回続けて×の問題は PICK UP へ → 最後に解答を並べ替える CHECK → 次のトレーニングで○なら卒業';
             document.getElementById('gymIdleScope').textContent = `${line} / ${isPickup() ? '⚠ 苦手リスト（○で外れる）' : gymGroup().label}`;
             document.getElementById('gymIdleCount').textContent = n.toLocaleString('ja-JP');
             document.getElementById('gymStartBtn').classList.toggle('hidden', n === 0);
@@ -3714,7 +3738,8 @@ function renderStatsPanel() {
                 ? round.ups.map(u => { const q = questionById(u.id); return `<span class="rank-pill">${tierChip(u.to)} ${escapeHtml(q ? q.answer : '')}</span>`; }).join('')
                 : `<p class="text-xs text-slate-400">ランクアップは次のラウンドで。</p>`) +
                 (round.downs ? `<p class="w-full text-[11px] text-rose-300 mt-1">▼ 降格 ${round.downs}問</p>` : '') +
-                (round.missed?.length ? `<p class="w-full text-[11px] text-amber-300 mt-1">⚠ PICK UP に ${round.missed.length}問（次のトレーニングで○なら卒業）</p>` : '') +
+                (round.missed?.length ? `<p class="w-full text-[11px] text-amber-300 mt-1">⚠ 2回連続×で PICK UP に ${round.missed.length}問（CHECK 済み・次のトレーニングで○なら卒業）</p>` : '') +
+
                 (round.graduated ? `<p class="w-full text-[11px] text-emerald-300 mt-1">🎓 PICK UP から卒業 ${round.graduated}問</p>` : '');
         }
 
@@ -3888,6 +3913,14 @@ function renderStatsPanel() {
             document.getElementById(CARD_EL[kind].a).innerHTML = rubyHtml(q.answer);
         }
         // 答えが出ているときに問題文の文字と文字の間をタップ → スラッシュ（1問に1つ。同じところをもう一度で消える）
+        // 解答を Google で検索（かっこの中の読み・補足は外して、言葉だけで）
+        window.googleAnswer = function(kind) {
+            const q = cardQ(kind);
+            if (!q) return;
+            const full = plainText(q.answer).trim();
+            const word = full.replace(/[（(［\[【〔].*?[）)］\]】〕]/g, ' ').replace(/\s+/g, ' ').trim() || full;
+            window.open('https://www.google.com/search?q=' + encodeURIComponent(word), '_blank', 'noopener');
+        };
         window.qTextTap = function(kind, x, y) {
             if (!answerShown(kind) || qe) return false;
             const el = document.getElementById(CARD_EL[kind].q);
@@ -4056,7 +4089,8 @@ function renderStatsPanel() {
                 // 前のトレーニングで×だった（PICK UP の）問題を、ふつうの回しで○ → 卒業
                 if (ok && isWeak(id)) { setWeak(id, false); round.graduated = (round.graduated || 0) + 1; }
                 r = judgeTier(id, ok);
-                if (!ok) round.missed = [...(round.missed || []), id];
+                // 2回連続×で PICK UP に入った問題だけ、最後に CHECK（解答の並べ替え）
+                if (!ok && (questionTiers[id]?.c || 0) >= 2 && !(round.missed || []).includes(id)) round.missed = [...(round.missed || []), id];
             }
             if (ok && settings.buzzMode && gymRun.ratio != null && (records.bestBuzz == null || gymRun.ratio < records.bestBuzz)) {
                 records.bestBuzz = gymRun.ratio;
@@ -4091,6 +4125,11 @@ function renderStatsPanel() {
             if (qe) { if (event.key === 'Escape') { event.preventDefault(); qeCancel(); } return; } // クイック編集中
             if (event.ctrlKey || event.metaKey || event.altKey) return;
             if (event.key.toLowerCase() === 'e' && (!document.getElementById('draftPlay').classList.contains('hidden') && !document.getElementById('sortView').classList.contains('hidden'))) { event.preventDefault(); quickEdit('sort'); return; }
+            if (event.key.toLowerCase() === 'g') {
+                const k = !document.getElementById('sortView').classList.contains('hidden') && !document.getElementById('draftPlay').classList.contains('hidden') ? 'sort'
+                    : !document.getElementById('studyView').classList.contains('hidden') && !document.getElementById('studyMainCard').classList.contains('hidden') ? 'study' : null;
+                if (k && answerShown(k)) { event.preventDefault(); googleAnswer(k); return; }
+            }
             if (event.key.toLowerCase() === 'e' && !document.getElementById('studyMainCard').classList.contains('hidden') && !document.getElementById('studyView').classList.contains('hidden')) { event.preventDefault(); quickEdit('study'); return; }
             const visible = id => { const el = document.getElementById(id); return el && !el.classList.contains('hidden'); };
             const n = Number(event.key);
