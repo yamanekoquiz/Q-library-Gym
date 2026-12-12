@@ -617,21 +617,29 @@
         .type-chip.type-paper { border-color: #5b6b3a; color: #d9f99d; }
         .type-chip.type-buzz { border-color: #7c4a2a; color: #fdba74; }
         .type-chip.type-revival { border-color: #5b3a6b; color: #f0abfc; }
-        /* スマホ: 選んだ方向の大きな矢印をカードの真ん中に */
-
-        .swipe-stage { position: relative; }
-        .chev.ghost { display: none; }
-        .swipe-stage.locked .swipe-btn.flash { opacity: 1; }
-        @media (max-width: 640px) {
-            .chev.ghost {
-                display: block; position: absolute; left: 50%; top: 50%; width: 8.5rem; height: 4.7rem; z-index: 6; pointer-events: none; opacity: 0;
-                transform: translate(-50%, -50%) scale(.55) !important; animation: none !important;
-                transition: opacity .12s ease, transform .18s cubic-bezier(.3, 1.6, .5, 1);
-            }
-            .swipe-up .chev.ghost, .swipe-down .chev.ghost { width: 4.7rem; height: 8.5rem; }
-            .swipe-btn.flash .chev.ghost { opacity: .95; transform: translate(-50%, -50%) scale(1) !important; }
-            .swipe-btn.flash .chev:not(.ghost) { transform: scale(1.25) !important; }
+        .view-btn { flex: 1 1 auto; padding: .45rem .7rem; font-size: 11px; font-weight: 800; color: #cbd5e1; background: #0b1020; border: 1px solid #263046; cursor: pointer; white-space: nowrap; }
+        .view-btn:hover { color: #fff; border-color: #475569; }
+        .view-btn.full { flex-basis: 100%; }
+        .view-btn:not(.view-all) { flex: 1 1 0; min-width: 0; padding-inline: .3rem; overflow: hidden; text-overflow: ellipsis; }
+        .view-btn.view-all { color: #bae6fd; border-color: #1e4a63; background: #0a1a26; }
+        .view-btn.type-paper { color: #d9f99d; border-color: #3f4d26; }
+        .view-btn.type-buzz { color: #fdba74; border-color: #5a3519; }
+        .view-btn.type-revival { color: #f0abfc; border-color: #4a2a57; }
+        /* 選んだ方向の大きな矢印をカードの真ん中に（どの端末でも・どの方向でも同じ大きさ） */
+        .swipe-stage { position: relative; --gh: clamp(8rem, 22vmin, 11.5rem); }
+        .swipe-stage .swipe-btn .chev.ghost {
+            display: block; position: absolute; left: 50%; top: 50%; width: var(--gh); height: calc(var(--gh) * .556); z-index: 6; pointer-events: none; opacity: 0;
+            transform: translate(-50%, -50%) scale(.55) !important; animation: none !important;
+            transition: opacity .12s ease, transform .18s cubic-bezier(.3, 1.6, .5, 1);
         }
+        .swipe-stage .swipe-up .chev.ghost, .swipe-stage .swipe-down .chev.ghost { width: calc(var(--gh) * .556); height: var(--gh); }
+        .swipe-stage .swipe-btn.flash .chev.ghost { opacity: .95; transform: translate(-50%, -50%) scale(1) !important; }
+        /* 選んだ方向の端の矢印は消える（真ん中の大きな矢印だけ） */
+        .swipe-stage .swipe-btn.flash .chev:not(.ghost) { opacity: 0; transition: opacity .08s ease; }
+        .swipe-stage.locked .swipe-btn.flash { opacity: 1; }
+        /* カードの上の問題集名 */
+        .card-src { font-size: 12px; }
+        @media (min-width: 641px) { .card-src { font-size: 13px; } }
         html:has(body.focus-mode) { overscroll-behavior: none; }
         /* ふりがな・スラッシュ */
         .q-text rt, .a-text rt, .read-row rt, .scr-question rt, .qe-preview rt { font-size: .5em; font-weight: 600; color: #a5b4fc; }
@@ -1075,7 +1083,7 @@
                     <button onclick="judgeChoose('maybe')" class="swipe-btn swipe-up" style="--c:#94a3b8"><span class="chev" data-dir="up"></span><span class="key-hint" data-num="3"></span>△ 微妙<small id="judgeMaybeSub">ステイ</small></button>
                     <button onclick="judgeChoose(false)" class="swipe-btn swipe-left" style="--c:#c2626b"><span class="chev" data-dir="left"></span><span class="key-hint" data-num="2"></span>✕<span>わから<br>ない</span><small id="judgeNgSub">2回×で降格</small></button>
                     <div id="studyCardBody" onclick="studyCardTap()" class="swipe-card">
-                        <div class="card-top"><p id="studySourceBadge" class="text-[10px] text-slate-500 font-mono truncate"></p><button class="qe-btn" onclick="event.stopPropagation(); quickEdit('study')" title="問題文と解答をその場で直す（E）">✎ 編集</button></div>
+                        <div class="card-top"><p id="studySourceBadge" class="card-src text-slate-500 font-mono truncate"></p><button class="qe-btn" onclick="event.stopPropagation(); quickEdit('study')" title="問題文と解答をその場で直す（E）">✎ 編集</button></div>
                         <div class="q-text-wrap"><div id="studyQuestionText" class="q-text" onclick="if (qTextTap('study', event.clientX, event.clientY)) event.stopPropagation()"></div></div>
                         <p id="studyBuzzInfo" class="hidden mt-3 text-center text-xs text-amber-300/80 font-mono"></p>
                         <button id="showAnswerBtn" onclick="event.stopPropagation(); revealStudyAnswer()" class="hidden reveal-panel"><span class="rv-en font-game">ANSWER</span><span class="rv-jp">解答を見る</span><span class="rv-key font-game">SPACE</span></button>
@@ -1142,7 +1150,15 @@
                         <option value="master">PLATINA・DIAMOND</option>
                         <option value="excluded">入れなかった問題</option>
                     </select>
-                    <select id="readOrder" onchange="startReading()" class="bg-slate-900 border border-slate-700 px-2.5 py-2 text-slate-200">
+                    <select id="readType" onchange="startReading()" class="bg-slate-900 border border-slate-700 px-2.5 py-2 text-slate-200">
+                        <option value="">すべての種類</option>
+                        <option value="paper">ペーパー</option>
+                        <option value="buzz">早押し問題</option>
+                        <option value="revival">敗者復活筆記</option>
+                        <option value="none">種類なし</option>
+                    </select>
+                    <select id="readOrder" onchange="startReading()"
+ class="bg-slate-900 border border-slate-700 px-2.5 py-2 text-slate-200">
                         <option value="seq">登録順</option>
                         <option value="random">ランダム</option>
                     </select>
@@ -1240,7 +1256,7 @@
                 <button data-choice="maybe" onclick="draftChoose('maybe')" class="swipe-btn swipe-up" style="--c:#94a3b8"><span class="chev" data-dir="up"></span><span class="key-hint" data-num="2"></span>△ 微妙<small>SILVER</small></button>
                 <button data-choice="unknown" onclick="draftChoose('unknown')" class="swipe-btn swipe-left" style="--c:#d0875c"><span class="chev" data-dir="left"></span><span class="key-hint" data-num="3"></span>✕<span>わから<br>ない</span><small>BRONZE</small></button>
                 <div id="sortCard" onclick="revealSortAnswer()" class="swipe-card">
-                    <div class="card-top"><p id="sortSource" class="text-[10px] text-slate-500 font-mono truncate"></p><button class="qe-btn" onclick="event.stopPropagation(); quickEdit('sort')" title="問題文と解答をその場で直す（E）">✎ 編集</button></div>
+                    <div class="card-top"><p id="sortSource" class="card-src text-slate-500 font-mono truncate"></p><button class="qe-btn" onclick="event.stopPropagation(); quickEdit('sort')" title="問題文と解答をその場で直す（E）">✎ 編集</button></div>
                     <div class="q-text-wrap"><p id="sortQuestion" class="q-text" onclick="if (qTextTap('sort', event.clientX, event.clientY)) event.stopPropagation()"></p></div>
                     <button id="sortRevealBtn" onclick="event.stopPropagation(); revealSortAnswer()" class="reveal-panel"><span class="rv-en font-game">ANSWER</span><span class="rv-jp">解答を見る</span><span class="rv-key font-game">SPACE</span></button>
                     <div id="sortAnswerBox" class="hidden answer-box">
@@ -3205,7 +3221,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
 
         // ==================== READING（読むだけ・等級は変わらない） ====================
         // source: '' = すべて / 問題集名 / '__sel' = Library で選んだ問題
-        let readState = { ids: null, source: loadJSON('quiz_read_pos', {}).lastSrc || '', filter: 'all', order: 'seq', shown: 200, custom: [] };
+        let readState = { ids: null, source: loadJSON('quiz_read_pos', {}).lastSrc || '', filter: 'all', type: '', order: 'seq', shown: 200, custom: [] };
         function matchReadFilter(id, filter) {
             const t = getTier(id);
             if (filter === 'unsent') return t < 0 && !isExcluded(id);
@@ -3227,6 +3243,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
                 sources.map(s => `<option value="${escapeAttr(s)}">${escapeHtml(s)}</option>`).join('');
             sel.value = readState.source;
             document.getElementById('readFilter').value = readState.filter;
+            document.getElementById('readType').value = readState.type || '';
             document.getElementById('readOrder').value = readState.order;
             document.getElementById('readHideAnswer').checked = !!settings.readHide;
         }
@@ -3235,14 +3252,15 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             const base = st.source === '__sel' ? st.custom.filter(id => questionById(id))
                 : st.source === '__weak' ? weakIds()
                 : (st.source ? [...sourceIds(st.source)] : questions.map(q => q.id)).sort((a, b) => a - b);
-            st.ids = base.filter(id => matchReadFilter(id, st.filter));
+            st.ids = base.filter(id => matchReadFilter(id, st.filter) && (!st.type || (st.type === 'none' ? !questionById(id)?.type : questionById(id)?.type === st.type)));
             if (st.order === 'random') shuffle(st.ids);
             st.shown = READ_CHUNK;
             if (!st.source.startsWith('__')) saveJSON('quiz_read_pos', { ...loadJSON('quiz_read_pos', {}), last: readSourceLabel(st.source), lastSrc: st.source });
         }
-        window.openReading = function(source) {
+        window.openReading = function(source, type) {
             if (typeof source === 'string') {
                 readState.source = source;
+                readState.type = type || '';
                 readState.ids = null;
                 if (source === '__weak') readState.filter = 'all';
             }
@@ -3264,6 +3282,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         window.startReading = function() {
             readState.source = document.getElementById('readSource').value;
             readState.filter = document.getElementById('readFilter').value;
+            readState.type = document.getElementById('readType').value;
             readState.order = document.getElementById('readOrder').value;
             buildReading();
             drawReadList();
@@ -4332,12 +4351,13 @@ function renderStatsPanel() {
             const prog = sourceProgress(sourceName);
             const mInfo = masteryInfo(sourceIds(sourceName));
             const esc = escapeAttr(sourceName);
-            const actions = [];
-            if (prog.draftable) actions.push(`<button onclick="draftSource(event, '${esc}')" class="btn-game flex-1 py-2 text-xs font-black text-white bg-gradient-to-r from-cyan-600 to-teal-500 cursor-pointer">🎯 ドラフトの続き</button>`);
-            else if (prog.unsent) actions.push(`<button onclick="sendSourceToDraft(event, '${esc}')" class="btn-game flex-1 py-2 text-xs font-black text-cyan-100 bg-cyan-950/50 border border-cyan-400/40 cursor-pointer">🎯 ドラフトに送る</button>`);
-            if (prog.learning) actions.push(`<button onclick="trainSource(event, '${esc}', 'learn')" class="btn-game flex-1 py-2 text-xs font-black text-white bg-gradient-to-r from-orange-500 to-rose-500 cursor-pointer">🔥 TRAINING <span class="font-game text-[10px] opacity-80">${prog.learning}</span></button>`);
-            if (actions.length < 2 && prog.mastered) actions.push(`<button onclick="trainSource(event, '${esc}', 'master')" class="btn-game flex-1 py-2 text-xs font-bold text-violet-200 bg-violet-950/40 border border-violet-400/30 cursor-pointer">💎 REVIEW <span class="font-game text-[10px] opacity-80">${prog.mastered}</span></button>`);
-            if (actions.length < 2 && !prog.draftable && prog.excluded) actions.push(`<button onclick="draftSource(event, '${esc}', 'review')" class="btn-game flex-1 py-2 text-xs font-bold text-cyan-200 bg-cyan-950/40 border border-cyan-400/30 cursor-pointer">🔁 見直す <span class="font-game text-[10px] opacity-80">${prog.excluded}</span></button>`);
+            // 問題をみる（READING）。種類が2つ以上あれば、種類ごとのボタンも
+            const types = Object.entries(prog.types).filter(([, n]) => n);
+            const multi = types.length > 1 || (types.length === 1 && types[0][1] < prog.total);
+            const view = (t, label, n, cls) => `<button onclick="event.stopPropagation(); openReading('${esc}', '${t}')" class="view-btn ${cls}">${label} <span class="font-game text-[10px] opacity-70">${n}</span></button>`;
+            const actions = multi
+                ? [view('', '📖 すべての問題をみる', prog.total, 'view-all full'), ...types.map(([k, n]) => view(k, `${typeLabel(k)}${k === 'buzz' ? '問題' : ''}をみる`, n, 'type-' + k))]
+                : [view('', '📖 問題をみる', prog.total, 'view-all')];
             return `
                 <div onclick="openReading('${esc}')" class="book-card book-hue-${i % 6} bg-slate-900/90 border border-slate-800 p-4 pl-6 cursor-pointer relative overflow-hidden" title="押すと READING で一覧">
                     <div class="flex items-start justify-between gap-3">
@@ -4360,7 +4380,7 @@ function renderStatsPanel() {
                         </div>
                         ${tierStackBar(prog.counts, prog.total)}
                     </div>
-                    ${actions.length ? `<div class="mt-3 flex gap-2">${actions.slice(0, 2).join('')}</div>` : ''}
+                    <div class="mt-3 flex flex-wrap gap-1.5">${actions.join('')}</div>
                 </div>`;
         }
         // SHELF = 問題集を探す（ジャンル・名前・出版年・作問者・並び順）
