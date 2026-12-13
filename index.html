@@ -664,7 +664,17 @@
         .qe-ruby input { width: 9rem; background: #0a0a12; border: 1px solid #3b4170; color: #fff; padding: .4rem .5rem; font-size: 16px; }
         .qe-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .45rem; }
         .qe-tools button, .qe-ruby button { display: inline-flex; align-items: center; gap: .4rem; padding: .5rem .85rem; font-size: .78rem; font-weight: 800; background: #111; border: 1px solid #333; color: #ddd; cursor: pointer; }
-        .qe-tools .is-main { border-color: #7c86e0; background: #171a33; color: #fff; }
+        .seg-draft { background: rgba(34, 211, 238, .45); }
+        .seg-unsent { background: #2a3142; }
+        .seg-x { background: repeating-linear-gradient(45deg, #1e2433 0 3px, #11151f 3px 6px); }
+        .medal-mark { position: absolute; top: -3px; bottom: -3px; width: 2px; background: #fde68a; box-shadow: 0 0 4px rgba(253, 230, 138, .8); pointer-events: auto; }
+        .resume-card { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .8rem 1rem; background: linear-gradient(90deg, rgba(20, 60, 64, .55), rgba(15, 23, 42, .9)); border: 1px solid #2f6f70; cursor: pointer; }
+        .resume-btn { padding: .5rem .9rem; font-size: .78rem; font-weight: 900; color: #e6fffb; background: #134e4a; border: 1px solid #2dd4bf; cursor: pointer; }
+        .dup-group { background: rgba(15, 23, 42, .85); border: 1px solid #1e293b; padding: .75rem; margin-bottom: .75rem; }
+        .dup-tag { font-size: 10px; font-weight: 800; padding: .1rem .45rem; border: 1px solid #475569; color: #cbd5e1; white-space: nowrap; }
+        .dup-tag.dup-same { border-color: #f59e0b; color: #fcd34d; }
+        .dup-tag.dup-q { border-color: #f43f5e; color: #fda4af; }
+        .qe-tools .is-main, .qe-ruby .is-main { border-color: #7c86e0; background: #171a33; color: #fff; }
         .qe-msg { font-size: 11px; color: #fca5a5; text-align: center; } .qe-msg:empty { display: none; }
 
 
@@ -948,6 +958,8 @@
                         <option value="size">問題数が多い順</option>
                         <option value="progress">PD 率が高い順</option>
                         <option value="todo">やることが多い順</option>
+                        <option value="recent">最近追加した順</option>
+                        <option value="unsorted">仕分けが残っている順</option>
                     </select>
                 </div>
             </div>
@@ -957,6 +969,7 @@
                     <div class="flex bg-slate-950 p-1 rounded-xl border border-slate-800 text-xs w-full sm:w-auto shadow-inner">
                         <button id="viewModeList" onclick="switchViewMode('list')" class="flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg font-medium transition-all cursor-pointer bg-indigo-600 text-white shadow-sm">📜 全問一覧</button>
                         <button id="viewModeGroupGenre" onclick="switchViewMode('groupGenre')" class="flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg font-medium transition-all cursor-pointer text-slate-400 hover:text-slate-200">📁 問題集ごと</button>
+                        <button id="viewModeDup" onclick="switchViewMode('dup')" class="flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg font-medium transition-all cursor-pointer text-slate-400 hover:text-slate-200" title="答えが同じ・問題文が同じ問題をまとめて出す">🔁 重複・似た問題</button>
                     </div>
                     <div class="flex items-center gap-2"><button onclick="selectAllVisible()" class="btn-game px-3 py-2 bg-slate-800 border border-slate-700 text-slate-200 text-xs font-bold cursor-pointer" title="今表示している条件の問題をすべて選ぶ">☑ 全て選択</button><span id="resultCount" class="text-xs font-mono font-bold text-indigo-300 bg-indigo-950/60 px-3 py-1 rounded-full border border-indigo-900/50">MATCHED: 0 / 0</span>
                     <button id="openImportModalBtn" class="btn-game px-3.5 py-2 bg-gradient-to-r from-indigo-600 to-violet-600 text-white text-xs font-bold rounded-xl cursor-pointer">＋ 問題を追加</button></div>
@@ -4242,7 +4255,7 @@ function renderStatsPanel() {
             box.querySelector('.qe-ruby').classList.add('hidden');
             box.classList.remove('hidden');
             qe = { kind, id: q.id, last: tq };
-            autoGrow(tq); autoGrow(ta); qePreview(box);
+            autoGrow(tq); autoGrow(ta); qePreview(box); qeParenSync(box);
             if (!matchMedia('(pointer: coarse)').matches) tq.focus();
         };
         function qeClose(kind) {
@@ -4276,13 +4289,20 @@ function renderStatsPanel() {
         window.qeRuby = function() {
             if (!qe) return;
             const box = qeBox(qe.kind), ta = qe.last;
-            const s = ta.selectionStart, e = ta.selectionEnd;
+            let s = ta.selectionStart, e = ta.selectionEnd;
+            if (s === e && ta.classList.contains('qe-a')) {
+                // 解答欄で何も選んでいない → 答えの言葉全体（かっこ書きの前まで）に付ける
+                const v = ta.value, m = v.match(/[（(［\[【〔]/);
+                const end = m ? m.index : v.length;
+                s = v.length - v.trimStart().length;
+                e = s + v.slice(s, end).trimEnd().length;
+            }
             if (s === e) { box.querySelector('.qe-msg').textContent = 'ふりがなを付ける文字を選んでから押してください'; return; }
             qe.sel = [s, e, ta];
             box.querySelector('.qe-msg').textContent = '';
             const row = box.querySelector('.qe-ruby');
             row.classList.remove('hidden');
-            row.querySelector('.qe-base').textContent = ta.value.slice(s, e);
+            row.querySelector('.qe-base').textContent = plainText(ta.value.slice(s, e));
             const inp = row.querySelector('.qe-yomi');
             inp.value = '';
             inp.focus();
@@ -4291,8 +4311,8 @@ function renderStatsPanel() {
             if (!qe?.sel) return;
             const box = qeBox(qe.kind), [s, e, ta] = qe.sel;
             const yomi = box.querySelector('.qe-yomi').value.trim().replace(/[《》｜|]/g, '');
-            if (!yomi) return;
-            const base = ta.value.slice(s, e).replace(/[｜|《》]/g, '');
+            if (!yomi) return false;
+            const base = plainText(ta.value.slice(s, e)).replace(/[｜|《》]/g, '');
             const ins = `｜${base}《${yomi}》`;
             ta.value = ta.value.slice(0, s) + ins + ta.value.slice(e);
             box.querySelector('.qe-ruby').classList.add('hidden');
@@ -4300,6 +4320,26 @@ function renderStatsPanel() {
             ta.focus();
             ta.setSelectionRange(s + ins.length, s + ins.length);
             autoGrow(ta); qePreview(box);
+            return true;
+        };
+        window.qeApplyRubySave = function() { if (qeApplyRuby()) qeSave(); };
+        // 解答の後ろのかっこがよみ（かなだけ）なら上にのせる: 鬼灯（ほおずき） → ｜鬼灯《ほおずき》
+        var PAREN_YOMI_RE = /^(\s*)([^（(]+?)\s*[（(]\s*([\p{Script=Hiragana}\p{Script=Katakana}ー・゠\s]+?)\s*[）)](.*)$/su;
+        function parenYomi(v) {
+            const m = String(v || '').match(PAREN_YOMI_RE);
+            if (!m) return null;
+            const base = plainText(m[2]).replace(/[｜|《》]/g, '').trim();
+            if (!base || /^[\p{Script=Hiragana}\p{Script=Katakana}ー・\s]+$/u.test(base)) return null; // かなにかなは付けない
+            return m[1] + `｜${base}《${m[3].replace(/\s+/g, '')}》` + m[4];
+        }
+        function qeParenSync(box) { box.querySelector('.qe-paren').classList.toggle('hidden', !parenYomi(box.querySelector('.qe-a').value)); }
+        window.qeParenRuby = function() {
+            if (!qe) return;
+            const box = qeBox(qe.kind), ta = box.querySelector('.qe-a');
+            const nv = parenYomi(ta.value);
+            if (!nv) return;
+            ta.value = nv;
+            autoGrow(ta); qePreview(box); qeParenSync(box);
         };
         document.addEventListener('DOMContentLoaded', () => {
             ['study', 'sort'].forEach(kind => {
@@ -4309,10 +4349,11 @@ function renderStatsPanel() {
                     <textarea class="qe-q q-text" rows="2" placeholder="問題文"></textarea>
                     <textarea class="qe-a a-text" rows="1" placeholder="解答"></textarea>
                     <div class="qe-preview hidden"></div>
-                    <div class="qe-ruby hidden"><span class="qe-base"></span><span class="text-slate-500">の よみ</span><input class="qe-yomi" placeholder="ひらがな"><button onclick="qeApplyRuby()">付ける</button></div>
+                    <div class="qe-ruby hidden"><span class="qe-base"></span><span class="text-slate-500">の よみ</span><input class="qe-yomi" placeholder="ひらがな"><button onclick="qeApplyRuby()">付ける</button><button class="is-main" onclick="qeApplyRubySave()">付けて保存</button></div>
                     <p class="qe-msg"></p>
                     <div class="qe-tools">
-                        <button onclick="qeRuby()" title="文字を選んでから押す">ふりがな</button>
+                        <button onclick="qeRuby()" title="文字を選んでから押す（解答欄で選ばずに押すと答え全体）">ふりがな</button>
+                        <button class="qe-paren hidden" onclick="qeParenRuby()" title="解答の後ろの（よみ）をふりがなにする">（よみ）を上に</button>
                         <button onclick="qeCancel()">キャンセル <span class="rv-key font-game">ESC</span></button>
                         <button class="is-main" onclick="qeSave()">保存 <span class="rv-key font-game">CTRL+ENTER</span></button>
                     </div>`;
@@ -4320,11 +4361,11 @@ function renderStatsPanel() {
                 box.addEventListener('click', e => e.stopPropagation());
                 box.querySelectorAll('textarea').forEach(ta => {
                     ta.addEventListener('focus', () => { if (qe) qe.last = ta; });
-                    ta.addEventListener('input', () => { autoGrow(ta); qePreview(box); });
+                    ta.addEventListener('input', () => { autoGrow(ta); qePreview(box); qeParenSync(box); });
                 });
                 box.addEventListener('keydown', e => {
                     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (qe?.sel) { box.querySelector('.qe-ruby').classList.add('hidden'); qe.sel = null; } else qeCancel(); }
-                    else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); e.stopPropagation(); qeSave(); }
+                    else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); e.stopPropagation(); if (qe?.sel && e.target.classList.contains('qe-yomi')) qeApplyRubySave(); else qeSave(); }
                     else if (e.key === 'Enter' && e.target.classList.contains('qe-yomi')) { e.preventDefault(); qeApplyRuby(); }
                 });
             });
@@ -4453,7 +4494,8 @@ function renderStatsPanel() {
             viewMode = mode;
             openedSourceFolder = null;
             currentPage = 1;
-            ['list', 'groupGenre'].forEach(m => {
+            dupShown = 30;
+            ['list', 'groupGenre', 'dup'].forEach(m => {
                 const btn = document.getElementById(`viewMode${m.charAt(0).toUpperCase() + m.slice(1)}`);
                 if (m === mode) {
                     btn.className = "flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg font-medium transition-all cursor-pointer bg-indigo-600 text-white shadow-sm";
@@ -4592,10 +4634,87 @@ function renderStatsPanel() {
                             <span><span class="font-game">PD</span> <span class="font-game text-xs font-black text-slate-100">${prog.knowledge}</span> / ${prog.total}問</span>
                             <span class="flex gap-1">${[4, 3, 2, 1, 0].filter(t => prog.counts[t]).map(t => `<span class="tier-chip tier-${t}" title="${TIERS[t]}">${prog.counts[t]}</span>`).join('')}</span>
                         </div>
-                        ${tierStackBar(prog.counts, prog.total)}
+                        ${setProgressBar(prog, mInfo)}
                     </div>
                     <div class="mt-3 flex flex-wrap gap-1.5">${actions.join('')}</div>
                 </div>`;
+        }
+        // 問題集の進み具合バー: 等級 → 仕分け待ち → 未仕分け → 除外。白い線は次のメダルに必要な PD の位置
+        function setProgressBar(prog, m) {
+            const T = prog.total;
+            if (!T) return tierStackBar(prog.counts, 0);
+            const seg = (n, cls, title) => n ? `<div class="${cls}" style="width:${n / T * 100}%" title="${title} ${n}問"></div>` : '';
+            const nx = medalNext(m);
+            let mark = '';
+            if (nx && nx.lv <= 4) {
+                const need = nx.lv === 4 ? m.n : Math.ceil(m.n * MEDAL_PCT[nx.lv] - 1e-9);
+                mark = `<span class="medal-mark" style="left:calc(${Math.min(100, need / T * 100)}% - 1px)" title="${MEDAL_FULL[nx.lv]}に必要な PD（${need}問）"></span>`;
+            }
+            const sorted = T - prog.unsent - prog.draftable;
+            const info = [
+                `<span title="等級がついた問題と「入れない」にした問題">仕分け済み <b class="text-slate-200">${sorted}</b>/${T}</span>`,
+                prog.draftable ? `<span class="text-cyan-300/80">仕分け待ち ${prog.draftable}</span>` : '',
+                prog.unsent ? `<span>未仕分け ${prog.unsent}</span>` : '',
+                prog.excluded ? `<span class="text-slate-500">除外 ${prog.excluded}</span>` : ''
+            ].filter(Boolean).join('<span class="text-slate-700">・</span>');
+            return `<div class="relative">
+                    <div class="h-2 rounded-full overflow-hidden flex bg-slate-800 xp-track">${[4, 3, 2, 1, 0].map(t => seg(prog.counts[t], 'tier-seg-' + t, TIERS[t])).join('')}${seg(prog.draftable, 'seg-draft', '仕分け待ち')}${seg(prog.unsent, 'seg-unsent', '未仕分け')}${seg(prog.excluded, 'seg-x', '除外')}</div>
+                    ${mark}
+                </div>
+                <div class="mt-1 flex flex-wrap justify-between gap-x-2 gap-y-0.5 text-[10px] text-slate-400"><span class="flex flex-wrap gap-x-1.5">${info}</span><span class="text-amber-200/80 font-bold">${masteryNext(m)}</span></div>`;
+        }
+        // 問題集ごとに読んだ位置（いちばん上に見えている問題）を覚える。並び順が「順番」のときだけ
+        function readPosSrc() { const st = readState; return st.source && !st.source.startsWith('__') && st.order === 'seq' ? st.source : null; }
+        let readPosTimer = 0;
+        window.addEventListener('scroll', () => {
+            if (document.body.dataset.screen !== 'reading' || !readPosSrc()) return;
+            clearTimeout(readPosTimer);
+            readPosTimer = setTimeout(saveReadPos, 400);
+        }, { passive: true });
+        function saveReadPos() {
+            const src = readPosSrc();
+            if (!src || document.body.dataset.screen !== 'reading') return;
+            const rows = document.querySelectorAll('#readList .read-row');
+            let lo = 0, hi = rows.length - 1, at = -1;
+            while (lo <= hi) { const mid = (lo + hi) >> 1; const r = rows[mid].getBoundingClientRect(); if ((r.top + r.bottom) / 2 > 90) { at = mid; hi = mid - 1; } else lo = mid + 1; }
+            if (at < 0) return;
+            const rp = loadJSON('quiz_read_pos', {}), pos = rp.pos || {};
+            delete pos[src];
+            pos[src] = Number(rows[at].dataset.id); // 後ろほど最近
+            const keys = Object.keys(pos);
+            keys.slice(0, Math.max(0, keys.length - 60)).forEach(k => delete pos[k]);
+            saveJSON('quiz_read_pos', { ...rp, pos });
+        }
+        // 「続きから読む」: 覚えた問題のところまで開いてスクロール
+        window.resumeReading = function(src) {
+            Object.assign(readState, { source: src, type: '', filter: 'all', order: 'seq', ids: null });
+            switchMainMode('reading');
+            const id = loadJSON('quiz_read_pos', {}).pos?.[src];
+            const i = id != null && readState.ids ? readState.ids.indexOf(id) : -1;
+            if (i < 0) return;
+            if (i >= readState.shown - 5) { readState.shown = Math.ceil((i + 20) / READ_CHUNK) * READ_CHUNK; drawReadList(); }
+            requestAnimationFrame(() => {
+                const row = document.querySelector(`#readList .read-row[data-id="${id}"]`);
+                if (row) window.scrollTo({ top: row.getBoundingClientRect().top + window.scrollY - 80, behavior: 'instant' });
+            });
+        };
+        // SHELF のいちばん上: 最近読んだ問題集
+        function shelfResumeHtml() {
+            const rp = loadJSON('quiz_read_pos', {}), pos = rp.pos || {}, idx = setIndex();
+            const recent = Object.keys(pos).reverse().filter(s => idx.has(s));
+            if (rp.lastSrc && idx.has(rp.lastSrc) && !recent.includes(rp.lastSrc)) recent.unshift(rp.lastSrc);
+            if (!recent.length) return '';
+            const at = s => { const ids = [...idx.get(s)].sort((a, b) => a - b); return { k: ids.indexOf(pos[s]), n: ids.length }; };
+            const where = s => { const { k, n } = at(s); return k > 0 ? `${k + 1} / ${n}問目から` : `${n}問 ・ はじめから`; };
+            const short = s => { const { k, n } = at(s); return k > 0 ? `${k + 1}/${n}` : `${n}問`; };
+            const [top, ...rest] = recent;
+            const esc = escapeAttr(top);
+            return `<div class="resume-card" onclick="resumeReading('${esc}')">
+                    <div class="min-w-0"><div class="font-game text-[10px] text-teal-300/80 tracking-widest">CONTINUE READING</div>
+                    <div class="text-sm font-black text-slate-100 truncate">📖 ${escapeHtml(top)}</div>
+                    <div class="text-[11px] text-slate-400">${where(top)}</div></div>
+                    <button class="resume-btn shrink-0" onclick="event.stopPropagation(); resumeReading('${esc}')">▶ 続きから読む</button>
+                </div>${rest.length ? `<div class="flex flex-wrap items-center gap-1.5 mt-2 mb-1 text-[11px]"><span class="text-slate-500">最近読んだ:</span>${rest.slice(0, 4).map(s => `<button class="view-btn" onclick="resumeReading('${escapeAttr(s)}')">${escapeHtml(s)} <span class="font-game text-[10px] opacity-70">${short(s)}</span></button>`).join('')}</div>` : ''}`;
         }
         // SHELF = 問題集を探す（ジャンル・名前・出版年・作問者・並び順）
         var shelfState = { genre: '', sort: 'name', shown: 40 };
@@ -4619,6 +4738,12 @@ function renderStatsPanel() {
             else if (shelfState.sort === 'size') names.sort((a, b) => idx.get(b).length - idx.get(a).length || JA.compare(a, b));
             else if (shelfState.sort === 'progress') names.sort((a, b) => P(b).knowledge / P(b).total - P(a).knowledge / P(a).total || JA.compare(a, b));
             else if (shelfState.sort === 'todo') names.sort((a, b) => (P(b).learning + P(b).draftable) - (P(a).learning + P(a).draftable) || JA.compare(a, b));
+            else if (shelfState.sort === 'recent') {
+                // 問題の番号は追加するたびに大きくなるので、いちばん大きい番号＝最後に追加した時
+                const newest = new Map(names.map(s => { let m = -1; for (const id of idx.get(s) || []) if (id > m) m = id; return [s, m]; }));
+                names.sort((a, b) => newest.get(b) - newest.get(a) || JA.compare(a, b));
+            }
+            else if (shelfState.sort === 'unsorted') names.sort((a, b) => (P(b).unsent + P(b).draftable) - (P(a).unsent + P(a).draftable) || JA.compare(a, b));
             // ジャンルの絞り込み
             const used = usedSetGenres();
             const count = gg => all.filter(s => gg === '__none' ? !sourceGenres(s).length : sourceGenres(s).includes(gg)).length;
@@ -4628,7 +4753,8 @@ function renderStatsPanel() {
             document.getElementById('shelfCount').textContent = names.length !== all.length ? `${names.length} / ${all.length}冊` : `${all.length}冊`;
             paginationArea.innerHTML = names.length > shelfState.shown ? `<button onclick="shelfMore()" class="read-act">もっと見る（残り ${names.length - shelfState.shown}冊）</button>` : '';
             emptyState.classList.toggle('hidden', names.length > 0);
-            mainDisplayArea.innerHTML = names.length ? `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${names.slice(0, shelfState.shown).map(bookCard).join('')}</div>` : '';
+            const resume = !qWord && !g ? shelfResumeHtml() : '';
+            mainDisplayArea.innerHTML = resume + (names.length ? `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 ${resume ? 'mt-3' : ''}">${names.slice(0, shelfState.shown).map(bookCard).join('')}</div>` : '');
         }
 
         function renderQuestions() {
@@ -4682,6 +4808,8 @@ function renderStatsPanel() {
 
                 mainDisplayArea.innerHTML = paginatedItems.map(q => renderCard(q)).join('');
 
+            } else if (viewMode === 'dup') {
+                renderDupGroups(filtered);
             } else {
                 paginationArea.innerHTML = '';
                 const groups = {};
@@ -4702,6 +4830,104 @@ function renderStatsPanel() {
                     </details>
                 `).join('');
             }
+        }
+
+        // ==================== 重複・似た問題を探す（SEARCH の表示モード） ====================
+        // 比べるときの形: ふりがな・かっこ書き・記号・空白を外し、全角半角・カタカナひらがな・大文字小文字をそろえる
+        const dupKeyCache = new WeakMap();
+        function dupNorm(s, dropBracket) {
+            let t = plainText(s).normalize('NFKC').toLowerCase();
+            if (dropBracket) t = t.replace(/[（(［\[【〔<＜].*?[）)］\]】〕>＞]/g, '');
+            return t.replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60)).replace(/[\s\p{P}\p{S}]/gu, '');
+        }
+        function dupKeys(q) {
+            let k = dupKeyCache.get(q);
+            if (!k || k.qs !== q.question || k.as !== q.answer) {
+                // よみ（ふりがな・後ろの（よみ））も答えとして比べる: 鬼灯（ほおずき）＝ホオズキ
+                const withRuby = parenYomi(q.answer) || q.answer, tk = rubyTokens(withRuby);
+                const y = tk.some(x => x.rt) ? dupNorm(tk.map(x => x.rt || x.s).join(''), true) : '';
+                const a = dupNorm(q.answer, true) || dupNorm(q.answer, false);
+                k = { qs: q.question, as: q.answer, a, y: y && y !== a ? y : '', q: dupNorm(q.question, false) };
+                dupKeyCache.set(q, k);
+            }
+            return k;
+        }
+        // 問題文の似ている度（2文字ずつの重なり。0〜1）
+        function textSim(a, b) {
+            if (a === b) return 1;
+            if (a.length < 2 || b.length < 2) return 0;
+            const m = new Map();
+            for (let i = 0; i < a.length - 1; i++) { const g = a.substr(i, 2); m.set(g, (m.get(g) || 0) + 1); }
+            let hit = 0;
+            for (let i = 0; i < b.length - 1; i++) { const g = b.substr(i, 2), c = m.get(g); if (c) { hit++; m.set(g, c - 1); } }
+            return 2 * hit / (a.length + b.length - 2);
+        }
+        var dupShown = 30;
+        function findDupGroups(list) {
+            // 答え（またはよみ）が1つでも同じならつなげる（union-find）
+            const par = list.map((_, i) => i);
+            const root = i => { while (par[i] !== i) i = par[i] = par[par[i]]; return i; };
+            const firstOf = new Map(), byQ = new Map(), qi = new Map();
+            list.forEach((q, i) => {
+                qi.set(q, i);
+                const k = dupKeys(q);
+                for (const key of [k.a, k.y]) {
+                    if (!key) continue;
+                    const j = firstOf.get(key);
+                    if (j == null) firstOf.set(key, i); else par[root(i)] = root(j);
+                }
+                if (k.q.length >= 8) (byQ.get(k.q) || byQ.set(k.q, []).get(k.q)).push(q);
+            });
+            const byA = new Map();
+            list.forEach((q, i) => { if (!dupKeys(q).a && !dupKeys(q).y) return; const r = root(i); (byA.get(r) || byA.set(r, []).get(r)).push(q); });
+            const groups = [];
+            for (const qs of byA.values()) {
+                if (qs.length < 2) continue;
+                const ks = qs.map(q => dupKeys(q).q);
+                let sim = 0;
+                if (qs.length <= 40) for (let i = 0; i < ks.length; i++) for (let j = i + 1; j < ks.length; j++) sim = Math.max(sim, textSim(ks[i], ks[j]));
+                groups.push({ kind: 'answer', qs, sim, label: plainText(qs[0].answer) });
+            }
+            // 問題文が同じなのに答えが違う
+            for (const qs of byQ.values()) {
+                if (qs.length < 2) continue;
+                const r0 = root(qi.get(qs[0]));
+                if (qs.every(q => root(qi.get(q)) === r0)) continue; // 答えも同じ → 上のグループに入っている
+                groups.push({ kind: 'question', qs, sim: 1, label: plainText(qs[0].question) });
+            }
+            // ほぼ同じ問題 → 答えが同じ → 問題文が同じで答えが違う の順。中では似ている度・問題数の多い順
+            const rank = g => g.kind === 'question' ? 1 : g.sim >= .6 ? 0 : 2;
+            return groups.sort((a, b) => rank(a) - rank(b) || b.sim - a.sim || b.qs.length - a.qs.length);
+        }
+        window.dupMore = function() { dupShown += 30; renderQuestions(); };
+        window.dupSelect = function(i) {
+            const g = window._dupGroups?.[i];
+            if (!g) return;
+            g.qs.forEach(q => selectedIds.add(q.id));
+            updateSelectedCount();
+            renderQuestions();
+        };
+        function renderDupGroups(filtered) {
+            const groups = findDupGroups(filtered);
+            window._dupGroups = groups;
+            resultCount.textContent = `GROUPS: ${groups.length} ・ ${groups.reduce((n, g) => n + g.qs.length, 0)}問`;
+            if (!groups.length) {
+                mainDisplayArea.innerHTML = '<p class="text-sm text-slate-400 text-center py-10">今の条件では、重複・似た問題は見つかりませんでした 🎉</p>';
+                paginationArea.innerHTML = '';
+                return;
+            }
+            const head = g => g.kind === 'question' ? '<span class="dup-tag dup-q">問題文が同じ・答えが違う</span>'
+                : g.sim >= .6 ? `<span class="dup-tag dup-same">ほぼ同じ問題 ${Math.round(g.sim * 100)}%</span>` : '<span class="dup-tag">答えが同じ</span>';
+            mainDisplayArea.innerHTML = `<p class="text-[11px] text-slate-500 mb-2">答えが同じ問題・問題文が同じ問題をまとめています（ふりがな・かっこ書き・記号・カタカナ／ひらがなの違いは無視）。✎ で直す、× で消す、☑ で選んでまとめて操作できます。</p>` +
+                groups.slice(0, dupShown).map((g, i) => `
+                <div class="dup-group">
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                        <div class="min-w-0 flex items-center gap-2 flex-wrap">${head(g)}<b class="text-sm text-slate-100 truncate">${escapeHtml(g.label.slice(0, 60))}</b><span class="text-[11px] text-slate-500">${g.qs.length}問 ・ ${new Set(g.qs.map(q => q.source)).size}冊</span></div>
+                        <button onclick="dupSelect(${i})" class="read-act shrink-0">☑ まとめて選ぶ</button>
+                    </div>
+                    ${g.qs.slice(0, 20).map(q => renderCard(q)).join('')}${g.qs.length > 20 ? `<p class="text-[11px] text-slate-500 p-2">ほか ${g.qs.length - 20}問</p>` : ''}
+                </div>`).join('');
+            paginationArea.innerHTML = groups.length > dupShown ? `<button onclick="dupMore()" class="read-act">もっと見る（残り ${groups.length - dupShown}グループ）</button>` : '';
         }
 
         function escapeHtml(value) {
