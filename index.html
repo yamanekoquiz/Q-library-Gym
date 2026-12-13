@@ -699,9 +699,28 @@
         .opt-toggle.is-on::after { content: 'ON'; color: #b9c0ff; }
         /* ==== 修得バッジ ==== */
         .mastery { display: inline-flex; align-items: center; gap: .15em; padding: .12rem .5rem; font-size: 11px; font-weight: 900; letter-spacing: .06em; border: 1px solid; white-space: nowrap; vertical-align: middle; }
-        .mastery-1 { color: #c9d7ff; border-color: #4d5c9a; background: #121833; }
-        .mastery-2 { color: #d9f3ff; border-color: #3f8fb0; background: linear-gradient(120deg, #0f2531, #182046); box-shadow: 0 0 10px rgba(80,170,220,.25); }
-        .mastery-3 { color: #fff; border-color: transparent; background: linear-gradient(#0d1020, #0d1020) padding-box, linear-gradient(120deg, #7dd3fc, #a78bfa, #f0abfc, #7dd3fc) border-box; box-shadow: 0 0 16px rgba(167,139,250,.4); }
+        /* メダル: 銅・銀・金・AP（ALL PLATINA）・AD（ALL DIAMOND） */
+        .mastery-1 { color: #f3c49b; border-color: #8a5530; background: #24160c; }
+        .mastery-2 { color: #eef2f7; border-color: #8b96a8; background: linear-gradient(120deg, #1b2029, #2a303b); }
+        .mastery-3 { color: #fde68a; border-color: #c9a227; background: linear-gradient(120deg, #2a2108, #3a2c08); box-shadow: 0 0 10px rgba(245,197,66,.3); }
+        .mastery-4 { color: #ccfbf1; border-color: #5eead4; background: linear-gradient(120deg, #0b2428, #102a33); box-shadow: 0 0 12px rgba(94,234,212,.35); letter-spacing: .12em; }
+        .mastery-5 { color: #fff; border-color: transparent; background: linear-gradient(#0d1020, #0d1020) padding-box, linear-gradient(120deg, #7dd3fc, #a78bfa, #f0abfc, #7dd3fc) border-box; box-shadow: 0 0 16px rgba(167,139,250,.45); letter-spacing: .12em; }
+        /* ANALYZE */
+        #masteryDashboard .knowledge-num { font-size: clamp(2.8rem, 12vw, 5rem); }
+        .d-num { text-shadow: 0 0 30px rgba(196,181,253,.45); }
+        .goal-ring { position: relative; width: 4.6rem; height: 4.6rem; flex: none; }
+        .goal-ring svg { width: 100%; height: 100%; display: block; }
+        .goal-ring-num { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: .95rem; font-weight: 900; color: #f1f5f9; }
+        .next-ms { padding: .5rem .65rem; border: 1px solid rgba(245,197,66,.22); background: rgba(245,197,66,.05); }
+        .next-ms-fill { background: linear-gradient(90deg, #f59e0b, #fde68a); }
+        .growth-bar-d { background: linear-gradient(180deg, #c4b5fd, #7c3aed); box-shadow: 0 0 10px rgba(167,139,250,.3); }
+        .growth-bar-none { background: repeating-linear-gradient(45deg, #1e293b 0 3px, transparent 3px 6px); }
+        .week-tile { padding: .55rem .7rem; border: 1px solid #1e293b; background: rgba(15,23,42,.7); }
+        .week-tile.wk-pd { border-color: rgba(52,211,153,.35); }
+        .week-tile.wk-d { border-color: rgba(167,139,250,.4); }
+        .achv-prog { height: 3px; margin-top: .3rem; background: #1e293b; }
+        .achv-prog > div { height: 100%; background: #94a3b8; }
+        .medal-count { display: inline-flex; align-items: center; gap: .3rem; font-size: 12px; color: #cbd5e1; padding-right: .4rem; }
         .mastery.is-new { animation: mastery-pop .6s ease-out both; }
         @keyframes mastery-pop { 0% { transform: scale(.6); opacity: 0; } 60% { transform: scale(1.15); opacity: 1; } }
         /* ==== 結果画面 ==== */
@@ -879,7 +898,8 @@
 
             <button onclick="switchMainMode('records')" class="home-tile home-tile-records w-full">
                 <span class="home-tile-icon text-xl">📊</span>
-                <span class="flex-1 min-w-0 text-left flex items-baseline gap-3"><span class="home-tile-title font-game">ANALYZE</span><span id="homeRecordsSub" class="home-tile-sub">PD-SCORE・ランク・実績・成長</span></span>
+                <span class="flex-1 min-w-0 text-left flex items-baseline gap-3"><span class="home-tile-title font-game">ANALYZE</span><span id="homeRecordsSub" class="home-tile-sub">PD-SCORE・D-SCORE・今日の目標</span>
+</span>
             </button>
         </div>
 
@@ -1060,7 +1080,7 @@
                 <div id="gymOrderRow" class="count-row"></div>
                 <div class="count-row">
                     <button id="buzzModeBtn" onclick="toggleBuzzMode(!settings.buzzMode)" class="opt-toggle"><span class="sw"></span>早押し表示</button>
-                    <button id="gradBtn" onclick="toggleGrad()" class="opt-toggle" title="全問 DIAMOND（修得++）になった問題集は REVIEW に出さない。等級はそのまま"><span class="sw"></span>修得++ は卒業</button>
+                    <button id="gradBtn" onclick="toggleGrad()" class="opt-toggle" title="全問 DIAMOND（ALL DIAMOND）になった問題集は REVIEW に出さない。等級はそのまま"><span class="sw"></span>AD は卒業</button>
                 </div>
                 <p id="gymGradNote" class="hidden text-[11px] text-slate-400 -mt-2"></p>
                 <!-- 問題集は SETS で選ぶ -->
@@ -1180,45 +1200,66 @@
         <!-- ==================== 記録 ==================== -->
         <div id="recordsView" class="hidden space-y-4">
             <section id="masteryDashboard" class="home-hero hud rounded-3xl border border-cyan-400/25 bg-slate-900/90 p-5 sm:p-6">
-                <div class="flex items-center gap-4">
-                    <div class="level-badge" title="レベル">
-                        <span class="font-game text-[9px] tracking-widest opacity-80">LV</span>
-                        <span id="trainerLevel" class="font-game text-2xl font-black leading-none">1</span>
+                <div class="grid grid-cols-2 gap-3 text-center">
+                    <div>
+                        <p class="font-game text-[11px] tracking-[.35em] text-cyan-300">PD-SCORE</p>
+                        <p class="mt-1"><span id="masteredQuestionCount" class="knowledge-num font-game font-black text-white tabular-nums">0</span></p>
+                        <p class="text-xs mt-1 font-bold text-emerald-300">今日 +<span id="trainerTodayGain">0</span></p>
                     </div>
+                    <div>
+                        <p class="font-game text-[11px] tracking-[.35em] text-violet-300">D-SCORE</p>
+                        <p class="mt-1"><span id="dScoreCount" class="knowledge-num d-num font-game font-black text-white tabular-nums">0</span></p>
+                        <p id="dTodayDelta" class="text-xs mt-1 font-bold text-violet-300">今日 +0</p>
+                    </div>
+                </div>
+                <!-- 今日の目標 -->
+                <div class="mt-5 flex items-center gap-4">
+                    <div id="goalRing" class="goal-ring"></div>
                     <div class="flex-1 min-w-0">
-                        <div class="flex items-baseline justify-between gap-2">
-                            <p id="trainerTitle" class="text-lg font-black text-slate-100 truncate">ルーキー</p>
-                            <p class="font-game text-[10px] text-slate-400 shrink-0">NEXT <span id="trainerXpToNext">0</span> XP</p>
+                        <p class="font-game text-[11px] tracking-[.3em] text-amber-300 flex items-center gap-2">TODAY'S GOAL <button onclick="toggleGoalEdit()" class="font-sans tracking-normal text-[10px] px-1.5 py-0.5 border border-slate-700 text-slate-400 cursor-pointer">変更</button></p>
+                        <p id="goalText" class="text-sm font-bold text-slate-100 mt-0.5"></p>
+                        <p class="text-[11px] text-slate-400 mt-0.5">🔥 <span id="trainerStreak">0</span>日連続で学習 ・ 🎯 目標 <span id="goalStreak">0</span>日連続達成</p>
+                        <div id="goalEdit" class="hidden mt-2 flex flex-wrap items-center gap-2 text-xs">
+                            <select id="goalKind" class="bg-slate-900 border border-slate-700 px-2 py-1.5 text-slate-200">
+                                <option value="solve">解いた問題数</option>
+                                <option value="pd">PD 獲得数</option>
+                            </select>
+                            <input id="goalN" type="number" min="1" max="9999" class="w-20 bg-slate-900 border border-slate-700 px-2 py-1.5 text-slate-100">
+                            <button onclick="saveGoal()" class="px-3 py-1.5 bg-amber-500/20 border border-amber-400/40 text-amber-200 font-bold cursor-pointer">保存</button>
                         </div>
-                        <div class="h-3 mt-2 rounded-full bg-slate-800 overflow-hidden xp-track"><div id="trainerXpBar" class="h-full xp-fill" style="width:0%"></div></div>
                     </div>
                 </div>
-                <div class="mt-6 text-center">
-                    <p class="font-game text-[11px] tracking-[.4em] text-cyan-300">PD-SCORE</p>
-                    <p class="mt-1"><span id="masteredQuestionCount" class="knowledge-num font-game font-black text-white tabular-nums">0</span></p>
-                    <p class="mt-1 font-game text-xs font-black tracking-widest text-violet-300">D-SCORE <span id="dScoreCount" class="text-base text-violet-100 tabular-nums">0</span></p>
-                    <p class="text-xs text-slate-400 mt-1"><span class="text-emerald-300 font-bold">今日 +<span id="trainerTodayGain">0</span></span> ・ 🔥 <span id="trainerStreak">0</span>日連続</p>
-                </div>
+                <!-- 次の目標（実績）まで -->
+                <div id="nextMilestone" class="mt-5 space-y-2"></div>
                 <div id="tierSummary" class="mt-5 grid grid-cols-5 gap-1.5 sm:gap-2"></div>
             </section>
 
             <section id="statsPanel" class="hud rounded-2xl border border-violet-400/25 bg-slate-950/80 p-4 sm:p-5 space-y-6">
                 <div>
-                    <p class="font-game text-[11px] tracking-[.3em] text-cyan-300 mb-2">ACHIEVEMENTS <span id="achvCount" class="text-slate-400"></span></p>
-                    <div id="achievementGrid" class="grid grid-cols-4 sm:grid-cols-5 gap-2"></div>
+                    <p class="font-game text-[11px] tracking-[.3em] text-sky-300 mb-2">WEEKLY REPORT <span class="font-sans tracking-normal text-slate-500">（この7日 と その前の7日）</span></p>
+                    <div id="weeklyReport" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
                 </div>
                 <div>
                     <p class="font-game text-[11px] tracking-[.3em] text-emerald-300 mb-2">PD-SCORE GROWTH <span class="font-sans tracking-normal text-slate-500">（過去14日）</span></p>
                     <div id="historyChart" class="flex items-end gap-1 h-28"></div>
                 </div>
                 <div>
+                    <p class="font-game text-[11px] tracking-[.3em] text-violet-300 mb-2">D-SCORE GROWTH <span class="font-sans tracking-normal text-slate-500">（過去14日）</span></p>
+                    <div id="dHistoryChart" class="flex items-end gap-1 h-28"></div>
+                </div>
+                <div>
+                    <p class="font-game text-[11px] tracking-[.3em] text-amber-300 mb-2">MEDALS <span class="font-sans tracking-normal text-slate-500">（次のメダルに近い順）</span></p>
+                    <div id="medalSummary" class="flex flex-wrap gap-1.5 mb-3"></div>
+                    <div id="sourceProgressList" class="space-y-2.5"></div>
+                </div>
+                <div>
+                    <p class="font-game text-[11px] tracking-[.3em] text-cyan-300 mb-2">ACHIEVEMENTS <span id="achvCount" class="text-slate-400"></span></p>
+                    <div id="achievementGrid" class="grid grid-cols-4 sm:grid-cols-5 gap-2"></div>
+                </div>
+                <div>
                     <p class="font-game text-[11px] tracking-[.3em] text-violet-300 mb-2">RANK DISTRIBUTION</p>
                     <div id="tierDistBar" class="h-4 rounded-full overflow-hidden flex bg-slate-800"></div>
                     <div id="tierDistLegend" class="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-[11px] text-slate-400"></div>
-                </div>
-                <div>
-                    <p class="font-game text-[11px] tracking-[.3em] text-amber-300 mb-2">COLLECTION <span class="font-sans tracking-normal text-slate-500">（問題集図鑑）</span></p>
-                    <div id="sourceProgressList" class="space-y-2.5"></div>
                 </div>
             </section>
         </div>
@@ -1725,7 +1766,7 @@ service cloud.firestore {
 
         // 学習ログ: { 'YYYY-MM-DD': { reviews, correct, gained, drafted } }
         function saveStudyLog() { saveJSON('quiz_study_log', studyLog); }
-        const DEFAULT_SETTINGS = { gradOn: true, buzzSpeed: 8, buzzMode: false, sets: [], keyMode: 'arrow', gymMode: 'training', trainTier: 'learn', reviewTier: 'master', readHide: false };
+        const DEFAULT_SETTINGS = { gradOn: true, buzzSpeed: 8, buzzMode: false, sets: [], keyMode: 'arrow', gymMode: 'training', trainTier: 'learn', reviewTier: 'master', readHide: false, goalKind: 'solve', goalN: 30 };
         function saveSettings() { saveJSON('quiz_settings', settings); }
         function saveMasteredQuestionIds() {} // 等級から毎回作るので保存しない
         try { localStorage.removeItem('quiz_mastered_question_ids'); } catch {}
@@ -1737,7 +1778,21 @@ service cloud.firestore {
             const count = document.getElementById('masteredQuestionCount');
             if (count) count.textContent = masteredQuestionIds.size.toLocaleString('ja-JP');
             const dScore = document.getElementById('dScoreCount');
-            if (dScore && typeof getTier === 'function') dScore.textContent = [...masteredQuestionIds].filter(id => getTier(id) === 4).length.toLocaleString('ja-JP');
+            const dNow = typeof getTier === 'function' ? [...masteredQuestionIds].filter(id => getTier(id) === 4).length : 0;
+            if (dScore) dScore.textContent = dNow.toLocaleString('ja-JP');
+            // その日の PD・D を記録しておく（成長グラフ用）。読み込みが終わる前は記録しない
+            if (typeof storeReady !== 'undefined' && storeReady && !syncApplying) {
+                const pd = masteredQuestionIds.size, key = dateKey(), l = studyLog[key];
+                let changed = false;
+                if (!l || l.pd !== pd || l.d !== dNow) { const t = todayEntry(); t.pd = pd; t.d = dNow; changed = true; }
+                // 今日の目標を達成したら1回だけ知らせる
+                const g = goalCfg();
+                if (goalValue(studyLog[key], g.kind) >= g.n && !studyLog[key].gh) {
+                    studyLog[key].gh = 1; changed = true;
+                    showToast(`🎯 今日の目標達成！（${g.kind === 'pd' ? 'PD +' : ''}${g.n}${g.kind === 'pd' ? '' : '問'}）`, 2600);
+                }
+                if (changed) saveStudyLog();
+            }
             if (typeof renderTrainerCard === 'function') renderTrainerCard();
         }
 
@@ -2763,45 +2818,65 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         }
 
         // ==================== 実績 ====================
+        // goal: 今いくつ / いくつで解除（「次の目標まで」に使う）
+        const ACH = (id, icon, name, desc, key, n) => ({ id, icon, name, desc, key, n, test: s => (s[key] || 0) >= n, goal: s => [s[key] || 0, n] });
         const ACHIEVEMENTS = [
-            { id: 'k1', icon: '🌱', name: 'はじめの一問', desc: 'PD-SCORE 1', test: s => s.knowledge >= 1 },
-            { id: 'k50', icon: '📗', name: 'PD 50', desc: 'PD-SCORE 50', test: s => s.knowledge >= 50 },
-            { id: 'k100', icon: '📘', name: 'PD 100', desc: 'PD-SCORE 100', test: s => s.knowledge >= 100 },
-            { id: 'k500', icon: '📚', name: 'PD 500', desc: 'PD-SCORE 500', test: s => s.knowledge >= 500 },
-            { id: 'k1000', icon: '🏛️', name: 'PD 1000', desc: 'PD-SCORE 1000', test: s => s.knowledge >= 1000 },
-            { id: 'k3000', icon: '👑', name: 'PD 3000', desc: 'PD-SCORE 3000', test: s => s.knowledge >= 3000 },
-            { id: 'gold1', icon: '🥇', name: '初GOLD', desc: 'GOLD以上の問題ができた', test: s => s.goldEarned >= 1 },
-            { id: 'plat1', icon: '💠', name: '初PLATINA', desc: 'PLATINAを獲得', test: s => s.counts[3] + s.counts[4] >= 1 },
-            { id: 'dia1', icon: '💎', name: '初DIAMOND', desc: 'DIAMONDに到達', test: s => s.counts[4] >= 1 },
-            { id: 'dia10', icon: '💍', name: 'ダイヤ 10', desc: 'ダイヤを10問', test: s => s.counts[4] >= 10 },
-            { id: 'dia100', icon: '🌌', name: 'ダイヤ 100', desc: 'ダイヤを100問', test: s => s.counts[4] >= 100 },
-            { id: 'book1', icon: '🏅', name: 'コンプリート', desc: '1冊の全問をPLATINA以上に（5問以上・入れない問題を除く）', test: s => s.completedBooks >= 1 },
-            { id: 'book5', icon: '🏆', name: '5冊制覇', desc: '5冊をコンプリート', test: s => s.completedBooks >= 5 },
-            { id: 'draft100', icon: '🎯', name: 'スカウト 100', desc: '100問をドラフト', test: s => s.drafted >= 100 },
-            { id: 'draft1000', icon: '🔭', name: 'スカウト 1000', desc: '1000問をドラフト', test: s => s.drafted >= 1000 },
-            { id: 'st3', icon: '🔥', name: '3日連続', desc: '3日続けて学習', test: s => s.streak >= 3 },
-            { id: 'st7', icon: '🔥', name: '7日連続', desc: '1週間続けて学習', test: s => s.streak >= 7 },
-            { id: 'st30', icon: '☄️', name: '30日連続', desc: '1か月続けて学習', test: s => s.streak >= 30 },
-            { id: 'combo10', icon: '⚡', name: '10コンボ', desc: 'Gymで10連続', test: s => records.bestCombo >= 10 },
-            { id: 'combo30', icon: '🌩️', name: '30コンボ', desc: 'Gymで30連続', test: s => records.bestCombo >= 30 }
+            ACH('k1', '🌱', 'はじめの一問', 'PD-SCORE 1', 'pd', 1),
+            ACH('k50', '📗', 'PD 50', 'PD-SCORE 50', 'pd', 50),
+            ACH('k100', '📘', 'PD 100', 'PD-SCORE 100', 'pd', 100),
+            ACH('k200', '📙', 'PD 200', 'PD-SCORE 200', 'pd', 200),
+            ACH('k500', '📚', 'PD 500', 'PD-SCORE 500', 'pd', 500),
+            ACH('k1000', '🏛️', 'PD 1000', 'PD-SCORE 1000', 'pd', 1000),
+            ACH('k2000', '🗼', 'PD 2000', 'PD-SCORE 2000', 'pd', 2000),
+            ACH('k3000', '👑', 'PD 3000', 'PD-SCORE 3000', 'pd', 3000),
+            ACH('k5000', '🌋', 'PD 5000', 'PD-SCORE 5000', 'pd', 5000),
+            ACH('k10000', '🪐', 'PD 10000', 'PD-SCORE 10000', 'pd', 10000),
+            ACH('dia1', '💎', '初DIAMOND', 'D-SCORE 1', 'd', 1),
+            ACH('dia10', '💍', 'D 10', 'D-SCORE 10', 'd', 10),
+            ACH('d50', '🔷', 'D 50', 'D-SCORE 50', 'd', 50),
+            ACH('dia100', '🌌', 'D 100', 'D-SCORE 100', 'd', 100),
+            ACH('d300', '🌠', 'D 300', 'D-SCORE 300', 'd', 300),
+            ACH('d1000', '✨', 'D 1000', 'D-SCORE 1000', 'd', 1000),
+            ACH('d3000', '🌟', 'D 3000', 'D-SCORE 3000', 'd', 3000),
+            ACH('gold1', '🟡', '初GOLD', 'GOLD以上の問題ができた', 'gold', 1),
+            ACH('m1', '🥉', '初メダル', '問題集で銅メダル（PD率50%）', 'medals', 1),
+            ACH('m3', '🥇', '初金メダル', '問題集で金メダル（PD率90%）', 'golds', 1),
+            ACH('m3x5', '🎖️', '金メダル 5冊', '5冊で金メダル以上', 'golds', 5),
+            ACH('book1', '💠', 'はじめての AP', '1冊の全問を PLATINA 以上に（ALL PLATINA・5問以上）', 'ap', 1),
+            ACH('book5', '🏆', 'AP 5冊', '5冊を ALL PLATINA に', 'ap', 5),
+            ACH('ad1', '🌈', 'はじめての AD', '1冊の全問を DIAMOND に（ALL DIAMOND・5問以上）', 'ad', 1),
+            ACH('ad5', '🏰', 'AD 5冊', '5冊を ALL DIAMOND に', 'ad', 5),
+            ACH('draft100', '🎯', 'スカウト 100', '100問をドラフト', 'drafted', 100),
+            ACH('draft1000', '🔭', 'スカウト 1000', '1000問をドラフト', 'drafted', 1000),
+            ACH('goal1', '✅', '目標達成', '今日の目標をはじめて達成', 'goalHits', 1),
+            ACH('gs3', '📅', '目標 3日連続', '3日続けて今日の目標を達成', 'goalStreak', 3),
+            ACH('gs7', '🗓️', '目標 7日連続', '1週間続けて今日の目標を達成', 'goalStreak', 7),
+            ACH('st3', '🔥', '3日連続', '3日続けて学習', 'streak', 3),
+            ACH('st7', '🔥', '7日連続', '1週間続けて学習', 'streak', 7),
+            ACH('st30', '☄️', '30日連続', '1か月続けて学習', 'streak', 30),
+            ACH('combo10', '⚡', '10コンボ', 'Gymで10連続', 'combo', 10),
+            ACH('combo30', '🌩️', '30コンボ', 'Gymで30連続', 'combo', 30)
         ];
         function achievementStats() {
             const counts = tierCounts();
-            const bySource = new Map();
-            questions.forEach(q => {
-                const k = q.source || '未分類';
-                const s = bySource.get(k) || { total: 0, known: 0 };
-                s.total++;
-                if (getTier(q.id) >= T_PLATINA || isExcluded(q.id)) s.known++;
-                bySource.set(k, s);
+            let medals = 0, golds = 0, ap = 0, ad = 0;
+            setIndex().forEach(ids => {
+                const m = masteryInfo(ids);
+                if (m.lv >= 1) medals++;
+                if (m.lv >= 3) golds++;
+                if (m.n >= 5 && m.lv >= 4) ap++;
+                if (m.n >= 5 && m.lv >= 5) ad++;
             });
             return {
                 counts,
-                knowledge: counts[3] + counts[4],
-                goldEarned: counts[2] + counts[3] + counts[4],
-                completedBooks: [...bySource.values()].filter(s => s.total >= 5 && s.known === s.total).length,
+                pd: counts[3] + counts[4], knowledge: counts[3] + counts[4], d: counts[4],
+                gold: counts[2] + counts[3] + counts[4],
+                medals, golds, ap, ad,
                 drafted: Object.values(studyLog).reduce((a, l) => a + (l?.drafted || 0), 0),
-                streak: getDayStreak()
+                streak: getDayStreak(),
+                combo: records.bestCombo || 0,
+                goalStreak: goalStreak(),
+                goalHits: Object.values(studyLog).filter(l => l?.gh).length
             };
         }
         function checkAchievements() {
@@ -2811,6 +2886,14 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             fresh.forEach(a => unlockedAchievements.add(a.id));
             saveJSON('quiz_achievements', [...unlockedAchievements]);
             fresh.forEach((a, i) => setTimeout(() => showToast(`${a.icon} 実績解除「${a.name}」`, 2600), 600 + i * 900));
+        }
+        // まだ取っていない実績のうち、達成に近いもの
+        function nextMilestones(s, k = 2) {
+            return ACHIEVEMENTS.filter(a => !unlockedAchievements.has(a.id))
+                .map(a => { const [c, n] = a.goal(s); return { a, c: Math.min(c, n), n, r: c / n }; })
+                .filter(x => x.r < 1)
+                .sort((x, y) => y.r - x.r || x.n - y.n)
+                .slice(0, k);
         }
 
         // ==================== 出版年プルダウン ====================
@@ -2844,40 +2927,77 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         // ダークモードのみ（昔のライト設定は消す）
         try { localStorage.removeItem('quiz_theme'); } catch {}
 
-        // ==================== トレーナーカード ====================
-        const LEVEL_TITLES = [
-            [1, 'ルーキー'], [3, '見習い'], [5, 'レギュラー'], [8, '実力者'],
-            [12, 'ベテラン'], [16, 'エキスパート'], [22, 'マスター'], [30, 'レジェンド']
-        ];
-        function xpForLevel(lv) { return 50 * (lv - 1) * (lv - 1); }
-        function trainerStats() {
-            const counts = tierCounts();
-            const xp = counts.reduce((s, n, t) => s + n * TIER_XP[t], 0);
-            const level = Math.floor(Math.sqrt(xp / 50)) + 1;
-            const title = LEVEL_TITLES.filter(([lv]) => level >= lv).pop()[1];
-            const base = xpForLevel(level), next = xpForLevel(level + 1);
-            return { counts, xp, level, title, pct: (xp - base) / (next - base) * 100, toNext: next - xp };
+        // ==================== 今日の目標 ====================
+        try { localStorage.removeItem('quiz_last_level'); } catch {} // 旧: レベル（廃止）
+        function goalCfg() { return { kind: settings.goalKind === 'pd' ? 'pd' : 'solve', n: Math.max(1, Math.round(Number(settings.goalN)) || 30) }; }
+        function goalValue(l, kind = goalCfg().kind) { return kind === 'pd' ? (l?.gained || 0) : (l?.reviews || 0) + (l?.drafted || 0); }
+        function goalStreak() {
+            const g = goalCfg(), d = new Date();
+            if (goalValue(studyLog[dateKey(d)], g.kind) < g.n) d.setDate(d.getDate() - 1);
+            let n = 0;
+            while (goalValue(studyLog[dateKey(d)], g.kind) >= g.n) { n++; d.setDate(d.getDate() - 1); }
+            return n;
         }
+        window.toggleGoalEdit = function() {
+            const box = document.getElementById('goalEdit'), g = goalCfg();
+            document.getElementById('goalKind').value = g.kind;
+            document.getElementById('goalN').value = g.n;
+            box.classList.toggle('hidden');
+        };
+        window.saveGoal = function() {
+            settings.goalKind = document.getElementById('goalKind').value === 'pd' ? 'pd' : 'solve';
+            settings.goalN = Math.min(9999, Math.max(1, Math.round(Number(document.getElementById('goalN').value)) || 30));
+            saveSettings();
+            document.getElementById('goalEdit').classList.add('hidden');
+            updateMasteryDashboard();
+            if (document.body.dataset.screen === 'records') renderStatsPanel();
+        };
+        function ringSvg(p, done) {
+            const r = 26, c = 2 * Math.PI * r, col = done ? '#fbbf24' : '#22d3ee';
+            return `<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="${r}" fill="none" stroke="#1e293b" stroke-width="7"/>` +
+                `<circle cx="32" cy="32" r="${r}" fill="none" stroke="${col}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${(c * (1 - Math.min(1, p))).toFixed(1)}" transform="rotate(-90 32 32)" style="filter:drop-shadow(0 0 4px ${col})"/></svg>`;
+        }
+        // 前の日までに記録した D-SCORE（今日の増減を出すため）
+        function prevDScore(beforeKey) {
+            let best = null, bk = '';
+            for (const k in studyLog) { const l = studyLog[k]; if (k < beforeKey && k > bk && typeof l?.d === 'number') { bk = k; best = l.d; } }
+            return best;
+        }
+
+        // ==================== ANALYZE の上の部分 ====================
         function renderTrainerCard() {
-            const s = trainerStats();
+            const counts = tierCounts();
+            const pd = counts[3] + counts[4], d = counts[4];
             const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
-            set('trainerLevel', s.level);
-            set('trainerTitle', s.title);
-            set('trainerXpToNext', s.toNext.toLocaleString('ja-JP'));
+            const today = todayLog();
             set('trainerStreak', getDayStreak());
-            set('trainerTodayGain', todayLog().gained || 0);
-            const bar = document.getElementById('trainerXpBar');
-            if (bar) bar.style.width = `${Math.max(2, s.pct)}%`;
+            set('trainerTodayGain', today.gained || 0);
+            const pdv = prevDScore(dateKey());
+            const dd = pdv == null ? 0 : d - pdv;
+            set('dTodayDelta', `今日 ${dd < 0 ? '−' + (-dd) : '+' + dd}`);
+            // 今日の目標
+            const g = goalCfg(), gv = goalValue(today, g.kind), done = gv >= g.n;
+            const ring = document.getElementById('goalRing');
+            if (ring) ring.innerHTML = ringSvg(gv / g.n, done) + `<span class="goal-ring-num font-game">${done ? '✓' : Math.floor(gv / g.n * 100) + '%'}</span>`;
+            set('goalText', done ? `達成！ ${g.kind === 'pd' ? 'PD +' : ''}${gv}${g.kind === 'pd' ? '' : '問'} / 目標 ${g.n}` : `${g.kind === 'pd' ? 'PD を' : ''}あと ${g.n - gv}${g.kind === 'pd' ? '' : '問'}（${gv} / ${g.n}${g.kind === 'pd' ? '' : '問'}）`);
+            set('goalStreak', goalStreak());
+            // 次の目標（実績）まで
+            const nm = document.getElementById('nextMilestone');
+            if (nm) nm.innerHTML = nextMilestones(achievementStats()).map(({ a, c, n }) => `
+                <div class="next-ms">
+                    <div class="flex items-baseline justify-between gap-2 text-xs">
+                        <span class="truncate"><span class="font-game text-[10px] tracking-widest text-amber-300 mr-1.5">NEXT</span>${a.icon} <b class="text-slate-100">${escapeHtml(a.name)}</b> <span class="text-slate-500">${escapeHtml(a.desc)}</span></span>
+                        <span class="shrink-0 font-bold text-amber-200">あと ${(n - c).toLocaleString('ja-JP')}</span>
+                    </div>
+                    <div class="h-1.5 mt-1 bg-slate-800 overflow-hidden"><div class="h-full next-ms-fill" style="width:${Math.max(2, c / n * 100)}%"></div></div>
+                </div>`).join('');
             const sum = document.getElementById('tierSummary');
-            if (sum) sum.innerHTML = s.counts.map((n, t) => `
+            if (sum) sum.innerHTML = counts.map((n, t) => `
                 <div class="tier-tile tier-tile-${t}">
                     <span class="font-game text-[9px] sm:text-[10px] font-black tracking-wider">${TIERS[t]}</span>
                     <span class="font-game text-base sm:text-lg font-black tabular-nums">${n.toLocaleString('ja-JP')}</span>
                 </div>`).join('');
-            renderHome(s);
-            const last = Number(loadJSON('quiz_last_level', 0)) || 0;
-            if (last && s.level > last) showToast(`🏆 レベルアップ！ Lv.${s.level}「${s.title}」`, 3000);
-            if (s.level !== last) saveJSON('quiz_last_level', s.level);
+            renderHome({ counts, pd, d, gv, g, done });
         }
 
         // ==================== ホーム画面 ====================
@@ -2897,35 +3017,54 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             set('homePickReadSub', weak ? `苦手 ${weak}問を読む` : '苦手なし 🎉');
             const rp = loadJSON('quiz_read_pos', {});
             set('homeReadingSub', rp.last ? `続き: ${rp.last}` : '問題集をパラパラ読む');
+            if (s.g) set('homeRecordsSub', `PD ${s.pd.toLocaleString('ja-JP')} ・ D ${s.d.toLocaleString('ja-JP')} ・ 今日の目標 ${s.done ? '達成 ✓' : `${s.gv}/${s.g.n}`}`);
         }
 
-        // ==================== 修得（問題集ごと。「入れない」にした問題は数えない） ====================
-        // 修得: 全部 PLATINA 以上 ／ 修得+: さらに 95% 以上が DIAMOND ／ 修得++: 全部 DIAMOND
-        const MASTERY_NAME = ['', '修得', '修得+', '修得++'];
+        // ==================== メダル（問題集ごと。「入れない」にした問題は数えない） ====================
+        // PD 率（PLATINA 以上の割合）: 銅 50% ／ 銀 80% ／ 金 90% ／ AP = 全問 PLATINA 以上 ／ AD = 全問 DIAMOND
+        const MASTERY_NAME = ['', '銅', '銀', '金', 'AP', 'AD'];
+        const MEDAL_FULL = ['', '銅メダル', '銀メダル', '金メダル', 'ALL PLATINA', 'ALL DIAMOND'];
+        const MEDAL_ICON = ['', '🥉', '🥈', '🥇', '💠', '🌈'];
+        const MEDAL_PCT = [0, .5, .8, .9];
+        const LV_AD = 5;
         function masteryInfo(ids) {
-            const base = ids.filter(id => !isExcluded(id));
-            let plat = 0, dia = 0;
-            base.forEach(id => { const t = getTier(id); if (t >= T_PLATINA) plat++; if (t >= T_DIAMOND) dia++; });
-            const n = base.length;
-            const lv = !n || plat < n ? 0 : dia === n ? 3 : dia >= n * 0.95 ? 2 : 1;
+            let plat = 0, dia = 0, n = 0;
+            for (const id of ids || []) {
+                if (isExcluded(id)) continue;
+                n++;
+                const t = getTier(id);
+                if (t >= T_PLATINA) plat++;
+                if (t >= T_DIAMOND) dia++;
+            }
+            let lv = 0;
+            if (n) lv = dia === n ? 5 : plat === n ? 4 : plat >= Math.ceil(n * .9 - 1e-9) ? 3 : plat >= Math.ceil(n * .8 - 1e-9) ? 2 : plat >= Math.ceil(n * .5 - 1e-9) ? 1 : 0;
             return { lv, n, plat, dia };
+        }
+        // 次のメダルまで: { lv: 次の段階, left: あと何問 }
+        function medalNext(m) {
+            if (!m.n || m.lv >= 5) return null;
+            if (m.lv === 4) return { lv: 5, left: m.n - m.dia };
+            if (m.lv === 3) return { lv: 4, left: m.n - m.plat };
+            const lv = m.lv + 1;
+            return { lv, left: Math.max(1, Math.ceil(m.n * MEDAL_PCT[lv] - 1e-9) - m.plat) };
         }
         function sourceIds(name) { return setIndex().get(name) || []; }
         function masteryBadge(lv, isNew = false) {
-            return lv ? `<span class="mastery mastery-${lv}${isNew ? ' is-new' : ''}" title="修得: 全問PLATINA以上 / 修得+: 95%以上がDIAMOND / 修得++: 全問DIAMOND（入れない問題は除く）${lv === 3 && settings.gradOn ? ' → 卒業中（REVIEW に出ません）' : ''}">${MASTERY_NAME[lv]}${lv === 3 && settings.gradOn ? ' 🎓' : ''}</span>` : '';
+            if (!lv) return '';
+            const grad = lv === LV_AD && settings.gradOn;
+            return `<span class="mastery mastery-${lv}${isNew ? ' is-new' : ''}" title="${MEDAL_FULL[lv]}（銅 PD率50% / 銀 80% / 金 90% / AP 全問PLATINA以上 / AD 全問DIAMOND。入れない問題は除く）${grad ? ' → 卒業中（REVIEW に出ません）' : ''}">${lv <= 3 ? MEDAL_ICON[lv] : ''}${MASTERY_NAME[lv]}${grad ? ' 🎓' : ''}</span>`;
         }
         // 次の段階まであとどれくらいか
         function masteryNext(m) {
-            if (!m.n) return '';
-            if (m.lv === 0) return `PLATINA以上 ${m.plat}/${m.n}`;
-            if (m.lv < 3) return `DIAMOND ${m.dia}/${m.n}`;
-            return '';
+            const x = medalNext(m);
+            if (!x) return '';
+            return x.lv === LV_AD ? `あと ${x.left}問 DIAMOND で AD` : `あと ${x.left}問で ${MEDAL_ICON[x.lv]}${MASTERY_NAME[x.lv]}`;
         }
         function masterySnapshot(ids) {
             const srcs = [...new Set(ids.map(id => questionById(id)?.source || '未分類'))];
             return Object.fromEntries(srcs.map(s => [s, masteryInfo(sourceIds(s)).lv]));
         }
-        // 結果画面: 今回出た問題集の修得状況（上がったものは 🎉）
+        // 結果画面: 今回出た問題集のメダル（上がったものは 🎉）
         function booksResultHtml(before) {
             const rows = Object.keys(before || {}).map(s => ({ s, m: masteryInfo(sourceIds(s)) }))
                 .map(r => ({ ...r, up: r.m.lv > (before[r.s] || 0) }))
@@ -3490,11 +3629,11 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             set('gradBtn', settings.gradOn);
             document.getElementById('gradBtn').classList.toggle('hidden', settings.gymMode !== 'review');
         }
-        // 修得++ の問題集（＝卒業中）
+        // AD（全問 DIAMOND）の問題集（＝卒業中）
         function gradSources() {
             if (!settings.gradOn) return new Set();
             const out = new Set();
-            setIndex().forEach((ids, s) => { if (masteryInfo(ids).lv === 3) out.add(s); });
+            setIndex().forEach((ids, s) => { if (masteryInfo(ids).lv === LV_AD) out.add(s); });
             return out;
         }
 
@@ -3582,6 +3721,93 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
 
         function renderTrainingPanel() {}
 
+        // 過去 n 日（古い順）: { date, key, log, pd, dsc }
+        function dayStats(n) {
+            const counts = tierCounts();
+            const pdNow = counts[3] + counts[4], dNow = counts[4];
+            const days = [];
+            for (let i = n - 1; i >= 0; i--) { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - i); days.push({ date: d, key: dateKey(d) }); }
+            // PD: 今から、各日より後に増えた分を引いて戻す
+            let after = 0;
+            for (let i = n - 1; i >= 0; i--) { const l = studyLog[days[i].key]; days[i].log = l || {}; days[i].pd = Math.max(0, pdNow - after); after += l?.gained || 0; }
+            // D: その日の終わりに記録した値（記録がない日は前の日のまま。記録を始める前の日はなし）
+            let prev = prevDScore(days[0].key);
+            days.forEach((x, i) => { if (typeof x.log.d === 'number') prev = x.log.d; x.dsc = i === n - 1 ? dNow : prev; });
+            return days;
+        }
+        function drawGrowth(elId, days, vals, deltas, barCls, label) {
+            const el = document.getElementById(elId);
+            const known = vals.filter(v => v != null);
+            let max = 1, min = Infinity;
+            for (const v of known) { if (v > max) max = v; if (v < min) min = v; }
+            if (!known.length) min = 0;
+            const floor = Math.max(0, min - (max - min) * 0.25);
+            el.innerHTML = vals.map((v, i) => {
+                const dl = deltas[i], d = days[i].date;
+                const h = v == null ? 0 : max === floor ? 100 : (v - floor) / (max - floor) * 100;
+                const tag = dl ? `<span class="font-game text-[9px] ${dl > 0 ? (barCls === 'growth-bar-d' ? 'text-violet-300' : 'text-emerald-300') : 'text-rose-300'}">${dl > 0 ? '+' + dl : '−' + (-dl)}</span>` : '';
+                return `<div class="flex-1 flex flex-col items-center gap-1 h-full justify-end" title="${d.getMonth() + 1}/${d.getDate()}: ${label} ${v ?? '—'}${dl ? ` (${dl > 0 ? '+' : ''}${dl})` : ''}">
+                    ${tag}<div class="w-full rounded-t ${v == null ? 'growth-bar-none' : barCls}" style="height:${v == null ? 4 : Math.max(4, h)}%"></div>
+                    <span class="text-[9px] ${i === days.length - 1 ? 'text-slate-200 font-bold' : 'text-slate-500'} font-mono">${d.getDate()}</span></div>`;
+            }).join('');
+        }
+        // 週間レポート: この7日 と その前の7日
+        function renderWeekly() {
+            const days = dayStats(21), c = days.slice(0, 7), b = days.slice(7, 14), a = days.slice(14);
+            const g = goalCfg();
+            const sum = (arr, f) => arr.reduce((s, x) => s + f(x), 0);
+            const dGain = (arr, prev) => arr[6].dsc != null && prev[6].dsc != null ? arr[6].dsc - prev[6].dsc : null;
+            const wk = (arr, prev) => {
+                const rv = sum(arr, x => x.log.reviews || 0), co = sum(arr, x => x.log.correct || 0);
+                return {
+                    pd: sum(arr, x => x.log.gained || 0), d: dGain(arr, prev),
+                    solve: sum(arr, x => (x.log.reviews || 0) + (x.log.drafted || 0)),
+                    rate: rv ? Math.round(co / rv * 100) : null,
+                    days: arr.filter(x => isActiveDay(x.log)).length,
+                    goal: arr.filter(x => goalValue(x.log, g.kind) >= g.n).length
+                };
+            };
+            const now = wk(a, b), last = wk(b, c);
+            const tile = (label, v, p, unit = '', cls = '') => {
+                const diff = v != null && p != null ? v - p : null;
+                const pct = diff && p > 0 && v >= 0 && unit !== '%' ? ` (${diff > 0 ? '+' : '−'}${Math.abs(Math.round(diff / p * 100))}%)` : '';
+                const fmt = x => (x < 0 ? '−' : '') + Math.abs(x).toLocaleString('ja-JP');
+                const arrow = diff == null || diff === 0 ? '<span class="text-slate-500">→</span>' : diff > 0 ? '<span class="text-emerald-300">▲</span>' : '<span class="text-rose-300">▼</span>';
+                return `<div class="week-tile ${cls}"><p class="text-[10px] text-slate-400">${label}</p>
+                    <p class="font-game text-xl font-black text-slate-100 tabular-nums">${v == null ? '—' : (v > 0 && /PD|D/.test(label) ? '+' : '') + fmt(v) + unit}</p>
+                    <p class="text-[10px] text-slate-500">${arrow} 先週 ${p == null ? '—' : fmt(p) + unit}${pct}</p></div>`;
+            };
+            document.getElementById('weeklyReport').innerHTML =
+                tile('PD 獲得', now.pd, last.pd, '', 'wk-pd') +
+                tile('D 獲得', now.d, last.d, '', 'wk-d') +
+                tile('解いた数', now.solve, last.solve, '問') +
+                tile('正答率', now.rate, last.rate, '%') +
+                tile('学習した日', now.days, last.days, '日') +
+                tile('目標達成', now.goal, last.goal, '日');
+        }
+        var collAll = false;
+        window.toggleCollAll = function() { collAll = !collAll; renderCollection(); };
+        function renderCollection() {
+            const rows = [];
+            setIndex().forEach((ids, name) => { const m = masteryInfo(ids); if (m.n) rows.push({ name, m, nx: medalNext(m) }); });
+            const cnt = [0, 0, 0, 0, 0, 0];
+            rows.forEach(r => cnt[r.m.lv]++);
+            document.getElementById('medalSummary').innerHTML = [1, 2, 3, 4, 5].map(lv => `<span class="medal-count">${masteryBadge(lv).replace(' 🎓', '')} <b class="font-game tabular-nums">${cnt[lv]}</b></span>`).join('');
+            // AD 以外を「次のメダルまであと何問」が少ない順に。AD は最後
+            rows.sort((x, y) => (x.m.lv === 5) - (y.m.lv === 5) || (x.nx?.left ?? 1e9) - (y.nx?.left ?? 1e9) || y.m.plat / y.m.n - x.m.plat / x.m.n || JA.compare(x.name, y.name));
+            const shown = collAll ? rows : rows.slice(0, 20);
+            document.getElementById('sourceProgressList').innerHTML = (shown.map(({ name, m }) => {
+                const p = sourceProgress(name);
+                const pct = Math.floor(m.plat / m.n * 100);
+                const next = masteryNext(m);
+                return `<div class="text-xs"><div class="flex justify-between text-slate-300 mb-1 gap-2"><span class="truncate flex items-center gap-1.5 min-w-0"><span class="truncate">${escapeHtml(name)}</span>${masteryBadge(m.lv)}</span>
+<span class="font-game text-[10px] text-slate-400 shrink-0">${m.plat}/${m.n} · ${pct}%</span></div>
+                    ${tierStackBar(p.counts, p.total)}
+                    ${next ? `<p class="text-[10px] text-amber-200/90 mt-1">${next}</p>` : ''}</div>`;
+            }).join('') || '<p class="text-xs text-slate-500">問題がまだありません。</p>') +
+                (rows.length > 20 ? `<button onclick="toggleCollAll()" class="w-full py-2 text-[11px] text-slate-400 border border-slate-800 cursor-pointer">${collAll ? '20冊だけ表示' : `すべて表示（${rows.length}冊）`}</button>` : '');
+        }
+
 function renderStatsPanel() {
             const counts = tierCounts();
             const total = questions.length || 1;
@@ -3591,43 +3817,24 @@ function renderStatsPanel() {
             document.getElementById('tierDistLegend').innerHTML = counts.map((n, t) => `<span>${tierChip(t)} ${n.toLocaleString('ja-JP')}</span>`).join('') +
                 `<span>未ドラフト・除外 ${(questions.length - ranked).toLocaleString('ja-JP')}</span>`;
 
-            // 知識の累計（今の知識数から、各日より後に増えた分を引いて復元）
-            const knowledge = counts[3] + counts[4];
-            const days = [];
-            for (let i = 13; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); days.push(d); }
-            const gains = days.map(d => studyLog[dateKey(d)]?.gained || 0);
-            let after = 0;
-            const cum = new Array(days.length);
-            for (let i = days.length - 1; i >= 0; i--) { cum[i] = Math.max(0, knowledge - after); after += gains[i]; }
-            const max = Math.max(1, ...cum);
-            const min = Math.min(...cum);
-            const floor = Math.max(0, min - (max - min) * 0.25);
-            document.getElementById('historyChart').innerHTML = cum.map((n, i) => {
-                const h = max === floor ? 100 : (n - floor) / (max - floor) * 100;
-                return `<div class="flex-1 flex flex-col items-center gap-1 h-full justify-end" title="${days[i].getMonth() + 1}/${days[i].getDate()}: PD-SCORE ${n} (+${gains[i]})">
-                    ${gains[i] ? `<span class="font-game text-[9px] text-emerald-300">+${gains[i]}</span>` : ''}
-                    <div class="w-full rounded-t growth-bar" style="height:${Math.max(4, h)}%"></div>
-                    <span class="text-[9px] text-slate-500 font-mono">${days[i].getDate()}</span></div>`;
-            }).join('');
+            // 成長（過去14日）: PD-SCORE と D-SCORE
+            const days = dayStats(15), view = days.slice(1);
+            const diff = key => view.map((x, i) => { const p = days[i][key], v = x[key]; return v != null && p != null ? v - p : null; });
+            drawGrowth('historyChart', view, view.map(x => x.pd), view.map(x => x.log.gained || 0), 'growth-bar', 'PD-SCORE');
+            drawGrowth('dHistoryChart', view, view.map(x => x.dsc), diff('dsc'), 'growth-bar-d', 'D-SCORE');
+            renderWeekly();
+            renderCollection();
 
-            const sources = [...new Set(questions.map(q => q.source || '未分類'))];
-            document.getElementById('sourceProgressList').innerHTML = sources
-                .map(name => ({ name, p: sourceProgress(name) }))
-                .sort((a, b) => b.p.knowledge / b.p.total - a.p.knowledge / a.p.total || b.p.total - a.p.total)
-                .map(({ name, p }) => {
-                    const pct = Math.round(p.knowledge / p.total * 100);
-                    const mlv = masteryInfo(sourceIds(name)).lv;
-                    return `<div class="text-xs"><div class="flex justify-between text-slate-300 mb-1 gap-2"><span class="truncate flex items-center gap-1.5 min-w-0"><span class="truncate">${escapeHtml(name)}</span>${masteryBadge(mlv)}</span>
-<span class="font-game text-[10px] text-slate-400 shrink-0">${p.knowledge}/${p.total} · ${pct}%</span></div>
-                        ${tierStackBar(p.counts, p.total)}</div>`;
-                }).join('') || '<p class="text-xs text-slate-500">問題がまだありません。</p>';
-
-            document.getElementById('achvCount').textContent = `${unlockedAchievements.size} / ${ACHIEVEMENTS.length}`;
-            document.getElementById('achievementGrid').innerHTML = ACHIEVEMENTS.map(a => {
+            const s = achievementStats();
+            const shownAch = ACHIEVEMENTS;
+            document.getElementById('achvCount').textContent = `${ACHIEVEMENTS.filter(a => unlockedAchievements.has(a.id)).length} / ${ACHIEVEMENTS.length}`;
+            document.getElementById('achievementGrid').innerHTML = shownAch.map(a => {
                 const got = unlockedAchievements.has(a.id);
+                const [c, n] = a.goal(s);
                 return `<div class="achv ${got ? 'achv-on' : ''}" title="${escapeAttr(a.desc)}">
                     <div class="text-2xl">${got ? a.icon : '🔒'}</div>
-                    <div class="text-[10px] font-bold mt-1 leading-tight">${escapeHtml(a.name)}</div></div>`;
+                    <div class="text-[10px] font-bold mt-1 leading-tight">${escapeHtml(a.name)}</div>
+                    ${got ? '' : `<div class="achv-prog"><div style="width:${Math.min(100, c / n * 100)}%"></div></div><div class="text-[9px] mt-0.5 tabular-nums">${Math.min(c, n).toLocaleString('ja-JP')}/${n.toLocaleString('ja-JP')}</div>`}</div>`;
             }).join('');
         }
 
