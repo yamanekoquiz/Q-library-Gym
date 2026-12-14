@@ -755,6 +755,23 @@
         .dup-tag.dup-q { border-color: #f43f5e; color: #fda4af; }
         .qe-tools .is-main, .qe-ruby .is-main { border-color: #7c86e0; background: #171a33; color: #fff; }
         .qe-msg { font-size: 11px; color: #fca5a5; text-align: center; } .qe-msg:empty { display: none; }
+        /* 編集 = 文字を書きかえる / 装飾 = 書きかえはできず、ふりがな・太字・色だけ */
+        .qe-head { font-size: 11px; font-weight: 800; color: #8b93d8; text-align: center; letter-spacing: .04em; }
+        .qe-head small { font-weight: 600; color: #64748b; margin-left: .4rem; letter-spacing: 0; }
+        .qe-box:not(.qe-deco) .fmt-bar, .qe-box:not(.qe-deco) .qe-deco-only, .qe-box:not(.qe-deco) .qe-preview { display: none !important; }
+        .qe-box.qe-deco .qe-m, .qe-box.qe-deco .qe-edit-only { display: none !important; }
+        .qe-box.qe-deco textarea { border-style: solid; border-color: #2a2f55; background: #0d0d18; caret-color: transparent; }
+        .qe-box.qe-deco .qe-preview { font-size: 1.05rem; border: 1px solid #1f2340; background: #08080f; padding: .5rem .6rem; }
+        .qe-box.qe-deco .qe-tools .fmt-bar { margin-right: 0; width: 100%; display: flex; justify-content: center; flex-wrap: nowrap; }
+        .qe-box.qe-deco .qe-tools .fmt-bar button { white-space: nowrap; flex-shrink: 0; }
+        .qe-btns { display: flex; gap: .3rem; flex-shrink: 0; }
+        /* 一時停止 */
+        #pauseModal { background: rgba(3, 4, 10, .86); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+        .pause-box { display: flex; flex-direction: column; align-items: center; gap: 1rem; width: min(22rem, 90vw); text-align: center; }
+        .pause-title { font-size: 2.6rem; font-weight: 900; letter-spacing: .25em; color: #fff; text-shadow: 0 0 24px rgba(129, 140, 248, .55); }
+        .pause-box button { width: 100%; display: flex; align-items: center; justify-content: center; gap: .6rem; padding: .85rem 1rem; font-weight: 800; font-size: .9rem; cursor: pointer; border: 1px solid #333; background: #0e0e14; color: #ddd; }
+        .pause-box button.is-main { border-color: #7c86e0; background: #171a33; color: #fff; }
+        .pause-box button:hover { border-color: #888; }
 
 
         @media (prefers-reduced-motion: reduce) { .swipe-btn .chev { animation: none; } }
@@ -1202,14 +1219,14 @@
             <!-- 出題（全画面）: 戻るボタンと残り問題数だけ -->
             <div id="studyMainCard" class="hidden">
                 <div class="play-bar">
-                    <button onclick="quitGym()" class="play-back" title="ここで終わって結果を見る（Esc）">■ 終了<kbd class="kk">ESC</kbd></button>
+                    <span class="flex items-center gap-2"><button onclick="quitGym()" class="play-back" title="ここで終わって結果を見る（Esc）">■ 終了<kbd class="kk">ESC</kbd></button><button onclick="pausePlay()" class="play-back" title="一時停止（P）">⏸ 一時停止<kbd class="kk">P</kbd></button></span>
                     <span class="flex items-center gap-2"><button id="gymUndoBtn" onclick="gymUndo()" disabled class="play-back disabled:opacity-30 disabled:cursor-default" title="1つ戻す（Z / B）">↶ 1つ戻す<kbd class="kk">Z</kbd></button><span class="play-remain">残り <b id="gymRemain" class="font-game">0</b></span></span>
                 </div>
                 <div id="studyStage" class="swipe-stage locked">
                     <button onclick="judgeChoose('maybe')" class="swipe-btn swipe-up" style="--c:#94a3b8"><span class="chev" data-dir="up"></span><span class="key-hint" data-num="3"></span>△ 微妙<small id="judgeMaybeSub">ステイ</small></button>
                     <button onclick="judgeChoose(false)" class="swipe-btn swipe-left" style="--c:#c2626b"><span class="chev" data-dir="left"></span><span class="key-hint" data-num="2"></span>✕<span>わから<br>ない</span><small id="judgeNgSub">2回×で降格</small></button>
                     <div id="studyCardBody" onclick="studyCardTap()" class="swipe-card">
-                        <div class="card-top"><p id="studySourceBadge" class="card-src text-slate-500 font-mono truncate"></p><button class="qe-btn" onclick="event.stopPropagation(); quickEdit('study')" title="問題文と解答をその場で直す（E）">✎ 編集<kbd class="kk">E</kbd></button></div>
+                        <div class="card-top"><p id="studySourceBadge" class="card-src text-slate-500 font-mono truncate"></p><span class="qe-btns"><button class="qe-btn" onclick="event.stopPropagation(); quickEdit('study', 'deco')" title="ふりがな・太字・下線・色を付ける（文字は書きかわりません）（D）">🎨 装飾<kbd class="kk">D</kbd></button><button class="qe-btn" onclick="event.stopPropagation(); quickEdit('study')" title="問題文と解答を書きかえる（E）">✎ 編集<kbd class="kk">E</kbd></button></span></div>
                         <div class="q-text-wrap"><div id="studyQuestionText" class="q-text" onclick="if (qTextTap('study', event.clientX, event.clientY)) event.stopPropagation()"></div></div>
                         <p id="studyBuzzInfo" class="hidden mt-3 text-center text-xs text-amber-300/80 font-mono"></p>
                         <button id="showAnswerBtn" onclick="event.stopPropagation(); revealStudyAnswer()" class="hidden reveal-panel"><span class="rv-en font-game">ANSWER</span><span class="rv-jp">解答を見る</span><span class="rv-key font-game">SPACE</span></button>
@@ -1229,7 +1246,7 @@
             <!-- PICK UP: ×だった問題を、解答の文字を並べ替えて復習 -->
             <div id="scrambleBox" class="hidden">
                 <div class="play-bar">
-                    <button onclick="skipScramble()" class="play-back">スキップ ▶▶</button>
+                    <span class="flex items-center gap-2"><button onclick="skipScramble()" class="play-back">スキップ ▶▶</button><button onclick="pausePlay()" class="play-back" title="一時停止">⏸ 一時停止</button></span>
                     <span class="play-remain"><span class="font-game text-amber-300/80 tracking-widest mr-2">CHECK</span>残り <b id="scrRemain" class="font-game">0</b></span>
                 </div>
                 <div id="scrCard" class="scr-card">
@@ -1415,14 +1432,14 @@
         <!-- 仕分け（全画面）: 戻るボタンと残り問題数だけ -->
         <div id="draftPlay" class="hidden">
             <div class="play-bar">
-                <button onclick="draftQuit()" class="play-back" title="ここで終わって結果を見る（Esc）">■ 終了<kbd class="kk">ESC</kbd></button>
+                <span class="flex items-center gap-2"><button onclick="draftQuit()" class="play-back" title="ここで終わって結果を見る（Esc）">■ 終了<kbd class="kk">ESC</kbd></button><button onclick="pausePlay()" class="play-back" title="一時停止（P）">⏸ 一時停止<kbd class="kk">P</kbd></button></span>
                 <span class="flex items-center gap-2"><button id="draftUndoBtn" onclick="draftUndo()" disabled class="play-back disabled:opacity-30 disabled:cursor-default" title="1つ戻す（Z / B）">↶ 1つ戻す<kbd class="kk">Z</kbd></button><span class="play-remain">残り <b id="draftRemain" class="font-game">0</b></span></span>
             </div>
             <div id="sortStage" class="swipe-stage locked">
                 <button data-choice="maybe" onclick="draftChoose('maybe')" class="swipe-btn swipe-up" style="--c:#94a3b8"><span class="chev" data-dir="up"></span><span class="key-hint" data-num="2"></span>△ 微妙<small>SILVER</small></button>
                 <button data-choice="unknown" onclick="draftChoose('unknown')" class="swipe-btn swipe-left" style="--c:#d0875c"><span class="chev" data-dir="left"></span><span class="key-hint" data-num="3"></span>✕<span>わから<br>ない</span><small>BRONZE</small></button>
                 <div id="sortCard" onclick="revealSortAnswer()" class="swipe-card">
-                    <div class="card-top"><p id="sortSource" class="card-src text-slate-500 font-mono truncate"></p><button class="qe-btn" onclick="event.stopPropagation(); quickEdit('sort')" title="問題文と解答をその場で直す（E）">✎ 編集<kbd class="kk">E</kbd></button></div>
+                    <div class="card-top"><p id="sortSource" class="card-src text-slate-500 font-mono truncate"></p><span class="qe-btns"><button class="qe-btn" onclick="event.stopPropagation(); quickEdit('sort', 'deco')" title="ふりがな・太字・下線・色を付ける（文字は書きかわりません）（D）">🎨 装飾<kbd class="kk">D</kbd></button><button class="qe-btn" onclick="event.stopPropagation(); quickEdit('sort')" title="問題文と解答を書きかえる（E）">✎ 編集<kbd class="kk">E</kbd></button></span></div>
                     <div class="q-text-wrap"><p id="sortQuestion" class="q-text" onclick="if (qTextTap('sort', event.clientX, event.clientY)) event.stopPropagation()"></p></div>
                     <button id="sortRevealBtn" onclick="event.stopPropagation(); revealSortAnswer()" class="reveal-panel"><span class="rv-en font-game">ANSWER</span><span class="rv-jp">解答を見る</span><span class="rv-key font-game">SPACE</span></button>
                     <div id="sortAnswerBox" class="hidden answer-box">
@@ -1563,7 +1580,19 @@ service cloud.firestore {
     </div>
     <!-- Gym 設定モーダル -->
     <!-- サウンド設定（音ごとに内蔵音・自分のファイル・なしを選ぶ ＋ BGM） -->
-    <div id="soundModal" class="fixed inset-0 bg-black/80 z-[70] flex items-center justify-center p-3 hidden" onclick="if (event.target === this) closeSoundModal()">
+    <!-- 一時停止（出題中） -->
+    <div id="pauseModal" class="fixed inset-0 z-[65] flex items-center justify-center p-3 hidden">
+        <div class="pause-box">
+            <p id="pauseMode" class="font-game text-xs font-bold tracking-[.3em] text-indigo-300/80"></p>
+            <p class="pause-title font-game">PAUSE</p>
+            <p id="pauseInfo" class="text-sm text-slate-400"></p>
+            <button class="is-main" onclick="resumePlay()">▶ 再開<span class="rv-key font-game">SPACE</span></button>
+            <button onclick="pauseSettings()">⚙ 設定</button>
+            <button id="pauseQuitBtn" onclick="pauseQuit()">■ 終了して結果を見る</button>
+            <p class="text-[10px] text-slate-500">止めているあいだは問題が隠れて、早押しの文字送りや BGM も止まります</p>
+        </div>
+    </div>
+    <div id="soundModal" class="fixed inset-0 bg-black/80 z-[80] flex items-center justify-center p-3 hidden" onclick="if (event.target === this) closeSoundModal()">
         <div class="goal-modal w-full max-w-md max-h-[92vh] overflow-y-auto p-4 space-y-3">
             <div class="flex items-center justify-between"><h3 class="font-game text-sm tracking-[.3em] text-amber-200">SOUND</h3><button onclick="closeSoundModal()" class="text-slate-400 text-lg px-2 cursor-pointer">✕</button></div>
             <div class="snd-row">
@@ -4261,7 +4290,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         }
         function bgmPlaying() {
             const vis = id => { const el = document.getElementById(id); return el && !el.classList.contains('hidden') && el.offsetParent !== null; };
-            return vis('studyMainCard') || vis('scrambleBox') || vis('draftPlay');
+            return !paused && (vis('studyMainCard') || vis('scrambleBox') || vis('draftPlay'));
         }
         function bgmSync() {
             const want = bgmTest || (bgmOn() && bgmPlaying() && !document.hidden);
@@ -4775,7 +4804,9 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             document.getElementById('studySettingsModal').classList.remove('hidden');
         };
         window.closeStudySettings = function() {
-            document.getElementById('studySettingsModal').classList.add('hidden');
+            const m = document.getElementById('studySettingsModal');
+            m.classList.add('hidden');
+            m.style.zIndex = '';
         };
         window.saveStudySettings = function() {
             const clamp = (v, lo, hi, d) => { const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d; };
@@ -4932,7 +4963,12 @@ function renderStatsPanel() {
             const qBox = document.getElementById('studyQuestionText');
             buzzPos = 0;
             qBox.textContent = '';
+            runBuzzTimer(q);
+        }
+        function runBuzzTimer(q) {
+            const qBox = document.getElementById('studyQuestionText');
             const n = rubyTokens(q.question).length; // ふりがな付きの言葉は1文字ぶん
+            stopBuzzTimer();
             buzzTimer = setInterval(() => {
                 buzzPos++;
                 qBox.innerHTML = qHtml(q.question, { upto: buzzPos });
@@ -5175,6 +5211,70 @@ function renderStatsPanel() {
             loadScramble();
         };
         window.skipScramble = function() { if (scr) { scr.i = scr.ids.length; loadScramble(); } };
+
+        // ---- 一時停止: 問題を隠して、早押しの文字送り・BGM を止める ----
+        var paused = null; // { kind: 'study' | 'scr' | 'sort', buzz: 文字送りの途中だったか }
+        function pauseKind() {
+            const vis = id => { const el = document.getElementById(id); return el && !el.classList.contains('hidden') && el.offsetParent !== null; };
+            if (vis('scrambleBox')) return 'scr';
+            if (vis('studyMainCard')) return 'study';
+            if (vis('draftPlay')) return 'sort';
+            return null;
+        }
+        window.pausePlay = function() {
+            if (paused || cardFlying) return;
+            const kind = pauseKind();
+            if (!kind) return;
+            if (qe) qeCancel();
+            const buzz = kind === 'study' && !!buzzTimer;
+            stopBuzzTimer();
+            paused = { kind, buzz };
+            const txt = id => document.getElementById(id)?.textContent || '0';
+            const mode = kind === 'scr' ? 'CHECK' : kind === 'sort' ? 'SORTING' : settings.gymMode === 'review' ? 'REVIEW' : 'TRAINING';
+            document.getElementById('pauseMode').textContent = (menuRun && !menuRun.finished ? 'MENU · ' : '') + mode;
+            document.getElementById('pauseInfo').textContent = `残り ${txt(kind === 'scr' ? 'scrRemain' : kind === 'sort' ? 'draftRemain' : 'gymRemain')} 問`;
+            document.getElementById('pauseQuitBtn').textContent = kind === 'scr' ? '▶▶ CHECK をスキップ' : '■ 終了して結果を見る';
+            const m = document.getElementById('pauseModal');
+            if (m.parentElement !== document.body) document.body.appendChild(m);
+            m.classList.remove('hidden');
+            if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+            bgmSync();
+        };
+        window.resumePlay = function() {
+            if (!paused) return;
+            const p = paused;
+            paused = null;
+            document.getElementById('pauseModal').classList.add('hidden');
+            if (p.buzz && gymRun && !studyAnswered && !document.getElementById('buzzBtn').classList.contains('hidden')) {
+                const q = questionById(currentGymId());
+                if (q) runBuzzTimer(q);
+            }
+            bgmSync();
+        };
+        window.pauseQuit = function() {
+            const k = paused?.kind;
+            paused = null;
+            document.getElementById('pauseModal').classList.add('hidden');
+            if (k === 'study') quitGym();
+            else if (k === 'scr') skipScramble();
+            else if (k === 'sort') draftQuit();
+            bgmSync();
+        };
+        window.pauseSettings = function() {
+            openStudySettings();
+            const m = document.getElementById('studySettingsModal');
+            if (m.parentElement !== document.body) document.body.appendChild(m);
+            m.style.zIndex = '75';
+        };
+        document.addEventListener('keydown', e => {
+            if (!paused || document.getElementById('pauseModal').classList.contains('hidden')) return;
+            if (!document.getElementById('studySettingsModal').classList.contains('hidden') || !document.getElementById('soundModal').classList.contains('hidden')) return;
+            if (e.target instanceof Element && e.target.closest('input, textarea, select')) return;
+            const k = e.key.toLowerCase();
+            if (k === ' ' || k === 'enter' || k === 'p' || k === 'escape') { e.preventDefault(); e.stopPropagation(); resumePlay(); }
+        });
+        // アプリを切りかえたり画面を消したりしたら、自動で一時停止（編集中はそのまま）
+        document.addEventListener('visibilitychange', () => { if (document.hidden && !qe && !paused && pauseKind()) pausePlay(); });
         // キーボードで文字を打っても選べる（英数字やかななど）
         function scrTypeChar(ch) {
             if (!scr || scr.done) return false;
@@ -5321,12 +5421,14 @@ function renderStatsPanel() {
         function qePreview(box) {
             const v = box.querySelector('.qe-q').value, a = box.querySelector('.qe-a').value;
             const p = box.querySelector('.qe-preview');
-            const has = /《|<\/?[buryc]>/.test(v + a);
+            const has = box.classList.contains('qe-deco') || /《|<\/?[buryc]>/.test(v + a);
             p.classList.toggle('hidden', !has);
             if (has) p.innerHTML = rubyHtml(v) + '<br><b>' + rubyHtml(a) + '</b>';
         }
-        window.quickEdit = function(kind) {
-            if (cardFlying || qe) return;
+        // mode 'edit' = 問題文・解答・メモを書きかえる / 'deco' = 文字はそのまま、ふりがな・太字・下線・色だけ付ける
+        window.quickEdit = function(kind, mode = 'edit') {
+            if (cardFlying || qe || paused) return;
+            const deco = mode === 'deco';
             const q = cardQ(kind);
             if (!q) return;
             if (!answerShown(kind)) {
@@ -5345,8 +5447,12 @@ function renderStatsPanel() {
             tm.value = q.memo || '';
             box.querySelector('.qe-msg').textContent = '';
             box.querySelector('.qe-ruby').classList.add('hidden');
+            box.classList.toggle('qe-deco', deco);
+            tq.readOnly = ta.readOnly = deco;
+            box.querySelector('.qe-head').innerHTML = deco ? '🎨 装飾<small>文字を選んで（長押し・ドラッグ）ボタンを押す。文字は書きかわりません</small>' : '✎ 編集<small>問題文・解答・メモを書きかえる</small>';
             box.classList.remove('hidden');
-            qe = { kind, id: q.id, last: tq };
+            qe = { kind, id: q.id, last: tq, deco, hist: [] };
+            qeUndoSync(box);
             autoGrow(tq); autoGrow(ta); autoGrow(tm); qePreview(box); qeParenSync(box);
             if (!matchMedia('(pointer: coarse)').matches) tq.focus();
         };
@@ -5358,6 +5464,18 @@ function renderStatsPanel() {
             qeBox(kind).classList.add('hidden');
             if (qe?.kind === kind) qe = null;
         }
+        // 装飾モードの「戻す」: 付ける前の問題文・解答を覚えておく
+        function qeSnapVal(box) { return [box.querySelector('.qe-q').value, box.querySelector('.qe-a').value]; }
+        function qeUndoSync(box) { const b = box.querySelector('.qe-undo'); if (b) b.disabled = !qe?.hist?.length; }
+        window.qeUndo = function() {
+            if (!qe?.hist?.length) return;
+            const box = qeBox(qe.kind), [v, a] = qe.hist.pop();
+            const tq = box.querySelector('.qe-q'), ta = box.querySelector('.qe-a');
+            tq.value = v; ta.value = a;
+            box.querySelector('.qe-ruby').classList.add('hidden');
+            qe.sel = null;
+            autoGrow(tq); autoGrow(ta); qePreview(box); qeParenSync(box); qeUndoSync(box);
+        };
         window.qeCancel = function() {
             if (!qe) return;
             const k = qe.kind;
@@ -5408,6 +5526,7 @@ function renderStatsPanel() {
             if (!yomi) return false;
             const base = plainText(ta.value.slice(s, e)).replace(/[｜|《》]/g, '');
             const ins = `｜${base}《${yomi}》`;
+            qe.hist.push(qeSnapVal(box)); qeUndoSync(box);
             ta.value = ta.value.slice(0, s) + ins + ta.value.slice(e);
             box.querySelector('.qe-ruby').classList.add('hidden');
             qe.sel = null;
@@ -5440,7 +5559,9 @@ function renderStatsPanel() {
             if (!qe) return;
             const box = qeBox(qe.kind), ta = qe.last?.classList.contains('qe-a') || qe.last?.classList.contains('qe-m') ? qe.last : box.querySelector('.qe-q');
             if (ta.classList.contains('qe-m')) { box.querySelector('.qe-msg').textContent = '装飾は問題文と解答に付けられます'; return; }
+            const snap = qeSnapVal(box);
             if (!fmtApply(ta, tag)) { box.querySelector('.qe-msg').textContent = '装飾する文字を選んでから押してください'; return; }
+            qe.hist.push(snap); qeUndoSync(box);
             box.querySelector('.qe-msg').textContent = '';
             ta.focus(); autoGrow(ta); qePreview(box);
         };
@@ -5465,6 +5586,7 @@ function renderStatsPanel() {
             const box = qeBox(qe.kind), ta = box.querySelector('.qe-a');
             const nv = parenYomi(ta.value);
             if (!nv) return;
+            qe.hist.push(qeSnapVal(box)); qeUndoSync(box);
             ta.value = nv;
             autoGrow(ta); qePreview(box); qeParenSync(box);
         };
@@ -5473,16 +5595,18 @@ function renderStatsPanel() {
                 const box = document.createElement('div');
                 box.className = 'qe-box hidden';
                 box.innerHTML = `
+                    <p class="qe-head"></p>
+                    <div class="qe-preview hidden"></div>
                     <textarea class="qe-q q-text" rows="2" placeholder="問題文"></textarea>
                     <textarea class="qe-a a-text" rows="1" placeholder="解答"></textarea>
                     <textarea class="qe-m" rows="1" placeholder="メモ・解説（なくてもOK）"></textarea>
-                    <div class="qe-preview hidden"></div>
                     <div class="qe-ruby hidden"><span class="qe-base"></span><span class="text-slate-500">の よみ</span><input class="qe-yomi" placeholder="ひらがな"><button onclick="qeApplyRuby()">付ける<kbd class="kk">ENTER</kbd></button><button class="is-main" onclick="qeApplyRubySave()">付けて保存<kbd class="kk">CTRL+ENTER</kbd></button></div>
                     <p class="qe-msg"></p>
                     <div class="qe-tools">
                         <span class="fmt-bar"><button type="button" onmousedown="event.preventDefault()" onclick="qeFmt('b')" class="fmt-b" title="太字">B</button><button type="button" onmousedown="event.preventDefault()" onclick="qeFmt('u')" class="fmt-u" title="下線">U</button><button type="button" onmousedown="event.preventDefault()" onclick="qeFmt('r')" class="fmt-r" title="赤">赤</button><button type="button" onmousedown="event.preventDefault()" onclick="qeFmt('y')" class="fmt-y" title="黄">黄</button><button type="button" onmousedown="event.preventDefault()" onclick="qeFmt('c')" class="fmt-c" title="水色">水</button><button type="button" onmousedown="event.preventDefault()" onclick="qeFmt('x')" class="fmt-x" title="選んだところ（選ばなければ全部）の装飾を消す">消す</button></span>
-                        <button onclick="qeRuby()" title="文字を選んでから押す（解答欄で選ばずに押すと答え全体）">ふりがな</button>
-                        <button class="qe-paren hidden" onclick="qeParenRuby()" title="解答の後ろの（よみ）をふりがなにする">（よみ）を上に</button>
+                        <button class="qe-deco-only qe-undo" onmousedown="event.preventDefault()" onclick="qeUndo()" disabled title="1つ前に戻す">↶ 戻す</button>
+                        <button class="qe-deco-only" onclick="qeRuby()" title="文字を選んでから押す（解答欄で選ばずに押すと答え全体）">ふりがな</button>
+                        <button class="qe-paren qe-deco-only hidden" onclick="qeParenRuby()" title="解答の後ろの（よみ）をふりがなにする">（よみ）を上に</button>
                         <button onclick="qeCancel()">キャンセル <span class="rv-key font-game">ESC</span></button>
                         <button class="is-main" onclick="qeSave()">保存 <span class="rv-key font-game">CTRL+ENTER</span></button>
                     </div>`;
@@ -5496,6 +5620,7 @@ function renderStatsPanel() {
                     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (qe?.sel) { box.querySelector('.qe-ruby').classList.add('hidden'); qe.sel = null; } else qeCancel(); }
                     else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); e.stopPropagation(); if (qe?.sel && e.target.classList.contains('qe-yomi')) qeApplyRubySave(); else qeSave(); }
                     else if (e.key === 'Enter' && e.target.classList.contains('qe-yomi')) { e.preventDefault(); qeApplyRuby(); }
+                    else if (qe?.deco && e.key.toLowerCase() === 'z' && (e.ctrlKey || e.metaKey) && !e.target.classList.contains('qe-yomi')) { e.preventDefault(); qeUndo(); }
                 });
             });
         });
@@ -5569,14 +5694,15 @@ function renderStatsPanel() {
             if (document.querySelector('.fixed.inset-0:not(.hidden)')) return;
             if (qe) { if (event.key === 'Escape') { event.preventDefault(); qeCancel(); } return; } // クイック編集中
             if (event.ctrlKey || event.metaKey || event.altKey) return;
-            if (event.key.toLowerCase() === 'e' && (!document.getElementById('draftPlay').classList.contains('hidden') && !document.getElementById('sortView').classList.contains('hidden'))) { event.preventDefault(); quickEdit('sort'); return; }
+            if (event.key.toLowerCase() === 'p' && pauseKind() && pauseKind() !== 'scr') { event.preventDefault(); event.stopImmediatePropagation(); pausePlay(); return; }
+            if ((event.key.toLowerCase() === 'd' || event.key.toLowerCase() === 'e') && (!document.getElementById('draftPlay').classList.contains('hidden') && !document.getElementById('sortView').classList.contains('hidden'))) { event.preventDefault(); quickEdit('sort', event.key.toLowerCase() === 'd' ? 'deco' : 'edit'); return; }
             if (event.key.toLowerCase() === 'g' || event.key.toLowerCase() === 'y') {
                 const yomi = event.key.toLowerCase() === 'y';
                 const k = !document.getElementById('sortView').classList.contains('hidden') && !document.getElementById('draftPlay').classList.contains('hidden') ? 'sort'
                     : !document.getElementById('studyView').classList.contains('hidden') && !document.getElementById('studyMainCard').classList.contains('hidden') ? 'study' : null;
                 if (k && answerShown(k)) { event.preventDefault(); googleAnswer(k, yomi ? 'yomi' : ''); return; }
             }
-            if (event.key.toLowerCase() === 'e' && !document.getElementById('studyMainCard').classList.contains('hidden') && !document.getElementById('studyView').classList.contains('hidden')) { event.preventDefault(); quickEdit('study'); return; }
+            if ((event.key.toLowerCase() === 'd' || event.key.toLowerCase() === 'e') && !document.getElementById('studyMainCard').classList.contains('hidden') && !document.getElementById('studyView').classList.contains('hidden')) { event.preventDefault(); quickEdit('study', event.key.toLowerCase() === 'd' ? 'deco' : 'edit'); return; }
             const visible = id => { const el = document.getElementById(id); return el && !el.classList.contains('hidden'); };
             const n = Number(event.key);
             const space = event.key === ' ' || event.key === 'Enter';
