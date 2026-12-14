@@ -519,6 +519,37 @@
         .trainer-or { text-align: center; font-size: 10px; color: #666; }
         #trainerCard > .trainer-go { align-self: stretch; }
         .menu-hide { display: none !important; }
+        .menu-gain { margin-left: .4rem; padding: 0 .3rem; font-size: 10px; color: #fde68a; border: 1px solid #5c4d22; white-space: nowrap; }
+        .trainer-goal { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .9rem; padding: .45rem .7rem; font-size: 11px; color: #d4d4d4; background: #0f0f0f; border: 1px solid #2a2a2a; }
+        .trainer-goal-btn { margin-left: auto; padding: .15rem .5rem; font-size: 10px; color: #fde68a; border: 1px solid #5c4d22; background: transparent; cursor: pointer; }
+        /* GOALS */
+        .goal-box { padding: .7rem .8rem; background: rgba(10, 10, 10, .6); border: 1px solid #262626; }
+        .goal-long { border-left: 3px solid #e0c36a; }
+        .goal-bar .goal-track { height: 6px; margin-top: 3px; background: #1e1e1e; overflow: hidden; }
+        .goal-bar .goal-fill { height: 100%; transition: width .4s; }
+        .gb-pd .font-game { color: #67e8f9; } .gb-pd .goal-fill { background: linear-gradient(90deg, #0891b2, #67e8f9); }
+        .gb-d .font-game { color: #c4b5fd; } .gb-d .goal-fill { background: linear-gradient(90deg, #7c3aed, #c4b5fd); }
+        .goal-modal { background: #0b0b0b; border: 1px solid #5c4d22; }
+        .goal-modal input { background: #111 !important; border: 1px solid #333; color: #eee; padding: .35rem .45rem; font-size: 16px; }
+        .goal-modal input[type="number"] { width: 5.5rem; }
+        .goal-modal input:disabled { opacity: .5; }
+        .goal-long-row { display: flex; flex-direction: column; gap: .4rem; padding: .55rem; background: #121212; border: 1px solid #2a2a2a; border-left: 3px solid #e0c36a; }
+        .goal-long-row .gl-by { width: 9.5rem; }
+        .gl-del { padding: 0 .6rem; color: #fca5a5; border: 1px solid #4b2323; background: transparent; cursor: pointer; }
+        .goal-add { padding: .35rem .7rem; font-size: 11px; font-weight: 700; color: #fde68a; border: 1px dashed #5c4d22; background: transparent; cursor: pointer; }
+        .goal-short-row { display: flex; align-items: center; gap: .5rem; }
+        /* STREAKS */
+        .st-tile { padding: .6rem .7rem; background: rgba(10, 10, 10, .6); border: 1px solid #262626; border-top: 2px solid #333; }
+        .st-tile.is-done { border-top-color: #34d399; }
+        .st-tile.is-wait { border-top-color: #f59e0b; }
+        .st-dots { display: flex; gap: 2px; margin-top: .35rem; }
+        .st-dot { flex: 1; height: 5px; background: #1f1f1f; }
+        .st-dot.is-on { background: #34d399; }
+        .st-train .st-dot.is-on { background: #fb923c; } .st-review .st-dot.is-on { background: #a78bfa; } .st-sort .st-dot.is-on { background: #22d3ee; } .st-goal .st-dot.is-on { background: #fbbf24; }
+        .st-dot.is-today { outline: 1px solid #666; outline-offset: 1px; }
+        .st-ok { color: #6ee7b7; font-weight: 700; }
+        .st-wait { color: #fcd34d; font-weight: 700; }
+        .st-none { color: #737373; }
         .zone-label { opacity: .75; }
 
         /* タブ・ボタン: 選択中だけ控えめに色を付ける */
@@ -812,7 +843,8 @@
         .reveal-panel.is-buzz { background: linear-gradient(#141008, #141008) padding-box, linear-gradient(120deg, #8a5a1e, #b9792a 50%, #8a3f1e) border-box; color: #ffe6c2; }
         .reveal-panel.is-buzz .rv-en { color: #e2a65c; } .reveal-panel.is-buzz .rv-key { border-color: rgba(226,166,92,.4); color: #e2b47c; }
         .reveal-panel.is-buzz::before { background: linear-gradient(105deg, transparent 35%, rgba(255,200,130,.14) 50%, transparent 65%); }
-        @media (pointer: coarse) { .rv-key { display: none; } }
+        .kk { display: inline-block; margin-left: .4em; padding: .05rem .32rem; font-family: 'Orbitron', sans-serif; font-size: 8.5px; font-weight: 700; line-height: 1.5; letter-spacing: .06em; color: #a9afef; border: 1px solid rgba(150,160,240,.35); border-bottom-width: 2px; vertical-align: middle; white-space: nowrap; }
+        @media (pointer: coarse) { .rv-key, .kk { display: none; } }
         @media (max-width: 480px) { .reveal-panel { flex-direction: column; gap: .3rem; padding: .85rem .6rem; } .rv-en { font-size: .62rem; letter-spacing: .35em; } .rv-jp { font-size: .9rem; white-space: nowrap; } }
         /* ==== PICK UP の並べ替え ==== */
         .scr-card { display: flex; flex-direction: column; gap: 1.1rem; padding: 1.4rem 1.1rem; background: #0b0b0b; border: 1px solid #2a2418; min-height: 60vh; }
@@ -1150,21 +1182,21 @@
             <!-- 出題（全画面）: 戻るボタンと残り問題数だけ -->
             <div id="studyMainCard" class="hidden">
                 <div class="play-bar">
-                    <button onclick="quitGym()" class="play-back" title="ここで終わって結果を見る（Esc）">■ 終了</button>
-                    <span class="flex items-center gap-2"><button id="gymUndoBtn" onclick="gymUndo()" disabled class="play-back disabled:opacity-30 disabled:cursor-default" title="1つ戻す（Z / B）">↶ 1つ戻す</button><span class="play-remain">残り <b id="gymRemain" class="font-game">0</b></span></span>
+                    <button onclick="quitGym()" class="play-back" title="ここで終わって結果を見る（Esc）">■ 終了<kbd class="kk">ESC</kbd></button>
+                    <span class="flex items-center gap-2"><button id="gymUndoBtn" onclick="gymUndo()" disabled class="play-back disabled:opacity-30 disabled:cursor-default" title="1つ戻す（Z / B）">↶ 1つ戻す<kbd class="kk">Z</kbd></button><span class="play-remain">残り <b id="gymRemain" class="font-game">0</b></span></span>
                 </div>
                 <div id="studyStage" class="swipe-stage locked">
                     <button onclick="judgeChoose('maybe')" class="swipe-btn swipe-up" style="--c:#94a3b8"><span class="chev" data-dir="up"></span><span class="key-hint" data-num="3"></span>△ 微妙<small id="judgeMaybeSub">ステイ</small></button>
                     <button onclick="judgeChoose(false)" class="swipe-btn swipe-left" style="--c:#c2626b"><span class="chev" data-dir="left"></span><span class="key-hint" data-num="2"></span>✕<span>わから<br>ない</span><small id="judgeNgSub">2回×で降格</small></button>
                     <div id="studyCardBody" onclick="studyCardTap()" class="swipe-card">
-                        <div class="card-top"><p id="studySourceBadge" class="card-src text-slate-500 font-mono truncate"></p><button class="qe-btn" onclick="event.stopPropagation(); quickEdit('study')" title="問題文と解答をその場で直す（E）">✎ 編集</button></div>
+                        <div class="card-top"><p id="studySourceBadge" class="card-src text-slate-500 font-mono truncate"></p><button class="qe-btn" onclick="event.stopPropagation(); quickEdit('study')" title="問題文と解答をその場で直す（E）">✎ 編集<kbd class="kk">E</kbd></button></div>
                         <div class="q-text-wrap"><div id="studyQuestionText" class="q-text" onclick="if (qTextTap('study', event.clientX, event.clientY)) event.stopPropagation()"></div></div>
                         <p id="studyBuzzInfo" class="hidden mt-3 text-center text-xs text-amber-300/80 font-mono"></p>
                         <button id="showAnswerBtn" onclick="event.stopPropagation(); revealStudyAnswer()" class="hidden reveal-panel"><span class="rv-en font-game">ANSWER</span><span class="rv-jp">解答を見る</span><span class="rv-key font-game">SPACE</span></button>
                         <button id="buzzBtn" onclick="event.stopPropagation(); buzzIn()" class="hidden reveal-panel is-buzz"><span class="rv-en font-game">BUZZ</span><span class="rv-jp">押す！</span><span class="rv-key font-game">SPACE</span></button>
                         <div id="studyAnswerBox" class="hidden answer-box space-y-2">
                             <div id="studyAnswerText" class="a-text text-lg sm:text-xl font-bold text-indigo-200"></div>
-                            <div class="g-row"><button class="g-search" onclick="event.stopPropagation(); googleAnswer('study')" title="解答を Google で検索（G）"><span class="g-logo">G</span> 検索</button><button class="g-search" onclick="event.stopPropagation(); googleAnswer('study', 'yomi')" title="「（答え） 読み方」で Google 検索（Y）"><span class="g-logo">G</span> 読み方</button></div>
+                            <div class="g-row"><button class="g-search" onclick="event.stopPropagation(); googleAnswer('study')" title="解答を Google で検索（G）"><span class="g-logo">G</span> 検索<kbd class="kk">G</kbd></button><button class="g-search" onclick="event.stopPropagation(); googleAnswer('study', 'yomi')" title="「（答え） 読み方」で Google 検索（Y）"><span class="g-logo">G</span> 読み方<kbd class="kk">Y</kbd></button></div>
                             <div id="studyMemoText" class="text-xs text-slate-400 leading-relaxed"></div>
                         </div>
                     </div>
@@ -1187,7 +1219,7 @@
                     <div id="scrTiles" class="scr-tiles"></div>
                     <p id="scrMemo" class="hidden text-xs text-slate-400 text-center whitespace-pre-wrap"></p>
                     <div class="scr-actions">
-                        <button id="scrUndoBtn" onclick="scrUndo()" class="play-back">↶ 1文字戻す</button>
+                        <button id="scrUndoBtn" onclick="scrUndo()" class="play-back">↶ 1文字戻す<kbd class="kk">BS</kbd></button>
                         <button id="scrGiveUpBtn" onclick="scrGiveUp()" class="play-back">答えを見る</button>
                         <button id="scrNextBtn" onclick="scrNext()" class="hidden setup-start" style="width:auto;padding:.7rem 1.4rem"><span>次へ</span><span class="rv-key font-game">SPACE</span></button>
                     </div>
@@ -1209,7 +1241,7 @@
                 <div id="roundBooks" class="result-books"></div>
                 <div class="flex flex-wrap justify-center gap-3 pt-2">
                     <button id="roundAgainBtn" onclick="nextRound()" class="setup-start" style="width:auto"><span id="roundAgainLabel">もう一度</span><span class="rv-key font-game">SPACE</span></button>
-                    <button onclick="endGym()" class="px-6 py-3 border border-slate-700 bg-slate-900 text-slate-300 font-bold text-sm cursor-pointer">ライン選択に戻る</button>
+                    <button onclick="endGym()" class="px-6 py-3 border border-slate-700 bg-slate-900 text-slate-300 font-bold text-sm cursor-pointer">ライン選択に戻る<kbd class="kk">ESC</kbd></button>
                 </div>
             </div>
         </div>
@@ -1252,6 +1284,27 @@
             <p id="readEmpty" class="hidden text-center text-sm text-slate-400 py-10"></p>
         </div>
 
+        <!-- 目標の設定 -->
+        <div id="goalModal" class="hidden fixed inset-0 z-[120] bg-black/75 flex items-center justify-center p-3" onclick="if (event.target === this) closeGoalModal()">
+            <div class="goal-modal w-full max-w-md max-h-[92vh] overflow-y-auto p-4 space-y-4 text-sm">
+                <div class="flex items-center justify-between"><h3 class="font-game text-amber-300 tracking-[.3em] text-sm">GOALS</h3><span id="goalNowHint" class="text-[11px] text-slate-400"></span></div>
+                <section class="space-y-2">
+                    <p class="text-xs font-bold text-slate-200">中長期の目標 <span class="font-normal text-slate-500">（期日までに PD・D をいくつにするか）</span></p>
+                    <div id="goalLongList" class="space-y-2"></div>
+                    <div class="flex flex-wrap gap-2"><button onclick="addGoalLong(1)" class="goal-add">＋ 1か月後</button><button onclick="addGoalLong(3)" class="goal-add">＋ 3か月後</button><button onclick="addGoalLong(12)" class="goal-add">＋ 1年後</button></div>
+                </section>
+                <label class="flex items-start gap-2 text-xs text-slate-300 cursor-pointer"><input id="goalAuto" type="checkbox" onchange="syncGoalAuto()" class="mt-0.5 accent-amber-400"> 今日・今週の目標を、中長期の目標のペースから自動で決める</label>
+                <p id="goalAutoNote" class="text-[11px] text-amber-200/70 -mt-2"></p>
+                <section id="goalShortBox" class="space-y-2">
+                    <p class="text-xs font-bold text-slate-200">短期の目標 <span class="font-normal text-slate-500">（増やす数）</span></p>
+                    <div class="goal-short-row"><span class="w-12 text-slate-400 text-xs">今日</span><span class="font-game text-cyan-300 text-[11px]">PD +</span><input id="goal_day_pd" type="number" min="0"><span class="font-game text-violet-300 text-[11px]">D +</span><input id="goal_day_d" type="number" min="0"></div>
+                    <div class="goal-short-row"><span class="w-12 text-slate-400 text-xs">今週</span><span class="font-game text-cyan-300 text-[11px]">PD +</span><input id="goal_week_pd" type="number" min="0"><span class="font-game text-violet-300 text-[11px]">D +</span><input id="goal_week_d" type="number" min="0"></div>
+                    <p class="text-[10px] text-slate-500">今週は月曜から数えます。0 にするとその項目は目標にしません。</p>
+                </section>
+                <div class="flex justify-end gap-2 pt-1"><button onclick="closeGoalModal()" class="trainer-sub">キャンセル</button><button onclick="saveGoals()" class="trainer-go">保存</button></div>
+            </div>
+        </div>
+
         <!-- ==================== 記録 ==================== -->
         <div id="recordsView" class="hidden space-y-4">
             <section id="masteryDashboard" class="home-hero hud rounded-3xl border border-cyan-400/25 bg-slate-900/90 p-5 sm:p-6">
@@ -1267,22 +1320,18 @@
                         <p id="dTodayDelta" class="text-xs mt-1 font-bold text-violet-300">今日 +0</p>
                     </div>
                 </div>
-                <!-- 今日の目標 -->
-                <div class="mt-5 flex items-center gap-4">
-                    <div id="goalRing" class="goal-ring"></div>
-                    <div class="flex-1 min-w-0">
-                        <p class="font-game text-[11px] tracking-[.3em] text-amber-300 flex items-center gap-2">TODAY'S GOAL <button onclick="toggleGoalEdit()" class="font-sans tracking-normal text-[10px] px-1.5 py-0.5 border border-slate-700 text-slate-400 cursor-pointer">変更</button></p>
-                        <p id="goalText" class="text-sm font-bold text-slate-100 mt-0.5"></p>
-                        <p class="text-[11px] text-slate-400 mt-0.5">🔥 <span id="trainerStreak">0</span>日連続で学習 ・ 🎯 目標 <span id="goalStreak">0</span>日連続達成</p>
-                        <div id="goalEdit" class="hidden mt-2 flex flex-wrap items-center gap-2 text-xs">
-                            <select id="goalKind" class="bg-slate-900 border border-slate-700 px-2 py-1.5 text-slate-200">
-                                <option value="solve">解いた問題数</option>
-                                <option value="pd">PD 獲得数</option>
-                            </select>
-                            <input id="goalN" type="number" min="1" max="9999" class="w-20 bg-slate-900 border border-slate-700 px-2 py-1.5 text-slate-100">
-                            <button onclick="saveGoal()" class="px-3 py-1.5 bg-amber-500/20 border border-amber-400/40 text-amber-200 font-bold cursor-pointer">保存</button>
-                        </div>
+                <!-- 目標（今日・今週・中長期） -->
+                <div class="mt-5">
+                    <div class="flex items-center justify-between gap-2">
+                        <p class="font-game text-[11px] tracking-[.3em] text-amber-300">GOALS</p>
+                        <button onclick="openGoalModal()" class="text-[11px] px-2 py-1 border border-amber-400/40 text-amber-200 cursor-pointer">🎯 目標を設定</button>
                     </div>
+                    <div id="goalPanel" class="mt-2 space-y-3"></div>
+                </div>
+                <!-- 連続日数 -->
+                <div class="mt-5">
+                    <p class="font-game text-[11px] tracking-[.3em] text-emerald-300">STREAKS <span class="font-sans tracking-normal text-slate-500">（1日1回で つながる）</span></p>
+                    <div id="streakGrid" class="mt-2 grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
                 </div>
                 <!-- 次の目標（実績）まで -->
                 <div id="nextMilestone" class="mt-5 space-y-2"></div>
@@ -1346,19 +1395,19 @@
         <!-- 仕分け（全画面）: 戻るボタンと残り問題数だけ -->
         <div id="draftPlay" class="hidden">
             <div class="play-bar">
-                <button onclick="draftQuit()" class="play-back" title="ここで終わって結果を見る（Esc）">■ 終了</button>
-                <span class="flex items-center gap-2"><button id="draftUndoBtn" onclick="draftUndo()" disabled class="play-back disabled:opacity-30 disabled:cursor-default" title="1つ戻す（Z / B）">↶ 1つ戻す</button><span class="play-remain">残り <b id="draftRemain" class="font-game">0</b></span></span>
+                <button onclick="draftQuit()" class="play-back" title="ここで終わって結果を見る（Esc）">■ 終了<kbd class="kk">ESC</kbd></button>
+                <span class="flex items-center gap-2"><button id="draftUndoBtn" onclick="draftUndo()" disabled class="play-back disabled:opacity-30 disabled:cursor-default" title="1つ戻す（Z / B）">↶ 1つ戻す<kbd class="kk">Z</kbd></button><span class="play-remain">残り <b id="draftRemain" class="font-game">0</b></span></span>
             </div>
             <div id="sortStage" class="swipe-stage locked">
                 <button data-choice="maybe" onclick="draftChoose('maybe')" class="swipe-btn swipe-up" style="--c:#94a3b8"><span class="chev" data-dir="up"></span><span class="key-hint" data-num="2"></span>△ 微妙<small>SILVER</small></button>
                 <button data-choice="unknown" onclick="draftChoose('unknown')" class="swipe-btn swipe-left" style="--c:#d0875c"><span class="chev" data-dir="left"></span><span class="key-hint" data-num="3"></span>✕<span>わから<br>ない</span><small>BRONZE</small></button>
                 <div id="sortCard" onclick="revealSortAnswer()" class="swipe-card">
-                    <div class="card-top"><p id="sortSource" class="card-src text-slate-500 font-mono truncate"></p><button class="qe-btn" onclick="event.stopPropagation(); quickEdit('sort')" title="問題文と解答をその場で直す（E）">✎ 編集</button></div>
+                    <div class="card-top"><p id="sortSource" class="card-src text-slate-500 font-mono truncate"></p><button class="qe-btn" onclick="event.stopPropagation(); quickEdit('sort')" title="問題文と解答をその場で直す（E）">✎ 編集<kbd class="kk">E</kbd></button></div>
                     <div class="q-text-wrap"><p id="sortQuestion" class="q-text" onclick="if (qTextTap('sort', event.clientX, event.clientY)) event.stopPropagation()"></p></div>
                     <button id="sortRevealBtn" onclick="event.stopPropagation(); revealSortAnswer()" class="reveal-panel"><span class="rv-en font-game">ANSWER</span><span class="rv-jp">解答を見る</span><span class="rv-key font-game">SPACE</span></button>
                     <div id="sortAnswerBox" class="hidden answer-box">
                         <p id="sortAnswer" class="a-text text-lg sm:text-xl font-bold text-cyan-100 whitespace-pre-wrap"></p>
-                        <div class="g-row"><button class="g-search" onclick="event.stopPropagation(); googleAnswer('sort')" title="解答を Google で検索（G）"><span class="g-logo">G</span> 検索</button><button class="g-search" onclick="event.stopPropagation(); googleAnswer('sort', 'yomi')" title="「（答え） 読み方」で Google 検索（Y）"><span class="g-logo">G</span> 読み方</button></div>
+                        <div class="g-row"><button class="g-search" onclick="event.stopPropagation(); googleAnswer('sort')" title="解答を Google で検索（G）"><span class="g-logo">G</span> 検索<kbd class="kk">G</kbd></button><button class="g-search" onclick="event.stopPropagation(); googleAnswer('sort', 'yomi')" title="「（答え） 読み方」で Google 検索（Y）"><span class="g-logo">G</span> 読み方<kbd class="kk">Y</kbd></button></div>
                         <p id="sortMemo" class="text-xs text-slate-400 mt-2 whitespace-pre-wrap"></p>
                     </div>
                 </div>
@@ -1383,7 +1432,7 @@
                 <button id="draftAgainBtn" onclick="startDraft()" class="setup-start" style="width:auto"><span id="draftAgainLabel">続けて仕分け</span><span class="rv-key font-game">SPACE</span></button>
                 <button onclick="openGym(null, 'learn')" class="px-5 py-3 border border-orange-400/30 bg-orange-950/30 text-orange-200 font-bold text-sm cursor-pointer">🔥 この問題集で TRAINING</button>
                 <button id="draftReviewBtn" onclick="openDraft('review')" class="hidden px-5 py-3 border border-cyan-400/30 bg-cyan-950/40 text-cyan-200 font-bold text-sm cursor-pointer">🔁 総ざらい</button>
-                <button onclick="draftBack()" class="px-5 py-3 border border-slate-700 bg-slate-900 text-slate-300 font-bold text-sm cursor-pointer">最初の画面に戻る</button>
+                <button onclick="draftBack()" class="px-5 py-3 border border-slate-700 bg-slate-900 text-slate-300 font-bold text-sm cursor-pointer">最初の画面に戻る<kbd class="kk">ESC</kbd></button>
             </div>
         </div>
     </div>
@@ -1502,6 +1551,17 @@ service cloud.firestore {
                     <option value="num">1234キー（仕分け 1わかる 2微妙 3わからない 4入れない / TRAINING 1 ○ 2 ✕ 3 △）</option>
                 </select>
             </label>
+            <div class="block text-xs text-slate-300">効果音の種類
+                <div class="flex gap-2 mt-1">
+                    <select id="settingSfxType" class="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white">
+                        <option value="cyber">サイバー（シャープな電子音）</option>
+                        <option value="arcade">アーケード（8bit のピロッ）</option>
+                        <option value="chime">チャイム（前の音）</option>
+                    </select>
+                    <button type="button" onclick="previewSfx()" class="px-3 border border-slate-700 rounded-lg text-slate-200 hover:bg-slate-800 cursor-pointer">▶ 試聴</button>
+                </div>
+                <p class="text-[10px] text-slate-500 mt-1">オン・オフは GYM の「効果音」スイッチで切り替え</p>
+            </div>
             <label class="block text-xs text-slate-300">早押し表示の速さ（文字/秒）
                 <input id="settingBuzzSpeed" type="number" min="2" max="40" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white">
             </label>
@@ -1841,12 +1901,16 @@ service cloud.firestore {
             if (typeof storeReady !== 'undefined' && storeReady && !syncApplying) {
                 const pd = masteredQuestionIds.size, key = dateKey(), l = studyLog[key];
                 let changed = false;
+                // ログインした日（連続ログイン用）
+                if (!l?.in) { todayEntry().in = 1; changed = true; }
+                // その日の最初の D（前の日の記録がないときの「今日の D の増え」の基準）
+                if (l?.d0 == null && prevDScore(key) == null) { todayEntry().d0 = typeof l?.d === 'number' ? l.d : dNow; changed = true; }
                 if (!l || l.pd !== pd || l.d !== dNow) { const t = todayEntry(); t.pd = pd; t.d = dNow; changed = true; }
-                // 今日の目標を達成したら1回だけ知らせる
-                const g = goalCfg();
-                if (goalValue(studyLog[key], g.kind) >= g.n && !studyLog[key].gh) {
-                    studyLog[key].gh = 1; changed = true;
-                    showToast(`🎯 今日の目標達成！（${g.kind === 'pd' ? 'PD +' : ''}${g.n}${g.kind === 'pd' ? '' : '問'}）`, 2600);
+                // 今日の目標（PD・D）を達成したら1回だけ知らせる
+                const eg = effGoal(), tg = todayGains({ pd, d: dNow });
+                if (dayHit(tg, eg.day) && !studyLog[key]?.gh) {
+                    todayEntry().gh = 1; changed = true;
+                    showToast(`🎯 今日の目標達成！（PD +${tg.pd} ・ D +${tg.d}）`, 2600);
                 }
                 if (changed) saveStudyLog();
             }
@@ -2911,6 +2975,12 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             ACH('st3', '🔥', '3日連続', '3日続けて学習', 'streak', 3),
             ACH('st7', '🔥', '7日連続', '1週間続けて学習', 'streak', 7),
             ACH('st30', '☄️', '30日連続', '1か月続けて学習', 'streak', 30),
+            ACH('in7', '🔑', '皆勤 1週間', '7日連続でログイン', 'loginBest', 7),
+            ACH('in30', '🗝️', '皆勤 1か月', '30日連続でログイン', 'loginBest', 30),
+            ACH('tr7', '🔥', '鍛錬の1週間', 'TRAINING を7日連続', 'trainBest', 7),
+            ACH('tr30', '🌋', '鍛錬の1か月', 'TRAINING を30日連続', 'trainBest', 30),
+            ACH('rv7', '💎', '復習の1週間', 'REVIEW を7日連続', 'reviewBest', 7),
+            ACH('rv30', '🔮', '復習の1か月', 'REVIEW を30日連続', 'reviewBest', 30),
             ACH('combo10', '⚡', '10コンボ', 'Gymで10連続', 'combo', 10),
             ACH('combo30', '🌩️', '30コンボ', 'Gymで30連続', 'combo', 30)
         ];
@@ -2933,8 +3003,15 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
                 streak: getDayStreak(),
                 combo: records.bestCombo || 0,
                 goalStreak: goalStreak(),
-                goalHits: Object.values(studyLog).filter(l => l?.gh).length
+                goalHits: Object.values(studyLog).filter(l => l?.gh).length,
+                ...streakBests()
             };
+        }
+        function streakBests() {
+            try {
+                const b = k => streakInfo(STREAKS.find(s => s.key === k)).best;
+                return { loginBest: b('login'), trainBest: b('train'), reviewBest: b('review') };
+            } catch { return { loginBest: 0, trainBest: 0, reviewBest: 0 }; }
         }
         function checkAchievements() {
             const s = achievementStats();
@@ -2984,30 +3061,195 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         // ダークモードのみ（昔のライト設定は消す）
         try { localStorage.removeItem('quiz_theme'); } catch {}
 
-        // ==================== 今日の目標 ====================
+        // ==================== 目標（短期 = 今日・今週 ／ 中長期 = 期日つき）。数えるのは PD と D の増え方 ====================
         try { localStorage.removeItem('quiz_last_level'); } catch {} // 旧: レベル（廃止）
-        function goalCfg() { return { kind: settings.goalKind === 'pd' ? 'pd' : 'solve', n: Math.max(1, Math.round(Number(settings.goalN)) || 30) }; }
-        function goalValue(l, kind = goalCfg().kind) { return kind === 'pd' ? (l?.gained || 0) : (l?.reviews || 0) + (l?.drafted || 0); }
+        const GOAL_DEF = { day: { pd: 10, d: 5 }, week: { pd: 60, d: 30 }, long: [], auto: true };
+        function goalCfg() {
+            let g = settings.goals;
+            if (!g || typeof g !== 'object') {
+                g = JSON.parse(JSON.stringify(GOAL_DEF));
+                if (settings.goalKind === 'pd' && Number(settings.goalN) > 0) g.day.pd = Math.round(Number(settings.goalN)); // 旧: PD 獲得数の目標
+                settings.goals = g;
+            }
+            const num = (v, d) => { const n = Math.round(Number(v)); return Number.isFinite(n) && n >= 0 ? n : d; };
+            return {
+                day: { pd: num(g.day?.pd, 10), d: num(g.day?.d, 5) },
+                week: { pd: num(g.week?.pd, 60), d: num(g.week?.d, 30) },
+                long: (Array.isArray(g.long) ? g.long : []).filter(x => x && /^\d{4}-\d{2}-\d{2}$/.test(x.by || '')).map(x => ({ id: x.id || x.by, name: String(x.name || '目標'), by: x.by, pd: num(x.pd, 0), d: num(x.d, 0) })),
+                auto: g.auto !== false
+            };
+        }
+        function scoreNow() { const c = tierCounts(); return { pd: c[3] + c[4], d: c[4] }; }
+        function weekStartKey() { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return dateKey(d); }
+        function keyDaysAgo(n) { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - n); return dateKey(d); }
+        // その日の始まりの D（前の日の記録がなければ、その日いちばん最初に記録した値）
+        function baseD(startKey, nowD) {
+            const pv = prevDScore(startKey);
+            if (pv != null) return pv;
+            let k0 = null;
+            for (const k in studyLog) if (k >= startKey && typeof studyLog[k]?.d0 === 'number' && (k0 == null || k < k0)) k0 = k;
+            return k0 != null ? studyLog[k0].d0 : nowD;
+        }
+        // startKey の日から今までに増えた PD・D
+        function gainsSince(startKey, now = scoreNow()) {
+            let pd = 0;
+            for (const k in studyLog) if (k >= startKey) pd += studyLog[k]?.gained || 0;
+            return { pd, d: now.d - baseD(startKey, now.d) };
+        }
+        function todayGains(now) { return gainsSince(dateKey(), now); }
+        function daysLeftTo(by) { const end = new Date(by + 'T23:59:59'); return Math.max(0, Math.ceil((end - Date.now()) / DAY_MS)); }
+        // 中長期の目標から、今日・今週にやるべき量（auto のとき）
+        function longPace(L, now = scoreNow(), tg = todayGains(now)) {
+            const left = daysLeftTo(L.by);
+            const startPd = now.pd - tg.pd, startD = now.d - tg.d; // 今日の始まり
+            const needPd = Math.max(0, L.pd - startPd), needD = Math.max(0, L.d - startD);
+            return { left, needPd, needD, pd: left ? Math.ceil(needPd / left) : needPd, d: left ? Math.ceil(needD / left) : needD,
+                donePd: L.pd ? now.pd >= L.pd : true, doneD: L.d ? now.d >= L.d : true };
+        }
+        function effGoal() {
+            const g = goalCfg();
+            if (!g.auto || !g.long.length) return { ...g, from: null };
+            const now = scoreNow(), tg = todayGains(now);
+            const active = g.long.filter(L => daysLeftTo(L.by) > 0 && longPace(L, now, tg).needPd + longPace(L, now, tg).needD > 0);
+            if (!active.length) return { ...g, from: null };
+            let pd = 0, d = 0, from = null, best = -1;
+            active.forEach(L => { const p = longPace(L, now, tg); pd = Math.max(pd, p.pd); d = Math.max(d, p.d); if (p.pd + p.d > best) { best = p.pd + p.d; from = L; } });
+            return { ...g, day: { pd, d }, week: { pd: pd * 7, d: d * 7 }, from };
+        }
+        function dayHit(gn, goal) { return (goal.pd || goal.d) ? gn.pd >= goal.pd && gn.d >= goal.d : false; }
+        // 今日の目標の進み（0〜1）: PD と D の平均
+        function dayProgress(gn, goal) {
+            const parts = [];
+            if (goal.pd) parts.push(Math.min(1, Math.max(0, gn.pd) / goal.pd));
+            if (goal.d) parts.push(Math.min(1, Math.max(0, gn.d) / goal.d));
+            return parts.length ? parts.reduce((a, b) => a + b, 0) / parts.length : 0;
+        }
+        // 目標を達成した日（gh）の連続
         function goalStreak() {
-            const g = goalCfg(), d = new Date();
-            if (goalValue(studyLog[dateKey(d)], g.kind) < g.n) d.setDate(d.getDate() - 1);
+            const d = new Date();
+            if (!studyLog[dateKey(d)]?.gh) d.setDate(d.getDate() - 1);
             let n = 0;
-            while (goalValue(studyLog[dateKey(d)], g.kind) >= g.n) { n++; d.setDate(d.getDate() - 1); }
+            while (studyLog[dateKey(d)]?.gh) { n++; d.setDate(d.getDate() - 1); }
             return n;
         }
-        window.toggleGoalEdit = function() {
-            const box = document.getElementById('goalEdit'), g = goalCfg();
-            document.getElementById('goalKind').value = g.kind;
-            document.getElementById('goalN').value = g.n;
-            box.classList.toggle('hidden');
+        // 直近 n 日の1日あたりの増え方
+        // ==================== 連続日数（ログイン・TRAINING・REVIEW・SORTING・目標） ====================
+        const STREAKS = [
+            { key: 'login', icon: '🔑', name: 'ログイン', test: l => !!l && (!!l.in || isActiveDay(l)), hint: 'アプリを開くだけ' },
+            { key: 'train', icon: '🔥', name: 'TRAINING', test: l => (l?.tr || 0) > 0, hint: '1問でも回せば' },
+            { key: 'review', icon: '💎', name: 'REVIEW', test: l => (l?.rv || 0) > 0, hint: '1問でも回せば' },
+            { key: 'sort', icon: '🎯', name: 'SORTING', test: l => (l?.drafted || 0) > 0, hint: '1問でも仕分ければ' },
+            { key: 'goal', icon: '🏁', name: '今日の目標', test: l => !!l?.gh, hint: 'PD・D の目標を達成すれば' }
+        ];
+        // 今の連続（今日まだでも、昨日まで続いていれば数える）
+        function streakInfo(s) {
+            const d = new Date();
+            const today = s.test(studyLog[dateKey(d)]);
+            if (!today) d.setDate(d.getDate() - 1);
+            let n = 0;
+            while (s.test(studyLog[dateKey(d)])) { n++; d.setDate(d.getDate() - 1); }
+            // いちばん長かった連続
+            let best = 0, run = 0, prev = null;
+            Object.keys(studyLog).sort().forEach(k => {
+                if (!s.test(studyLog[k])) { run = 0; prev = k; return; }
+                const t = new Date(k + 'T12:00:00');
+                run = prev && s.test(studyLog[prev]) && Math.round((t - new Date(prev + 'T12:00:00')) / DAY_MS) === 1 ? run + 1 : 1;
+                prev = k;
+                if (run > best) best = run;
+            });
+            return { n, today, best: Math.max(best, n) };
+        }
+        function streakDots(s, days = 14) {
+            let h = '';
+            for (let i = days - 1; i >= 0; i--) { const ok = s.test(studyLog[keyDaysAgo(i)]); h += `<i class="st-dot ${ok ? 'is-on' : ''} ${i === 0 ? 'is-today' : ''}"></i>`; }
+            return h;
+        }
+        function streaksHtml() {
+            return STREAKS.map(s => {
+                const st = streakInfo(s);
+                const status = st.today ? '<span class="st-ok">今日 ✓</span>'
+                    : st.n ? `<span class="st-wait">今日やれば ${st.n + 1}日に</span>` : `<span class="st-none">${s.hint}スタート</span>`;
+                return `<div class="st-tile st-${s.key} ${st.today ? 'is-done' : st.n ? 'is-wait' : ''}">
+                    <div class="flex items-center justify-between gap-1"><span class="text-[11px] font-bold text-slate-300 truncate">${s.icon} ${s.name}</span><span class="text-[9px] text-slate-500 font-game shrink-0">BEST ${st.best}</span></div>
+                    <p class="mt-0.5"><span class="font-game text-2xl font-black text-white tabular-nums">${st.n}</span><span class="text-[11px] text-slate-400 ml-0.5">日連続</span></p>
+                    <div class="st-dots">${streakDots(s)}</div>
+                    <p class="text-[10px] mt-1">${status}</p></div>`;
+            }).join('');
+        }
+        // トレーナー用: 今日まだで、続いている連続のうちいちばん長いもの
+        function streakAtRisk() {
+            return STREAKS.filter(s => s.key === 'train' || s.key === 'review' || s.key === 'sort')
+                .map(s => ({ s, st: streakInfo(s) })).filter(x => !x.st.today && x.st.n >= 2)
+                .sort((a, b) => b.st.n - a.st.n)[0] || null;
+        }
+        function recentPace(n = 7) { const gn = gainsSince(keyDaysAgo(n - 1)); return { pd: gn.pd / n, d: gn.d / n }; }
+
+        // ---------- 目標の設定画面 ----------
+        let goalDraft = null;
+        window.openGoalModal = function() {
+            const g = goalCfg();
+            goalDraft = JSON.parse(JSON.stringify(g));
+            document.getElementById('goalAuto').checked = g.auto;
+            ['day', 'week'].forEach(k => { document.getElementById(`goal_${k}_pd`).value = g[k].pd; document.getElementById(`goal_${k}_d`).value = g[k].d; });
+            const now = scoreNow();
+            document.getElementById('goalNowHint').textContent = `いま PD ${now.pd.toLocaleString('ja-JP')} ・ D ${now.d.toLocaleString('ja-JP')}`;
+            drawGoalLong();
+            syncGoalAuto();
+            const m = document.getElementById('goalModal');
+            if (m.parentElement !== document.body) document.body.appendChild(m); // 画面の真ん中に出すため（親の transform の影響を受けない）
+            m.classList.remove('hidden');
         };
-        window.saveGoal = function() {
-            settings.goalKind = document.getElementById('goalKind').value === 'pd' ? 'pd' : 'solve';
-            settings.goalN = Math.min(9999, Math.max(1, Math.round(Number(document.getElementById('goalN').value)) || 30));
+        window.closeGoalModal = function() { document.getElementById('goalModal').classList.add('hidden'); goalDraft = null; };
+        function readGoalLong() {
+            if (!goalDraft) return;
+            document.querySelectorAll('#goalLongList .goal-long-row').forEach((row, i) => {
+                const L = goalDraft.long[i];
+                if (!L) return;
+                L.name = row.querySelector('.gl-name').value.trim() || '目標';
+                L.by = row.querySelector('.gl-by').value;
+                L.pd = Math.max(0, Math.round(Number(row.querySelector('.gl-pd').value)) || 0);
+                L.d = Math.max(0, Math.round(Number(row.querySelector('.gl-d').value)) || 0);
+            });
+        }
+        function drawGoalLong() {
+            const list = document.getElementById('goalLongList');
+            list.innerHTML = goalDraft.long.length ? goalDraft.long.map((L, i) => `
+                <div class="goal-long-row">
+                    <div class="flex gap-2"><input class="gl-name flex-1 min-w-0" value="${escapeAttr(L.name)}" placeholder="名前（例: 春の大会）"><input class="gl-by" type="date" value="${escapeAttr(L.by)}"><button class="gl-del" onclick="delGoalLong(${i})" title="消す">×</button></div>
+                    <div class="flex items-center gap-2 text-[11px] text-slate-400"><span class="font-game text-cyan-300">PD</span><input class="gl-pd" type="number" min="0" value="${L.pd}"><span class="font-game text-violet-300">D</span><input class="gl-d" type="number" min="0" value="${L.d}"><span>まで</span></div>
+                </div>`).join('') : '<p class="text-[11px] text-slate-500">まだありません。大会や月末など、期日と PD・D の到達点を決めましょう。</p>';
+        }
+        window.addGoalLong = function(months) {
+            readGoalLong();
+            const now = scoreNow(), d = new Date();
+            d.setMonth(d.getMonth() + (months || 1));
+            const by = dateKey(d);
+            goalDraft.long.push({ id: 'g' + Date.now(), name: months >= 3 ? `${d.getMonth() + 1}月の目標` : '今月の目標', by, pd: now.pd + 300 * (months || 1), d: now.d + 150 * (months || 1) });
+            drawGoalLong();
+            syncGoalAuto();
+        };
+        window.delGoalLong = function(i) { readGoalLong(); goalDraft.long.splice(i, 1); drawGoalLong(); syncGoalAuto(); };
+        window.syncGoalAuto = function() {
+            const auto = document.getElementById('goalAuto').checked && goalDraft?.long.length;
+            document.getElementById('goalShortBox').classList.toggle('opacity-40', !!auto);
+            document.querySelectorAll('#goalShortBox input').forEach(el => el.disabled = !!auto);
+            document.getElementById('goalAutoNote').textContent = auto ? '中長期の目標まで間に合うように、今日・今週の目標をトレーナーが毎日決めます' : '';
+        };
+        window.saveGoals = function() {
+            readGoalLong();
+            const num = id => Math.max(0, Math.round(Number(document.getElementById(id).value)) || 0);
+            settings.goals = {
+                day: { pd: num('goal_day_pd'), d: num('goal_day_d') },
+                week: { pd: num('goal_week_pd'), d: num('goal_week_d') },
+                long: goalDraft.long.filter(L => L.by).sort((a, b) => a.by.localeCompare(b.by)),
+                auto: document.getElementById('goalAuto').checked
+            };
             saveSettings();
-            document.getElementById('goalEdit').classList.add('hidden');
+            closeGoalModal();
             updateMasteryDashboard();
             if (document.body.dataset.screen === 'records') renderStatsPanel();
+            if (document.body.dataset.screen === 'study' && !gymRun && !showingRoundResult) renderCoachCard();
+            showToast('🎯 目標を保存しました', 1400);
         };
         function ringSvg(p, done) {
             const r = 26, c = 2 * Math.PI * r, col = done ? '#fbbf24' : '#22d3ee';
@@ -3032,11 +3274,12 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             const pdv = prevDScore(dateKey());
             const dd = pdv == null ? 0 : d - pdv;
             set('dTodayDelta', `今日 ${dd < 0 ? '−' + (-dd) : '+' + dd}`);
-            // 今日の目標
-            const g = goalCfg(), gv = goalValue(today, g.kind), done = gv >= g.n;
-            const ring = document.getElementById('goalRing');
-            if (ring) ring.innerHTML = ringSvg(gv / g.n, done) + `<span class="goal-ring-num font-game">${done ? '✓' : Math.floor(gv / g.n * 100) + '%'}</span>`;
-            set('goalText', done ? `達成！ ${g.kind === 'pd' ? 'PD +' : ''}${gv}${g.kind === 'pd' ? '' : '問'} / 目標 ${g.n}` : `${g.kind === 'pd' ? 'PD を' : ''}あと ${g.n - gv}${g.kind === 'pd' ? '' : '問'}（${gv} / ${g.n}${g.kind === 'pd' ? '' : '問'}）`);
+            // 目標（今日・今週・中長期）
+            const now = { pd, d }, eg = effGoal(), tg = todayGains(now), done = dayHit(tg, eg.day);
+            const gp = document.getElementById('goalPanel');
+            if (gp) gp.innerHTML = goalPanelHtml(now, eg, tg);
+            const sg = document.getElementById('streakGrid');
+            if (sg && document.body.dataset.screen === 'records') sg.innerHTML = streaksHtml();
             set('goalStreak', goalStreak());
             // 次の目標（実績）まで
             const nm = document.getElementById('nextMilestone');
@@ -3054,7 +3297,51 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
                     <span class="font-game text-[9px] sm:text-[10px] font-black tracking-wider">${TIERS[t]}</span>
                     <span class="font-game text-base sm:text-lg font-black tabular-nums">${n.toLocaleString('ja-JP')}</span>
                 </div>`).join('');
-            renderHome({ counts, pd, d, gv, g, done });
+            renderHome({ counts, pd, d, eg, tg, done });
+        }
+        // 目標のバー1本
+        function goalBar(label, cls, v, target, unit = '') {
+            if (!target) return '';
+            const p = Math.min(1, Math.max(0, v) / target), ok = v >= target;
+            return `<div class="goal-bar ${cls}"><div class="flex items-baseline justify-between gap-2 text-[11px]"><span class="font-game font-black">${label}</span><span class="${ok ? 'text-amber-200 font-bold' : 'text-slate-300'}">${ok ? '✓ ' : ''}<b class="font-game">${v < 0 ? '−' + (-v) : (unit === '+' ? '+' : '') + v.toLocaleString('ja-JP')}</b> / ${unit === '+' ? '+' : ''}${target.toLocaleString('ja-JP')}${ok ? '' : `<span class="text-slate-500"> ・ あと ${(target - v).toLocaleString('ja-JP')}</span>`}</span></div><div class="goal-track"><div class="goal-fill" style="width:${Math.max(2, p * 100)}%"></div></div></div>`;
+        }
+        function mdLabel(key) { const [, m, d] = key.split('-'); return `${Number(m)}/${Number(d)}`; }
+        function goalPanelHtml(now, eg, tg) {
+            const wk = gainsSince(weekStartKey(), now), done = dayHit(tg, eg.day);
+            const weekLeft = 7 - (new Date().getDay() + 6) % 7;
+            const auto = eg.from ? `<span class="text-amber-200/70">「${escapeHtml(eg.from.name)}」のペースから自動</span>` : '';
+            let html = `<div class="goal-box">
+                    <div class="flex items-center gap-3">
+                        <div class="goal-ring">${ringSvg(dayProgress(tg, eg.day), done)}<span class="goal-ring-num font-game">${done ? '✓' : Math.floor(dayProgress(tg, eg.day) * 100) + '%'}</span></div>
+                        <div class="flex-1 min-w-0 space-y-1.5"><p class="text-[11px] text-slate-400"><span class="font-game text-amber-300 tracking-widest mr-1">TODAY</span>${done ? '<b class="text-amber-200">達成！</b> ' : ''}${auto}</p>
+                        ${goalBar('PD', 'gb-pd', tg.pd, eg.day.pd, '+')}${goalBar('D', 'gb-d', tg.d, eg.day.d, '+')}</div>
+                    </div></div>
+                <div class="goal-box space-y-1.5"><p class="text-[11px] text-slate-400"><span class="font-game text-amber-300 tracking-widest mr-1">THIS WEEK</span>月曜から ・ 残り ${weekLeft}日</p>
+                    ${goalBar('PD', 'gb-pd', wk.pd, eg.week.pd, '+')}${goalBar('D', 'gb-d', wk.d, eg.week.d, '+')}</div>`;
+            const rp = recentPace(7);
+            eg.long.forEach(L => {
+                const left = daysLeftTo(L.by), p = longPace(L, now, tg);
+                const reached = (!L.pd || now.pd >= L.pd) && (!L.d || now.d >= L.d);
+                // このままのペースで行くと、いつ届くか
+                const eta = (need, pace) => need <= 0 ? 0 : pace > 0 ? Math.ceil(need / pace) : Infinity;
+                const etaDays = Math.max(eta(L.pd - now.pd, rp.pd), eta(L.d - now.d, rp.d));
+                let verdict;
+                if (reached) verdict = '<b class="text-amber-200">🎉 達成！</b>';
+                else if (!left) verdict = '<span class="text-rose-300">期日を過ぎました</span>';
+                else if (etaDays === Infinity) verdict = `<span class="text-slate-400">直近7日の伸びがまだないので予想できません</span>`;
+                else {
+                    const d = new Date(); d.setDate(d.getDate() + etaDays);
+                    verdict = etaDays <= left ? `<span class="text-emerald-300">このペースなら ${d.getMonth() + 1}/${d.getDate()} ごろ到達 ✓ 間に合う</span>`
+                        : `<span class="text-rose-300">このペースだと ${d.getMonth() + 1}/${d.getDate()} ごろ（${etaDays - left}日おくれ）</span>`;
+                }
+                html += `<div class="goal-box goal-long space-y-1.5">
+                    <div class="flex items-baseline justify-between gap-2"><b class="text-sm text-slate-100 truncate">🏁 ${escapeHtml(L.name)}</b><span class="text-[11px] text-slate-400 shrink-0">${mdLabel(L.by)} まで ${left ? `あと <b class="font-game text-slate-200">${left}</b>日` : ''}</span></div>
+                    ${goalBar('PD', 'gb-pd', now.pd, L.pd)}${goalBar('D', 'gb-d', now.d, L.d)}
+                    ${reached || !left ? '' : `<p class="text-[11px] text-slate-400">必要ペース 1日 <b class="text-cyan-200">PD ${p.pd}</b> ・ <b class="text-violet-200">D ${p.d}</b> ／ 直近7日 PD ${rp.pd.toFixed(1)} ・ D ${rp.d.toFixed(1)}</p>`}
+                    <p class="text-[11px]">${verdict}</p></div>`;
+            });
+            if (!eg.long.length) html += `<button onclick="openGoalModal()" class="goal-box w-full text-left text-[11px] text-slate-400 cursor-pointer">🏁 中長期の目標（大会・月末など）を決めると、そこから逆算して毎日の目標とメニューをトレーナーが組みます →</button>`;
+            return html;
         }
 
         // ==================== ホーム画面 ====================
@@ -3075,7 +3362,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             set('homeTrainerSub', trainerHomeSub());
             const rp = loadJSON('quiz_read_pos', {});
             set('homeReadingSub', rp.last ? `続き: ${rp.last}` : '問題集をパラパラ読む');
-            if (s.g) set('homeRecordsSub', `PD ${s.pd.toLocaleString('ja-JP')} ・ D ${s.d.toLocaleString('ja-JP')} ・ 今日の目標 ${s.done ? '達成 ✓' : `${s.gv}/${s.g.n}`}`);
+            if (s.eg) set('homeRecordsSub', `PD ${s.pd.toLocaleString('ja-JP')} ・ D ${s.d.toLocaleString('ja-JP')} ・ 今日 ${s.done ? '目標達成 ✓' : `PD +${s.tg.pd}/${s.eg.day.pd} D +${s.tg.d}/${s.eg.day.d}`}`);
         }
 
         // ==================== メダル（問題集ごと。「入れない」にした問題は数えない） ====================
@@ -3662,18 +3949,90 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             o.start(at); o2.start(at); o.stop(at + len + 0.02); o2.stop(at + len + 0.02);
         }
         function sfxResetStep() { sfxStep = 0; }
+        // 音の種類: cyber（サイバー・既定）/ arcade（8bit）/ chime（v38 からの音）
+        const SFX_TYPES = { cyber: 'サイバー', arcade: 'アーケード（8bit）', chime: 'チャイム（前の音）' };
+        function sfxType() { return SFX_TYPES[settings.sfxType] ? settings.sfxType : 'cyber'; }
+        // 出口（コンプで音割れを防ぐ ＋ サイバー用の短いエコー）
+        let sfxBus = null;
+        function sfxOut(ctx) {
+            if (sfxBus?.ctx === ctx) return sfxBus;
+            const comp = ctx.createDynamicsCompressor();
+            comp.threshold.value = -14; comp.ratio.value = 4;
+            comp.connect(ctx.destination);
+            const dly = ctx.createDelay(0.5), fb = ctx.createGain(), wet = ctx.createGain(), lp = ctx.createBiquadFilter();
+            dly.delayTime.value = 0.085; fb.gain.value = 0.28; wet.gain.value = 0.32;
+            lp.type = 'lowpass'; lp.frequency.value = 3200;
+            dly.connect(lp); lp.connect(fb); fb.connect(dly); lp.connect(wet); wet.connect(comp);
+            return (sfxBus = { ctx, dry: comp, echo: dly });
+        }
+        function sfxNoise(ctx, at, len, vol, hp = 3000, dest) {
+            const n = Math.ceil(ctx.sampleRate * len), buf = ctx.createBuffer(1, n, ctx.sampleRate), d = buf.getChannelData(0);
+            for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+            const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+            src.buffer = buf; f.type = 'highpass'; f.frequency.value = hp; g.gain.value = vol;
+            src.connect(f); f.connect(g); g.connect(dest || sfxOut(ctx).dry);
+            src.start(at);
+        }
+        // サイバー: 短い「ピッ」に上へ跳ねるピッチ＋カチッというノイズ＋うしろに薄いエコー
+        function cyberBlip(ctx, freq, at, len = 0.09, vol = 0.12) {
+            const bus = sfxOut(ctx);
+            const o = ctx.createOscillator(), o2 = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+            o.type = 'square'; o2.type = 'sawtooth';
+            o.frequency.setValueAtTime(freq * 0.75, at); o.frequency.exponentialRampToValueAtTime(freq, at + 0.025);
+            o2.frequency.setValueAtTime(freq * 1.5, at); o2.detune.value = 8;
+            f.type = 'lowpass'; f.Q.value = 6;
+            f.frequency.setValueAtTime(freq * 6, at); f.frequency.exponentialRampToValueAtTime(freq * 1.5, at + len);
+            g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(vol, at + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, at + len);
+            const g2 = ctx.createGain(); g2.gain.value = 0.35;
+            o.connect(f); o2.connect(g2); g2.connect(f); f.connect(g); g.connect(bus.dry); g.connect(bus.echo);
+            o.start(at); o2.start(at); o.stop(at + len + 0.02); o2.stop(at + len + 0.02);
+            sfxNoise(ctx, at, 0.018, vol * 0.5, 5000);
+        }
+        // 8bit: 2音の「ピロッ」
+        function arcadeBlip(ctx, freq, at, vol = 0.07) {
+            [[freq, 0], [freq * 1.5, 0.045]].forEach(([fr, dt]) => {
+                const o = ctx.createOscillator(), g = ctx.createGain();
+                o.type = 'square'; o.frequency.value = fr;
+                g.gain.setValueAtTime(vol, at + dt); g.gain.setValueAtTime(0.0001, at + dt + 0.05);
+                o.connect(g); g.connect(sfxOut(ctx).dry);
+                o.start(at + dt); o.stop(at + dt + 0.06);
+            });
+        }
         function sfxTick() {
             const ctx = sfxReady();
             if (!ctx) return;
-            const k = sfxStep++ % SFX_SCALE.length;
-            sfxNote(ctx, 523.25 * 2 ** (SFX_SCALE[k] / 12), ctx.currentTime, 0.11, 0.09);
+            const k = sfxStep++ % SFX_SCALE.length, t = ctx.currentTime, type = sfxType();
+            if (type === 'chime') sfxNote(ctx, 523.25 * 2 ** (SFX_SCALE[k] / 12), t, 0.11, 0.09);
+            else if (type === 'arcade') arcadeBlip(ctx, 659.25 * 2 ** (SFX_SCALE[k] / 12), t);
+            else cyberBlip(ctx, 440 * 2 ** (SFX_SCALE[k] / 12), t);
         }
         function sfxDone() {
             const ctx = sfxReady();
             if (!ctx) return;
-            const t = ctx.currentTime;
-            [0, 4, 7, 12].forEach((s, i) => sfxNote(ctx, 523.25 * 2 ** (s / 12), t + i * 0.07, 0.22, 0.08));
+            const t = ctx.currentTime, type = sfxType();
+            if (type === 'chime') { [0, 4, 7, 12].forEach((s, i) => sfxNote(ctx, 523.25 * 2 ** (s / 12), t + i * 0.07, 0.22, 0.08)); return; }
+            if (type === 'arcade') { [0, 4, 7, 12, 16, 19, 24].forEach((s, i) => arcadeBlip(ctx, 523.25 * 2 ** (s / 12), t + i * 0.06, 0.06)); return; }
+            // サイバー: フィルターが開いていく「パワーアップ」＋最後に和音
+            const bus = sfxOut(ctx);
+            const o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+            o.type = 'sawtooth';
+            o.frequency.setValueAtTime(220, t); o.frequency.exponentialRampToValueAtTime(880, t + 0.32);
+            f.type = 'lowpass'; f.Q.value = 9; f.frequency.setValueAtTime(400, t); f.frequency.exponentialRampToValueAtTime(6000, t + 0.32);
+            g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.06, t + 0.05); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.36);
+            o.connect(f); f.connect(g); g.connect(bus.dry); g.connect(bus.echo);
+            o.start(t); o.stop(t + 0.4);
+            [0, 7, 12, 16].forEach(s => cyberBlip(ctx, 523.25 * 2 ** (s / 12), t + 0.34, 0.5, 0.06));
+            sfxNoise(ctx, t + 0.34, 0.25, 0.05, 6000);
         }
+        // 設定画面の「試聴」
+        window.previewSfx = function() {
+            const sel = document.getElementById('settingSfxType');
+            const keep = settings.sfxType, on = settings.sfx;
+            settings.sfxType = sel?.value || keep; settings.sfx = true;
+            sfxResetStep();
+            [0, 1, 2, 3].forEach(i => setTimeout(sfxTick, i * 140));
+            setTimeout(() => { sfxDone(); settings.sfxType = keep; settings.sfx = on; }, 620);
+        };
         window.toggleSfx = function() {
             settings.sfx = settings.sfx === false;
             saveSettings();
@@ -3682,19 +4041,21 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         };
         function paintSfxToggles() { document.querySelectorAll('.sfx-toggle').forEach(b => b.classList.toggle('is-on', settings.sfx !== false)); }
 
-        // ==================== TRAINER（今日のメニューを組んで、続けて回す） ====================
-        // メニューは 復習（REVIEW 忘れそうな順）→ 仕分け（新しい問題）→ TRAINING の順。選んでいる問題集（SETS）の中から
-        let menuRun = null; // { steps:[{kind,n}], i, active, res:[], start:{solve,gained,pd} }
-        const MENU_NAME = { review: '💎 REVIEW', sort: '🎯 SORTING', train: '🔥 TRAINING' };
-        const MENU_WHAT = { review: '忘れかけを復習', sort: '新しい問題を仕分け', train: 'BRONZE〜GOLD を鍛える' };
+        // ==================== TRAINER（目標から逆算して今日のメニューを組み、続けて回す） ====================
+        // 🛡 KEEP: DIAMOND の忘れかけを守る → 💎 D-UP: PLATINA を DIAMOND に → 🔥 TRAINING: GOLD から PD に → 🎯 SORTING: 新しい問題（わかる = そのまま PD）
+        let menuRun = null; // { steps:[{kind,mode,n,gain}], i, active, res:[], start:{pd,d}, snap }
+        const MENU_NAME = { keep: '🛡 KEEP', dup: '💎 D-UP', train: '🔥 TRAINING', sort: '🎯 SORTING' };
+        const MENU_WHAT = { keep: 'DIAMOND の忘れかけを守る', dup: 'PLATINA → DIAMOND を狙う', train: 'GOLD から PD を狙う', sort: '新しい問題を仕分け（わかる＝PD）' };
+        const MENU_MODE = { keep: 'review', dup: 'review', train: 'train', sort: 'sort' };
+        const KNOWN_RATE = .35; // 仕分けで「わかる」になる割合のめやす
         function menuPool(kind) {
             if (kind === 'sort') return draftCandidates('new');
-            const sel = selSetFilter(), grad = kind === 'review' ? gradSources() : new Set(), out = [];
+            const sel = selSetFilter(), grad = kind === 'train' ? new Set() : gradSources(), out = [];
             setIndex().forEach((ids, name) => {
                 if ((sel && !sel.has(name)) || grad.has(name)) return;
                 for (const id of ids) {
                     const t = getTier(id);
-                    if (kind === 'review' ? t >= T_PLATINA : (t >= 0 && t < T_PLATINA)) out.push(id);
+                    if (kind === 'keep' ? t >= T_DIAMOND : kind === 'dup' ? t === T_PLATINA : (t >= 0 && t < T_PLATINA)) out.push(id);
                 }
             });
             return out;
@@ -3702,28 +4063,43 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         function menuIds(kind, n) {
             const pool = menuPool(kind);
             if (kind === 'sort') return pool.slice(0, n);
-            if (kind === 'review') return sortByDue(pool).slice(0, n);
+            if (kind === 'keep' || kind === 'dup') return sortByDue(pool).slice(0, n);
+            // TRAINING: GOLD（あと1回で PD）→ SILVER → BRONZE。同じ等級ならしばらく出ていない順
             const seen = id => questionTiers[id]?.seen || 0;
-            return shuffle(pool).sort((a, b) => seen(a) - seen(b)).slice(0, n);
+            return shuffle(pool).sort((a, b) => getTier(b) - getTier(a) || seen(a) - seen(b)).slice(0, n);
+        }
+        // 直近14日の正解率（少なければ 0.7 とみなす）
+        function recentAcc() {
+            let rv = 0, co = 0;
+            for (let i = 0; i < 14; i++) { const l = studyLog[keyDaysAgo(i)]; rv += l?.reviews || 0; co += l?.correct || 0; }
+            return rv >= 20 ? Math.min(.95, Math.max(.3, co / rv)) : .7;
         }
         // 今日のメニューを組む
         function planMenu() {
-            const g = goalCfg(), done = goalValue(todayLog(), g.kind);
-            const left = Math.max(0, g.n - done);
-            const review = menuPool('review'), learn = menuPool('train').length, draft = menuPool('sort').length;
-            const due = review.filter(id => dueScore(id) >= 1).length;
-            // 何問くらい解くか: 解いた数の目標なら残り（最低 15）、PD の目標なら PD 1 につき 3問くらい
-            let target = g.kind === 'solve' ? Math.max(left, 15) : Math.min(120, Math.max(30, left * 3));
-            if (!left) target = 15; // 目標達成済みなら軽めのおかわり
-            let rv = Math.min(due, Math.max(due ? 5 : 0, Math.round(target * .3)));
-            let so = draft ? Math.min(draft, Math.max(5, Math.round(target * (learn < 30 ? .5 : .2)))) : 0;
-            let tr = Math.min(learn, Math.max(learn ? Math.min(learn, 10) : 0, target - rv - so));
-            // 足りない分は仕分け → 復習（まだ早いものも）で埋める
-            let rest = target - rv - so - tr;
-            if (rest > 0 && draft > so) { const k = Math.min(rest, draft - so); so += k; rest -= k; }
-            if (rest > 0 && review.length > rv) { rv += Math.min(rest, review.length - rv); }
-            const steps = [['review', rv], ['sort', so], ['train', tr]].filter(([, n]) => n > 0).map(([kind, n]) => ({ kind, n }));
-            return { steps, g, done, left, due, learn, draft, review: review.length, weak: weakIds().length };
+            const now = scoreNow(), eg = effGoal(), tg = todayGains(now);
+            const pdLeft = Math.max(0, eg.day.pd - tg.pd), dLeft = Math.max(0, eg.day.d - tg.d);
+            const acc = recentAcc();
+            const plat = menuPool('dup'), dia = menuPool('keep'), learn = menuPool('train'), draft = menuPool('sort').length;
+            const diaDue = dia.filter(id => dueScore(id) >= 1).length, platDue = plat.filter(id => dueScore(id) >= 1).length;
+            const gold = learn.filter(id => getTier(id) === T_GOLD).length;
+            const easy = !pdLeft && !dLeft; // 今日の目標は達成済み → 軽いおかわり
+            const keep = Math.min(diaDue, easy ? 10 : 20);
+            const dup = Math.min(plat.length, dLeft ? Math.ceil(dLeft / acc) + 2 : Math.min(platDue, easy ? 10 : 5), 60);
+            const goldN = Math.min(gold, pdLeft ? Math.ceil(pdLeft / acc) + 2 : 0, 60);
+            const pdFromGold = Math.round(goldN * acc);
+            let sortN = 0;
+            if (pdLeft > pdFromGold && draft) sortN = Math.min(draft, Math.ceil((pdLeft - pdFromGold) / KNOWN_RATE), 50);
+            if (learn.length - gold < 20 && draft) sortN = Math.max(sortN, Math.min(draft, easy ? 5 : 10)); // 鍛える問題を切らさない
+            // GOLD の後ろに SILVER・BRONZE も少し（次の GOLD を育てる）
+            const rest = learn.length - goldN;
+            const train = goldN + Math.min(rest, easy ? 10 : Math.max(5, Math.round(goldN * .5)));
+            const steps = [
+                { kind: 'keep', n: keep, gain: null },
+                { kind: 'dup', n: dup, gain: { d: Math.round(dup * acc) } },
+                { kind: 'train', n: train, gain: { pd: pdFromGold } },
+                { kind: 'sort', n: sortN, gain: { pd: Math.round(sortN * KNOWN_RATE) } }
+            ].filter(s => s.n > 0).map(s => ({ ...s, mode: MENU_MODE[s.kind] }));
+            return { steps, now, eg, tg, pdLeft, dLeft, easy, acc, diaDue, platDue, gold, learn: learn.length, draft, plat: plat.length, weak: weakIds().length };
         }
         function trainerGreeting() {
             const h = new Date().getHours();
@@ -3731,24 +4107,34 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         }
         function trainerTalk(p) {
             const lines = [trainerGreeting()];
-            const streak = goalStreak();
             if (!p.steps.length) {
                 lines.push(questions.length ? 'いま回せる問題がないね。SHELF で問題集を選んで「仕分けに送る」と、ここにメニューを組めるよ。' : 'まずは問題集を入れよう。LIBRARY の「＋追加」からどうぞ。');
                 return lines;
             }
-            if (!p.left) lines.push('今日の目標はもう達成！ここからはおまけ。軽くいこう。');
-            else if (streak >= 2) lines.push(`目標達成 ${streak}日連続。今日もつなげよう。`);
-            if (p.due >= 10) lines.push(`忘れかけが ${p.due}問たまってる。先に復習して、取りこぼしを防ごう。`);
-            else if (p.due) lines.push(`忘れかけが ${p.due}問。ウォームアップにちょうどいい。`);
-            if (p.draft && p.learn < 30) lines.push('鍛える問題が少なくなってきた。新しい問題を仕分けて入れよう。');
-            else if (!p.draft && p.learn < 10) lines.push('仕分け待ちがないね。SHELF で次の問題集を送っておくと、メニューが組みやすいよ。');
-            if (p.weak >= 10 && lines.length < 4) lines.push(`苦手リストに ${p.weak}問。すき間時間に READING で目を通しておこう。`);
-            if (lines.length < 3) lines.push(p.g.kind === 'pd' ? `今日は PD を ${p.left}増やすのが目標。` : `今日は ${p.left}問が目標。`);
-            return lines.slice(0, 3);
+            // 中長期の目標（いちばん近いもの）
+            const L = p.eg.from || p.eg.long.filter(x => daysLeftTo(x.by) > 0 && (p.now.pd < x.pd || p.now.d < x.d))[0];
+            if (L) {
+                const lp = longPace(L, p.now, p.tg), rp = recentPace(7);
+                const behind = (lp.pd && rp.pd < lp.pd * .9) || (lp.d && rp.d < lp.d * .9);
+                lines.push(`「${L.name}」まであと ${lp.left}日。1日 PD ${lp.pd}・D ${lp.d} のペースが必要。${behind ? '最近は少し足りてないから、今日で取り返そう。' : 'いまのペースなら間に合う、この調子！'}`);
+            }
+            if (p.easy) lines.push('今日の目標はもう達成！ここからはおまけ。軽くいこう。');
+            else lines.push(`今日は ${[p.pdLeft ? `PD あと ${p.pdLeft}` : '', p.dLeft ? `D あと ${p.dLeft}` : ''].filter(Boolean).join('・')}。${p.dLeft && p.plat ? 'D は PLATINA の復習で、' : ''}${p.pdLeft ? 'PD は GOLD を中心に狙う。' : ''}`);
+            const risk = streakAtRisk();
+            if (risk) lines.push(`${risk.s.name} ${risk.st.n}日連続中。今日も1問やれば ${risk.st.n + 1}日につながるよ。`);
+            if (p.diaDue >= 5) lines.push(`DIAMOND の忘れかけが ${p.diaDue}問。D を減らさないように先に守っておこう。`);
+            if (p.pdLeft && p.gold < p.pdLeft && !p.draft) lines.push('GOLD が少ないので PD は伸びにくいかも。SHELF で新しい問題集を仕分けに送っておくと◎');
+            else if (!p.draft && p.learn < 10) lines.push('仕分け待ちがないね。次の問題集を送っておくと、メニューが組みやすいよ。');
+            return lines.slice(0, 4);
+        }
+        function gainTag(g) {
+            if (!g) return '';
+            return [g.pd ? `PD +${g.pd}` : '', g.d ? `D +${g.d}` : ''].filter(Boolean).map(x => `<span class="menu-gain">${x}見込み</span>`).join('');
         }
         function menuStepsHtml(steps, cur = -1) {
-            return steps.map((s, i) => `<li class="menu-step ${i < cur ? 'is-done' : i === cur ? 'is-cur' : ''}"><span class="menu-no font-game">${i < cur ? '✓' : i + 1}</span><span class="menu-name font-game">${MENU_NAME[s.kind]}</span><span class="menu-what">${MENU_WHAT[s.kind]}</span><b class="menu-n font-game">${s.n}<small>問</small></b></li>`).join('');
+            return steps.map((s, i) => `<li class="menu-step ${i < cur ? 'is-done' : i === cur ? 'is-cur' : ''}"><span class="menu-no font-game">${i < cur ? '✓' : i + 1}</span><span class="menu-name font-game">${MENU_NAME[s.kind]}</span><span class="menu-what">${MENU_WHAT[s.kind]}${gainTag(s.gain)}</span><b class="menu-n font-game">${s.n}<small>問</small></b></li>`).join('');
         }
+        const FACE = '<span class="trainer-face">🧢</span>';
         // GYM のスタート画面の上に出すトレーナー
         function renderCoachCard() {
             const el = document.getElementById('trainerCard');
@@ -3756,14 +4142,16 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             if (menuRun?.finished) menuRun = null;
             if (menuRun) {
                 const s = menuRun.steps[menuRun.i];
-                el.innerHTML = `<div class="trainer-head"><span class="trainer-face">🧢</span><div class="trainer-bubble">メニューの途中だよ。続きからいこう。<br><span class="text-slate-400 text-[11px]">ステップ ${menuRun.i + 1} / ${menuRun.steps.length}</span></div></div>
+                el.innerHTML = `<div class="trainer-head">${FACE}<div class="trainer-bubble">メニューの途中だよ。続きからいこう。<br><span class="text-slate-400 text-[11px]">ステップ ${menuRun.i + 1} / ${menuRun.steps.length}</span></div></div>
                     <ol class="menu-steps">${menuStepsHtml(menuRun.steps, menuRun.i)}</ol>
                     <div class="flex flex-wrap justify-center gap-2"><button class="trainer-go" onclick="runMenuStep()">▶ 続き：${MENU_NAME[s.kind]} ${s.n}問</button><button class="trainer-sub" onclick="cancelMenu()">メニューをやめる</button></div>`;
                 return;
             }
             const p = planMenu();
             const total = p.steps.reduce((a, s) => a + s.n, 0);
-            el.innerHTML = `<div class="trainer-head"><span class="trainer-face">🧢</span><div class="trainer-bubble">${trainerTalk(p).map(escapeHtml).join('<br>')}</div></div>
+            const goalLine = `<div class="trainer-goal"><span class="font-game text-amber-300">TODAY</span><span><span class="font-game text-cyan-300">PD</span> +${p.tg.pd} / ${p.eg.day.pd}</span><span><span class="font-game text-violet-300">D</span> ${p.tg.d < 0 ? '−' + (-p.tg.d) : '+' + p.tg.d} / ${p.eg.day.d}</span><button onclick="openGoalModal()" class="trainer-goal-btn">🎯 目標</button></div>`;
+            el.innerHTML = `<div class="trainer-head">${FACE}<div class="trainer-bubble">${trainerTalk(p).map(escapeHtml).join('<br>')}</div></div>
+                ${goalLine}
                 ${p.steps.length ? `<p class="trainer-kicker font-game">TODAY'S MENU <span class="text-slate-500">・ ${scopeLabel()}</span></p>
                 <ol class="menu-steps">${menuStepsHtml(p.steps)}</ol>
                 <button class="trainer-go" onclick="startMenu()">▶ メニューを始める <span class="font-game text-[11px] opacity-70">${total}問</span></button>` : ''}
@@ -3772,8 +4160,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         window.startMenu = function() {
             const p = planMenu();
             if (!p.steps.length) { showToast('いまメニューにできる問題がありません', 1800); return; }
-            const l = todayLog();
-            menuRun = { steps: p.steps, i: 0, active: false, res: [], start: { solve: goalValue(l, 'solve'), gained: l.gained || 0 } };
+            menuRun = { steps: p.steps, i: 0, active: false, res: [], start: scoreNow() };
             runMenuStep();
         };
         window.runMenuStep = function() {
@@ -3783,20 +4170,24 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             const ids = menuIds(s.kind, s.n);
             if (!ids.length) { menuRun.res[menuRun.i] = { skipped: true }; menuRun.i++; runMenuStep(); return; }
             menuRun.active = true;
-            if (s.kind === 'sort') {
+            menuRun.snap = scoreNow();
+            if (s.mode === 'sort') {
                 document.getElementById('draftModeSelect').value = 'new';
                 switchMainMode('sort');
                 startDraft(ids);
             } else {
-                switchMainMode(s.kind === 'review' ? 'review' : 'training');
+                switchMainMode(s.mode === 'review' ? 'review' : 'training');
                 startGym(ids);
             }
         };
         window.cancelMenu = function() { menuRun = null; renderCoachCard(); paintMenuBoxes(); updateMasteryDashboard?.(); };
-        // 1ステップ終わったとき（結果画面）
-        function menuAfterStep(kind, res) {
-            if (menuRun?.active && menuRun.steps[menuRun.i]?.kind === kind) {
+        // 1ステップ終わったとき（結果画面）。mode: 'review' / 'train' / 'sort'
+        function menuAfterStep(mode, res) {
+            if (menuRun?.active && menuRun.steps[menuRun.i]?.mode === mode) {
+                const now = scoreNow(), sn = menuRun.snap || now;
+                res = { ...res, kind: menuRun.steps[menuRun.i].kind, dpd: now.pd - sn.pd, dd: now.d - sn.d };
                 menuRun.res[menuRun.i] = res;
+                menuRun.last = res;
                 menuRun.active = false;
                 menuRun.i++;
                 if (menuRun.i >= menuRun.steps.length) {
@@ -3806,40 +4197,40 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
                     menuRun.finished = true;
                 }
             }
-            paintMenuBoxes(kind, res);
+            paintMenuBoxes(mode);
         }
-        function trainerReact(kind, res) {
-            if (!res) return '';
-            if (kind === 'sort') return res.known >= res.count * .6 ? 'けっこう知ってたね。PLATINA スタートが多いのはいい感じ。' : res.count ? '知らない問題をちゃんと仕分けられた。ここから鍛えていこう。' : '';
-            const acc = res.count ? res.ok / res.count : 0;
-            if (!res.count) return '';
-            if (acc >= .9) return `正解率 ${Math.round(acc * 100)}%、完璧！`;
-            if (acc >= .7) return `正解率 ${Math.round(acc * 100)}%。いい調子。`;
-            if (acc >= .5) return 'ちょうどいい手ごたえ。×だった問題は次また出すよ。';
-            return '難しい問題が多かったね。でも解いた分だけ前に進んでる。';
+        function trainerReact(r) {
+            if (!r || !r.count) return '';
+            const gain = [r.dpd ? `PD ${r.dpd > 0 ? '+' : '−'}${Math.abs(r.dpd)}` : '', r.dd ? `D ${r.dd > 0 ? '+' : '−'}${Math.abs(r.dd)}` : ''].filter(Boolean).join('・');
+            const head = gain ? `この回で ${gain}！` : '';
+            if (r.kind === 'sort') return head + (r.known >= r.count * .5 ? ' 知ってる問題が多いね。PLATINA スタートでそのまま PD。' : ' 知らない問題も入った。ここから鍛えていこう。');
+            if (r.kind === 'keep') return (r.dd < 0 ? `D が ${-r.dd} 減ったけど、忘れかけを見つけられたのが収穫。次で取り返そう。` : 'DIAMOND はしっかり守れた。');
+            const acc = r.ok / r.count;
+            return head + (acc >= .9 ? ' 完璧！' : acc >= .7 ? ' いい調子。' : acc >= .5 ? ' ちょうどいい手ごたえ。' : ' 難しかったね。×の問題はまた出すよ。');
         }
         // 結果画面のトレーナー欄（次のステップ or メニュー完了）
-        function paintMenuBoxes(kind, res) {
+        function paintMenuBoxes(mode) {
             const boxes = { round: document.getElementById('roundMenu'), sort: document.getElementById('draftMenu') };
-            const target = kind === 'sort' ? boxes.sort : boxes.round;
+            const target = mode === 'sort' ? boxes.sort : mode ? boxes.round : null;
             Object.values(boxes).forEach(b => b && b !== target && b.classList.add('hidden'));
             document.getElementById('roundAgainBtn')?.classList.toggle('menu-hide', !!menuRun);
             document.getElementById('draftAgainBtn')?.classList.toggle('menu-hide', !!menuRun);
             if (!target) return;
             if (!menuRun) { target.classList.add('hidden'); return; }
             target.classList.remove('hidden');
-            const react = trainerReact(kind, res);
+            const react = trainerReact(menuRun.last);
             if (menuRun.finished) {
-                const l = todayLog();
-                const solved = goalValue(l, 'solve') - menuRun.start.solve, gained = (l.gained || 0) - menuRun.start.gained;
-                const g = goalCfg(), gv = goalValue(l, g.kind);
-                target.innerHTML = `<div class="trainer-head"><span class="trainer-face">🧢</span><div class="trainer-bubble">${react ? escapeHtml(react) + '<br>' : ''}<b class="text-amber-200">今日のメニュー完了！おつかれさま。</b><br>${solved}問 解いて、PD +${gained}。${gv >= g.n ? '今日の目標も達成 ✓' : `目標まであと ${g.n - gv}${g.kind === 'pd' ? '' : '問'}。`}</div></div>
+                const now = scoreNow(), eg = effGoal(), tg = todayGains(now);
+                const dpd = now.pd - menuRun.start.pd, dd = now.d - menuRun.start.d;
+                const hit = dayHit(tg, eg.day);
+                const left = [eg.day.pd > tg.pd ? `PD あと ${eg.day.pd - tg.pd}` : '', eg.day.d > tg.d ? `D あと ${eg.day.d - tg.d}` : ''].filter(Boolean).join('・');
+                target.innerHTML = `<div class="trainer-head">${FACE}<div class="trainer-bubble">${react ? escapeHtml(react) + '<br>' : ''}<b class="text-amber-200">今日のメニュー完了！おつかれさま。</b><br>メニュー全体で <b class="text-cyan-200">PD ${dpd >= 0 ? '+' : '−'}${Math.abs(dpd)}</b> ・ <b class="text-violet-200">D ${dd >= 0 ? '+' : '−'}${Math.abs(dd)}</b>。${hit ? '今日の目標も達成 ✓' : `今日の目標まで ${left}。`}</div></div>
                     <ol class="menu-steps">${menuStepsHtml(menuRun.steps, menuRun.steps.length)}</ol>
-                    <div class="flex flex-wrap justify-center gap-2"><button class="trainer-go" onclick="menuEncore()">🍚 おかわり（もう1セット）</button><button class="trainer-sub" onclick="menuRun = null; switchMainMode('home')">ホームへ</button></div>`;
+                    <div class="flex flex-wrap justify-center gap-2"><button class="trainer-go" onclick="menuEncore()">🍚 おかわり（もう1セット）</button><button class="trainer-sub" onclick="menuRun = null; switchMainMode('records')">📊 ANALYZE で見る</button><button class="trainer-sub" onclick="menuRun = null; switchMainMode('home')">ホームへ</button></div>`;
                 return;
             }
             const s = menuRun.steps[menuRun.i];
-            target.innerHTML = `<div class="trainer-head"><span class="trainer-face">🧢</span><div class="trainer-bubble">${react ? escapeHtml(react) + '<br>' : ''}次は ${MENU_NAME[s.kind]}（${MENU_WHAT[s.kind]}）。</div></div>
+            target.innerHTML = `<div class="trainer-head">${FACE}<div class="trainer-bubble">${react ? escapeHtml(react) + '<br>' : ''}次は ${MENU_NAME[s.kind]}（${MENU_WHAT[s.kind]}）。</div></div>
                 <ol class="menu-steps">${menuStepsHtml(menuRun.steps, menuRun.i)}</ol>
                 <div class="flex flex-wrap justify-center gap-2"><button class="trainer-go" onclick="runMenuStep()">▶ 次へ：${MENU_NAME[s.kind]} ${s.n}問 <span class="rv-key font-game">SPACE</span></button><button class="trainer-sub" onclick="cancelMenu()">メニューをやめる</button></div>`;
         }
@@ -3855,10 +4246,11 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         function trainerHomeSub() {
             if (menuRun?.finished) menuRun = null;
             if (menuRun) return `メニューの途中（${menuRun.i + 1}/${menuRun.steps.length}）・続きから`;
-            if (todayLog().menus) return '今日のメニュー完了 ✓ ・ おかわりもできます';
             const p = planMenu();
+            const today = `今日 PD +${p.tg.pd}/${p.eg.day.pd} ・ D +${Math.max(0, p.tg.d)}/${p.eg.day.d}`;
+            if (todayLog().menus) return `今日のメニュー完了 ✓ ・ ${today}`;
             if (!p.steps.length) return 'メニューを組む問題がまだありません';
-            return p.steps.map(s => `${{ review: '復習', sort: '仕分け', train: 'TRAINING' }[s.kind]} ${s.n}`).join(' → ');
+            return `${today} ・ ${p.steps.map(s => MENU_NAME[s.kind].split(' ')[1]).join('→')}`;
         }
 
         // ==================== Gym（等級ラダー + ラウンド制） ====================
@@ -4015,6 +4407,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         window.openStudySettings = function() {
             document.getElementById('settingBuzzSpeed').value = settings.buzzSpeed;
             document.getElementById('settingKeyMode').value = settings.keyMode === 'num' ? 'num' : 'arrow';
+            document.getElementById('settingSfxType').value = sfxType();
             document.getElementById('studySettingsModal').classList.remove('hidden');
         };
         window.closeStudySettings = function() {
@@ -4024,6 +4417,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             const clamp = (v, lo, hi, d) => { const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d; };
             settings.buzzSpeed = clamp(document.getElementById('settingBuzzSpeed').value, 2, 40, DEFAULT_SETTINGS.buzzSpeed);
             settings.keyMode = document.getElementById('settingKeyMode').value;
+            settings.sfxType = document.getElementById('settingSfxType').value;
             saveSettings();
             renderKeyHints();
             closeStudySettings();
@@ -4065,7 +4459,6 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         // 週間レポート: この7日 と その前の7日
         function renderWeekly() {
             const days = dayStats(21), c = days.slice(0, 7), b = days.slice(7, 14), a = days.slice(14);
-            const g = goalCfg();
             const sum = (arr, f) => arr.reduce((s, x) => s + f(x), 0);
             const dGain = (arr, prev) => arr[6].dsc != null && prev[6].dsc != null ? arr[6].dsc - prev[6].dsc : null;
             const wk = (arr, prev) => {
@@ -4075,7 +4468,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
                     solve: sum(arr, x => (x.log.reviews || 0) + (x.log.drafted || 0)),
                     rate: rv ? Math.round(co / rv * 100) : null,
                     days: arr.filter(x => isActiveDay(x.log)).length,
-                    goal: arr.filter(x => goalValue(x.log, g.kind) >= g.n).length
+                    goal: arr.filter(x => x.log.gh).length
                 };
             };
             const now = wk(a, b), last = wk(b, c);
@@ -4120,6 +4513,8 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         }
 
 function renderStatsPanel() {
+            const sgEl = document.getElementById('streakGrid');
+            if (sgEl) sgEl.innerHTML = streaksHtml();
             const counts = tierCounts();
             const total = questions.length || 1;
             const ranked = counts.reduce((a, b) => a + b, 0);
@@ -4659,7 +5054,7 @@ function renderStatsPanel() {
                     <textarea class="qe-a a-text" rows="1" placeholder="解答"></textarea>
                     <textarea class="qe-m" rows="1" placeholder="メモ・解説（なくてもOK）"></textarea>
                     <div class="qe-preview hidden"></div>
-                    <div class="qe-ruby hidden"><span class="qe-base"></span><span class="text-slate-500">の よみ</span><input class="qe-yomi" placeholder="ひらがな"><button onclick="qeApplyRuby()">付ける</button><button class="is-main" onclick="qeApplyRubySave()">付けて保存</button></div>
+                    <div class="qe-ruby hidden"><span class="qe-base"></span><span class="text-slate-500">の よみ</span><input class="qe-yomi" placeholder="ひらがな"><button onclick="qeApplyRuby()">付ける<kbd class="kk">ENTER</kbd></button><button class="is-main" onclick="qeApplyRubySave()">付けて保存<kbd class="kk">CTRL+ENTER</kbd></button></div>
                     <p class="qe-msg"></p>
                     <div class="qe-tools">
                         <button onclick="qeRuby()" title="文字を選んでから押す（解答欄で選ばずに押すと答え全体）">ふりがな</button>
@@ -4724,6 +5119,7 @@ function renderStatsPanel() {
             gymRun.ratio = null;
             const e = todayEntry();
             e.reviews = (e.reviews || 0) + 1;
+            if (settings.gymMode === 'review') e.rv = (e.rv || 0) + 1; else e.tr = (e.tr || 0) + 1; // 連続日数用
             if (ok) e.correct = (e.correct || 0) + 1;
             if (!maybe) bumpCombo(ok); // 微妙はコンボを切らない
             round.count++;
