@@ -538,6 +538,26 @@
         .gl-del { padding: 0 .6rem; color: #fca5a5; border: 1px solid #4b2323; background: transparent; cursor: pointer; }
         .goal-add { padding: .35rem .7rem; font-size: 11px; font-weight: 700; color: #fde68a; border: 1px dashed #5c4d22; background: transparent; cursor: pointer; }
         .goal-short-row { display: flex; align-items: center; gap: .5rem; }
+        /* 問題文の装飾 */
+        .fm.fb { font-weight: 900; -webkit-text-stroke: .045em currentColor; paint-order: stroke fill; }
+        .fm.fu { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; }
+        .fm.fr { color: #f87171; } .fm.fy { color: #facc15; } .fm.fc { color: #67e8f9; }
+        .fm.fu.fr { text-decoration-color: #f87171; } .fm.fu.fy { text-decoration-color: #facc15; } .fm.fu.fc { text-decoration-color: #67e8f9; }
+        body.fmt-after #studyCardBody:has(#studyAnswerBox.hidden) .fm,
+        body.fmt-after #sortCard:has(#sortAnswerBox.hidden) .fm { font-weight: inherit; text-decoration: none; color: inherit; }
+        .fmt-bar { display: inline-flex; flex-wrap: wrap; gap: 3px; }
+        .fmt-bar button { min-width: 1.9rem; padding: .2rem .4rem; font-size: 11px; font-weight: 700; line-height: 1.2; background: #141414; border: 1px solid #333; color: #ddd; cursor: pointer; }
+        .fmt-bar .fmt-b { font-weight: 900; } .fmt-bar .fmt-u { text-decoration: underline; }
+        .fmt-bar .fmt-r { color: #f87171; } .fmt-bar .fmt-y { color: #facc15; } .fmt-bar .fmt-c { color: #67e8f9; } .fmt-bar .fmt-x { color: #888; }
+        .qe-tools .fmt-bar { margin-right: auto; }
+        /* 回す数（自由入力） */
+        .count-in { width: 4.2rem; padding: .25rem .4rem; font-size: 16px; text-align: center; background: #0d0d0d; border: 1px dashed #444; color: #eee; }
+        .count-in.is-on { border: 1px solid #e0c36a; color: #fde68a; }
+        /* サウンド設定 */
+        .snd-row { display: grid; grid-template-columns: 1fr; gap: .35rem; padding: .55rem .6rem; background: #111; border: 1px solid #262626; }
+        .snd-row select { background: #0b0b0b; border: 1px solid #333; color: #eee; padding: .3rem .4rem; font-size: 13px; }
+        .snd-row button { padding: .25rem .55rem; font-size: 11px; border: 1px solid #3a3a3a; background: #161616; color: #ddd; cursor: pointer; white-space: nowrap; }
+        .snd-file { font-size: 10px; color: #8a8a8a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         /* STREAKS */
         .st-tile { padding: .6rem .7rem; background: rgba(10, 10, 10, .6); border: 1px solid #262626; border-top: 2px solid #333; }
         .st-tile.is-done { border-top-color: #34d399; }
@@ -1542,8 +1562,34 @@ service cloud.firestore {
         </div>
     </div>
     <!-- Gym 設定モーダル -->
+    <!-- サウンド設定（音ごとに内蔵音・自分のファイル・なしを選ぶ ＋ BGM） -->
+    <div id="soundModal" class="fixed inset-0 bg-black/80 z-[70] flex items-center justify-center p-3 hidden" onclick="if (event.target === this) closeSoundModal()">
+        <div class="goal-modal w-full max-w-md max-h-[92vh] overflow-y-auto p-4 space-y-3">
+            <div class="flex items-center justify-between"><h3 class="font-game text-sm tracking-[.3em] text-amber-200">SOUND</h3><button onclick="closeSoundModal()" class="text-slate-400 text-lg px-2 cursor-pointer">✕</button></div>
+            <div class="snd-row">
+                <div class="flex items-center justify-between"><b class="text-[12px] text-slate-200">効果音の音量</b><span id="sndVolV" class="font-game text-[11px] text-slate-400">100%</span></div>
+                <input id="sndVol" type="range" min="0" max="150" step="5" oninput="setSfxVol(this.value)">
+            </div>
+            <p id="sndTypeNote" class="text-[11px] text-slate-500"></p>
+            <div id="sndRows" class="space-y-2"></div>
+            <p class="font-game text-[11px] tracking-[.3em] text-emerald-300 pt-1">BGM</p>
+            <div class="snd-row">
+                <div class="flex items-center justify-between gap-2"><b class="text-[12px] text-slate-200">問題を回している間に流す</b><button id="bgmTestBtn" type="button" onclick="testBgm()">▶ 試す</button></div>
+                <div class="flex items-center gap-2">
+                    <select id="bgmSel" class="flex-1 min-w-0" onchange="setBgm(this.value)"><option value="none">なし</option><option value="file">自分のファイル</option></select>
+                    <button type="button" onclick="pickSoundFile('bgm')">📂 ファイル</button>
+                </div>
+                <p id="bgmFile" class="snd-file"></p>
+                <div class="flex items-center justify-between"><span class="text-[11px] text-slate-400">音量</span><span id="bgmVolV" class="font-game text-[11px] text-slate-400">35%</span></div>
+                <input id="bgmVol" type="range" min="0" max="100" step="5" oninput="setBgmVol(this.value)">
+            </div>
+            <p class="text-[10px] text-slate-500 leading-relaxed">登録したファイルはこの端末にだけ保存されます（端末間の同期・JSON バックアップには入りません）。効果音は 5MB、BGM は 40MB まで。BGM は TRAINING・REVIEW・仕分けで問題が出ている間だけループし、結果画面やスタート画面では止まります。効果音スイッチがオフでも BGM は鳴ります。</p>
+            <input id="soundFileInput" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac,.flac,.opus" class="hidden" onchange="onSoundFile(this)">
+            <div class="flex justify-end"><button onclick="closeSoundModal()" class="px-5 py-2 bg-gradient-to-b from-amber-200 to-amber-400 text-black font-bold text-sm cursor-pointer">閉じる</button></div>
+        </div>
+    </div>
     <div id="studySettingsModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
-        <div class="bg-slate-900 border border-indigo-500/30 rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4 tournament-glow">
+        <div class="bg-slate-900 border border-indigo-500/30 rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4 tournament-glow max-h-[92vh] overflow-y-auto">
             <h3 class="text-lg font-black text-white">⚙️ 設定</h3>
             <label class="block text-xs text-slate-300">キー操作
                 <select id="settingKeyMode" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white">
@@ -1562,7 +1608,14 @@ service cloud.firestore {
                     <button type="button" onclick="previewSfx()" class="px-3 border border-slate-700 rounded-lg text-slate-200 hover:bg-slate-800 cursor-pointer">▶ 試聴</button>
                 </div>
                 <p class="text-[10px] text-slate-500 mt-1">オン・オフは GYM の「効果音」スイッチで切り替え</p>
+                <button type="button" onclick="openSoundModal()" class="mt-2 w-full px-3 py-2 border border-slate-700 rounded-lg text-slate-200 hover:bg-slate-800 cursor-pointer text-left">🔊 音ごとにカスタム（自分の mp3・BGM・音量）›</button>
             </div>
+            <label class="block text-xs text-slate-300">問題文の装飾（太字・下線・色）を出すタイミング
+                <select id="settingFmtWhen" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white">
+                    <option value="always">最初から（問題を読むときから）</option>
+                    <option value="after">解答を見てから</option>
+                </select>
+            </label>
             <label class="block text-xs text-slate-300">早押し表示の速さ（文字/秒）
                 <input id="settingBuzzSpeed" type="number" min="2" max="40" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white">
             </label>
@@ -1736,7 +1789,7 @@ service cloud.firestore {
                     </select>
                 </div>
                 <div>
-                    <label class="block font-bold text-slate-300 mb-1.5">❓ 問題文</label>
+                    <div class="flex flex-wrap items-center justify-between gap-1 font-bold text-slate-300 mb-1.5"><span>❓ 問題文</span><span class="fmt-bar"><button type="button" onmousedown="event.preventDefault()" onclick="editFmt('b')" class="fmt-b" title="太字">B</button><button type="button" onmousedown="event.preventDefault()" onclick="editFmt('u')" class="fmt-u" title="下線">U</button><button type="button" onmousedown="event.preventDefault()" onclick="editFmt('r')" class="fmt-r" title="赤">赤</button><button type="button" onmousedown="event.preventDefault()" onclick="editFmt('y')" class="fmt-y" title="黄">黄</button><button type="button" onmousedown="event.preventDefault()" onclick="editFmt('c')" class="fmt-c" title="水色">水</button><button type="button" onmousedown="event.preventDefault()" onclick="editFmt('x')" class="fmt-x" title="選んだところ（選ばなければ全部）の装飾を消す">消す</button></span></div>
                     <textarea id="editQuestion" rows="3" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/50"></textarea>
                 </div>
                 <div>
@@ -2270,7 +2323,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         }
         function checkMatch(text, query, mode) {
             if (!text) return false;
-            const t = lc(text);
+            const t = lc(stripFmt(text));
             const q = query.toLowerCase();
 
             switch (mode) {
@@ -2655,6 +2708,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         function renderKeyHints() {
             const num = settings.keyMode === 'num';
             document.querySelectorAll('.key-hint').forEach(el => { el.textContent = num ? el.dataset.num : ''; });
+            applyFmtWhen(); // 設定を読み直したときに一緒に
         }
         // 矢印は 3つの「＞」がだんだん濃くなる形（ボタンの色 --c で塗る）
         let chevSeq = 0;
@@ -3427,12 +3481,15 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             const row = document.getElementById(rowId);
             row.classList.toggle('hidden', !avail);
             if (!avail) return;
-            const eff = effCount(kind, avail);
+            const eff = effCount(kind, avail), rc = runCount(kind);
+            const custom = rc && !COUNT_OPTS.includes(rc); // 自分で入れた数
             row.innerHTML = '<span class="setup-label font-game mr-1">COUNT</span>' +
-                COUNT_OPTS.filter(n => n < avail).map(n => `<button class="count-chip ${n === eff ? 'is-on' : ''}" onclick="setRunCount('${kind}', ${n})">${n}</button>`).join('') +
-                `<button class="count-chip ${eff === avail ? 'is-on' : ''}" onclick="setRunCount('${kind}', 0)"><span class="jp">全部</span> ${avail}</button>`;
+                COUNT_OPTS.filter(n => n < avail).map(n => `<button class="count-chip ${n === eff && !custom ? 'is-on' : ''}" onclick="setRunCount('${kind}', ${n})">${n}</button>`).join('') +
+                `<button class="count-chip ${eff === avail && !(custom && rc < avail) ? 'is-on' : ''}" onclick="setRunCount('${kind}', 0)"><span class="jp">全部</span> ${avail}</button>` +
+                `<input type="number" min="1" max="9999" inputmode="numeric" class="count-in ${custom && rc < avail ? 'is-on' : ''}" placeholder="自由" value="${custom ? rc : ''}" title="好きな数を入れて Enter" onchange="setRunCount('${kind}', Number(this.value) > 0 ? this.value : 20)" onkeydown="if (event.key === 'Enter') this.blur()">`;
         }
         window.setRunCount = function(kind, n) {
+            n = Math.max(0, Math.min(9999, Math.round(Number(n) || 0)));
             settings[kind + 'Count'] = n;
             saveSettings();
             if (kind === 'draft') updateDraftSetup(); else renderGymIdle();
@@ -3947,25 +4004,27 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             g.gain.setValueAtTime(0.0001, at);
             g.gain.exponentialRampToValueAtTime(vol, at + 0.006);
             g.gain.exponentialRampToValueAtTime(0.0001, at + len);
-            o.connect(g); o2.connect(g); g.connect(ctx.destination);
+            o.connect(g); o2.connect(g); g.connect(sfxOut(ctx).dry);
             o.start(at); o2.start(at); o.stop(at + len + 0.02); o2.stop(at + len + 0.02);
         }
         function sfxResetStep() { sfxStep = 0; }
         // 音の種類: cyber（サイバー・既定）/ arcade（8bit）/ chime（v38 からの音）
         const SFX_TYPES = { cyber: 'サイバー', arcade: 'アーケード（8bit）', chime: 'チャイム（前の音）', quiz: 'クイズ' };
+        function sfxVol() { const v = Number(settings.sfxVol); return Number.isFinite(v) ? Math.min(1.5, Math.max(0, v)) : 1; }
         function sfxType() { return SFX_TYPES[settings.sfxType] ? settings.sfxType : 'cyber'; }
         // 出口（コンプで音割れを防ぐ ＋ サイバー用の短いエコー）
         let sfxBus = null;
         function sfxOut(ctx) {
-            if (sfxBus?.ctx === ctx) return sfxBus;
-            const comp = ctx.createDynamicsCompressor();
+            if (sfxBus?.ctx === ctx) { sfxBus.vol.gain.value = sfxVol(); return sfxBus; }
+            const comp = ctx.createDynamicsCompressor(), vol = ctx.createGain();
             comp.threshold.value = -14; comp.ratio.value = 4;
-            comp.connect(ctx.destination);
+            vol.gain.value = sfxVol();
+            comp.connect(vol); vol.connect(ctx.destination);
             const dly = ctx.createDelay(0.5), fb = ctx.createGain(), wet = ctx.createGain(), lp = ctx.createBiquadFilter();
             dly.delayTime.value = 0.085; fb.gain.value = 0.28; wet.gain.value = 0.32;
             lp.type = 'lowpass'; lp.frequency.value = 3200;
             dly.connect(lp); lp.connect(fb); fb.connect(dly); lp.connect(wet); wet.connect(comp);
-            return (sfxBus = { ctx, dry: comp, echo: dly });
+            return (sfxBus = { ctx, dry: comp, echo: dly, vol });
         }
         function sfxNoise(ctx, at, len, vol, hp = 3000, dest) {
             const n = Math.ceil(ctx.sampleRate * len), buf = ctx.createBuffer(1, n, ctx.sampleRate), d = buf.getChannelData(0);
@@ -4044,32 +4103,77 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             if (kind === 'skip') { qzTone(ctx, 'triangle', 392, t, 0.12, 0.08); return; }
             qzBell(ctx, 1046.5, t, 0.25, 0.12);
         }
-        // 早押しボタン（SPACE・解答を見る）：「ピコーン！」
-        let sfxBuzzAt = 0;
-        function sfxBuzz() {
-            if (sfxType() !== 'quiz') return;
-            const ctx = sfxReady();
-            if (!ctx || performance.now() - sfxBuzzAt < 400) return;
-            sfxBuzzAt = performance.now();
-            const t = ctx.currentTime;
-            sfxNoise(ctx, t, 0.02, 0.18, 1500); // ボタンの「カチッ」
-            const o = qzTone(ctx, 'square', 880, t + 0.01, 0.45, 0.07, 0.004);
-            o.frequency.setValueAtTime(880, t + 0.01); o.frequency.setValueAtTime(1760, t + 0.07);
-            qzTone(ctx, 'sine', 1760, t + 0.07, 0.5, 0.12, 0.004);
+        // ===== 音ごとのカスタム（スロット）: auto = 上の「種類」の音 / none = 鳴らさない / cyber・arcade・chime・quiz = 内蔵 / file = 自分のファイル =====
+        const SND_SLOTS = { buzz: 'ボタン音（SPACE・解答を見る）', ok: '正解音（○・わかる）', maybe: '微妙音（△）', ng: '誤答音（✕・わからない）', done: '終わりの音（ラウンド完了）' };
+        const SND_SRC = { auto: 'おまかせ（上で選んだ種類）', none: 'なし', cyber: '内蔵: サイバー', arcade: '内蔵: アーケード', chime: '内蔵: チャイム', quiz: '内蔵: クイズ', file: '自分のファイル' };
+        function slotSrc(slot) { const v = settings.sfxSlots?.[slot]; return SND_SRC[v] ? v : 'auto'; }
+        // 自分のファイル（IndexedDB に保存。端末間の同期はしない）
+        let sndFiles = {}; // slot -> { name, blob }
+        const sndBufs = {}; // slot -> AudioBuffer
+        function sndDb() {
+            return new Promise((res, rej) => {
+                const r = indexedDB.open('qlib-sounds', 1);
+                r.onupgradeneeded = () => r.result.createObjectStore('files');
+                r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+            });
         }
-        function sfxTick(kind) {
-            const ctx = sfxReady();
-            if (!ctx) return;
-            if (sfxType() === 'quiz') { quizSound(ctx, kind, ctx.currentTime); return; }
-            const k = sfxStep++ % SFX_SCALE.length, t = ctx.currentTime, type = sfxType();
+        async function sndLoadAll() {
+            try {
+                const db = await sndDb();
+                await new Promise(res => {
+                    const tx = db.transaction('files'), st = tx.objectStore('files'), out = {};
+                    st.openCursor().onsuccess = e => { const c = e.target.result; if (c) { out[c.key] = c.value; c.continue(); } else { sndFiles = out; res(); } };
+                    tx.onerror = () => res();
+                });
+            } catch {}
+        }
+        async function sndPut(slot, val) {
+            const db = await sndDb();
+            await new Promise((res, rej) => { const tx = db.transaction('files', 'readwrite'); val ? tx.objectStore('files').put(val, slot) : tx.objectStore('files').delete(slot); tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
+            if (val) sndFiles[slot] = val; else delete sndFiles[slot];
+            delete sndBufs[slot];
+        }
+        async function sndBuffer(ctx, slot) {
+            if (sndBufs[slot]) return sndBufs[slot];
+            const f = sndFiles[slot];
+            if (!f?.blob) return null;
+            try { return (sndBufs[slot] = await ctx.decodeAudioData(await f.blob.arrayBuffer())); } catch { return null; }
+        }
+        // ファイルの音を鳴らす（読み込めなかったら false）
+        function playFileSlot(ctx, slot) {
+            if (!sndFiles[slot]) return false;
+            const go = buf => {
+                if (!buf) return;
+                const src = ctx.createBufferSource(), g = ctx.createGain();
+                src.buffer = buf; g.gain.value = 0.9;
+                src.connect(g); g.connect(sfxOut(ctx).dry);
+                src.start();
+                (sndPlaying[slot] ||= []).push(src);
+                src.onended = () => { sndPlaying[slot] = (sndPlaying[slot] || []).filter(x => x !== src); };
+            };
+            if (sndBufs[slot]) go(sndBufs[slot]); else sndBuffer(ctx, slot).then(go);
+            return true;
+        }
+        const sndPlaying = {};
+        // 内蔵音（type ごと）
+        function builtinBuzz(ctx, type, t) {
+            if (type === 'quiz') {
+                sfxNoise(ctx, t, 0.02, 0.18, 1500); // ボタンの「カチッ」
+                const o = qzTone(ctx, 'square', 880, t + 0.01, 0.45, 0.07, 0.004);
+                o.frequency.setValueAtTime(880, t + 0.01); o.frequency.setValueAtTime(1760, t + 0.07);
+                qzTone(ctx, 'sine', 1760, t + 0.07, 0.5, 0.12, 0.004);
+            } else if (type === 'chime') sfxNote(ctx, 1046.5, t, 0.12, 0.08);
+            else if (type === 'arcade') arcadeBlip(ctx, 987.8, t);
+            else { sfxNoise(ctx, t, 0.03, 0.12, 2500); cyberBlip(ctx, 1320, t, 0.12, 0.1); }
+        }
+        function builtinTick(ctx, type, kind, t) {
+            if (type === 'quiz') { quizSound(ctx, kind, t); return; }
+            const k = sfxStep++ % SFX_SCALE.length;
             if (type === 'chime') sfxNote(ctx, 523.25 * 2 ** (SFX_SCALE[k] / 12), t, 0.11, 0.09);
             else if (type === 'arcade') arcadeBlip(ctx, 659.25 * 2 ** (SFX_SCALE[k] / 12), t);
             else cyberBlip(ctx, 440 * 2 ** (SFX_SCALE[k] / 12), t);
         }
-        function sfxDone() {
-            const ctx = sfxReady();
-            if (!ctx) return;
-            const t = ctx.currentTime, type = sfxType();
+        function builtinDone(ctx, type, t) {
             if (type === 'chime') { [0, 4, 7, 12].forEach((s, i) => sfxNote(ctx, 523.25 * 2 ** (s / 12), t + i * 0.07, 0.22, 0.08)); return; }
             if (type === 'quiz') { [0, 4, 7, 12].forEach((s, i) => qzBell(ctx, 784 * 2 ** (s / 12), t + i * 0.11, i === 3 ? 0.9 : 0.3, 0.14)); return; }
             if (type === 'arcade') { [0, 4, 7, 12, 16, 19, 24].forEach((s, i) => arcadeBlip(ctx, 523.25 * 2 ** (s / 12), t + i * 0.06, 0.06)); return; }
@@ -4085,6 +4189,33 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             [0, 7, 12, 16].forEach(s => cyberBlip(ctx, 523.25 * 2 ** (s / 12), t + 0.34, 0.5, 0.06));
             sfxNoise(ctx, t + 0.34, 0.25, 0.05, 6000);
         }
+        // スロットの音を鳴らす。kind は内蔵音の鳴らし分け用（ok / ng / maybe / skip）
+        function playSlot(slot, kind) {
+            const ctx = sfxReady();
+            if (!ctx) return;
+            const src = slot ? slotSrc(slot) : 'auto';
+            if (src === 'none') return;
+            if (src === 'file' && playFileSlot(ctx, slot)) return;
+            const type = src === 'auto' || src === 'file' ? sfxType() : src;
+            const t = ctx.currentTime;
+            if (slot === 'buzz') {
+                if (src === 'auto' && type !== 'quiz') return; // おまかせ＋クイズ以外の種類はボタン音なし
+                builtinBuzz(ctx, type, t);
+            } else if (slot === 'done') builtinDone(ctx, type, t);
+            else builtinTick(ctx, type, kind, t);
+        }
+        // 早押しボタン（SPACE・解答を見る）
+        let sfxBuzzAt = 0;
+        function sfxBuzz() {
+            if (performance.now() - sfxBuzzAt < 400) return;
+            sfxBuzzAt = performance.now();
+            playSlot('buzz');
+        }
+        function sfxTick(kind) {
+            const slot = kind === 'ok' || kind === 'ng' || kind === 'maybe' ? kind : null;
+            playSlot(slot, kind);
+        }
+        function sfxDone() { playSlot('done'); }
         // 設定画面の「試聴」
         window.previewSfx = function() {
             const sel = document.getElementById('settingSfxType');
@@ -4110,6 +4241,146 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             if (settings.sfx !== false) { sfxResetStep(); sfxTick(); }
         };
         function paintSfxToggles() { document.querySelectorAll('.sfx-toggle').forEach(b => b.classList.toggle('is-on', settings.sfx !== false)); }
+
+        // ===== BGM（問題を回している間だけループ再生） =====
+        let bgmEl = null, bgmUrl = null, bgmTest = false;
+        function bgmVol() { const v = Number(settings.bgmVol); return Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 0.35; }
+        function bgmOn() { return settings.bgm === 'file' && !!sndFiles.bgm; }
+        function bgmEnsure() {
+            if (!sndFiles.bgm) return null;
+            if (!bgmEl || bgmEl._blob !== sndFiles.bgm.blob) {
+                if (bgmEl) bgmEl.pause();
+                if (bgmUrl) URL.revokeObjectURL(bgmUrl);
+                bgmUrl = URL.createObjectURL(sndFiles.bgm.blob);
+                bgmEl = new Audio(bgmUrl);
+                bgmEl.loop = true;
+                bgmEl._blob = sndFiles.bgm.blob;
+            }
+            bgmEl.volume = bgmVol();
+            return bgmEl;
+        }
+        function bgmPlaying() {
+            const vis = id => { const el = document.getElementById(id); return el && !el.classList.contains('hidden') && el.offsetParent !== null; };
+            return vis('studyMainCard') || vis('scrambleBox') || vis('draftPlay');
+        }
+        function bgmSync() {
+            const want = bgmTest || (bgmOn() && bgmPlaying() && !document.hidden);
+            if (want) { const a = bgmEnsure(); if (a && a.paused) a.play().catch(() => {}); }
+            else if (bgmEl && !bgmEl.paused) bgmEl.pause();
+        }
+        setInterval(bgmSync, 700);
+        document.addEventListener('visibilitychange', bgmSync);
+        sndLoadAll();
+
+        // ===== サウンド設定の画面 =====
+        window.openSoundModal = function() {
+            const m = document.getElementById('soundModal');
+            if (m.parentElement !== document.body) document.body.appendChild(m);
+            drawSoundModal();
+            m.classList.remove('hidden');
+        };
+        window.closeSoundModal = function() {
+            bgmTest = false; bgmSync();
+            document.getElementById('soundModal').classList.add('hidden');
+        };
+        function drawSoundModal() {
+            document.getElementById('sndVol').value = Math.round(sfxVol() * 100);
+            document.getElementById('sndVolV').textContent = Math.round(sfxVol() * 100) + '%';
+            document.getElementById('bgmVol').value = Math.round(bgmVol() * 100);
+            document.getElementById('bgmVolV').textContent = Math.round(bgmVol() * 100) + '%';
+            document.getElementById('sndTypeNote').textContent = `おまかせ ＝ いまの種類「${SFX_TYPES[sfxType()]}」の音`;
+            document.getElementById('sndRows').innerHTML = Object.entries(SND_SLOTS).map(([slot, label]) => {
+                const src = slotSrc(slot), f = sndFiles[slot];
+                return `<div class="snd-row">
+                    <div class="flex items-center justify-between gap-2"><b class="text-[12px] text-slate-200">${label}</b><button type="button" onclick="testSlot('${slot}')">▶ 試す</button></div>
+                    <div class="flex items-center gap-2">
+                        <select class="flex-1 min-w-0" onchange="setSlotSrc('${slot}', this.value)">${Object.entries(SND_SRC).map(([v, t]) => `<option value="${v}" ${v === src ? 'selected' : ''}>${t}</option>`).join('')}</select>
+                        <button type="button" onclick="pickSoundFile('${slot}')">📂 ファイル</button>
+                    </div>
+                    <p class="snd-file">${f ? '🎵 ' + escapeHtml(f.name) + ` <a href="javascript:void 0" onclick="clearSoundFile('${slot}')" class="text-rose-300 ml-1">削除</a>` : src === 'file' ? '⚠ ファイルがまだありません（おまかせの音が鳴ります）' : ''}</p>
+                </div>`;
+            }).join('');
+            const bf = sndFiles.bgm;
+            document.getElementById('bgmSel').value = settings.bgm === 'file' ? 'file' : 'none';
+            document.getElementById('bgmFile').innerHTML = bf ? '🎵 ' + escapeHtml(bf.name) + ` <a href="javascript:void 0" onclick="clearSoundFile('bgm')" class="text-rose-300 ml-1">削除</a>` : (settings.bgm === 'file' ? '⚠ ファイルがまだありません' : '');
+            document.getElementById('bgmTestBtn').textContent = bgmTest ? '■ 止める' : '▶ 試す';
+        }
+        window.setSlotSrc = function(slot, v) {
+            settings.sfxSlots = { ...(settings.sfxSlots || {}), [slot]: v };
+            if (v === 'auto') delete settings.sfxSlots[slot];
+            saveSettings();
+            if (v === 'file' && !sndFiles[slot]) { pickSoundFile(slot); return; }
+            drawSoundModal();
+        };
+        window.testSlot = function(slot) {
+            const on = settings.sfx; settings.sfx = true;
+            sfxResetStep();
+            if (slot === 'buzz') { sfxBuzzAt = 0; sfxBuzz(); }
+            else if (slot === 'done') sfxDone();
+            else sfxTick(slot);
+            settings.sfx = on;
+        };
+        let sndPickSlot = null;
+        window.pickSoundFile = function(slot) {
+            sndPickSlot = slot;
+            const inp = document.getElementById('soundFileInput');
+            inp.value = '';
+            inp.click();
+        };
+        window.onSoundFile = async function(inp) {
+            const file = inp.files?.[0], slot = sndPickSlot;
+            if (!file || !slot) return;
+            const lim = slot === 'bgm' ? 40 : 5;
+            if (file.size > lim * 1024 * 1024) { showToast(`ファイルが大きすぎます（${slot === 'bgm' ? 'BGM' : '効果音'}は ${lim}MB まで）`, 2600); return; }
+            if (!/^audio\//.test(file.type) && !/\.(mp3|m4a|aac|wav|ogg|oga|opus|flac|webm)$/i.test(file.name)) { showToast('音声ファイル（mp3・m4a・wav・ogg など）を選んでください', 2600); return; }
+            try {
+                await sndPut(slot, { name: file.name, blob: file });
+                if (slot === 'bgm') settings.bgm = 'file';
+                else settings.sfxSlots = { ...(settings.sfxSlots || {}), [slot]: 'file' };
+                saveSettings();
+                // 読めるか確かめる（効果音のみ）
+                if (slot !== 'bgm') {
+                    const ctx = sfxReady() || new (window.AudioContext || window.webkitAudioContext)();
+                    if (!(await sndBuffer(ctx, slot))) showToast('この音声ファイルは読み込めませんでした（別の形式を試してください）', 3000);
+                    else testSlot(slot);
+                }
+                showToast(`🎵 ${file.name} を登録しました`, 1600);
+            } catch (e) { showToast('保存できませんでした: ' + (e?.message || e), 3000); }
+            drawSoundModal();
+        };
+        window.clearSoundFile = async function(slot) {
+            await sndPut(slot, null);
+            if (slot === 'bgm') { settings.bgm = 'none'; bgmTest = false; if (bgmEl) { bgmEl.pause(); bgmEl = null; } }
+            else if (slotSrc(slot) === 'file') { delete settings.sfxSlots[slot]; }
+            saveSettings();
+            drawSoundModal();
+        };
+        window.setSfxVol = function(v) {
+            settings.sfxVol = Math.round(Number(v)) / 100;
+            document.getElementById('sndVolV').textContent = Math.round(Number(v)) + '%';
+            if (sfxBus) sfxBus.vol.gain.value = sfxVol();
+            saveSettings();
+        };
+        window.setBgmVol = function(v) {
+            settings.bgmVol = Math.round(Number(v)) / 100;
+            document.getElementById('bgmVolV').textContent = Math.round(Number(v)) + '%';
+            if (bgmEl) bgmEl.volume = bgmVol();
+            saveSettings();
+        };
+        window.setBgm = function(v) {
+            settings.bgm = v;
+            saveSettings();
+            if (v === 'file' && !sndFiles.bgm) { pickSoundFile('bgm'); return; }
+            if (v !== 'file') bgmTest = false;
+            bgmSync();
+            drawSoundModal();
+        };
+        window.testBgm = function() {
+            if (!sndFiles.bgm) { pickSoundFile('bgm'); return; }
+            bgmTest = !bgmTest;
+            bgmSync();
+            drawSoundModal();
+        };
 
         // ==================== TRAINER（目標から逆算して今日のメニューを組み、続けて回す） ====================
         // 🛡 KEEP: DIAMOND の忘れかけを守る → 💎 D-UP: PLATINA を DIAMOND に → 🔥 TRAINING: GOLD から PD に → 🎯 SORTING: 新しい問題（わかる = そのまま PD）
@@ -4500,6 +4771,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             document.getElementById('settingBuzzSpeed').value = settings.buzzSpeed;
             document.getElementById('settingKeyMode').value = settings.keyMode === 'num' ? 'num' : 'arrow';
             document.getElementById('settingSfxType').value = sfxType();
+            document.getElementById('settingFmtWhen').value = settings.fmtWhen === 'after' ? 'after' : 'always';
             document.getElementById('studySettingsModal').classList.remove('hidden');
         };
         window.closeStudySettings = function() {
@@ -4510,6 +4782,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             settings.buzzSpeed = clamp(document.getElementById('settingBuzzSpeed').value, 2, 40, DEFAULT_SETTINGS.buzzSpeed);
             settings.keyMode = document.getElementById('settingKeyMode').value;
             settings.sfxType = document.getElementById('settingSfxType').value;
+            settings.fmtWhen = document.getElementById('settingFmtWhen').value;
             saveSettings();
             renderKeyHints();
             closeStudySettings();
@@ -4947,7 +5220,30 @@ function renderStatsPanel() {
         // ==================== ふりがな・スラッシュ・クイック編集 ====================
         // ふりがな: ｜漢字《かんじ》 または 漢字《かんじ》（直前の漢字に付く）
         var RUBY_RE = /[｜|]([^｜|《》\n]+?)《([^《》\n]+?)》|([\p{Script=Han}々〆ヶ]+)《([^《》\n]+?)》/gu;
+        // 装飾: <b>太字</b> <u>下線</u> <r>赤</r> <y>黄</y> <c>水色</c>（文字数には数えない）
+        var FMT_TAG_RE = /<(\/?)([buryc])>/g;
+        function stripFmt(text) { return String(text ?? '').replace(FMT_TAG_RE, ''); }
         function rubyTokens(text) {
+            const s = String(text ?? '');
+            if (!s.includes('<')) return rubyTokensRaw(s);
+            const out = [], st = { b: 0, u: 0, col: [] };
+            let last = 0;
+            const push = chunk => {
+                const f = [st.b ? 'fb' : '', st.u ? 'fu' : '', st.col.length ? 'f' + st.col[st.col.length - 1] : ''].filter(Boolean).join(' ');
+                for (const t of rubyTokensRaw(chunk)) { if (f) t.f = f; out.push(t); }
+            };
+            for (const m of s.matchAll(FMT_TAG_RE)) {
+                push(s.slice(last, m.index));
+                const close = m[1] === '/', k = m[2];
+                if (k === 'b' || k === 'u') st[k] = Math.max(0, st[k] + (close ? -1 : 1));
+                else if (close) { const i = st.col.lastIndexOf(k); if (i >= 0) st.col.splice(i, 1); }
+                else st.col.push(k);
+                last = m.index + m[0].length;
+            }
+            push(s.slice(last));
+            return out;
+        }
+        function rubyTokensRaw(text) {
             const s = String(text ?? ''), out = [];
             let last = 0;
             for (const m of s.matchAll(RUBY_RE)) {
@@ -4959,7 +5255,7 @@ function renderStatsPanel() {
             return out;
         }
         function plainText(text) { return rubyTokens(text).map(t => t.s).join(''); }
-        function tokenHtml(t) { return t.rt ? `<ruby>${escapeHtml(t.s)}<rt>${escapeHtml(t.rt)}</rt></ruby>` : escapeHtml(t.s); }
+        function tokenHtml(t) { const h = t.rt ? `<ruby>${escapeHtml(t.s)}<rt>${escapeHtml(t.rt)}</rt></ruby>` : escapeHtml(t.s); return t.f ? `<span class="fm ${t.f}">${h}</span>` : h; }
         function rubyHtml(text) { return rubyTokens(text).map(tokenHtml).join(''); }
         // 問題文: 1文字ずつ data-k を付ける（スラッシュの位置を決めるため）
         function qHtml(text, { slash = null, buzz = null, upto = null } = {}) {
@@ -5025,7 +5321,7 @@ function renderStatsPanel() {
         function qePreview(box) {
             const v = box.querySelector('.qe-q').value, a = box.querySelector('.qe-a').value;
             const p = box.querySelector('.qe-preview');
-            const has = /《/.test(v + a);
+            const has = /《|<\/?[buryc]>/.test(v + a);
             p.classList.toggle('hidden', !has);
             if (has) p.innerHTML = rubyHtml(v) + '<br><b>' + rubyHtml(a) + '</b>';
         }
@@ -5121,6 +5417,39 @@ function renderStatsPanel() {
             return true;
         };
         window.qeApplyRubySave = function() { if (qeApplyRuby()) qeSave(); };
+        // 装飾（太字・下線・色）: 選んだ文字をタグで囲む。'x' = 選んだところ（選ばなければ全部）の装飾を消す
+        function fmtApply(ta, tag) {
+            let s = ta.selectionStart, e = ta.selectionEnd;
+            const v = ta.value;
+            if (tag === 'x') {
+                if (s === e) { s = 0; e = v.length; }
+                const mid = stripFmt(v.slice(s, e));
+                ta.value = v.slice(0, s) + mid + v.slice(e);
+                ta.setSelectionRange(s, s + mid.length);
+                return true;
+            }
+            if (s === e) return false;
+            let mid = v.slice(s, e);
+            if (/[ryc]/.test(tag)) mid = mid.replace(/<\/?[ryc]>/g, ''); // 色は1つだけ
+            const ins = `<${tag}>${mid}</${tag}>`;
+            ta.value = v.slice(0, s) + ins + v.slice(e);
+            ta.setSelectionRange(s, s + ins.length);
+            return true;
+        }
+        window.qeFmt = function(tag) {
+            if (!qe) return;
+            const box = qeBox(qe.kind), ta = qe.last?.classList.contains('qe-a') || qe.last?.classList.contains('qe-m') ? qe.last : box.querySelector('.qe-q');
+            if (ta.classList.contains('qe-m')) { box.querySelector('.qe-msg').textContent = '装飾は問題文と解答に付けられます'; return; }
+            if (!fmtApply(ta, tag)) { box.querySelector('.qe-msg').textContent = '装飾する文字を選んでから押してください'; return; }
+            box.querySelector('.qe-msg').textContent = '';
+            ta.focus(); autoGrow(ta); qePreview(box);
+        };
+        window.editFmt = function(tag) {
+            const ta = document.getElementById('editQuestion');
+            if (!fmtApply(ta, tag)) { showToast('装飾する文字を選んでから押してください', 1600); return; }
+            ta.focus();
+        };
+        function applyFmtWhen() { document.body.classList.toggle('fmt-after', settings.fmtWhen === 'after'); }
         // 解答の後ろのかっこがよみ（かなだけ）なら上にのせる: 鬼灯（ほおずき） → ｜鬼灯《ほおずき》
         var PAREN_YOMI_RE = /^(\s*)([^（(]+?)\s*[（(]\s*([\p{Script=Hiragana}\p{Script=Katakana}ー・゠\s]+?)\s*[）)](.*)$/su;
         function parenYomi(v) {
@@ -5151,6 +5480,7 @@ function renderStatsPanel() {
                     <div class="qe-ruby hidden"><span class="qe-base"></span><span class="text-slate-500">の よみ</span><input class="qe-yomi" placeholder="ひらがな"><button onclick="qeApplyRuby()">付ける<kbd class="kk">ENTER</kbd></button><button class="is-main" onclick="qeApplyRubySave()">付けて保存<kbd class="kk">CTRL+ENTER</kbd></button></div>
                     <p class="qe-msg"></p>
                     <div class="qe-tools">
+                        <span class="fmt-bar"><button type="button" onmousedown="event.preventDefault()" onclick="qeFmt('b')" class="fmt-b" title="太字">B</button><button type="button" onmousedown="event.preventDefault()" onclick="qeFmt('u')" class="fmt-u" title="下線">U</button><button type="button" onmousedown="event.preventDefault()" onclick="qeFmt('r')" class="fmt-r" title="赤">赤</button><button type="button" onmousedown="event.preventDefault()" onclick="qeFmt('y')" class="fmt-y" title="黄">黄</button><button type="button" onmousedown="event.preventDefault()" onclick="qeFmt('c')" class="fmt-c" title="水色">水</button><button type="button" onmousedown="event.preventDefault()" onclick="qeFmt('x')" class="fmt-x" title="選んだところ（選ばなければ全部）の装飾を消す">消す</button></span>
                         <button onclick="qeRuby()" title="文字を選んでから押す（解答欄で選ばずに押すと答え全体）">ふりがな</button>
                         <button class="qe-paren hidden" onclick="qeParenRuby()" title="解答の後ろの（よみ）をふりがなにする">（よみ）を上に</button>
                         <button onclick="qeCancel()">キャンセル <span class="rv-key font-game">ESC</span></button>
@@ -5744,7 +6074,7 @@ function renderStatsPanel() {
             const q = questions.find(item => item.id === id);
             if (!q) return;
             const genreStr = [...sourceGenres(q.source || '未分類'), typeLabel(q.type)].filter(Boolean).join(', ');
-            const text = `【問題】${q.question}\n【解答】${q.answer}${q.memo ? '\n【解説】' + q.memo : ''}（出典: ${q.source} / ジャンル: ${genreStr}）`;
+            const text = `【問題】${stripFmt(q.question)}\n【解答】${q.answer}${q.memo ? '\n【解説】' + q.memo : ''}（出典: ${q.source} / ジャンル: ${genreStr}）`;
             navigator.clipboard.writeText(text).then(() => {
                 alert('問題をクリップボードにコピーしました！');
             });
