@@ -504,16 +504,33 @@
         .rb-tag { font-size: 8px; font-weight: 900; letter-spacing: .18em; color: #1a1406; background: #e0c36a; padding: .05rem .35rem; border-radius: 999px; }
         .rb-mini { width: 2.7rem; height: 2.7rem; flex-shrink: 0; display: block; }
         .rb-mini svg { width: 100%; height: 100%; overflow: visible; }
-        .rb .rb-body { animation: rbBob 2.8s ease-in-out infinite; transform-origin: 32px 46px; }
-        .rb .rb-eyes { animation: rbBlink 4.2s infinite; transform-origin: 32px 31px; }
-        .rb .rb-ant { animation: rbAnt 1.6s ease-in-out infinite; }
-        .rb-happy .rb-body { animation: rbHop 1s ease-in-out infinite; }
-        .rb-worry .rb-body { animation: rbTilt 3.2s ease-in-out infinite; }
-        @keyframes rbBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.6px); } }
+        /* 無表情のまま、跳ねたりくるっと回ったりする */
+        .rb svg { transform-origin: 50% 100%; animation: rbIdle 6s ease-in-out infinite; }
+        .rb-happy svg { animation: rbParty 2.4s ease-in-out infinite; }
+        .rb-worry svg { animation: rbDroop 3.6s ease-in-out infinite; }
+        .rb .rb-eyes { animation: rbBlink 4.2s infinite; transform-origin: 32px 41px; }
+        @keyframes rbIdle {
+            0%, 40% { transform: translateY(0) scale(1, 1) rotateY(0); }
+            44% { transform: translateY(0) scale(1.08, .9) rotateY(0); }
+            50% { transform: translateY(-22%) scale(.95, 1.06) rotateY(0); }
+            56% { transform: translateY(0) scale(1.06, .92) rotateY(0); }
+            60%, 72% { transform: translateY(0) scale(1, 1) rotateY(0); }
+            76% { transform: translateY(0) scale(1.08, .9) rotateY(0); }
+            84% { transform: translateY(-30%) scale(.96, 1.05) rotateY(360deg); }
+            92% { transform: translateY(0) scale(1.06, .92) rotateY(720deg); }
+            96%, 100% { transform: translateY(0) scale(1, 1) rotateY(720deg); }
+        }
+        @keyframes rbParty {
+            0% { transform: translateY(0) scale(1.08, .9) rotateY(0); }
+            15% { transform: translateY(-30%) scale(.95, 1.06) rotateY(0); }
+            30% { transform: translateY(0) scale(1.08, .9) rotateY(0); }
+            50% { transform: translateY(-38%) scale(.95, 1.06) rotateY(540deg); }
+            70% { transform: translateY(0) scale(1.08, .9) rotateY(720deg); }
+            85% { transform: translateY(-16%) scale(1, 1) rotate(0) rotateY(720deg); }
+            100% { transform: translateY(0) scale(1.08, .9) rotateY(720deg); }
+        }
+        @keyframes rbDroop { 0%, 100% { transform: rotate(-6deg) translateY(2%); } 50% { transform: rotate(-9deg) translateY(4%); } }
         @keyframes rbBlink { 0%, 90%, 100% { transform: scaleY(1); } 94% { transform: scaleY(.12); } }
-        @keyframes rbAnt { 0%, 100% { fill: #fb7185; } 50% { fill: #fde68a; } }
-        @keyframes rbHop { 0%, 100% { transform: translateY(0) rotate(0); } 25% { transform: translateY(-3px) rotate(-5deg); } 75% { transform: translateY(-3px) rotate(5deg); } }
-        @keyframes rbTilt { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(-7deg) translateY(.6px); } }
         @media (prefers-reduced-motion: reduce) { .rb * { animation: none !important; } }
         .trainer-bubble { position: relative; flex: 1; padding: .6rem .8rem; background: #17150f; border: 1px solid #3a321a; border-radius: 14px; margin-top: .3rem; font-size: .8rem; line-height: 1.6; color: #e7e2d0; }
         .trainer-bubble::before { content: ''; position: absolute; left: -6px; top: 1.3rem; width: 10px; height: 10px; background: #17150f; border-left: 1px solid #3a321a; border-bottom: 1px solid #3a321a; transform: rotate(45deg); }
@@ -773,7 +790,7 @@
         /* 編集 = 文字を書きかえる / 装飾 = 書きかえはできず、ふりがな・太字・色だけ */
         .qe-head { font-size: 11px; font-weight: 800; color: #8b93d8; text-align: center; letter-spacing: .04em; }
         .qe-head small { font-weight: 600; color: #64748b; margin-left: .4rem; letter-spacing: 0; }
-        .qe-box:not(.qe-deco) .fmt-bar, .qe-box:not(.qe-deco) .qe-deco-only, .qe-box:not(.qe-deco) .qe-preview { display: none !important; }
+        .qe-box:not(.qe-deco) .fmt-bar, .qe-box:not(.qe-deco) .qe-deco-only, .qe-box .qe-preview { display: none !important; } /* 問題文と解答は1組だけ見せる */
         .qe-box.qe-deco .qe-m, .qe-box.qe-deco .qe-edit-only { display: none !important; }
         .qe-box.qe-deco textarea { border-style: solid; border-color: #2a2f55; background: #0d0d18; caret-color: transparent; }
         .qe-box.qe-deco .qe-preview { font-size: 1.05rem; border: 1px solid #1f2340; background: #08080f; padding: .5rem .6rem; }
@@ -1244,8 +1261,8 @@
                         <div class="card-top"><p id="studySourceBadge" class="card-src text-slate-500 font-mono truncate"></p><span class="qe-btns"><button class="qe-btn" onclick="event.stopPropagation(); quickEdit('study', 'deco')" title="ふりがな・太字・下線・色を付ける（文字は書きかわりません）（D）">🎨 装飾<kbd class="kk">D</kbd></button><button class="qe-btn" onclick="event.stopPropagation(); quickEdit('study')" title="問題文と解答を書きかえる（E）">✎ 編集<kbd class="kk">E</kbd></button></span></div>
                         <div class="q-text-wrap"><div id="studyQuestionText" class="q-text" onclick="if (qTextTap('study', event.clientX, event.clientY)) event.stopPropagation()"></div></div>
                         <p id="studyBuzzInfo" class="hidden mt-3 text-center text-xs text-amber-300/80 font-mono"></p>
-                        <button id="showAnswerBtn" onclick="event.stopPropagation(); revealStudyAnswer()" class="hidden reveal-panel"><span class="rv-en font-game">ANSWER</span><span class="rv-jp">解答を見る</span><span class="rv-key font-game">SPACE</span></button>
-                        <button id="buzzBtn" onclick="event.stopPropagation(); buzzIn()" class="hidden reveal-panel is-buzz"><span class="rv-en font-game">BUZZ</span><span class="rv-jp">押す！</span><span class="rv-key font-game">SPACE</span></button>
+                        <button id="showAnswerBtn" onclick="event.stopPropagation(); revealStudyAnswer()" class="hidden reveal-panel"><span class="rv-en font-game">ANSWER</span><span class="rv-jp">解答を見る</span><span class="rv-key font-game">SPACE / CTRL</span></button>
+                        <button id="buzzBtn" onclick="event.stopPropagation(); buzzIn()" class="hidden reveal-panel is-buzz"><span class="rv-en font-game">BUZZ</span><span class="rv-jp">押す！</span><span class="rv-key font-game">SPACE / CTRL</span></button>
                         <div id="studyAnswerBox" class="hidden answer-box space-y-2">
                             <div id="studyAnswerText" class="a-text text-lg sm:text-xl font-bold text-indigo-200"></div>
                             <div class="g-row"><button class="g-search" onclick="event.stopPropagation(); googleAnswer('study')" title="解答を Google で検索（G）"><span class="g-logo">G</span> 検索<kbd class="kk">G</kbd></button><button class="g-search" onclick="event.stopPropagation(); googleAnswer('study', 'yomi')" title="「（答え） 読み方」で Google 検索（Y）"><span class="g-logo">G</span> 読み方<kbd class="kk">Y</kbd></button></div>
@@ -1456,7 +1473,7 @@
                 <div id="sortCard" onclick="revealSortAnswer()" class="swipe-card">
                     <div class="card-top"><p id="sortSource" class="card-src text-slate-500 font-mono truncate"></p><span class="qe-btns"><button class="qe-btn" onclick="event.stopPropagation(); quickEdit('sort', 'deco')" title="ふりがな・太字・下線・色を付ける（文字は書きかわりません）（D）">🎨 装飾<kbd class="kk">D</kbd></button><button class="qe-btn" onclick="event.stopPropagation(); quickEdit('sort')" title="問題文と解答を書きかえる（E）">✎ 編集<kbd class="kk">E</kbd></button></span></div>
                     <div class="q-text-wrap"><p id="sortQuestion" class="q-text" onclick="if (qTextTap('sort', event.clientX, event.clientY)) event.stopPropagation()"></p></div>
-                    <button id="sortRevealBtn" onclick="event.stopPropagation(); revealSortAnswer()" class="reveal-panel"><span class="rv-en font-game">ANSWER</span><span class="rv-jp">解答を見る</span><span class="rv-key font-game">SPACE</span></button>
+                    <button id="sortRevealBtn" onclick="event.stopPropagation(); revealSortAnswer()" class="reveal-panel"><span class="rv-en font-game">ANSWER</span><span class="rv-jp">解答を見る</span><span class="rv-key font-game">SPACE / CTRL</span></button>
                     <div id="sortAnswerBox" class="hidden answer-box">
                         <p id="sortAnswer" class="a-text text-lg sm:text-xl font-bold text-cyan-100 whitespace-pre-wrap"></p>
                         <div class="g-row"><button class="g-search" onclick="event.stopPropagation(); googleAnswer('sort')" title="解答を Google で検索（G）"><span class="g-logo">G</span> 検索<kbd class="kk">G</kbd></button><button class="g-search" onclick="event.stopPropagation(); googleAnswer('sort', 'yomi')" title="「（答え） 読み方」で Google 検索（Y）"><span class="g-logo">G</span> 読み方<kbd class="kk">Y</kbd></button></div>
@@ -4442,18 +4459,25 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         // ==================== TRAINER（目標から逆算して今日のメニューを組み、続けて回す） ====================
         // 🛡 KEEP: DIAMOND の忘れかけを守る → 💎 D-UP: PLATINA を DIAMOND に → 🔥 TRAINING: GOLD から PD に → 🎯 SORTING: 新しい問題（わかる = そのまま PD）
         let menuRun = null; // { steps:[{kind,mode,n,gain}], i, active, res:[], start:{pd,d}, snap }
-        const MENU_NAME = { keep: '🛡 KEEP', dup: '💎 D-UP', train: '🔥 TRAINING', sort: '🎯 SORTING' };
-        const MENU_WHAT = { keep: 'DIAMOND の忘れかけを守る', dup: 'PLATINA → DIAMOND を狙う', train: 'GOLD から PD を狙う', sort: '新しい問題を仕分け（わかる＝PD）' };
-        const MENU_MODE = { keep: 'review', dup: 'review', train: 'train', sort: 'sort' };
+        const MENU_NAME = { keep: '🛡 KEEP', dup: '💎 D-UP', train: '🔥 TRAINING', sort: '🎯 SORTING', dx: '💠 DX' };
+        const MENU_WHAT = { keep: 'DIAMOND の忘れかけを守る', dup: 'PLATINA → DIAMOND を狙う', train: 'GOLD から PD を狙う', sort: '新しい問題を仕分け（わかる＝PD）', dx: 'AD になった問題集をおさらい' };
+        const MENU_MODE = { keep: 'review', dup: 'review', train: 'train', sort: 'sort', dx: 'review' };
+        // AD（全問 DIAMOND）の問題集。メニューでは KEEP・D-UP から外して、いちばん後ろの DX で少しだけおさらいする
+        function adSources() {
+            const out = new Set();
+            setIndex().forEach((ids, s) => { if (masteryInfo(ids).lv === LV_AD) out.add(s); });
+            return out;
+        }
         const KNOWN_RATE = .35; // 仕分けで「わかる」になる割合のめやす
         function menuPool(kind) {
             if (kind === 'sort') return draftCandidates('new');
-            const sel = selSetFilter(), grad = kind === 'train' ? new Set() : gradSources(), out = [];
+            const sel = selSetFilter(), ad = kind === 'train' ? new Set() : adSources(), out = [];
             setIndex().forEach((ids, name) => {
-                if ((sel && !sel.has(name)) || grad.has(name)) return;
+                if (sel && !sel.has(name)) return;
+                if (kind === 'dx' ? !ad.has(name) : ad.has(name)) return;
                 for (const id of ids) {
                     const t = getTier(id);
-                    if (kind === 'keep' ? t >= T_DIAMOND : kind === 'dup' ? t === T_PLATINA : (t >= 0 && t < T_PLATINA)) out.push(id);
+                    if (kind === 'dx' ? t >= 0 : kind === 'keep' ? t >= T_DIAMOND : kind === 'dup' ? t === T_PLATINA : (t >= 0 && t < T_PLATINA)) out.push(id);
                 }
             });
             return out;
@@ -4461,7 +4485,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         function menuIds(kind, n) {
             const pool = menuPool(kind);
             if (kind === 'sort') return pool.slice(0, n);
-            if (kind === 'keep' || kind === 'dup') return sortByDue(pool).slice(0, n);
+            if (kind === 'keep' || kind === 'dup' || kind === 'dx') return sortByDue(pool).slice(0, n);
             // TRAINING: GOLD（あと1回で PD）→ SILVER → BRONZE。同じ等級ならしばらく出ていない順
             const seen = id => questionTiers[id]?.seen || 0;
             return shuffle(pool).sort((a, b) => getTier(b) - getTier(a) || seen(a) - seen(b)).slice(0, n);
@@ -4477,7 +4501,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             const now = scoreNow(), eg = effGoal(), tg = todayGains(now);
             const pdLeft = Math.max(0, eg.day.pd - tg.pd), dLeft = Math.max(0, eg.day.d - tg.d);
             const acc = recentAcc();
-            const plat = menuPool('dup'), dia = menuPool('keep'), learn = menuPool('train'), draft = menuPool('sort').length;
+            const plat = menuPool('dup'), dia = menuPool('keep'), learn = menuPool('train'), draft = menuPool('sort').length, adPool = menuPool('dx');
             const diaDue = dia.filter(id => dueScore(id) >= 1).length, platDue = plat.filter(id => dueScore(id) >= 1).length;
             const gold = learn.filter(id => getTier(id) === T_GOLD).length;
             const easy = !pdLeft && !dLeft; // 今日の目標は達成済み → 軽いおかわり
@@ -4491,13 +4515,17 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             // GOLD の後ろに SILVER・BRONZE も少し（次の GOLD を育てる）
             const rest = learn.length - goldN;
             const train = goldN + Math.min(rest, easy ? 10 : Math.max(5, Math.round(goldN * .5)));
+            // DX: 優先度は低め。忘れかけがあれば少し、なければ目標達成後のおまけに 5問
+            const adDue = adPool.filter(id => dueScore(id) >= 1).length;
+            const dx = Math.min(adPool.length, Math.max(Math.min(adDue, easy ? 15 : 8), easy ? 5 : 0));
             const steps = [
                 { kind: 'keep', n: keep, gain: null },
                 { kind: 'dup', n: dup, gain: { d: Math.round(dup * acc) } },
                 { kind: 'train', n: train, gain: { pd: pdFromGold } },
-                { kind: 'sort', n: sortN, gain: { pd: Math.round(sortN * KNOWN_RATE) } }
+                { kind: 'sort', n: sortN, gain: { pd: Math.round(sortN * KNOWN_RATE) } },
+                { kind: 'dx', n: dx, gain: null }
             ].filter(s => s.n > 0).map(s => ({ ...s, mode: MENU_MODE[s.kind] }));
-            return { steps, now, eg, tg, pdLeft, dLeft, easy, acc, diaDue, platDue, gold, learn: learn.length, draft, plat: plat.length, weak: weakIds().length };
+            return { steps, now, eg, tg, pdLeft, dLeft, easy, acc, diaDue, platDue, gold, adDue, ad: adPool.length, learn: learn.length, draft, plat: plat.length, weak: weakIds().length };
         }
         function trainerGreeting() {
             const h = new Date().getHours();
@@ -4523,6 +4551,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             if (p.diaDue >= 5) lines.push(`DIAMOND の忘れかけが ${p.diaDue}問。D を減らさないように先に守っておこう。`);
             if (p.pdLeft && p.gold < p.pdLeft && !p.draft) lines.push('GOLD が少ないので PD は伸びにくいかも。SHELF で新しい問題集を仕分けに送っておくと◎');
             else if (!p.draft && p.learn < 10) lines.push('仕分け待ちがないね。次の問題集を送っておくと、メニューが組みやすいよ。');
+            if (p.steps.some(s => s.kind === 'dx')) lines.push(`最後に DX で、AD になった問題集も ${p.steps.find(s => s.kind === 'dx').n}問 おさらいしよう。`);
             return lines.slice(0, 4);
         }
         function gainTag(g) {
@@ -4532,32 +4561,25 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         function menuStepsHtml(steps, cur = -1) {
             return steps.map((s, i) => `<li class="menu-step ${i < cur ? 'is-done' : i === cur ? 'is-cur' : ''}"><span class="menu-no font-game">${i < cur ? '✓' : i + 1}</span><span class="menu-name font-game">${MENU_NAME[s.kind]}</span><span class="menu-what">${MENU_WHAT[s.kind]}${gainTag(s.gain)}</span><b class="menu-n font-game">${s.n}<small>問</small></b></li>`).join('');
         }
-        // トレーナー: キャップと笛のちいさなロボ。mood = normal / happy（達成）/ worry（途中で終わった）
+        // トレーナー: キャップをかぶった卵形のロボ。顔はいつも無表情で、動きで気持ちを出す
+        // mood = normal（ときどき跳ねてくるっと回る）/ happy（跳ねまわる）/ worry（しょんぼり傾く）
         function robotSvg(mood = 'normal') {
             const C = '#67e8f9';
-            const eyes = mood === 'happy'
-                ? `<path d="M23.5 32.5 q2.8 -4 5.6 0 M35 32.5 q2.8 -4 5.6 0" stroke="${C}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`
-                : mood === 'worry'
-                ? `<g class="rb-eyes"><rect x="24" y="29.5" width="4.5" height="5" rx="2.2" fill="${C}"/><rect x="35.5" y="29.5" width="4.5" height="5" rx="2.2" fill="${C}"/></g><path d="M23 28.6 l5 -1.6 M41 28.6 l-5 -1.6" stroke="${C}" stroke-width="1.5" stroke-linecap="round"/>`
-                : `<g class="rb-eyes"><rect x="24" y="28" width="4.5" height="6.5" rx="2.2" fill="${C}"/><rect x="35.5" y="28" width="4.5" height="6.5" rx="2.2" fill="${C}"/></g>`;
-            const mouth = mood === 'happy' ? '<path d="M28 37 q4 4.6 8 0 z" fill="#f472b6"/>'
-                : mood === 'worry' ? `<path d="M29 39.2 q3 -2 6 0" stroke="${C}" stroke-width="1.6" fill="none" stroke-linecap="round"/>`
-                : `<path d="M28.5 37.4 q3.5 2.8 7 0" stroke="${C}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`;
+            const eyes = mood === 'worry'
+                ? `<path d="M24 41.5 h5 M35 41.5 h5" stroke="${C}" stroke-width="2.2" stroke-linecap="round"/>`
+                : `<g class="rb-eyes"><rect x="24.6" y="37.6" width="4" height="7" rx="2" fill="${C}"/><rect x="35.4" y="37.6" width="4" height="7" rx="2" fill="${C}"/></g>`;
             return `<svg viewBox="0 0 64 64" aria-hidden="true"><g class="rb-body">
-                <rect x="19" y="50" width="26" height="14" rx="6" fill="#3a3f4f"/>
-                <rect x="28" y="45" width="8" height="6" fill="#596075"/>
-                <path d="M23.5 50.5 L31 57.5 M40.5 50.5 L33 57.5" stroke="#e0c36a" stroke-width="1.5" stroke-linecap="round"/>
-                <rect x="30" y="56.6" width="7.5" height="4.2" rx="2" fill="#f0d27a"/><circle cx="30.6" cy="58.7" r="2.5" fill="#f0d27a" stroke="#8a6d1f" stroke-width=".8"/>
-                <line x1="32" y1="12" x2="32" y2="4.5" stroke="#8b93a7" stroke-width="2"/>
-                <circle class="rb-ant" cx="32" cy="4.2" r="3" fill="#fb7185"/>
-                <rect x="7" y="25" width="6" height="11" rx="2.5" fill="#e0c36a"/><rect x="51" y="25" width="6" height="11" rx="2.5" fill="#e0c36a"/>
-                <rect x="11" y="13" width="42" height="34" rx="13" fill="#eef2f8" stroke="#c7cedb" stroke-width="1.2"/>
-                <path d="M13 24.5 Q13.5 9 32 9 Q50.5 9 51 24.5 Z" fill="#e0c36a"/>
-                <path d="M13 24 L51 24 L61.5 25.6 Q60.5 28.4 51 27.8 L13 27.8 Z" fill="#b8902f"/>
-                <circle cx="32" cy="16.6" r="3.6" fill="#fff7d6"/><path d="M32 14.2 l.85 1.7 1.85.25 -1.35 1.3 .35 1.85 -1.7 -.9 -1.7 .9 .35 -1.85 -1.35 -1.3 1.85 -.25z" fill="#b8902f"/>
-                <rect x="17" y="25.5" width="30" height="17.5" rx="8" fill="#141a2b"/>
-                ${eyes}${mouth}
-                <circle cx="20.6" cy="38.4" r="2" fill="#f9a8d4" opacity=".55"/><circle cx="43.4" cy="38.4" r="2" fill="#f9a8d4" opacity=".55"/>
+                <ellipse cx="24" cy="61.2" rx="5" ry="2.4" fill="#596075"/><ellipse cx="40" cy="61.2" rx="5" ry="2.4" fill="#596075"/>
+                <ellipse cx="10.2" cy="44" rx="3" ry="5" fill="#e0c36a" transform="rotate(18 10.2 44)"/><ellipse cx="53.8" cy="44" rx="3" ry="5" fill="#e0c36a" transform="rotate(-18 53.8 44)"/>
+                <path d="M32 9 C45.5 9 53.5 28 53.5 41 C53.5 53.5 44 60.5 32 60.5 C20 60.5 10.5 53.5 10.5 41 C10.5 28 18.5 9 32 9 Z" fill="#eef2f8" stroke="#c7cedb" stroke-width="1.2"/>
+                <path d="M15.2 27 C16 15.5 23 8.6 32 8.6 C41 8.6 48 15.5 48.8 27 Z" fill="#e0c36a"/>
+                <path d="M14.6 25.6 L49.4 25.6 L60.5 27.6 Q59.6 30.6 49.4 29.8 L14.6 29.8 Q13.8 27.7 14.6 25.6 Z" fill="#b8902f"/>
+                <circle cx="32" cy="8.8" r="1.8" fill="#b8902f"/>
+                <circle cx="32" cy="17.8" r="3.6" fill="#fff7d6"/><path d="M32 15.4 l.85 1.7 1.85.25 -1.35 1.3 .35 1.85 -1.7 -.9 -1.7 .9 .35 -1.85 -1.35 -1.3 1.85 -.25z" fill="#b8902f"/>
+                <rect x="18.5" y="33.5" width="27" height="15.5" rx="7.75" fill="#141a2b"/>
+                ${eyes}
+                <path d="M23 50.5 L31 55.5 M41 50.5 L33 55.5" stroke="#e0c36a" stroke-width="1.4" stroke-linecap="round"/>
+                <rect x="30.4" y="54.4" width="7" height="3.8" rx="1.9" fill="#f0d27a"/><circle cx="31" cy="56.3" r="2.3" fill="#f0d27a" stroke="#8a6d1f" stroke-width=".8"/>
             </g></svg>`;
         }
         function trainerFace(mood) { return `<span class="trainer-avatar rb rb-${mood || 'normal'}">${robotSvg(mood)}<span class="rb-tag font-game">TRAINER</span></span>`; }
@@ -4647,6 +4669,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             const gain = [r.dpd ? `PD ${r.dpd > 0 ? '+' : '−'}${Math.abs(r.dpd)}` : '', r.dd ? `D ${r.dd > 0 ? '+' : '−'}${Math.abs(r.dd)}` : ''].filter(Boolean).join('・');
             const head = gain ? `この回で ${gain}！` : '';
             if (r.kind === 'sort') return head + (r.known >= r.count * .5 ? ' 知ってる問題が多いね。PLATINA スタートでそのまま PD。' : ' 知らない問題も入った。ここから鍛えていこう。');
+            if (r.kind === 'dx') return r.dd < 0 ? `AD の問題集でも ${-r.dd}問 こぼれてた。見つけられてよかった。` : 'AD の問題集もちゃんと覚えてた。さすが。';
             if (r.kind === 'keep') return (r.dd < 0 ? `D が ${-r.dd} 減ったけど、忘れかけを見つけられたのが収穫。次で取り返そう。` : 'DIAMOND はしっかり守れた。');
             const acc = r.ok / r.count;
             return head + (acc >= .9 ? ' 完璧！' : acc >= .7 ? ' いい調子。' : acc >= .5 ? ' ちょうどいい手ごたえ。' : ' 難しかったね。×の問題はまた出すよ。');
@@ -5478,7 +5501,7 @@ function renderStatsPanel() {
         function qePreview(box) {
             const v = box.querySelector('.qe-q').value, a = box.querySelector('.qe-a').value;
             const p = box.querySelector('.qe-preview');
-            const has = box.classList.contains('qe-deco') || /《|<\/?[buryc]>/.test(v + a);
+            const has = /《|<\/?[buryc]>/.test(v + a);
             p.classList.toggle('hidden', !has);
             if (has) p.innerHTML = rubyHtml(v) + '<br><b>' + rubyHtml(a) + '</b>';
         }
@@ -5637,15 +5660,36 @@ function renderStatsPanel() {
             if (!base || /^[\p{Script=Hiragana}\p{Script=Katakana}ー・\s]+$/u.test(base)) return null; // かなにかなは付けない
             return m[1] + `｜${base}《${m[3].replace(/\s+/g, '')}》` + m[4];
         }
-        function qeParenSync(box) { box.querySelector('.qe-paren').classList.toggle('hidden', !parenYomi(box.querySelector('.qe-a').value)); }
+        // （よみ）をふりがなに: 文字を選んで押す → 選んだ文字のすぐ後ろの（かな）をその文字の上にのせる
+        //   選ばずに押す → 問題文は「漢字（かな）」を全部、解答は答え全体（なければ「漢字（かな）」）
+        var KANA_PAREN_RE = /[（(]\s*[\p{Script=Hiragana}\p{Script=Katakana}ー・゠\s]+?\s*[）)]/u;
+        var PAREN_AFTER_RE = /^\s*[（(]\s*([\p{Script=Hiragana}\p{Script=Katakana}ー・゠\s]+?)\s*[）)]/u;
+        function parenAll(v) {
+            return String(v || '').replace(/([\p{Script=Han}々〆ヶ]+)\s*[（(]\s*([\p{Script=Hiragana}\p{Script=Katakana}ー・\s]+?)\s*[）)]/gu, (m0, b, y) => `｜${b}《${y.replace(/\s+/g, '')}》`);
+        }
+        function parenAfterSel(ta) {
+            const s = ta.selectionStart, e = ta.selectionEnd;
+            if (s === e) return null;
+            const m = ta.value.slice(e).match(PAREN_AFTER_RE);
+            const base = plainText(ta.value.slice(s, e)).replace(/[｜|《》]/g, '').trim();
+            if (!m || !base) return false;
+            return ta.value.slice(0, s) + `｜${base}《${m[1].replace(/\s+/g, '')}》` + ta.value.slice(e + m[0].length);
+        }
+        function qeParenSync(box) { box.querySelector('.qe-paren').classList.toggle('hidden', !KANA_PAREN_RE.test(box.querySelector('.qe-q').value + box.querySelector('.qe-a').value)); }
         window.qeParenRuby = function() {
             if (!qe) return;
-            const box = qeBox(qe.kind), ta = box.querySelector('.qe-a');
-            const nv = parenYomi(ta.value);
-            if (!nv) return;
-            qe.hist.push(qeSnapVal(box)); qeUndoSync(box);
-            ta.value = nv;
-            autoGrow(ta); qePreview(box); qeParenSync(box);
+            const box = qeBox(qe.kind), tq = box.querySelector('.qe-q'), ta = box.querySelector('.qe-a');
+            const msg = t => { box.querySelector('.qe-msg').textContent = t; };
+            const cur = qe.last === tq || qe.last === ta ? qe.last : ta;
+            const hit = parenAfterSel(cur);
+            if (hit === false) { msg('選んだ文字のすぐ後ろに（よみ）がありません'); return; }
+            const snap = qeSnapVal(box);
+            if (hit) cur.value = hit;
+            else { tq.value = parenAll(tq.value); ta.value = parenYomi(ta.value) || parenAll(ta.value); }
+            if (tq.value === snap[0] && ta.value === snap[1]) { msg('ふりがなにできる（よみ）がありません'); return; }
+            msg('');
+            qe.hist.push(snap); qeUndoSync(box);
+            autoGrow(tq); autoGrow(ta); qePreview(box); qeParenSync(box);
         };
         document.addEventListener('DOMContentLoaded', () => {
             ['study', 'sort'].forEach(kind => {
@@ -5663,7 +5707,7 @@ function renderStatsPanel() {
                         <span class="fmt-bar"><button type="button" onmousedown="event.preventDefault()" onclick="qeFmt('b')" class="fmt-b" title="太字">B</button><button type="button" onmousedown="event.preventDefault()" onclick="qeFmt('u')" class="fmt-u" title="下線">U</button><button type="button" onmousedown="event.preventDefault()" onclick="qeFmt('r')" class="fmt-r" title="赤">赤</button><button type="button" onmousedown="event.preventDefault()" onclick="qeFmt('y')" class="fmt-y" title="黄">黄</button><button type="button" onmousedown="event.preventDefault()" onclick="qeFmt('c')" class="fmt-c" title="水色">水</button><button type="button" onmousedown="event.preventDefault()" onclick="qeFmt('x')" class="fmt-x" title="選んだところ（選ばなければ全部）の装飾を消す">消す</button></span>
                         <button class="qe-deco-only qe-undo" onmousedown="event.preventDefault()" onclick="qeUndo()" disabled title="1つ前に戻す">↶ 戻す</button>
                         <button class="qe-deco-only" onclick="qeRuby()" title="文字を選んでから押す（解答欄で選ばずに押すと答え全体）">ふりがな</button>
-                        <button class="qe-paren qe-deco-only hidden" onclick="qeParenRuby()" title="解答の後ろの（よみ）をふりがなにする">（よみ）を上に</button>
+                        <button class="qe-paren qe-deco-only hidden" onmousedown="event.preventDefault()" onclick="qeParenRuby()" title="（ ）の前の言葉を選んで押す → （よみ）をその言葉のふりがなにする。選ばずに押すと「漢字（かな）」をまとめて">（よみ）を上に</button>
                         <button onclick="qeCancel()">キャンセル <span class="rv-key font-game">ESC</span></button>
                         <button class="is-main" onclick="qeSave()">保存 <span class="rv-key font-game">CTRL+ENTER</span></button>
                     </div>`;
@@ -5750,6 +5794,13 @@ function renderStatsPanel() {
             } else if (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable]')) return;
             if (document.querySelector('.fixed.inset-0:not(.hidden)')) return;
             if (qe) { if (event.key === 'Escape') { event.preventDefault(); qeCancel(); } return; } // クイック編集中
+            // 片手で回せるように: Ctrl だけを押しても答えが出る（早押し表示なら「押す」）
+            if (event.key === 'Control' && !event.repeat) {
+                const v = id => { const el = document.getElementById(id); return el && !el.classList.contains('hidden'); };
+                if (v('studyView') && v('studyMainCard') && (v('showAnswerBtn') || v('buzzBtn'))) studyCardTap();
+                else if (v('sortView') && v('draftPlay') && v('sortRevealBtn')) revealSortAnswer();
+                return;
+            }
             if (event.ctrlKey || event.metaKey || event.altKey) return;
             if (event.key.toLowerCase() === 'p' && pauseKind() && pauseKind() !== 'scr') { event.preventDefault(); event.stopImmediatePropagation(); pausePlay(); return; }
             if ((event.key.toLowerCase() === 'd' || event.key.toLowerCase() === 'e') && (!document.getElementById('draftPlay').classList.contains('hidden') && !document.getElementById('sortView').classList.contains('hidden'))) { event.preventDefault(); quickEdit('sort', event.key.toLowerCase() === 'd' ? 'deco' : 'edit'); return; }
