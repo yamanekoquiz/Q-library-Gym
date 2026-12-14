@@ -1165,7 +1165,7 @@
                 <div id="gymOrderRow" class="count-row"></div>
                 <div class="count-row">
                     <button id="buzzModeBtn" onclick="toggleBuzzMode(!settings.buzzMode)" class="opt-toggle"><span class="sw"></span>早押し表示</button>
-                    <button onclick="toggleSfx()" class="opt-toggle sfx-toggle" title="判定のたびに同じ音（○でも×でも同じ）"><span class="sw"></span>効果音</button>
+                    <button onclick="toggleSfx()" class="opt-toggle sfx-toggle" title="判定のたびに音が鳴る（種類は ⚙️ 設定で選べる）"><span class="sw"></span>効果音</button>
                     <button id="gradBtn" onclick="toggleGrad()" class="opt-toggle" title="全問 DIAMOND（ALL DIAMOND）になった問題集は REVIEW に出さない。等級はそのまま"><span class="sw"></span>AD は卒業</button>
                 </div>
                 <p id="gymGradNote" class="hidden text-[11px] text-slate-400 -mt-2"></p>
@@ -1387,7 +1387,7 @@
             <p><span id="draftReadyCount" class="font-game text-5xl font-black text-white tabular-nums">0</span><span class="text-sm font-bold text-slate-400 ml-1">問</span></p>
             <p id="draftReadyNote" class="text-xs text-slate-400"></p>
             <div id="draftCountRow" class="count-row"></div>
-            <div class="count-row"><button onclick="toggleSfx()" class="opt-toggle sfx-toggle" title="判定のたびに同じ音"><span class="sw"></span>効果音</button></div>
+            <div class="count-row"><button onclick="toggleSfx()" class="opt-toggle sfx-toggle" title="判定のたびに音が鳴る（種類は ⚙️ 設定で選べる）"><span class="sw"></span>効果音</button></div>
             <button id="draftStartBtn" onclick="startDraft()" class="setup-start"><span>仕分けを始める</span><span class="rv-key font-game">SPACE</span></button>
             <p class="text-[10px] text-slate-500 leading-relaxed">選んだ問題集の仕分け待ちが出ます<br>→わかる PLATINA ・ ↑微妙 SILVER ・ ←わからない BRONZE ・ ↓入れない</p>
         </div>
@@ -1557,6 +1557,7 @@ service cloud.firestore {
                         <option value="cyber">サイバー（シャープな電子音）</option>
                         <option value="arcade">アーケード（8bit のピロッ）</option>
                         <option value="chime">チャイム（前の音）</option>
+                        <option value="quiz">クイズ（ピンポン／ブザー・早押し音つき）</option>
                     </select>
                     <button type="button" onclick="previewSfx()" class="px-3 border border-slate-700 rounded-lg text-slate-200 hover:bg-slate-800 cursor-pointer">▶ 試聴</button>
                 </div>
@@ -3628,7 +3629,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
                 reviewBtn.classList.toggle('hidden', st.mode === 'review' || excluded === 0);
                 reviewBtn.textContent = `🔁 入れなかった問題を見直す（${excluded}問）`;
                 if (decided && !st.doneSfx) { st.doneSfx = true; sfxDone(); }
-                menuAfterStep('sort', { count: decided, known: st.c.known });
+                menuAfterStep('sort', { count: decided, known: st.c.known, quit: !!st.quit });
                 return;
             }
             const q = questionById(st.ids[st.i]);
@@ -3649,6 +3650,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         window.revealSortAnswer = function() {
             const box = document.getElementById('sortAnswerBox');
             if (!box.classList.contains('hidden')) return;
+            sfxBuzz();
             box.classList.remove('hidden');
             document.getElementById('sortRevealBtn').classList.add('hidden');
             document.getElementById('sortStage').classList.remove('locked');
@@ -3659,7 +3661,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         window.draftChoose = function(choice) {
             const stage = document.getElementById('sortStage');
             if (cardFlying || stage.classList.contains('locked') || document.getElementById('draftPlay').classList.contains('hidden')) return;
-            sfxTick();
+            sfxTick({ known: 'ok', unknown: 'ng', maybe: 'maybe', skip: 'skip' }[choice]);
             flyCard(stage, document.getElementById('sortCard'), DRAFT_DIR[choice], stage.querySelector(`[data-choice="${choice}"]`), () => draftDecide(choice));
         };
         window.draftDecide = function(choice) {
@@ -3950,7 +3952,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         }
         function sfxResetStep() { sfxStep = 0; }
         // 音の種類: cyber（サイバー・既定）/ arcade（8bit）/ chime（v38 からの音）
-        const SFX_TYPES = { cyber: 'サイバー', arcade: 'アーケード（8bit）', chime: 'チャイム（前の音）' };
+        const SFX_TYPES = { cyber: 'サイバー', arcade: 'アーケード（8bit）', chime: 'チャイム（前の音）', quiz: 'クイズ' };
         function sfxType() { return SFX_TYPES[settings.sfxType] ? settings.sfxType : 'cyber'; }
         // 出口（コンプで音割れを防ぐ ＋ サイバー用の短いエコー）
         let sfxBus = null;
@@ -3998,9 +4000,67 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
                 o.start(at + dt); o.stop(at + dt + 0.06);
             });
         }
-        function sfxTick() {
+        // ===== クイズ（正解ピンポン・誤答ブザー・微妙・早押し） =====
+        function qzTone(ctx, type, freq, at, len, vol, attack = 0.005) {
+            const o = ctx.createOscillator(), g = ctx.createGain();
+            o.type = type; o.frequency.setValueAtTime(freq, at);
+            g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(vol, at + attack); g.gain.exponentialRampToValueAtTime(0.0001, at + len);
+            o.connect(g); g.connect(sfxOut(ctx).dry);
+            o.start(at); o.stop(at + len + 0.03);
+            return o;
+        }
+        // ピン（高）ポン（低）…チャイム系の 2 音（倍音を重ねて鐘っぽく）
+        function qzBell(ctx, freq, at, len, vol) {
+            qzTone(ctx, 'sine', freq, at, len, vol, 0.003);
+            qzTone(ctx, 'sine', freq * 2.76, at, len * 0.35, vol * 0.25, 0.002);
+            qzTone(ctx, 'triangle', freq * 2, at, len * 0.6, vol * 0.18, 0.003);
+        }
+        function quizSound(ctx, kind, t) {
+            if (kind === 'ok') { qzBell(ctx, 1318.5, t, 0.32, 0.2); qzBell(ctx, 1046.5, t + 0.16, 0.7, 0.2); return; }
+            if (kind === 'ng') {
+                // ブッブー：低い矩形波 2 本をすこしずらしてにごらせる
+                [[0, 0.17], [0.22, 0.38]].forEach(([dt, len]) => {
+                    const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 1400;
+                    [138, 146].forEach(fr => {
+                        const o = ctx.createOscillator(), g = ctx.createGain();
+                        o.type = 'square'; o.frequency.value = fr;
+                        g.gain.setValueAtTime(0.0001, t + dt); g.gain.exponentialRampToValueAtTime(0.075, t + dt + 0.01);
+                        g.gain.setValueAtTime(0.075, t + dt + len - 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t + dt + len);
+                        o.connect(g); g.connect(f); o.start(t + dt); o.stop(t + dt + len + 0.02);
+                    });
+                    f.connect(sfxOut(ctx).dry);
+                });
+                return;
+            }
+            if (kind === 'maybe') {
+                // 微妙：「ぽわん？」と語尾が少し上がる柔らかい音
+                const o = qzTone(ctx, 'sine', 523.25, t, 0.36, 0.16, 0.01);
+                o.frequency.setValueAtTime(523.25, t + 0.06); o.frequency.exponentialRampToValueAtTime(698.5, t + 0.3);
+                const v = ctx.createOscillator(), vg = ctx.createGain(); // ゆらし
+                v.frequency.value = 9; vg.gain.value = 10; v.connect(vg); vg.connect(o.frequency); v.start(t); v.stop(t + 0.4);
+                qzTone(ctx, 'triangle', 784, t + 0.02, 0.2, 0.04, 0.01);
+                return;
+            }
+            if (kind === 'skip') { qzTone(ctx, 'triangle', 392, t, 0.12, 0.08); return; }
+            qzBell(ctx, 1046.5, t, 0.25, 0.12);
+        }
+        // 早押しボタン（SPACE・解答を見る）：「ピコーン！」
+        let sfxBuzzAt = 0;
+        function sfxBuzz() {
+            if (sfxType() !== 'quiz') return;
+            const ctx = sfxReady();
+            if (!ctx || performance.now() - sfxBuzzAt < 400) return;
+            sfxBuzzAt = performance.now();
+            const t = ctx.currentTime;
+            sfxNoise(ctx, t, 0.02, 0.18, 1500); // ボタンの「カチッ」
+            const o = qzTone(ctx, 'square', 880, t + 0.01, 0.45, 0.07, 0.004);
+            o.frequency.setValueAtTime(880, t + 0.01); o.frequency.setValueAtTime(1760, t + 0.07);
+            qzTone(ctx, 'sine', 1760, t + 0.07, 0.5, 0.12, 0.004);
+        }
+        function sfxTick(kind) {
             const ctx = sfxReady();
             if (!ctx) return;
+            if (sfxType() === 'quiz') { quizSound(ctx, kind, ctx.currentTime); return; }
             const k = sfxStep++ % SFX_SCALE.length, t = ctx.currentTime, type = sfxType();
             if (type === 'chime') sfxNote(ctx, 523.25 * 2 ** (SFX_SCALE[k] / 12), t, 0.11, 0.09);
             else if (type === 'arcade') arcadeBlip(ctx, 659.25 * 2 ** (SFX_SCALE[k] / 12), t);
@@ -4011,6 +4071,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             if (!ctx) return;
             const t = ctx.currentTime, type = sfxType();
             if (type === 'chime') { [0, 4, 7, 12].forEach((s, i) => sfxNote(ctx, 523.25 * 2 ** (s / 12), t + i * 0.07, 0.22, 0.08)); return; }
+            if (type === 'quiz') { [0, 4, 7, 12].forEach((s, i) => qzBell(ctx, 784 * 2 ** (s / 12), t + i * 0.11, i === 3 ? 0.9 : 0.3, 0.14)); return; }
             if (type === 'arcade') { [0, 4, 7, 12, 16, 19, 24].forEach((s, i) => arcadeBlip(ctx, 523.25 * 2 ** (s / 12), t + i * 0.06, 0.06)); return; }
             // サイバー: フィルターが開いていく「パワーアップ」＋最後に和音
             const bus = sfxOut(ctx);
@@ -4030,8 +4091,17 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             const keep = settings.sfxType, on = settings.sfx;
             settings.sfxType = sel?.value || keep; settings.sfx = true;
             sfxResetStep();
+            const back = () => { settings.sfxType = keep; settings.sfx = on; };
+            if (settings.sfxType === 'quiz') {
+                // 早押し → 正解 → 早押し → 誤答 → 早押し → 微妙 → 終わり
+                sfxBuzzAt = 0; sfxBuzz();
+                const seq = [[650, () => sfxTick('ok')], [1700, () => { sfxBuzzAt = 0; sfxBuzz(); }], [2350, () => sfxTick('ng')], [3300, () => { sfxBuzzAt = 0; sfxBuzz(); }], [3950, () => sfxTick('maybe')], [4800, sfxDone]];
+                seq.forEach(([ms, fn]) => setTimeout(() => { settings.sfxType = 'quiz'; settings.sfx = true; fn(); back(); }, ms));
+                back();
+                return;
+            }
             [0, 1, 2, 3].forEach(i => setTimeout(sfxTick, i * 140));
-            setTimeout(() => { sfxDone(); settings.sfxType = keep; settings.sfx = on; }, 620);
+            setTimeout(() => { sfxDone(); back(); }, 620);
         };
         window.toggleSfx = function() {
             settings.sfx = settings.sfx === false;
@@ -4167,8 +4237,9 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             if (!menuRun) return;
             const s = menuRun.steps[menuRun.i];
             if (!s) { finishMenuView(); return; }
+            menuRun.paused = false;
             const ids = menuIds(s.kind, s.n);
-            if (!ids.length) { menuRun.res[menuRun.i] = { skipped: true }; menuRun.i++; runMenuStep(); return; }
+            if (!ids.length) { menuRun.res[menuRun.i] = { skipped: true }; menuNextStep(); runMenuStep(); return; }
             menuRun.active = true;
             menuRun.snap = scoreNow();
             if (s.mode === 'sort') {
@@ -4180,22 +4251,37 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
                 startGym(ids);
             }
         };
+        function menuNextStep() {
+            menuRun.paused = false;
+            menuRun.i++;
+            if (menuRun.i >= menuRun.steps.length) {
+                const l = todayEntry();
+                l.menus = (l.menus || 0) + 1;
+                saveStudyLog();
+                menuRun.finished = true;
+            }
+        }
+        // 残りを飛ばして次のステップへ
+        window.skipMenuStep = function() {
+            if (!menuRun) return;
+            menuNextStep();
+            if (menuRun.finished) { paintMenuBoxes(document.body.dataset.screen === 'sort' ? 'sort' : 'train'); renderCoachCard(); return; }
+            runMenuStep();
+        };
         window.cancelMenu = function() { menuRun = null; renderCoachCard(); paintMenuBoxes(); updateMasteryDashboard?.(); };
         // 1ステップ終わったとき（結果画面）。mode: 'review' / 'train' / 'sort'
         function menuAfterStep(mode, res) {
             if (menuRun?.active && menuRun.steps[menuRun.i]?.mode === mode) {
                 const now = scoreNow(), sn = menuRun.snap || now;
-                res = { ...res, kind: menuRun.steps[menuRun.i].kind, dpd: now.pd - sn.pd, dd: now.d - sn.d };
+                const step = menuRun.steps[menuRun.i];
+                res = { ...res, kind: step.kind, dpd: now.pd - sn.pd, dd: now.d - sn.d };
                 menuRun.res[menuRun.i] = res;
                 menuRun.last = res;
                 menuRun.active = false;
-                menuRun.i++;
-                if (menuRun.i >= menuRun.steps.length) {
-                    const l = todayEntry();
-                    l.menus = (l.menus || 0) + 1;
-                    saveStudyLog();
-                    menuRun.finished = true;
-                }
+                // 途中で終了したときは、残りの問題をこのステップに取っておく
+                const left = res.quit ? Math.max(0, step.n - (res.count || 0)) : 0;
+                if (left > 0) { step.n = left; menuRun.paused = true; }
+                else menuNextStep();
             }
             paintMenuBoxes(mode);
         }
@@ -4230,6 +4316,12 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
                 return;
             }
             const s = menuRun.steps[menuRun.i];
+            if (menuRun.paused) {
+                target.innerHTML = `<div class="trainer-head">${FACE}<div class="trainer-bubble">${react ? escapeHtml(react) + '<br>' : ''}途中で終わったね。${MENU_NAME[s.kind]} の残り <b class="text-amber-200">${s.n}問</b> は取っておくよ。あとで続きからどうぞ。</div></div>
+                    <ol class="menu-steps">${menuStepsHtml(menuRun.steps, menuRun.i)}</ol>
+                    <div class="flex flex-wrap justify-center gap-2"><button class="trainer-go" onclick="runMenuStep()">▶ 残り ${s.n}問 を続ける <span class="rv-key font-game">SPACE</span></button>${menuRun.i + 1 < menuRun.steps.length ? `<button class="trainer-sub" onclick="skipMenuStep()">⏭ 残りは飛ばして次へ</button>` : ''}<button class="trainer-sub" onclick="switchMainMode('home')">あとで（ホームへ）</button><button class="trainer-sub" onclick="cancelMenu()">メニューをやめる</button></div>`;
+                return;
+            }
             target.innerHTML = `<div class="trainer-head">${FACE}<div class="trainer-bubble">${react ? escapeHtml(react) + '<br>' : ''}次は ${MENU_NAME[s.kind]}（${MENU_WHAT[s.kind]}）。</div></div>
                 <ol class="menu-steps">${menuStepsHtml(menuRun.steps, menuRun.i)}</ol>
                 <div class="flex flex-wrap justify-center gap-2"><button class="trainer-go" onclick="runMenuStep()">▶ 次へ：${MENU_NAME[s.kind]} ${s.n}問 <span class="rv-key font-game">SPACE</span></button><button class="trainer-sub" onclick="cancelMenu()">メニューをやめる</button></div>`;
@@ -4592,7 +4684,7 @@ function renderStatsPanel() {
             const stage = document.getElementById('studyStage');
             if (cardFlying || studyAnswered || !gymRun || stage.classList.contains('locked')) return;
             const dir = ok === 'maybe' ? 'up' : ok ? 'right' : 'left';
-            sfxTick();
+            sfxTick(ok === 'maybe' ? 'maybe' : ok ? 'ok' : 'ng');
             flyCard(stage, document.getElementById('studyCardBody'), dir, stage.querySelector('.swipe-' + dir), () => judgeCard(ok));
         };
         function currentGymId() { return gymRun ? gymRun.ids[gymRun.i] : null; }
@@ -4721,7 +4813,7 @@ function renderStatsPanel() {
 
                 (round.graduated ? `<p class="w-full text-[11px] text-emerald-300 mt-1">🎓 PICK UP から卒業 ${round.graduated}問</p>` : '');
             if (round.count) sfxDone();
-            menuAfterStep(settings.gymMode === 'review' ? 'review' : 'train', { count: round.count, ok: okN, ups: round.ups.length });
+            menuAfterStep(settings.gymMode === 'review' ? 'review' : 'train', { count: round.count, ok: okN, ups: round.ups.length, quit: !!round.quit });
         }
 
         // ==================== PICK UP: 解答の文字を並べ替える ====================
@@ -4828,6 +4920,7 @@ function renderStatsPanel() {
         window.buzzIn = function() {
             const q = questionById(currentGymId());
             if (!q) return;
+            sfxBuzz();
             stopBuzzTimer();
             const n = rubyTokens(q.question).length;
             const pos = Math.min(buzzPos, n);
@@ -4844,6 +4937,7 @@ function renderStatsPanel() {
         };
 
         window.revealStudyAnswer = function() {
+            if (document.getElementById('studyAnswerBox').classList.contains('hidden')) sfxBuzz();
             document.getElementById('studyAnswerBox').classList.remove('hidden');
             document.getElementById('showAnswerBtn').classList.add('hidden');
             document.getElementById('studyStage').classList.remove('locked');
