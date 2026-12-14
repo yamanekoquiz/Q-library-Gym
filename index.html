@@ -499,9 +499,24 @@
         /* TRAINER */
         .trainer-card { width: 100%; max-width: 32rem; margin: 0 auto; padding: .9rem; background: linear-gradient(160deg, rgba(60, 48, 18, .35), rgba(16, 16, 16, .9)); border: 1px solid #4a3f1e; text-align: left; display: flex; flex-direction: column; gap: .7rem; }
         .trainer-head { display: flex; gap: .7rem; align-items: flex-start; }
-        .trainer-face { font-size: 2rem; line-height: 1; flex-shrink: 0; width: 2.6rem; height: 2.6rem; display: grid; place-items: center; background: #1c1810; border: 1px solid #5c4d22; border-radius: 999px; }
-        .trainer-bubble { position: relative; flex: 1; padding: .55rem .75rem; background: #17150f; border: 1px solid #3a321a; font-size: .8rem; line-height: 1.6; color: #e7e2d0; }
-        .trainer-bubble::before { content: ''; position: absolute; left: -6px; top: .9rem; width: 10px; height: 10px; background: #17150f; border-left: 1px solid #3a321a; border-bottom: 1px solid #3a321a; transform: rotate(45deg); }
+        .trainer-avatar { flex-shrink: 0; width: 4rem; display: flex; flex-direction: column; align-items: center; gap: .1rem; }
+        .trainer-avatar svg { width: 4rem; height: 4rem; overflow: visible; filter: drop-shadow(0 3px 6px rgba(224, 195, 106, .22)); }
+        .rb-tag { font-size: 8px; font-weight: 900; letter-spacing: .18em; color: #1a1406; background: #e0c36a; padding: .05rem .35rem; border-radius: 999px; }
+        .rb-mini { width: 2.7rem; height: 2.7rem; flex-shrink: 0; display: block; }
+        .rb-mini svg { width: 100%; height: 100%; overflow: visible; }
+        .rb .rb-body { animation: rbBob 2.8s ease-in-out infinite; transform-origin: 32px 46px; }
+        .rb .rb-eyes { animation: rbBlink 4.2s infinite; transform-origin: 32px 31px; }
+        .rb .rb-ant { animation: rbAnt 1.6s ease-in-out infinite; }
+        .rb-happy .rb-body { animation: rbHop 1s ease-in-out infinite; }
+        .rb-worry .rb-body { animation: rbTilt 3.2s ease-in-out infinite; }
+        @keyframes rbBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.6px); } }
+        @keyframes rbBlink { 0%, 90%, 100% { transform: scaleY(1); } 94% { transform: scaleY(.12); } }
+        @keyframes rbAnt { 0%, 100% { fill: #fb7185; } 50% { fill: #fde68a; } }
+        @keyframes rbHop { 0%, 100% { transform: translateY(0) rotate(0); } 25% { transform: translateY(-3px) rotate(-5deg); } 75% { transform: translateY(-3px) rotate(5deg); } }
+        @keyframes rbTilt { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(-7deg) translateY(.6px); } }
+        @media (prefers-reduced-motion: reduce) { .rb * { animation: none !important; } }
+        .trainer-bubble { position: relative; flex: 1; padding: .6rem .8rem; background: #17150f; border: 1px solid #3a321a; border-radius: 14px; margin-top: .3rem; font-size: .8rem; line-height: 1.6; color: #e7e2d0; }
+        .trainer-bubble::before { content: ''; position: absolute; left: -6px; top: 1.3rem; width: 10px; height: 10px; background: #17150f; border-left: 1px solid #3a321a; border-bottom: 1px solid #3a321a; transform: rotate(45deg); }
         .trainer-kicker { font-size: 10px; letter-spacing: .2em; color: #e0c36a; }
         .menu-steps { display: flex; flex-direction: column; gap: .3rem; }
         .menu-step { display: flex; align-items: center; gap: .55rem; padding: .45rem .6rem; background: #0f0f0f; border: 1px solid #262626; font-size: .75rem; }
@@ -987,7 +1002,7 @@
             <section class="zone-gym">
                 <p class="zone-label">🏋️ GYM</p>
                 <button id="homeTrainerBtn" onclick="openTrainer()" class="home-tile home-tile-trainer w-full mb-3">
-                    <span class="home-tile-icon">🧢</span>
+                    <span id="homeTrainerFace" class="home-tile-icon rb rb-normal rb-mini"></span>
                     <span class="flex-1 min-w-0 text-left">
                         <span class="home-tile-title font-game">TRAINER</span>
                         <span id="homeTrainerSub" class="home-tile-sub">今日のメニューを組みます</span>
@@ -1567,7 +1582,7 @@ service cloud.firestore {
             <input id="setPickSearch" oninput="setPickFilter('q', this.value)" placeholder="問題集名・ジャンル・作問者で探す..." class="w-full px-3 py-2 bg-slate-950 border border-slate-800 text-sm text-slate-100">
             <div id="setPickGenres" class="flex flex-wrap gap-1.5"></div>
             <div class="flex items-center justify-between gap-2 text-[11px] text-slate-400">
-                <label class="flex items-center gap-1.5 cursor-pointer select-none"><input id="setPickOnlyHas" type="checkbox" onchange="setPickFilter('onlyHas', this.checked)"> 出す問題がある冊だけ</label>
+                <span>今回す問題がある冊だけ出ています</span>
                 <span class="flex gap-3"><button onclick="pickAllShown(true)" class="underline cursor-pointer text-indigo-300">表示中を全部選ぶ</button><button onclick="pickAllShown(false)" class="underline cursor-pointer">外す</button></span>
             </div>
             <div id="setPickList" class="set-pick-list"></div>
@@ -2832,10 +2847,18 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         // settings.sets = 選んだ問題集の名前。空ならすべての問題集
         function selSets() { const idx = setIndex(); return (settings.sets || []).filter(n => idx.has(n)); }
         function selSetFilter() { const s = selSets(); return s.length ? new Set(s) : null; }
-        function scopeLabel() {
-            const s = selSets();
-            if (!s.length) return `すべての問題集（${setIndex().size}冊）`;
-            return s.length === 1 ? `「${s[0]}」` : `「${s[0]}」ほか ${s.length - 1}冊`;
+        // SETS の表示は、そのモードで今回す問題がある冊だけ数える（選んでいても回す問題がない冊は出さない）
+        // ctx: 'draft' = SORTING / 'gym' = TRAINING・REVIEW・PICK UP / 'any' = どれか
+        function scopeLabel(ctx = 'any') {
+            const s = selSets(), idx = setIndex();
+            if (!s.length) {
+                let n = 0;
+                idx.forEach((ids, name) => { if (pickCount(ctx, ids, name)) n++; });
+                return `すべての問題集（${n}冊）`;
+            }
+            const e = s.filter(name => pickCount(ctx, idx.get(name), name));
+            if (!e.length) return '選んだ問題集には今回す問題がありません';
+            return e.length === 1 ? `「${e[0]}」` : `「${e[0]}」ほか ${e.length - 1}冊`;
         }
         function setSel(list) { settings.sets = [...new Set(list || [])]; saveSettings(); gymRun = null; }
         // 選んだ問題集が変わったら、開いている画面を描き直す
@@ -2846,13 +2869,17 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         }
         // ---- 問題集を選ぶ小窓 ----
         var pick = null; // { ctx, sel:Set, q, genre }
-        function pickCount(ctx, ids) {
+        function pickCount(ctx, ids, name) {
+            ids = ids || [];
+            if (ctx === 'any') return ids.filter(id => isRanked(id) || isDraftable(id)).length;
             if (ctx === 'draft') { const m = document.getElementById('draftModeSelect').value; return ids.filter(id => m === 'review' ? isExcluded(id) : isDraftable(id)).length; }
+            if (isPickup()) return ids.filter(isWeak).length;
+            if (name != null && gymOrder() !== 'all' && gradSources().has(name)) return 0; // 卒業中の問題集は出ない
             const tiers = gymGroup().tiers;
             return ids.filter(id => { const t = getTier(id); return t >= 0 && tiers.includes(t); }).length;
         }
         window.openSetPicker = function(ctx) {
-            pick = { ctx, sel: new Set(selSets()), q: '', genre: '', onlyHas: true };
+            pick = { ctx, sel: new Set(selSets()), q: '', genre: '' };
             document.getElementById('setPickSearch').value = '';
             document.getElementById('setPickModal').classList.remove('hidden');
             drawSetPicker();
@@ -2861,11 +2888,12 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         window.setPickFilter = function(key, v) { if (!pick) return; pick[key] = v; drawSetPicker(); };
         function pickRows() {
             const idx = setIndex(), w = pick.q.trim().toLowerCase();
-            return setNames().map(name => ({ name, n: pickCount(pick.ctx, idx.get(name)), g: sourceGenres(name) }))
+            return setNames().map(name => ({ name, n: pickCount(pick.ctx, idx.get(name), name), g: sourceGenres(name) }))
                 .filter(r => (!pick.genre || (pick.genre === '__none' ? !r.g.length : r.g.includes(pick.genre)))
                     && (!w || [r.name, ...r.g, getSourceMeta(r.name).author, getSourceMeta(r.name).year].some(v => String(v || '').toLowerCase().includes(w)))
-                    && (!pick.onlyHas || r.n > 0 || pick.sel.has(r.name)));
+                    && r.n > 0); // 今回す問題がある冊だけ
         }
+        function pickRowsAll() { const idx = setIndex(); return setNames().map(name => ({ name, n: pickCount(pick.ctx, idx.get(name), name) })).filter(r => r.n > 0); }
         function drawSetPicker() {
             if (!pick) return;
             const rows = pickRows();
@@ -2878,17 +2906,17 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
                 return `<label class="set-pick-row ${on ? 'is-on' : ''} ${r.n ? '' : 'is-empty'}"><input type="checkbox" ${on ? 'checked' : ''} onchange="togglePickSet(this.dataset.n)" data-n="${escapeAttr(r.name)}">
                     <span class="flex-1 min-w-0"><span class="block truncate font-bold">${escapeHtml(r.name)} ${masteryBadge(m.lv)}</span>${r.g.length ? `<span class="block text-[10px] text-slate-500 truncate">${r.g.map(escapeHtml).join('・')}</span>` : ''}</span>
                     <span class="font-game text-xs shrink-0 ${r.n ? 'text-slate-200' : 'text-slate-600'}">${r.n.toLocaleString('ja-JP')}</span></label>`;
-            }).join('') : '<p class="text-slate-500 text-xs p-3">この条件の問題集はありません。</p>';
+            }).join('') : '<p class="text-slate-500 text-xs p-3">今回す問題がある問題集はありません。</p>';
             document.getElementById('setPickNote').textContent = `数字 = ${unit}の問題数`;
-            document.getElementById('setPickOnlyHas').checked = pick.onlyHas;
-            const n = pick.sel.size;
+            const n = pickRowsAll().filter(r => pick.sel.has(r.name)).length;
             document.getElementById('setPickOk').textContent = n ? `${n}冊で回す` : 'すべての問題集で回す';
         }
         window.togglePickSet = function(name) { if (!pick) return; pick.sel.has(name) ? pick.sel.delete(name) : pick.sel.add(name); drawSetPicker(); };
         window.pickAllShown = function(on) { if (!pick) return; pickRows().forEach(r => on ? pick.sel.add(r.name) : pick.sel.delete(r.name)); drawSetPicker(); };
         window.confirmSetPicker = function() {
             if (!pick) return;
-            setSel([...pick.sel]);
+            // このモードで回す冊を1冊も選んでいなければ「すべて」（ほかのモード用に選んでいた冊も外す）
+            setSel(pickRowsAll().some(r => pick.sel.has(r.name)) ? [...pick.sel] : []);
             closeSetPicker();
             refreshSetUi();
         };
@@ -3637,7 +3665,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             return out.sort((a, b) => a - b);
         }
         function populateDraftSelects() {
-            document.getElementById('draftSetsLabel').textContent = scopeLabel();
+            document.getElementById('draftSetsLabel').textContent = scopeLabel('draft');
         }
         // スタート画面の問題数を更新
         window.updateDraftSetup = function() {
@@ -4504,7 +4532,36 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         function menuStepsHtml(steps, cur = -1) {
             return steps.map((s, i) => `<li class="menu-step ${i < cur ? 'is-done' : i === cur ? 'is-cur' : ''}"><span class="menu-no font-game">${i < cur ? '✓' : i + 1}</span><span class="menu-name font-game">${MENU_NAME[s.kind]}</span><span class="menu-what">${MENU_WHAT[s.kind]}${gainTag(s.gain)}</span><b class="menu-n font-game">${s.n}<small>問</small></b></li>`).join('');
         }
-        const FACE = '<span class="trainer-face">🧢</span>';
+        // トレーナー: キャップと笛のちいさなロボ。mood = normal / happy（達成）/ worry（途中で終わった）
+        function robotSvg(mood = 'normal') {
+            const C = '#67e8f9';
+            const eyes = mood === 'happy'
+                ? `<path d="M23.5 32.5 q2.8 -4 5.6 0 M35 32.5 q2.8 -4 5.6 0" stroke="${C}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`
+                : mood === 'worry'
+                ? `<g class="rb-eyes"><rect x="24" y="29.5" width="4.5" height="5" rx="2.2" fill="${C}"/><rect x="35.5" y="29.5" width="4.5" height="5" rx="2.2" fill="${C}"/></g><path d="M23 28.6 l5 -1.6 M41 28.6 l-5 -1.6" stroke="${C}" stroke-width="1.5" stroke-linecap="round"/>`
+                : `<g class="rb-eyes"><rect x="24" y="28" width="4.5" height="6.5" rx="2.2" fill="${C}"/><rect x="35.5" y="28" width="4.5" height="6.5" rx="2.2" fill="${C}"/></g>`;
+            const mouth = mood === 'happy' ? '<path d="M28 37 q4 4.6 8 0 z" fill="#f472b6"/>'
+                : mood === 'worry' ? `<path d="M29 39.2 q3 -2 6 0" stroke="${C}" stroke-width="1.6" fill="none" stroke-linecap="round"/>`
+                : `<path d="M28.5 37.4 q3.5 2.8 7 0" stroke="${C}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`;
+            return `<svg viewBox="0 0 64 64" aria-hidden="true"><g class="rb-body">
+                <rect x="19" y="50" width="26" height="14" rx="6" fill="#3a3f4f"/>
+                <rect x="28" y="45" width="8" height="6" fill="#596075"/>
+                <path d="M23.5 50.5 L31 57.5 M40.5 50.5 L33 57.5" stroke="#e0c36a" stroke-width="1.5" stroke-linecap="round"/>
+                <rect x="30" y="56.6" width="7.5" height="4.2" rx="2" fill="#f0d27a"/><circle cx="30.6" cy="58.7" r="2.5" fill="#f0d27a" stroke="#8a6d1f" stroke-width=".8"/>
+                <line x1="32" y1="12" x2="32" y2="4.5" stroke="#8b93a7" stroke-width="2"/>
+                <circle class="rb-ant" cx="32" cy="4.2" r="3" fill="#fb7185"/>
+                <rect x="7" y="25" width="6" height="11" rx="2.5" fill="#e0c36a"/><rect x="51" y="25" width="6" height="11" rx="2.5" fill="#e0c36a"/>
+                <rect x="11" y="13" width="42" height="34" rx="13" fill="#eef2f8" stroke="#c7cedb" stroke-width="1.2"/>
+                <path d="M13 24.5 Q13.5 9 32 9 Q50.5 9 51 24.5 Z" fill="#e0c36a"/>
+                <path d="M13 24 L51 24 L61.5 25.6 Q60.5 28.4 51 27.8 L13 27.8 Z" fill="#b8902f"/>
+                <circle cx="32" cy="16.6" r="3.6" fill="#fff7d6"/><path d="M32 14.2 l.85 1.7 1.85.25 -1.35 1.3 .35 1.85 -1.7 -.9 -1.7 .9 .35 -1.85 -1.35 -1.3 1.85 -.25z" fill="#b8902f"/>
+                <rect x="17" y="25.5" width="30" height="17.5" rx="8" fill="#141a2b"/>
+                ${eyes}${mouth}
+                <circle cx="20.6" cy="38.4" r="2" fill="#f9a8d4" opacity=".55"/><circle cx="43.4" cy="38.4" r="2" fill="#f9a8d4" opacity=".55"/>
+            </g></svg>`;
+        }
+        function trainerFace(mood) { return `<span class="trainer-avatar rb rb-${mood || 'normal'}">${robotSvg(mood)}<span class="rb-tag font-game">TRAINER</span></span>`; }
+        document.addEventListener('DOMContentLoaded', () => { const h = document.getElementById('homeTrainerFace'); if (h) h.innerHTML = robotSvg('normal'); });
         // GYM のスタート画面の上に出すトレーナー
         function renderCoachCard() {
             const el = document.getElementById('trainerCard');
@@ -4512,7 +4569,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             if (menuRun?.finished) menuRun = null;
             if (menuRun) {
                 const s = menuRun.steps[menuRun.i];
-                el.innerHTML = `<div class="trainer-head">${FACE}<div class="trainer-bubble">メニューの途中だよ。続きからいこう。<br><span class="text-slate-400 text-[11px]">ステップ ${menuRun.i + 1} / ${menuRun.steps.length}</span></div></div>
+                el.innerHTML = `<div class="trainer-head">${trainerFace()}<div class="trainer-bubble">メニューの途中だよ。続きからいこう。<br><span class="text-slate-400 text-[11px]">ステップ ${menuRun.i + 1} / ${menuRun.steps.length}</span></div></div>
                     <ol class="menu-steps">${menuStepsHtml(menuRun.steps, menuRun.i)}</ol>
                     <div class="flex flex-wrap justify-center gap-2"><button class="trainer-go" onclick="runMenuStep()">▶ 続き：${MENU_NAME[s.kind]} ${s.n}問</button><button class="trainer-sub" onclick="cancelMenu()">メニューをやめる</button></div>`;
                 return;
@@ -4520,7 +4577,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             const p = planMenu();
             const total = p.steps.reduce((a, s) => a + s.n, 0);
             const goalLine = `<div class="trainer-goal"><span class="font-game text-amber-300">TODAY</span><span><span class="font-game text-cyan-300">PD</span> +${p.tg.pd} / ${p.eg.day.pd}</span><span><span class="font-game text-violet-300">D</span> ${p.tg.d < 0 ? '−' + (-p.tg.d) : '+' + p.tg.d} / ${p.eg.day.d}</span><button onclick="openGoalModal()" class="trainer-goal-btn">🎯 目標</button></div>`;
-            el.innerHTML = `<div class="trainer-head">${FACE}<div class="trainer-bubble">${trainerTalk(p).map(escapeHtml).join('<br>')}</div></div>
+            el.innerHTML = `<div class="trainer-head">${trainerFace(p.easy ? 'happy' : 'normal')}<div class="trainer-bubble">${trainerTalk(p).map(escapeHtml).join('<br>')}</div></div>
                 ${goalLine}
                 ${p.steps.length ? `<p class="trainer-kicker font-game">TODAY'S MENU <span class="text-slate-500">・ ${scopeLabel()}</span></p>
                 <ol class="menu-steps">${menuStepsHtml(p.steps)}</ol>
@@ -4610,19 +4667,19 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
                 const dpd = now.pd - menuRun.start.pd, dd = now.d - menuRun.start.d;
                 const hit = dayHit(tg, eg.day);
                 const left = [eg.day.pd > tg.pd ? `PD あと ${eg.day.pd - tg.pd}` : '', eg.day.d > tg.d ? `D あと ${eg.day.d - tg.d}` : ''].filter(Boolean).join('・');
-                target.innerHTML = `<div class="trainer-head">${FACE}<div class="trainer-bubble">${react ? escapeHtml(react) + '<br>' : ''}<b class="text-amber-200">今日のメニュー完了！おつかれさま。</b><br>メニュー全体で <b class="text-cyan-200">PD ${dpd >= 0 ? '+' : '−'}${Math.abs(dpd)}</b> ・ <b class="text-violet-200">D ${dd >= 0 ? '+' : '−'}${Math.abs(dd)}</b>。${hit ? '今日の目標も達成 ✓' : `今日の目標まで ${left}。`}</div></div>
+                target.innerHTML = `<div class="trainer-head">${trainerFace('happy')}<div class="trainer-bubble">${react ? escapeHtml(react) + '<br>' : ''}<b class="text-amber-200">今日のメニュー完了！おつかれさま。</b><br>メニュー全体で <b class="text-cyan-200">PD ${dpd >= 0 ? '+' : '−'}${Math.abs(dpd)}</b> ・ <b class="text-violet-200">D ${dd >= 0 ? '+' : '−'}${Math.abs(dd)}</b>。${hit ? '今日の目標も達成 ✓' : `今日の目標まで ${left}。`}</div></div>
                     <ol class="menu-steps">${menuStepsHtml(menuRun.steps, menuRun.steps.length)}</ol>
                     <div class="flex flex-wrap justify-center gap-2"><button class="trainer-go" onclick="menuEncore()">🍚 おかわり（もう1セット）</button><button class="trainer-sub" onclick="menuRun = null; switchMainMode('records')">📊 ANALYZE で見る</button><button class="trainer-sub" onclick="menuRun = null; switchMainMode('home')">ホームへ</button></div>`;
                 return;
             }
             const s = menuRun.steps[menuRun.i];
             if (menuRun.paused) {
-                target.innerHTML = `<div class="trainer-head">${FACE}<div class="trainer-bubble">${react ? escapeHtml(react) + '<br>' : ''}途中で終わったね。${MENU_NAME[s.kind]} の残り <b class="text-amber-200">${s.n}問</b> は取っておくよ。あとで続きからどうぞ。</div></div>
+                target.innerHTML = `<div class="trainer-head">${trainerFace('worry')}<div class="trainer-bubble">${react ? escapeHtml(react) + '<br>' : ''}途中で終わったね。${MENU_NAME[s.kind]} の残り <b class="text-amber-200">${s.n}問</b> は取っておくよ。あとで続きからどうぞ。</div></div>
                     <ol class="menu-steps">${menuStepsHtml(menuRun.steps, menuRun.i)}</ol>
                     <div class="flex flex-wrap justify-center gap-2"><button class="trainer-go" onclick="runMenuStep()">▶ 残り ${s.n}問 を続ける <span class="rv-key font-game">SPACE</span></button>${menuRun.i + 1 < menuRun.steps.length ? `<button class="trainer-sub" onclick="skipMenuStep()">⏭ 残りは飛ばして次へ</button>` : ''}<button class="trainer-sub" onclick="switchMainMode('home')">あとで（ホームへ）</button><button class="trainer-sub" onclick="cancelMenu()">メニューをやめる</button></div>`;
                 return;
             }
-            target.innerHTML = `<div class="trainer-head">${FACE}<div class="trainer-bubble">${react ? escapeHtml(react) + '<br>' : ''}次は ${MENU_NAME[s.kind]}（${MENU_WHAT[s.kind]}）。</div></div>
+            target.innerHTML = `<div class="trainer-head">${trainerFace()}<div class="trainer-bubble">${react ? escapeHtml(react) + '<br>' : ''}次は ${MENU_NAME[s.kind]}（${MENU_WHAT[s.kind]}）。</div></div>
                 <ol class="menu-steps">${menuStepsHtml(menuRun.steps, menuRun.i)}</ol>
                 <div class="flex flex-wrap justify-center gap-2"><button class="trainer-go" onclick="runMenuStep()">▶ 次へ：${MENU_NAME[s.kind]} ${s.n}問 <span class="rv-key font-game">SPACE</span></button><button class="trainer-sub" onclick="cancelMenu()">メニューをやめる</button></div>`;
         }
@@ -4744,7 +4801,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         }
 
         function populateStudyFilters() {
-            document.getElementById('gymSetsLabel').textContent = scopeLabel();
+            document.getElementById('gymSetsLabel').textContent = scopeLabel('gym');
             const cur = gymTierKey();
             document.getElementById('gymTierBtns').innerHTML = gymModeDef().tiers.map(k =>
                 `<button data-gym-tier="${k}" onclick="setGymTier('${k}')" class="gym-tier-btn ${k[0] === 't' ? 'gym-tier-' + k.slice(1) : ''} ${k === cur ? 'is-on' : ''}">${TIER_BTN_LABEL[k]}</button>`).join('');
