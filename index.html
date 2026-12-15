@@ -389,6 +389,11 @@
         /* ---- ホームの2つのエリア ---- */
         .zone-label { display: flex; align-items: center; gap: .6rem; font-family: 'Orbitron', sans-serif; font-size: .72rem; font-weight: 900; letter-spacing: .35em; margin: .4rem 0 .55rem; }
         .zone-label::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, currentColor, transparent); opacity: .45; }
+        .zone-others .zone-label { color: #cbb878; }
+        .zone-others .home-tile { padding: 1.15rem 1rem; }
+        .zone-others .home-tile-icon { font-size: 2rem; }
+        .zone-others .home-tile-title { font-size: 1.05rem; }
+        .zone-others .home-tile-sub { white-space: normal; line-height: 1.5; }
         .zone-gym .zone-label { color: #fb923c; } .zone-library .zone-label { color: #93c5fd; }
         .home-tile-reading { background: linear-gradient(135deg, #0284c7, #4f46e5); }
         .home-tile-records { padding: .75rem 1.1rem; }
@@ -492,7 +497,7 @@
         .home-start { background: transparent !important; border-color: var(--accent) !important; color: var(--accent); animation: none !important; box-shadow: none !important; }
         .home-tile-gym { --accent: #d98a62; } .home-tile-draft { --accent: #6fb1ad; } .home-tile-diamond { --accent: #a798d4; }
         .home-tile-pickup { --accent: #cfa55a; } .home-tile-library { --accent: #8f9fd8; } .home-tile-reading { --accent: #80aed3; } .home-tile-search { --accent: #9a9fb0; }
-        .home-tile-records { --accent: #b9a46b; }
+        .home-tile-records { --accent: #b9a46b; } .home-tile-settings { --accent: #a3adb8; }
         .home-tile-trainer { --accent: #e0c36a; padding: 1rem 1.2rem; }
         .home-tile-trainer .home-tile-icon { font-size: 1.9rem; }
         .home-tile-trainer .home-tile-title { font-size: 1.15rem; }
@@ -558,12 +563,15 @@
         .goal-box { padding: .7rem .8rem; background: rgba(10, 10, 10, .6); border: 1px solid #262626; }
         .goal-long { border-left: 3px solid #e0c36a; }
         .goal-bar .goal-track { height: 6px; margin-top: 3px; background: #1e1e1e; overflow: hidden; }
+        .goal-bar .goal-pct { margin-left: .3rem; color: #94a3b8 !important; } .goal-bar .goal-pct.is-over { font-size: 1rem; color: #fde047 !important; }
         .goal-bar .goal-fill { height: 100%; transition: width .4s; }
         .gb-pd .font-game { color: #67e8f9; } .gb-pd .goal-fill { background: linear-gradient(90deg, #0891b2, #67e8f9); }
         .gb-d .font-game { color: #c4b5fd; } .gb-d .goal-fill { background: linear-gradient(90deg, #7c3aed, #c4b5fd); }
         .goal-modal { background: #0b0b0b; border: 1px solid #5c4d22; }
         .goal-modal input { background: #111 !important; border: 1px solid #333; color: #eee; padding: .35rem .45rem; font-size: 16px; }
         .goal-modal input[type="number"] { width: 5.5rem; }
+        .goal-modal .gl-genre { background: #111; border: 1px solid #333; color: #eee; padding: .35rem .45rem; font-size: 16px; }
+        .goal-genre { flex-shrink: 0; padding: .05rem .4rem; font-size: 10px; color: #fde68a; border: 1px solid #5c4d22; }
         .goal-modal input:disabled { opacity: .5; }
         .goal-long-row { display: flex; flex-direction: column; gap: .4rem; padding: .55rem; background: #121212; border: 1px solid #2a2a2a; border-left: 3px solid #e0c36a; }
         .goal-long-row .gl-by { width: 9.5rem; }
@@ -832,6 +840,8 @@
         .opt-toggle .sw { width: 2.8rem; height: 1.55rem; }
         .opt-toggle .sw::after { top: .2rem; left: .2rem; width: 1.15rem; height: 1.15rem; }
         .opt-toggle.is-on .sw::after { transform: translateX(1.25rem) !important; }
+        .opt-toggle { white-space: nowrap; }
+        #studySettingsModal .opt-toggle { padding: .6rem .6rem; gap: .5rem; font-size: .82rem; justify-content: center; }
         .opt-toggle:active { transform: scale(.97); }
         .opt-toggle::after { font-size: 10px; min-width: 1.8rem; text-align: left; }
         .opt-toggle::after { content: 'OFF'; font-family: 'Orbitron', sans-serif; font-size: 9px; color: #666; letter-spacing: .1em; }
@@ -1046,11 +1056,20 @@
                 </div>
             </section>
 
-            <button onclick="switchMainMode('records')" class="home-tile home-tile-records w-full">
-                <span class="home-tile-icon text-xl">📊</span>
-                <span class="flex-1 min-w-0 text-left flex items-baseline gap-3"><span class="home-tile-title font-game">ANALYZE</span><span id="homeRecordsSub" class="home-tile-sub">PD-SCORE・D-SCORE・今日の目標</span>
-</span>
-            </button>
+            <!-- OTHERS: ANALYZE / 設定 -->
+            <section class="zone-others">
+                <p class="zone-label">🧩 OTHERS</p>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button onclick="switchMainMode('records')" class="home-tile home-tile-sm home-tile-records">
+                        <span class="home-tile-icon">📊</span>
+                        <span class="min-w-0 text-left"><span class="home-tile-title font-game">ANALYZE</span><span id="homeRecordsSub" class="home-tile-sub">PD-SCORE・D-SCORE・今日の目標</span></span>
+                    </button>
+                    <button onclick="openStudySettings()" class="home-tile home-tile-sm home-tile-settings">
+                        <span class="home-tile-icon">⚙️</span>
+                        <span class="min-w-0 text-left"><span class="home-tile-title font-game">SETTINGS</span><span class="home-tile-sub">設定：キー操作・効果音・BGM など</span></span>
+                    </button>
+                </div>
+            </section>
         </div>
 
         <!-- GYM / LIBRARY の中のタブ -->
@@ -1235,6 +1254,7 @@
                 <div class="count-row">
                     <button id="buzzModeBtn" onclick="toggleBuzzMode(!settings.buzzMode)" class="opt-toggle"><span class="sw"></span>早押し表示</button>
                     <button onclick="toggleSfx()" class="opt-toggle sfx-toggle" title="判定のたびに音が鳴る（種類は ⚙️ 設定で選べる）"><span class="sw"></span>効果音</button>
+                    <button onclick="toggleBgm()" class="opt-toggle bgm-toggle" title="曲は ⚙️ 設定の「音ごとにカスタム」で選べる"><span class="sw"></span>BGM</button>
                     <button id="gradBtn" onclick="toggleGrad()" class="opt-toggle" title="全問 DIAMOND（ALL DIAMOND）になった問題集は REVIEW に出さない。等級はそのまま"><span class="sw"></span>AD は卒業</button>
                 </div>
                 <p id="gymGradNote" class="hidden text-[11px] text-slate-400 -mt-2"></p>
@@ -1358,7 +1378,7 @@
             <div class="goal-modal w-full max-w-md max-h-[92vh] overflow-y-auto p-4 space-y-4 text-sm">
                 <div class="flex items-center justify-between"><h3 class="font-game text-amber-300 tracking-[.3em] text-sm">GOALS</h3><span id="goalNowHint" class="text-[11px] text-slate-400"></span></div>
                 <section class="space-y-2">
-                    <p class="text-xs font-bold text-slate-200">中長期の目標 <span class="font-normal text-slate-500">（期日までに PD・D をいくつにするか）</span></p>
+                    <p class="text-xs font-bold text-slate-200">中長期の目標 <span class="font-normal text-slate-500">（期日までに PD・D をいくつにするか。ジャンルごとにも作れます）</span></p>
                     <div id="goalLongList" class="space-y-2"></div>
                     <div class="flex flex-wrap gap-2"><button onclick="addGoalLong(1)" class="goal-add">＋ 1か月後</button><button onclick="addGoalLong(3)" class="goal-add">＋ 3か月後</button><button onclick="addGoalLong(12)" class="goal-add">＋ 1年後</button></div>
                 </section>
@@ -1456,7 +1476,7 @@
             <p><span id="draftReadyCount" class="font-game text-5xl font-black text-white tabular-nums">0</span><span class="text-sm font-bold text-slate-400 ml-1">問</span></p>
             <p id="draftReadyNote" class="text-xs text-slate-400"></p>
             <div id="draftCountRow" class="count-row"></div>
-            <div class="count-row"><button onclick="toggleSfx()" class="opt-toggle sfx-toggle" title="判定のたびに音が鳴る（種類は ⚙️ 設定で選べる）"><span class="sw"></span>効果音</button></div>
+            <div class="count-row"><button onclick="toggleSfx()" class="opt-toggle sfx-toggle" title="判定のたびに音が鳴る（種類は ⚙️ 設定で選べる）"><span class="sw"></span>効果音</button><button onclick="toggleBgm()" class="opt-toggle bgm-toggle" title="曲は ⚙️ 設定の「音ごとにカスタム」で選べる"><span class="sw"></span>BGM</button></div>
             <button id="draftStartBtn" onclick="startDraft()" class="setup-start"><span>仕分けを始める</span><span class="rv-key font-game">SPACE</span></button>
             <p class="text-[10px] text-slate-500 leading-relaxed">選んだ問題集の仕分け待ちが出ます<br>→わかる PLATINA ・ ↑微妙 SILVER ・ ←わからない BRONZE ・ ↓入れない</p>
         </div>
@@ -1581,6 +1601,11 @@ service cloud.firestore {
                 <h3 class="text-lg font-black text-white">🕘 自動バックアップ</h3>
                 <p class="mt-1 text-slate-400">起動したとき（6時間おき）と、同期でデータが書き換わる前に、この端末の中へ自動で保存しています（新しい順に最大12個。問題がとても多いときは少なめ）。消えてしまったときは、消える前の時点に戻せます。</p>
             </div>
+            <div class="p-3 border border-emerald-500/40 bg-emerald-950/30 space-y-2">
+                <p><b class="text-emerald-200">仕分け・等級だけ取り戻す</b><br>仕分けたはずの問題が仕分け待ちや除外に戻ったとき用。下のバックアップを全部調べて、戻ってしまった問題だけを直します。今日進めた分や目標はそのままです。</p>
+                <button onclick="recoverTiers()" class="w-full px-4 py-2.5 border border-emerald-500/50 bg-emerald-900/40 text-emerald-100 font-bold cursor-pointer">調べる</button>
+                <p id="recoverNote" class="text-amber-200"></p>
+            </div>
             <div id="snapList" class="space-y-1.5"></div>
             <div class="flex justify-between gap-2">
                 <button onclick="takeSnapshot('手動').then(drawSnapList)" class="px-4 py-2.5 border border-slate-700 bg-slate-950 text-slate-200 font-bold cursor-pointer">＋ 今の状態を保存</button>
@@ -1658,7 +1683,7 @@ service cloud.firestore {
             </div>
             <p class="text-[11px] text-slate-500">場面ごとの BGM（音量は共通）</p>
             <div id="bgmRows" class="space-y-2"></div>
-            <p class="text-[10px] text-slate-500 leading-relaxed">登録したファイルはこの端末にだけ保存されます（端末間の同期・JSON バックアップには入りません）。効果音は 5MB、BGM は 40MB まで。BGM はループし、スタート画面と一時停止中は止まります。効果音スイッチがオフでも BGM は鳴ります。</p>
+            <p class="text-[10px] text-slate-500 leading-relaxed">登録したファイルはこの端末にだけ保存されます（端末間の同期・JSON バックアップには入りません）。効果音は 5MB、BGM は 40MB まで。BGM はループし、スタート画面と一時停止中は止まります。効果音と BGM は別々のスイッチでオン・オフできます（設定・GYM・SORTING のスタート画面）。</p>
             <input id="soundFileInput" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac,.flac,.opus" class="hidden" onchange="onSoundFile(this)">
             <div class="flex justify-end"><button onclick="closeSoundModal()" class="px-5 py-2 bg-gradient-to-b from-amber-200 to-amber-400 text-black font-bold text-sm cursor-pointer">閉じる</button></div>
         </div>
@@ -1666,6 +1691,10 @@ service cloud.firestore {
     <div id="studySettingsModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
         <div class="bg-slate-900 border border-indigo-500/30 rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4 tournament-glow max-h-[92vh] overflow-y-auto">
             <h3 class="text-lg font-black text-white">⚙️ 設定</h3>
+            <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="toggleSfx()" class="opt-toggle sfx-toggle"><span class="sw"></span>効果音</button>
+                <button type="button" onclick="toggleBgm()" class="opt-toggle bgm-toggle"><span class="sw"></span>BGM</button>
+            </div>
             <label class="block text-xs text-slate-300">キー操作
                 <select id="settingKeyMode" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white">
                     <option value="arrow">十字キー（仕分け ←↑→↓ / TRAINING ← ✕ ↑ △ → ○）</option>
@@ -1674,15 +1703,14 @@ service cloud.firestore {
             </label>
             <div class="block text-xs text-slate-300">効果音の種類
                 <div class="flex gap-2 mt-1">
-                    <select id="settingSfxType" class="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white">
+                    <select id="settingSfxType" class="flex-1 min-w-0 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white">
                         <option value="cyber">サイバー（シャープな電子音）</option>
                         <option value="arcade">アーケード（8bit のピロッ）</option>
                         <option value="chime">チャイム（前の音）</option>
                         <option value="quiz">クイズ（ピンポン／ブザー・早押し音つき）</option>
                     </select>
-                    <button type="button" onclick="previewSfx()" class="px-3 border border-slate-700 rounded-lg text-slate-200 hover:bg-slate-800 cursor-pointer">▶ 試聴</button>
+                    <button type="button" onclick="previewSfx()" class="whitespace-nowrap px-3 border border-slate-700 rounded-lg text-slate-200 hover:bg-slate-800 cursor-pointer">▶ 試聴</button>
                 </div>
-                <p class="text-[10px] text-slate-500 mt-1">オン・オフは GYM の「効果音」スイッチで切り替え</p>
                 <button type="button" onclick="openSoundModal()" class="mt-2 w-full px-3 py-2 border border-slate-700 rounded-lg text-slate-200 hover:bg-slate-800 cursor-pointer text-left">🔊 音ごとにカスタム（自分の mp3・BGM・音量）›</button>
             </div>
             <label class="block text-xs text-slate-300">問題文の装飾（太字・下線・色）を出すタイミング
@@ -2012,6 +2040,32 @@ service cloud.firestore {
 
         // 学習ログ: { 'YYYY-MM-DD': { reviews, correct, gained, drafted } }
         function saveStudyLog() { saveJSON('quiz_study_log', studyLog); }
+        // ==================== 使えるタブは1つだけ ====================
+        // 古いタブは古いデータをメモリに持ったまま。そのまま保存・同期すると新しい仕分けを巻き戻してしまうので、
+        // あとから開いたタブだけが保存・同期できる（古いタブは読み込み直すまで止める）
+        var TAB_ID = Math.random().toString(36).slice(2) + Date.now().toString(36), tabStale = false;
+        function claimTab() { try { localStorage.setItem('quiz_active_tab', TAB_ID); } catch {} }
+        function tabIsStale() {
+            if (tabStale || !TAB_ID) return tabStale;
+            let cur = null;
+            try { cur = localStorage.getItem('quiz_active_tab'); } catch { return false; }
+            if (!cur) { claimTab(); return false; }
+            if (cur === TAB_ID) return false;
+            tabStale = true;
+            const d = document.createElement('div');
+            d.id = 'staleTab';
+            d.className = 'fixed inset-0';
+            d.style.cssText = 'z-index:500;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;padding:1rem';
+            d.innerHTML = '<div class="pause-box"><p class="text-xl font-black text-white">別のタブで開いています</p><p class="text-sm text-slate-400">古いデータで上書きしないように、このタブは止めました</p><button class="is-main" onclick="location.reload()">このタブで使う（読み込み直す）</button></div>';
+            document.body.appendChild(d);
+            return true;
+        }
+        if (document.prerendering) { tabStale = true; document.addEventListener('prerenderingchange', () => location.reload(), { once: true }); }
+        else claimTab();
+        window.addEventListener('storage', e => { if (e.key === 'quiz_active_tab') tabIsStale(); });
+        window.addEventListener('pageshow', e => { if (e.persisted) tabIsStale(); });
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) tabIsStale(); });
+
         const DEFAULT_SETTINGS = { gradOn: true, buzzSpeed: 8, buzzMode: false, sets: [], keyMode: 'arrow', gymMode: 'training', trainTier: 'learn', reviewTier: 'master', readHide: false, goalKind: 'solve', goalN: 30, sfx: true };
         function saveSettings() { saveJSON('quiz_settings', settings); }
         function saveMasteredQuestionIds() {} // 等級から毎回作るので保存しない
@@ -2035,6 +2089,7 @@ service cloud.firestore {
                 // その日の最初の D（前の日の記録がないときの「今日の D の増え」の基準）
                 if (l?.d0 == null && prevDScore(key) == null) { todayEntry().d0 = typeof l?.d === 'number' ? l.d : dNow; changed = true; }
                 if (!l || l.pd !== pd || l.d !== dNow) { const t = todayEntry(); t.pd = pd; t.d = dNow; changed = true; }
+                if (recordGenres()) changed = true;
                 // 今日の目標（PD・D）を達成したら1回だけ知らせる
                 const eg = effGoal(), tg = todayGains({ pd, d: dNow });
                 if (dayHit(tg, eg.day) && !studyLog[key]?.gh) {
@@ -2320,6 +2375,9 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             clearTimeout(storeTimer); storeTimer = null;
             if (!storeReady) { storePending = true; return Promise.resolve(); }
             const full = force || storeFull;
+            // 変えた時刻。両方の端末で変わったときに、新しい方を残すため（苦手から外した・仕分けた、も時刻が残る）
+            const at = Date.now();
+            tierTouched.forEach(id => { const e = questionTiers[id]; if (e) e.u = at; });
             let b;
             if (full) b = buildBuckets();
             else {
@@ -2863,6 +2921,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         // 保存。中身が変わったときだけ書き込み、同期の「未アップロード」印を付ける
         const NO_SYNC_KEYS = /^quiz_(sync|fb_|device|mastered_question_ids|last_level|hide_answer)/;
         function saveJSON(key, value) {
+            if (tabIsStale()) return;
             try {
                 const s = JSON.stringify(value);
                 if (localStorage.getItem(key) === s) return;
@@ -3219,11 +3278,41 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             return {
                 day: { pd: num(g.day?.pd, 10), d: num(g.day?.d, 5) },
                 week: { pd: num(g.week?.pd, 60), d: num(g.week?.d, 30) },
-                long: (Array.isArray(g.long) ? g.long : []).filter(x => x && /^\d{4}-\d{2}-\d{2}$/.test(x.by || '')).map(x => ({ id: x.id || x.by, name: String(x.name || '目標'), by: x.by, pd: num(x.pd, 0), d: num(x.d, 0) })),
+                long: (Array.isArray(g.long) ? g.long : []).filter(x => x && /^\d{4}-\d{2}-\d{2}$/.test(x.by || '')).map(x => ({ id: x.id || x.by, name: String(x.name || '目標'), by: x.by, genre: String(x.genre || ''), pd: num(x.pd, 0), d: num(x.d, 0) })),
                 auto: g.auto !== false
             };
         }
         function scoreNow() { const c = tierCounts(); return { pd: c[3] + c[4], d: c[4] }; }
+        // ---- ジャンル別（問題集のジャンルタグで数える）。毎日の PD・D は studyLog[日].g、その日の最初の値は .g0 に記録 ----
+        function genreScore(genre) {
+            let pd = 0, d = 0;
+            setIndex().forEach((ids, name) => {
+                if (!sourceGenres(name).includes(genre)) return;
+                for (const id of ids) { const t = getTier(id); if (t >= T_PLATINA) pd++; if (t >= T_DIAMOND) d++; }
+            });
+            return { pd, d };
+        }
+        function genreGain(genre, startKey, now) {
+            let bk = '', base = null, fk = '', first = null;
+            for (const k in studyLog) {
+                const l = studyLog[k];
+                if (k < startKey) { if (l?.g?.[genre] && k > bk) { bk = k; base = l.g[genre]; } }
+                else if (l?.g0?.[genre] && (!fk || k < fk)) { fk = k; first = l.g0[genre]; }
+            }
+            base = base || first;
+            return base ? { pd: now.pd - base.pd, d: now.d - base.d } : { pd: 0, d: 0 };
+        }
+        function recordGenres() {
+            let changed = false;
+            new Set(goalCfg().long.map(L => L.genre).filter(Boolean)).forEach(genre => {
+                const s = genreScore(genre), l = todayEntry(), cur = l.g?.[genre];
+                if (!l.g0?.[genre]) { l.g0 = { ...l.g0, [genre]: s }; changed = true; }
+                if (!cur || cur.pd !== s.pd || cur.d !== s.d) { l.g = { ...l.g, [genre]: s }; changed = true; }
+            });
+            return changed;
+        }
+        // その目標で数える今の値（ジャンルの目標ならそのジャンルだけ）
+        function longNow(L, now = scoreNow()) { return L.genre ? genreScore(L.genre) : now; }
         function weekStartKey() { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return dateKey(d); }
         function keyDaysAgo(n) { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - n); return dateKey(d); }
         // その日の始まりの D（前の日の記録がなければ、その日いちばん最初に記録した値）
@@ -3244,6 +3333,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         function daysLeftTo(by) { const end = new Date(by + 'T23:59:59'); return Math.max(0, Math.ceil((end - Date.now()) / DAY_MS)); }
         // 中長期の目標から、今日・今週にやるべき量（auto のとき）
         function longPace(L, now = scoreNow(), tg = todayGains(now)) {
+            if (L.genre) { now = genreScore(L.genre); tg = genreGain(L.genre, dateKey(), now); }
             const left = daysLeftTo(L.by);
             const startPd = now.pd - tg.pd, startD = now.d - tg.d; // 今日の始まり
             const needPd = Math.max(0, L.pd - startPd), needD = Math.max(0, L.d - startD);
@@ -3256,8 +3346,12 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             const now = scoreNow(), tg = todayGains(now);
             const active = g.long.filter(L => daysLeftTo(L.by) > 0 && longPace(L, now, tg).needPd + longPace(L, now, tg).needD > 0);
             if (!active.length) return { ...g, from: null };
-            let pd = 0, d = 0, from = null, best = -1;
-            active.forEach(L => { const p = longPace(L, now, tg); pd = Math.max(pd, p.pd); d = Math.max(d, p.d); if (p.pd + p.d > best) { best = p.pd + p.d; from = L; } });
+            // 同じ範囲の目標どうしは大きい方。ジャンル別は足し合わせて、全体の目標と大きい方
+            let from = null, best = -1;
+            const by = {};
+            active.forEach(L => { const p = longPace(L, now, tg), o = by[L.genre] ||= { pd: 0, d: 0 }; o.pd = Math.max(o.pd, p.pd); o.d = Math.max(o.d, p.d); if (p.pd + p.d > best) { best = p.pd + p.d; from = L; } });
+            const sum = k => Object.entries(by).reduce((a, [g, o]) => g ? a + o[k] : a, 0);
+            const pd = Math.max(by['']?.pd || 0, sum('pd')), d = Math.max(by['']?.d || 0, sum('d'));
             return { ...g, day: { pd, d }, week: { pd: pd * 7, d: d * 7 }, from };
         }
         function dayHit(gn, goal) { return (goal.pd || goal.d) ? gn.pd >= goal.pd && gn.d >= goal.d : false; }
@@ -3267,6 +3361,12 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             if (goal.pd) parts.push(Math.min(1, Math.max(0, gn.pd) / goal.pd));
             if (goal.d) parts.push(Math.min(1, Math.max(0, gn.d) / goal.d));
             return parts.length ? parts.reduce((a, b) => a + b, 0) / parts.length : 0;
+        }
+        // 表示用の %。達成したあとは 110% のように 100 を超えて伸びる（達成していないうちは 99% まで）
+        function dayPct(gn, goal) {
+            if (!dayHit(gn, goal)) return Math.min(99, Math.floor(dayProgress(gn, goal) * 100));
+            const parts = ['pd', 'd'].filter(k => goal[k]).map(k => gn[k] / goal[k]);
+            return Math.floor(parts.reduce((a, b) => a + b, 0) / parts.length * 100 + 1e-9);
         }
         // 目標を達成した日（gh）の連続
         function goalStreak() {
@@ -3326,7 +3426,16 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
                 .map(s => ({ s, st: streakInfo(s) })).filter(x => !x.st.today && x.st.n >= 2)
                 .sort((a, b) => b.st.n - a.st.n)[0] || null;
         }
-        function recentPace(n = 7) { const gn = gainsSince(keyDaysAgo(n - 1)); return { pd: gn.pd / n, d: gn.d / n }; }
+        function recentPace(n = 7, genre = '') {
+            if (genre) {
+                // 記録を始めてまだ n 日たっていなければ、その日数で割る
+                const keys = Object.keys(studyLog).filter(k => studyLog[k]?.g?.[genre]).sort();
+                const days = keys.length ? Math.round((new Date(dateKey() + 'T12:00:00') - new Date(keys[0] + 'T12:00:00')) / DAY_MS) + 1 : 1;
+                const m = Math.max(1, Math.min(n, days)), g = genreGain(genre, keyDaysAgo(m - 1), genreScore(genre));
+                return { pd: g.pd / m, d: g.d / m };
+            }
+            const gn = gainsSince(keyDaysAgo(n - 1)); return { pd: gn.pd / n, d: gn.d / n };
+        }
 
         // ---------- 目標の設定画面 ----------
         let goalDraft = null;
@@ -3357,18 +3466,31 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         }
         function drawGoalLong() {
             const list = document.getElementById('goalLongList');
-            list.innerHTML = goalDraft.long.length ? goalDraft.long.map((L, i) => `
+            const genres = usedSetGenres();
+            list.innerHTML = goalDraft.long.length ? goalDraft.long.map((L, i) => {
+                const s = longNow(L), opts = L.genre && !genres.includes(L.genre) ? [...genres, L.genre] : genres;
+                return `
                 <div class="goal-long-row">
+                    <div class="flex items-center gap-2 text-[11px] text-slate-400"><select class="gl-genre flex-1 min-w-0" onchange="setGoalGenre(${i}, this.value)"><option value="">すべてのジャンル</option>${opts.map(g => `<option value="${escapeAttr(g)}" ${g === L.genre ? 'selected' : ''}>${escapeHtml(g)}</option>`).join('')}</select><span class="shrink-0">いま PD ${s.pd.toLocaleString('ja-JP')} ・ D ${s.d.toLocaleString('ja-JP')}</span></div>
                     <div class="flex gap-2"><input class="gl-name flex-1 min-w-0" value="${escapeAttr(L.name)}" placeholder="名前（例: 春の大会）"><input class="gl-by" type="date" value="${escapeAttr(L.by)}"><button class="gl-del" onclick="delGoalLong(${i})" title="消す">×</button></div>
                     <div class="flex items-center gap-2 text-[11px] text-slate-400"><span class="font-game text-cyan-300">PD</span><input class="gl-pd" type="number" min="0" value="${L.pd}"><span class="font-game text-violet-300">D</span><input class="gl-d" type="number" min="0" value="${L.d}"><span>まで</span></div>
-                </div>`).join('') : '<p class="text-[11px] text-slate-500">まだありません。大会や月末など、期日と PD・D の到達点を決めましょう。</p>';
+                </div>`; }).join('') : '<p class="text-[11px] text-slate-500">まだありません。大会や月末など、期日と PD・D の到達点を決めましょう。</p>';
         }
+        // ジャンルを変えたら、「いまから増やす数」はそのままで到達点を計算し直す
+        window.setGoalGenre = function(i, genre) {
+            readGoalLong();
+            const L = goalDraft.long[i], was = longNow(L), now = longNow({ genre });
+            L.genre = genre;
+            L.pd = L.pd && now.pd + Math.max(0, L.pd - was.pd);
+            L.d = L.d && now.d + Math.max(0, L.d - was.d);
+            drawGoalLong();
+        };
         window.addGoalLong = function(months) {
             readGoalLong();
             const now = scoreNow(), d = new Date();
             d.setMonth(d.getMonth() + (months || 1));
             const by = dateKey(d);
-            goalDraft.long.push({ id: 'g' + Date.now(), name: months >= 3 ? `${d.getMonth() + 1}月の目標` : '今月の目標', by, pd: now.pd + 300 * (months || 1), d: now.d + 150 * (months || 1) });
+            goalDraft.long.push({ id: 'g' + Date.now(), name: months >= 3 ? `${d.getMonth() + 1}月の目標` : '今月の目標', by, genre: '', pd: now.pd + 300 * (months || 1), d: now.d + 150 * (months || 1) });
             drawGoalLong();
             syncGoalAuto();
         };
@@ -3448,8 +3570,8 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         // 目標のバー1本
         function goalBar(label, cls, v, target, unit = '') {
             if (!target) return '';
-            const p = Math.min(1, Math.max(0, v) / target), ok = v >= target;
-            return `<div class="goal-bar ${cls}"><div class="flex items-baseline justify-between gap-2 text-[11px]"><span class="font-game font-black">${label}</span><span class="${ok ? 'text-amber-200 font-bold' : 'text-slate-300'}">${ok ? '✓ ' : ''}<b class="font-game">${v < 0 ? '−' + (-v) : (unit === '+' ? '+' : '') + v.toLocaleString('ja-JP')}</b> / ${unit === '+' ? '+' : ''}${target.toLocaleString('ja-JP')}${ok ? '' : `<span class="text-slate-500"> ・ あと ${(target - v).toLocaleString('ja-JP')}</span>`}</span></div><div class="goal-track"><div class="goal-fill" style="width:${Math.max(2, p * 100)}%"></div></div></div>`;
+            const p = Math.min(1, Math.max(0, v) / target), ok = v >= target, pct = Math.floor(Math.max(0, v) / target * 100 + 1e-9);
+            return `<div class="goal-bar ${cls}"><div class="flex items-baseline justify-between gap-2 text-[11px]"><span class="font-game font-black">${label} <span class="goal-pct ${ok ? 'is-over' : ''}">${pct.toLocaleString('ja-JP')}%</span></span><span class="${ok ? 'text-amber-200 font-bold' : 'text-slate-300'}"><b class="font-game">${v < 0 ? '−' + (-v) : (unit === '+' ? '+' : '') + v.toLocaleString('ja-JP')}</b> / ${unit === '+' ? '+' : ''}${target.toLocaleString('ja-JP')}${ok ? '' : `<span class="text-slate-500"> ・ あと ${(target - v).toLocaleString('ja-JP')}</span>`}</span></div><div class="goal-track"><div class="goal-fill" style="width:${Math.max(2, p * 100)}%"></div></div></div>`;
         }
         function mdLabel(key) { const [, m, d] = key.split('-'); return `${Number(m)}/${Number(d)}`; }
         function goalPanelHtml(now, eg, tg) {
@@ -3458,14 +3580,15 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             const auto = eg.from ? `<span class="text-amber-200/70">「${escapeHtml(eg.from.name)}」のペースから自動</span>` : '';
             let html = `<div class="goal-box">
                     <div class="flex items-center gap-3">
-                        <div class="goal-ring">${ringSvg(dayProgress(tg, eg.day), done)}<span class="goal-ring-num font-game">${done ? '✓' : Math.floor(dayProgress(tg, eg.day) * 100) + '%'}</span></div>
+                        <div class="goal-ring">${ringSvg(dayProgress(tg, eg.day), done)}<span class="goal-ring-num font-game">${dayPct(tg, eg.day)}%</span></div>
                         <div class="flex-1 min-w-0 space-y-1.5"><p class="text-[11px] text-slate-400"><span class="font-game text-amber-300 tracking-widest mr-1">TODAY</span>${done ? '<b class="text-amber-200">達成！</b> ' : ''}${auto}</p>
                         ${goalBar('PD', 'gb-pd', tg.pd, eg.day.pd, '+')}${goalBar('D', 'gb-d', tg.d, eg.day.d, '+')}</div>
                     </div></div>
                 <div class="goal-box space-y-1.5"><p class="text-[11px] text-slate-400"><span class="font-game text-amber-300 tracking-widest mr-1">THIS WEEK</span>月曜から ・ 残り ${weekLeft}日</p>
                     ${goalBar('PD', 'gb-pd', wk.pd, eg.week.pd, '+')}${goalBar('D', 'gb-d', wk.d, eg.week.d, '+')}</div>`;
-            const rp = recentPace(7);
+            const allNow = now;
             eg.long.forEach(L => {
+                const rp = recentPace(7, L.genre), now = longNow(L, allNow);
                 const left = daysLeftTo(L.by), p = longPace(L, now, tg);
                 const reached = (!L.pd || now.pd >= L.pd) && (!L.d || now.d >= L.d);
                 // このままのペースで行くと、いつ届くか
@@ -3481,7 +3604,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
                         : `<span class="text-rose-300">このペースだと ${d.getMonth() + 1}/${d.getDate()} ごろ（${etaDays - left}日おくれ）</span>`;
                 }
                 html += `<div class="goal-box goal-long space-y-1.5">
-                    <div class="flex items-baseline justify-between gap-2"><b class="text-sm text-slate-100 truncate">🏁 ${escapeHtml(L.name)}</b><span class="text-[11px] text-slate-400 shrink-0">${mdLabel(L.by)} まで ${left ? `あと <b class="font-game text-slate-200">${left}</b>日` : ''}</span></div>
+                    <div class="flex items-baseline justify-between gap-2"><span class="flex items-center gap-1.5 min-w-0"><b class="text-sm text-slate-100 truncate">🏁 ${escapeHtml(L.name)}</b>${L.genre ? `<span class="goal-genre">${escapeHtml(L.genre)}</span>` : ''}</span><span class="text-[11px] text-slate-400 shrink-0">${mdLabel(L.by)} まで ${left ? `あと <b class="font-game text-slate-200">${left}</b>日` : ''}</span></div>
                     ${goalBar('PD', 'gb-pd', now.pd, L.pd)}${goalBar('D', 'gb-d', now.d, L.d)}
                     ${reached || !left ? '' : `<p class="text-[11px] text-slate-400">必要ペース 1日 <b class="text-cyan-200">PD ${p.pd}</b> ・ <b class="text-violet-200">D ${p.d}</b> ／ 直近7日 PD ${rp.pd.toFixed(1)} ・ D ${rp.d.toFixed(1)}</p>`}
                     <p class="text-[11px]">${verdict}</p></div>`;
@@ -3508,7 +3631,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             set('homeTrainerSub', trainerHomeSub());
             const rp = loadJSON('quiz_read_pos', {});
             set('homeReadingSub', rp.last ? `続き: ${rp.last}` : '問題集をパラパラ読む');
-            if (s.eg) set('homeRecordsSub', `PD ${s.pd.toLocaleString('ja-JP')} ・ D ${s.d.toLocaleString('ja-JP')} ・ 今日 ${s.done ? '目標達成 ✓' : `PD +${s.tg.pd}/${s.eg.day.pd} D +${s.tg.d}/${s.eg.day.d}`}`);
+            if (s.eg) set('homeRecordsSub', `PD ${s.pd.toLocaleString('ja-JP')} ・ D ${s.d.toLocaleString('ja-JP')} ・ 今日 ${s.done ? `目標の ${dayPct(s.tg, s.eg.day)}%` : `PD +${s.tg.pd}/${s.eg.day.pd} D +${s.tg.d}/${s.eg.day.d}`}`);
         }
 
         // ==================== メダル（問題集ごと。「入れない」にした問題は数えない） ====================
@@ -4364,7 +4487,26 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             document.querySelectorAll('.sfx-toggle').forEach(b => { b.classList.toggle('is-on', settings.sfx !== false); b.setAttribute('aria-pressed', settings.sfx !== false ? 'true' : 'false'); });
             if (settings.sfx !== false) { sfxResetStep(); sfxTick(); }
         };
-        function paintSfxToggles() { document.querySelectorAll('.sfx-toggle').forEach(b => b.classList.toggle('is-on', settings.sfx !== false)); }
+        function paintSfxToggles() {
+            const paint = (cls, on) => document.querySelectorAll(cls).forEach(b => { b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+            paint('.sfx-toggle', settings.sfx !== false);
+            paint('.bgm-toggle', settings.bgmOn !== false && bgmReady());
+        }
+        // どこかの場面で鳴る曲がこの端末にあるか
+        function bgmReady() { return Object.keys(BGM_SCENES).some(sc => bgmSlotFor(sc, true)); }
+        window.toggleBgm = function() {
+            if (!bgmReady()) {
+                settings.bgmOn = true; saveSettings();
+                openSoundModal();
+                showToast('先に BGM のファイルを選んでください', 1800);
+                return;
+            }
+            settings.bgmOn = settings.bgmOn === false;
+            saveSettings();
+            if (!settings.bgmOn) bgmTest = false;
+            paintSfxToggles();
+            bgmSync();
+        };
 
         // ===== BGM（場面ごとに選べる。1つの Audio を使い回す） =====
         // settings.bgmMap[場面] = common（共通の BGM）/ file（その場面だけのファイル）/ none。ファイルは sndFiles['bgm_場面']
@@ -4377,8 +4519,8 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         const BGM_SRC = { common: '共通の BGM', file: 'この場面だけのファイル', none: 'なし' };
         function bgmSrc(sc) { const v = settings.bgmMap?.[sc]; return BGM_SRC[v] ? v : sc.endsWith('R') ? 'none' : 'common'; }
         // いまの場面で鳴らすファイルの名前（鳴らさないなら null）
-        function bgmSlotFor(sc) {
-            if (!sc) return null;
+        function bgmSlotFor(sc, ignoreSwitch = false) {
+            if (!sc || (!ignoreSwitch && settings.bgmOn === false)) return null;
             const src = bgmSrc(sc);
             if (src === 'none') return null;
             if (src === 'file' && sndFiles['bgm_' + sc]) return 'bgm_' + sc;
@@ -4404,7 +4546,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         // いまの場面（出題中・リザルト以外と、一時停止中は null）
         function bgmScene() {
             const vis = id => { const el = document.getElementById(id); return el && !el.classList.contains('hidden') && el.offsetParent !== null; };
-            if (paused) return null;
+            if (paused || tabStale) return null;
             const gym = settings.gymMode === 'review' ? 'review' : 'train';
             return vis('scrambleBox') ? 'check' : vis('studyMainCard') ? gym : vis('draftPlay') ? 'sort' : vis('roundResultBox') ? gym + 'R' : vis('sortComplete') ? 'sortR' : null;
         }
@@ -4417,7 +4559,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         function bgmStop() { if (bgmEl) { bgmEl.pause(); bgmEl._blob = null; } }
         setInterval(bgmSync, 700);
         document.addEventListener('visibilitychange', bgmSync);
-        sndLoadAll().then(sndPreload);
+        sndLoadAll().then(() => { paintSfxToggles(); return sndPreload(); });
 
         // ===== サウンド設定の画面 =====
         window.openSoundModal = function() {
@@ -4431,6 +4573,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             document.getElementById('soundModal').classList.add('hidden');
         };
         function drawSoundModal() {
+            paintSfxToggles();
             document.getElementById('sndVol').value = Math.round(sfxVol() * 100);
             document.getElementById('sndVolV').textContent = Math.round(sfxVol() * 100) + '%';
             document.getElementById('bgmVol').value = Math.round(bgmVol() * 100);
@@ -4449,7 +4592,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             }).join('');
             let group = '';
             document.getElementById('bgmRows').innerHTML = Object.entries(BGM_SCENES).map(([sc, [mode, when]]) => {
-                const src = bgmSrc(sc), slot = 'bgm_' + sc, f = sndFiles[slot], play = bgmSlotFor(sc);
+                const src = bgmSrc(sc), slot = 'bgm_' + sc, f = sndFiles[slot], play = bgmSlotFor(sc, true);
                 const head = mode === group ? '' : `<p class="font-game text-[10px] tracking-[.2em] text-slate-400 pt-1">${group = mode}</p>`;
                 return `${head}<div class="snd-row">
                     <div class="flex items-center justify-between gap-2"><b class="text-[12px] text-slate-200">${when}</b><button type="button" ${play ? '' : 'disabled style="opacity:.35"'} onclick="testBgm('${play}')">${bgmTest && bgmTest === play ? '■ 止める' : '▶ 試す'}</button></div>
@@ -4638,11 +4781,11 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
                 return lines;
             }
             // 中長期の目標（いちばん近いもの）
-            const L = p.eg.from || p.eg.long.filter(x => daysLeftTo(x.by) > 0 && (p.now.pd < x.pd || p.now.d < x.d))[0];
+            const L = p.eg.from || p.eg.long.filter(x => { const s = longNow(x, p.now); return daysLeftTo(x.by) > 0 && (s.pd < x.pd || s.d < x.d); })[0];
             if (L) {
-                const lp = longPace(L, p.now, p.tg), rp = recentPace(7);
+                const lp = longPace(L, p.now, p.tg), rp = recentPace(7, L.genre);
                 const behind = (lp.pd && rp.pd < lp.pd * .9) || (lp.d && rp.d < lp.d * .9);
-                lines.push(`「${L.name}」まであと ${lp.left}日。1日 PD ${lp.pd}・D ${lp.d} のペースが必要。${behind ? '最近は少し足りてないから、今日で取り返そう。' : 'いまのペースなら間に合う、この調子！'}`);
+                lines.push(`「${L.name}」${L.genre ? `（${L.genre}）` : ''}まであと ${lp.left}日。1日 PD ${lp.pd}・D ${lp.d} のペースが必要。${behind ? '最近は少し足りてないから、今日で取り返そう。' : 'いまのペースなら間に合う、この調子！'}`);
             }
             if (p.easy) lines.push('今日の目標はもう達成！ここからはおまけ。軽くいこう。');
             else lines.push(`今日は ${[p.pdLeft ? `PD あと ${p.pdLeft}` : '', p.dLeft ? `D あと ${p.dLeft}` : ''].filter(Boolean).join('・')}。${p.dLeft && p.plat ? 'D は PLATINA の復習で、' : ''}${p.pdLeft ? 'PD は GOLD を中心に狙う。' : ''}`);
@@ -4981,6 +5124,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             document.getElementById('settingBuzzSpeed').value = settings.buzzSpeed;
             document.getElementById('settingKeyMode').value = settings.keyMode === 'num' ? 'num' : 'arrow';
             document.getElementById('settingSfxType').value = sfxType();
+            paintSfxToggles();
             document.getElementById('settingFmtWhen').value = settings.fmtWhen === 'after' ? 'after' : 'always';
             document.getElementById('studySettingsModal').classList.remove('hidden');
         };
@@ -7059,6 +7203,7 @@ function renderStatsPanel() {
         async function firstConnect(user) {
             syncCfg = { ...syncCfg, uid: user.uid, email: user.email || '', lastSyncAt: 0 };
             saveSyncCfg();
+            syncBaseMem = undefined;
             await idbSet('sbase', undefined);
             if (questions.length) await takeSnapshot('同期を始める前');
             showToast(`☁ ${user.email || 'Google アカウント'} で同期を始めました`, 2000);
@@ -7132,7 +7277,17 @@ function renderStatsPanel() {
             } catch (e) { syncCfg.lastSyncAt = before; throw e; }
             return updatedAt;
         }
-        async function getSyncBase() { const s = await idbGet('sbase'); return s && s.uid === syncCfg.uid && s.b ? s.b : {}; }
+        // 「前回の同期の時点」は、起動時に問題と一緒に読み込んだものを使う。
+        // （保存場所から読み直すと、別のタブの同期の記録と、このタブの古い問題が組み合わさり、古い方を「新しい変更」と間違える）
+        var syncBaseMem;
+        function getSyncBase() { const s = syncBaseMem; return s && s.uid === syncCfg.uid && s.b ? { ...s.b } : {}; }
+        // 同じ問題の等級が両方で変わっていたとき: 仕分け済み > まだ、どちらも同じなら最後に変えた方
+        const tierRank = e => !e ? 0 : Number.isInteger(e.t) && e.t >= 0 ? 3 : e.x ? 2 : e.d ? 1 : 0;
+        const tierStamp = e => Math.max(Number(e?.u) || 0, Number(e?.seen) || 0, Number(e?.g) || 0);
+        function pickTier(x, y, pickNewer) {
+            if (tierRank(x) !== tierRank(y) && Math.max(tierRank(x), tierRank(y)) === 3) return tierRank(x) === 3 ? x : y;
+            return tierStamp(x) !== tierStamp(y) ? (tierStamp(x) > tierStamp(y) ? x : y) : pickNewer(x, y);
+        }
         // 2つのかたまりを、前回の同期のとき（base）と比べてまとめる
         function mergeBucket(bid, bt, lt, rt, localNewer, renames) {
             const P = t => { try { return t ? JSON.parse(t) : null; } catch { return null; } };
@@ -7161,8 +7316,7 @@ function renderStatsPanel() {
             }
             const tL = { ...(l?.t || {}) };
             renames.forEach((nid, id) => { if (tL[id]) { tL[nid] = tL[id]; delete tL[id]; } });
-            const stamp = e => Math.max(Number(e?.seen) || 0, Number(e?.w) || 0);
-            const out = merge3(b?.t, tL, r?.t, (x, y) => stamp(x) !== stamp(y) ? (stamp(x) > stamp(y) ? x : y) : pickNewer(x, y));
+            const out = merge3(b?.t, tL, r?.t, (x, y) => pickTier(x, y, pickNewer));
             return JSON.stringify({ name, t: out });
         }
         // 受け取った（まとめた）かたまりをこの端末に入れる。list = [[かたまりid, 中身 or null（消えた）, 問題集名]]
@@ -7242,7 +7396,7 @@ function renderStatsPanel() {
 
         // 同期の本体。force: 'up' = この端末で上書き / 'down' = クラウドを読み込む
         async function runSync(force = '') {
-            if (!syncOn() || syncBusy) return;
+            if (!syncOn() || syncBusy || tabIsStale()) return;
             syncBusy = true;
             clearTimeout(syncTimer);
             setSyncState('busy');
@@ -7259,11 +7413,12 @@ function renderStatsPanel() {
                     // 出題中は画面を書き換えない（終わってから）
                     if (playing && !force) { remotePending = true; setSyncState(isDirty() ? 'dirty' : 'ok'); return; }
                     await legacyMerge(m, force);
+                    syncBaseMem = undefined;
                     await idbSet('sbase', undefined); // 新しい形ではまだ何も送っていない
                 }
                 const R = (m && m.v === 2 && m.b) || {};
                 const expectAt = m ? (m.updatedAt || 0) : 0;
-                const base = await getSyncBase();
+                const base = getSyncBase();
                 let L = localBuckets();
                 const down = [], up = [], merge = [], same = [];
                 new Set([...L.keys(), ...Object.keys(R), ...Object.keys(base)]).forEach(bid => {
@@ -7282,21 +7437,24 @@ function renderStatsPanel() {
                 if (down.length || merge.length) {
                     rTexts = await fetchBucketTexts([...down, ...merge].filter(bid => R[bid]), R);
                     await takeSnapshot('同期でデータが変わる前', 30 * MIN_MS);
+                    const sb = await idbGetMany(merge.map(bid => 'sb:' + bid));
+                    if (tabIsStale()) return;
                     // 受け取っている間にこの端末で変更した（目標を保存した・出題を始めたなど）→ 古い内容で上書きしないように、やり直す
-                    if (!force && (dirtySeq !== seq || (!playing && document.body.classList.contains('focus-mode')))) throw syncRetryError();
+                    // （このチェックから applyBuckets で書き換えるまでの間に await を入れないこと）
+                    if (!force && (dirtySeq !== seq || storeTimer || (!playing && document.body.classList.contains('focus-mode')))) throw syncRetryError();
                     const localNewer = dirtyAt() > (m?.updatedAt || 0);
                     const renames = new Map();
                     const order = bid => bid.startsWith('q.') ? 0 : bid.startsWith('t.') ? 1 : 2; // 問題 → 等級 の順に（番号の付け替えを等級にも）
                     const apply = down.map(bid => [bid, rTexts.get(bid) ?? null, R[bid]?.[2] ?? L.get(bid)?.name ?? '']);
-                    const sb = await idbGetMany(merge.map(bid => 'sb:' + bid));
                     merge.map((bid, i) => [bid, i]).sort((x, y) => order(x[0]) - order(y[0])).forEach(([bid, i]) => {
-                        const text = mergeBucket(bid, typeof sb[i] === 'string' ? sb[i] : null, L.get(bid)?.text ?? null, rTexts.get(bid) ?? null, localNewer, renames);
+                        const text = mergeBucket(bid, typeof sb[i] === 'string' && strHash(sb[i]) === base[bid] ? sb[i] : null, L.get(bid)?.text ?? null, rTexts.get(bid) ?? null, localNewer, renames);
                         apply.push([bid, text, R[bid]?.[2] ?? L.get(bid)?.name ?? '']);
                     });
                     await applyBuckets(apply);
                     // ここまでのクラウドの内容はもう取り込んだ → 基準に記録（このあと送るのに失敗してやり直しても、回数を二重に足さない）
                     const got = [...down, ...merge].filter(bid => R[bid] && rTexts.get(bid) != null);
                     got.forEach(bid => { base[bid] = R[bid][0]; });
+                    syncBaseMem = { uid: syncCfg.uid, b: { ...base } };
                     await idbWrite([['sbase', { uid: syncCfg.uid, b: { ...base } }], ...got.map(bid => ['sb:' + bid, rTexts.get(bid)])]);
                     L = localBuckets();
                 }
@@ -7330,6 +7488,7 @@ function renderStatsPanel() {
                     const t = lv && lv.h === h ? lv.text : rTexts.get(bid);
                     if (t != null) puts.push(['sb:' + bid, t]);
                 });
+                syncBaseMem = { uid: syncCfg.uid, b: nb };
                 await idbWrite([['sbase', { uid: syncCfg.uid, b: nb }], ...puts], rmKeys);
                 syncCfg.lastSyncAt = updatedAt;
                 saveSyncCfg();
@@ -7450,9 +7609,7 @@ function renderStatsPanel() {
                 if (tL[id]) { tL[nid] = tL[id]; delete tL[id]; }
             });
             const questions = Object.values(merge3(qB, qL, qR, pickNewer)).sort((a, b) => a.id - b.id);
-            // 等級: 最後に解いた（seen）・苦手に入れた（w）のが新しい方
-            const stamp = e => Math.max(Number(e?.seen) || 0, Number(e?.w) || 0);
-            const questionTiers = merge3(base?.questionTiers, tL, remote.questionTiers, (l, r) => stamp(l) !== stamp(r) ? (stamp(l) > stamp(r) ? l : r) : pickNewer(l, r));
+            const questionTiers = merge3(base?.questionTiers, tL, remote.questionTiers, (l, r) => pickTier(l, r, pickNewer));
             // 学習ログ: 同じ日を両方で変えたら、数の大きい方を項目ごとに
             // 回数（解いた数・PD の増え方など）は、前回の同期から増えた分を両方足す。PD・D そのものや達成の印は大きい方
             const ADD = new Set(['reviews', 'correct', 'gained', 'drafted', 'menus', 'tr', 'rv']);
@@ -7505,6 +7662,7 @@ function renderStatsPanel() {
             catch (e) { console.warn('IndexedDB', e); return undefined; }
         }
         async function idbSet(key, val) {
+            if (tabIsStale()) return;
             try { const db = await idb(); await new Promise((ok, ng) => { const tx = db.transaction('kv', 'readwrite'); val === undefined ? tx.objectStore('kv').delete(key) : tx.objectStore('kv').put(val, key); tx.oncomplete = ok; tx.onerror = () => ng(tx.error); }); }
             catch (e) { console.warn('IndexedDB', e); }
         }
@@ -7521,6 +7679,7 @@ function renderStatsPanel() {
         }
         // まとめて書く（全部書けるか、何も書かないか）。成功したら true
         async function idbWrite(puts, dels = []) {
+            if (tabIsStale()) return true;
             try {
                 const db = await idb();
                 await new Promise((ok, ng) => {
@@ -7564,7 +7723,46 @@ function renderStatsPanel() {
             for (const old of list.splice(keep)) await idbSet('snap:' + old.at, undefined);
             await idbSet('snaps', list);
         };
+        // バックアップの方が進んでいる問題（仕分け済み → 仕分け待ち・除外に戻った / あとから解いた記録がある）だけを戻す
+        function tierAhead(a, b) {
+            if (tierRank(a) !== tierRank(b)) return tierRank(a) > tierRank(b);
+            return tierRank(a) === 3 && tierStamp(a) > tierStamp(b);
+        }
+        async function findLostTiers() {
+            const best = new Map();
+            for (const s of (await idbGet('snaps')) || []) {
+                const text = await idbGet('snap:' + s.at);
+                let data = null;
+                try { data = JSON.parse(text); } catch {}
+                if (!data?.questionTiers) continue;
+                for (const q of data.questions || []) {
+                    const e = data.questionTiers[q.id], cur = e && questionById(q.id);
+                    if (!cur || (cur.question !== q.question && cur.answer !== q.answer)) continue;
+                    if (tierAhead(e, questionTiers[q.id]) && (!best.has(q.id) || tierAhead(e, best.get(q.id)))) best.set(q.id, e);
+                }
+            }
+            return best;
+        }
+        window.recoverTiers = async function() {
+            const note = document.getElementById('recoverNote');
+            note.textContent = '調べています…';
+            const lost = await findLostTiers();
+            if (!lost.size) { note.textContent = 'この端末のバックアップには、今より進んでいる記録はありませんでした。ほかの端末でも試してみてください。'; return; }
+            const by = new Map();
+            lost.forEach((e, id) => { const n = questionById(id).source || '未分類'; by.set(n, (by.get(n) || 0) + 1); });
+            const rows = [...by].sort((a, b) => b[1] - a[1]), sorted = [...lost].filter(([id, e]) => tierRank(e) === 3 && tierRank(questionTiers[id]) < 3).length;
+            note.textContent = '';
+            if (!confirm(`${lost.size}問を取り戻せます（仕分け済みに戻る ${sorted}問）。\n\n${rows.slice(0, 8).map(([n, c]) => `・${n}：${c}問`).join('\n')}${rows.length > 8 ? `\nほか ${rows.length - 8}冊` : ''}\n\n戻しますか？（今の状態も自動バックアップに残します）`)) return;
+            await takeSnapshot('仕分けを取り戻す前');
+            lost.forEach((e, id) => { if (!tierAhead(e, questionTiers[id])) return; touchTier(id); questionTiers[id] = { ...e }; });
+            syncKnowledgeSet();
+            commitTierChanges();
+            renderQuestions();
+            await drawSnapList();
+            note.textContent = `✓ ${lost.size}問を取り戻しました`;
+        };
         window.openSnapModal = async function() {
+            document.getElementById('recoverNote').textContent = '';
             document.getElementById('snapModal').classList.remove('hidden');
             await drawSnapList();
         };
@@ -7610,6 +7808,7 @@ function renderStatsPanel() {
         var qReadyPromise = (async () => {
             let legacy = false;
             try {
+                syncBaseMem = await idbGet('sbase'); // 問題より先に読む
                 const idx = await idbGet('bidx');
                 if (Array.isArray(idx) && !localStorage.getItem('quiz_ls_fallback')) {
                     const texts = await idbGetMany(idx.map(b => 'b:' + b));
