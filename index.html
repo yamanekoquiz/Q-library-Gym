@@ -597,7 +597,16 @@
         .snd-row { display: grid; grid-template-columns: 1fr; gap: .35rem; padding: .55rem .6rem; background: #111; border: 1px solid #262626; }
         .snd-row select { background: #0b0b0b; border: 1px solid #333; color: #eee; padding: .3rem .4rem; font-size: 13px; }
         .snd-row button { padding: .25rem .55rem; font-size: 11px; border: 1px solid #3a3a3a; background: #161616; color: #ddd; cursor: pointer; white-space: nowrap; }
-        .snd-file { font-size: 10px; color: #8a8a8a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .snd-file { font-size: 12px; color: #8a8a8a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .snd-row b { font-size: 14px; color: #e2e8f0; } .snd-row { min-width: 0; grid-template-columns: minmax(0, 1fr); padding: .8rem .9rem; gap: .55rem; align-content: start; }
+        .snd-row select { min-height: 2.5rem; font-size: 16px; } .snd-row button { min-height: 2.5rem; padding: .25rem .8rem; font-size: 13px; }
+        .snd-row input[type="range"] { width: 100%; min-width: 0; padding: 0; accent-color: #e0c36a; }
+        .snd-sl { display: grid; grid-template-columns: 2.6rem 1fr 3.4rem; align-items: center; gap: .5rem; font-size: 12px; color: #94a3b8; } .snd-sl output { text-align: right; font-family: monospace; color: #cbd5e1; }
+        .snd-top { position: sticky; top: 0; z-index: 2; margin: 0 -1rem; padding: 1rem 1rem .6rem; background: #0b0b0b; }
+        .snd-tab { padding: .7rem; font-weight: 900; color: #8a8a8a; background: #141414; border: 1px solid #2b2b2b; cursor: pointer; } .snd-tab.is-on { color: #fde68a; border-color: #e0c36a; background: #1f1a0c; }
+        .snd-type { display: block; padding: .7rem .8rem; text-align: left; background: #121212; border: 1px solid #2b2b2b; color: #cbd5e1; cursor: pointer; } .snd-type.is-on { border-color: #e0c36a; background: #1f1a0c; color: #fde68a; }
+        .snd-type b { display: block; font-size: 15px; } .snd-type small { font-size: 11px; color: #94a3b8; }
+        @media (min-width: 640px) { #bgmRows > p { grid-column: 1 / -1; } }
         /* STREAKS */
         .st-tile { padding: .6rem .7rem; background: rgba(10, 10, 10, .6); border: 1px solid #262626; border-top: 2px solid #333; }
         .st-tile.is-done { border-top-color: #34d399; }
@@ -841,7 +850,12 @@
         .opt-toggle .sw::after { top: .2rem; left: .2rem; width: 1.15rem; height: 1.15rem; }
         .opt-toggle.is-on .sw::after { transform: translateX(1.25rem) !important; }
         .opt-toggle { white-space: nowrap; }
-        #studySettingsModal .opt-toggle { padding: .6rem .6rem; gap: .5rem; font-size: .82rem; justify-content: center; }
+        #studySettingsModal .opt-toggle, #soundModal .opt-toggle { padding: .6rem .6rem; gap: .5rem; font-size: .88rem; justify-content: center; }
+        .set-sec { display: flex; flex-direction: column; gap: .8rem; }
+        .set-head { font-size: .95rem; font-weight: 900; color: #e2e8f0; padding-bottom: .35rem; border-bottom: 1px solid #2b2b2b; }
+        .set-panel select, .set-panel input { font-size: 16px; min-height: 3rem; }
+        .set-link { display: flex; align-items: center; justify-content: space-between; gap: .75rem; width: 100%; min-height: 3.4rem; padding: .7rem 1rem; text-align: left; font-size: .95rem; color: #e5e7eb; background: #121212; border: 1px solid #333; cursor: pointer; }
+        .set-link:hover { border-color: #7c86e0; } .set-link small { display: block; margin-top: .15rem; font-size: .75rem; color: #94a3b8; }
         .opt-toggle:active { transform: scale(.97); }
         .opt-toggle::after { font-size: 10px; min-width: 1.8rem; text-align: left; }
         .opt-toggle::after { content: 'OFF'; font-family: 'Orbitron', sans-serif; font-size: 9px; color: #666; letter-spacing: .1em; }
@@ -864,6 +878,19 @@
         .goal-ring-num { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: .95rem; font-weight: 900; color: #f1f5f9; }
         .next-ms { padding: .5rem .65rem; border: 1px solid rgba(245,197,66,.22); background: rgba(245,197,66,.05); }
         .next-ms-fill { background: linear-gradient(90deg, #f59e0b, #fde68a); }
+        .gr-chart { position: relative; height: clamp(15rem, 42vh, 20rem); padding-left: 2.4rem; }
+        .gr-plot { position: absolute; inset: 1.1rem 0 1.4rem 2.4rem; display: flex; gap: 3px; }
+        .gr-line { position: absolute; left: 0; right: 0; border-top: 1px solid #262626; }
+        .gr-line span { position: absolute; right: calc(100% + .35rem); top: -.5rem; font-size: 10px; color: #7c7c7c; font-family: monospace; white-space: nowrap; }
+        .gr-col { position: relative; flex: 1; min-width: 0; height: 100%; }
+        .gr-seg { position: absolute; left: 0; right: 0; min-height: 0; transition: height .4s, bottom .4s; }
+        .gr-tag { position: absolute; left: -4px; right: -4px; text-align: center; font-size: 10px; font-weight: 800; line-height: 1; white-space: nowrap; }
+        .gr-day { position: absolute; left: -4px; right: -4px; top: calc(100% + .35rem); text-align: center; font-size: 10px; color: #6b7280; font-family: monospace; }
+        .gr-day.is-today { color: #f1f5f9; font-weight: 800; }
+        .gr-legend { display: flex; flex-wrap: wrap; gap: .2rem .8rem; font-size: 10px; color: #94a3b8; } .gr-legend i { display: inline-block; width: .6rem; height: .6rem; margin-right: .3rem; vertical-align: -1px; }
+        .gr-train { background: #d98a62; } .gr-review { background: #a798d4; } .gr-sort { background: #6fb1ad; }
+        .gr-pd { background: #34d399; } .gr-pd-base { background: #17493b; } .gr-d { background: #a78bfa; } .gr-d-base { background: #35295c; }
+        .gr-loss { background: repeating-linear-gradient(45deg, #f87171 0 2px, transparent 2px 5px); }
         .growth-bar-d { background: linear-gradient(180deg, #c4b5fd, #7c3aed); box-shadow: 0 0 10px rgba(167,139,250,.3); }
         .growth-bar-none { background: repeating-linear-gradient(45deg, #1e293b 0 3px, transparent 3px 6px); }
         .week-tile { padding: .55rem .7rem; border: 1px solid #1e293b; background: rgba(15,23,42,.7); }
@@ -986,7 +1013,7 @@
             <div class="flex items-center gap-2 shrink-0">
 
                 <button id="syncIndicator" onclick="openSyncModal()" class="hidden" title="同期"></button>
-                <details class="relative">
+                <details id="headerMenu" class="relative">
                     <summary class="list-none w-10 h-10 grid place-items-center bg-slate-900/80 text-slate-300 rounded-xl border border-slate-800 cursor-pointer select-none" title="メニュー">⋯</summary>
                     <div class="absolute right-0 mt-2 w-48 p-1.5 rounded-xl border border-slate-800 bg-slate-900 shadow-xl z-30 text-xs space-y-1">
                         <button onclick="openStudySettings()" class="w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800 cursor-pointer">⚙️ 設定（キー操作など）</button>
@@ -1433,12 +1460,19 @@
                     <div id="weeklyReport" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
                 </div>
                 <div>
-                    <p class="font-game text-[11px] tracking-[.3em] text-emerald-300 mb-2">PD-SCORE GROWTH <span class="font-sans tracking-normal text-slate-500">（過去14日）</span></p>
-                    <div id="historyChart" class="flex items-end gap-1 h-28"></div>
+                    <p class="font-game text-[11px] tracking-[.3em] text-amber-300 mb-1">PLAY COUNT <span class="font-sans tracking-normal text-slate-500">（過去14日に回した問題数）</span></p>
+                    <p class="gr-legend"><span><i class="gr-train"></i>TRAINING</span><span><i class="gr-review"></i>REVIEW</span><span><i class="gr-sort"></i>SORTING</span></p>
+                    <div id="playChart" class="gr-chart"></div>
                 </div>
                 <div>
-                    <p class="font-game text-[11px] tracking-[.3em] text-violet-300 mb-2">D-SCORE GROWTH <span class="font-sans tracking-normal text-slate-500">（過去14日）</span></p>
-                    <div id="dHistoryChart" class="flex items-end gap-1 h-28"></div>
+                    <p class="font-game text-[11px] tracking-[.3em] text-emerald-300 mb-1">PD-SCORE GROWTH <span class="font-sans tracking-normal text-slate-500">（過去14日）</span></p>
+                    <p class="gr-legend"><span><i class="gr-pd"></i>その日に増えた分</span><span><i class="gr-pd-base"></i>それまでに増えた分</span></p>
+                    <div id="historyChart" class="gr-chart"></div>
+                </div>
+                <div>
+                    <p class="font-game text-[11px] tracking-[.3em] text-violet-300 mb-1">D-SCORE GROWTH <span class="font-sans tracking-normal text-slate-500">（過去14日）</span></p>
+                    <p class="gr-legend"><span><i class="gr-d"></i>その日に増えた分</span><span><i class="gr-d-base"></i>それまでに増えた分</span><span><i class="gr-loss"></i>減った分</span></p>
+                    <div id="dHistoryChart" class="gr-chart"></div>
                 </div>
                 <div>
                     <p class="font-game text-[11px] tracking-[.3em] text-amber-300 mb-2">MEDALS <span class="font-sans tracking-normal text-slate-500">（次のメダルに近い順）</span></p>
@@ -1662,17 +1696,34 @@ service cloud.firestore {
         </div>
     </div>
     <div id="soundModal" class="fixed inset-0 bg-black/80 z-[80] flex items-center justify-center p-3 hidden" onclick="if (event.target === this) closeSoundModal()">
-        <div class="goal-modal w-full max-w-md max-h-[92vh] overflow-y-auto p-4 space-y-3">
-            <div class="flex items-center justify-between"><h3 class="font-game text-sm tracking-[.3em] text-amber-200">SOUND</h3><button onclick="closeSoundModal()" class="text-slate-400 text-lg px-2 cursor-pointer">✕</button></div>
-            <div class="snd-row">
-                <div class="flex items-center justify-between"><b class="text-[12px] text-slate-200">効果音の音量</b><span id="sndVolV" class="font-game text-[11px] text-slate-400">100%</span></div>
-                <input id="sndVol" type="range" min="0" max="150" step="5" oninput="setSfxVol(this.value)">
+        <div class="goal-modal snd-panel w-full max-w-5xl h-[96vh] overflow-y-auto px-4 sm:px-7 pb-5 space-y-5">
+            <div class="snd-top">
+                <div class="flex items-center justify-between"><h3 class="font-game text-lg tracking-[.3em] text-amber-200">SOUND</h3><button onclick="closeSoundModal()" class="text-slate-400 text-xl px-3 py-1 cursor-pointer" title="閉じる">✕</button></div>
+                <div class="grid grid-cols-2 gap-2 mt-2"><button id="sndTabSfx" class="snd-tab" onclick="setSoundTab('sfx')">効果音</button><button id="sndTabBgm" class="snd-tab" onclick="setSoundTab('bgm')">BGM</button></div>
             </div>
-            <p id="sndTypeNote" class="text-[11px] text-slate-500"></p>
-            <div id="sndRows" class="space-y-2"></div>
-            <p class="font-game text-[11px] tracking-[.3em] text-emerald-300 pt-1">BGM</p>
+            <div id="sndPaneSfx" class="space-y-5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-stretch">
+                    <button type="button" onclick="toggleSfx()" class="opt-toggle sfx-toggle"><span class="sw"></span>効果音</button>
+                    <div class="snd-row"><div class="flex items-center justify-between"><b>全体の音量</b><span id="sndVolV" class="font-game text-slate-400">100%</span></div>
+                    <input id="sndVol" type="range" min="0" max="150" step="5" oninput="setSfxVol(this.value)" onchange="testSlot('ok')"></div>
+                </div>
+                <section class="set-sec"><p class="set-head">音の種類 <span class="font-normal text-xs text-slate-500">（押すと切りかわって、○ → △ → ✕ → 終わり の順に鳴ります）</span></p>
+                    <div id="sndTypes" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <button id="sndVaryBtn" type="button" onclick="toggleSndOpt('sfxVary')" class="opt-toggle"><span class="sw"></span>○△✕で音を変える</button>
+                        <button id="sndCutBtn" type="button" onclick="toggleSndOpt('sfxCut')" class="opt-toggle"><span class="sw"></span>前のファイル音を止める</button>
+                    </div>
+                    <p class="text-xs text-slate-500 leading-relaxed">「前のファイル音を止める」は、長めの音を登録して速く回すとき、音が重ならないようにするスイッチです。</p>
+                </section>
+                <section class="set-sec"><p class="set-head">音ごとの設定 <span id="sndTypeNote" class="font-normal text-xs text-slate-500"></span></p>
+                    <div id="sndRows" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                    <button type="button" onclick="resetSfx()" class="self-start px-4 py-2 text-sm text-slate-300 border border-slate-700 cursor-pointer">↺ 音ごとの設定を初期に戻す</button>
+                </section>
+            </div>
+            <div id="sndPaneBgm" class="space-y-5">
+            <button type="button" onclick="toggleBgm()" class="opt-toggle bgm-toggle w-full"><span class="sw"></span>BGM</button>
             <div class="snd-row">
-                <div class="flex items-center justify-between gap-2"><b class="text-[12px] text-slate-200">共通の BGM</b><button id="bgmTestBtn" type="button" onclick="testBgm()">▶ 試す</button></div>
+                <div class="flex items-center justify-between gap-2"><b>共通の BGM</b><button id="bgmTestBtn" type="button" onclick="testBgm()">▶ 試す</button></div>
                 <div class="flex items-center gap-2">
                     <select id="bgmSel" class="flex-1 min-w-0" onchange="setBgm(this.value)"><option value="none">なし</option><option value="file">自分のファイル</option></select>
                     <button type="button" onclick="pickSoundFile('bgm')">📂 ファイル</button>
@@ -1681,50 +1732,55 @@ service cloud.firestore {
                 <div class="flex items-center justify-between"><span class="text-[11px] text-slate-400">音量</span><span id="bgmVolV" class="font-game text-[11px] text-slate-400">35%</span></div>
                 <input id="bgmVol" type="range" min="0" max="100" step="5" oninput="setBgmVol(this.value)">
             </div>
-            <p class="text-[11px] text-slate-500">場面ごとの BGM（音量は共通）</p>
-            <div id="bgmRows" class="space-y-2"></div>
-            <p class="text-[10px] text-slate-500 leading-relaxed">登録したファイルはこの端末にだけ保存されます（端末間の同期・JSON バックアップには入りません）。効果音は 5MB、BGM は 40MB まで。BGM はループし、スタート画面と一時停止中は止まります。効果音と BGM は別々のスイッチでオン・オフできます（設定・GYM・SORTING のスタート画面）。</p>
+            <p class="set-head">場面ごとの BGM <span class="font-normal text-xs text-slate-500">（音量は共通）</span></p>
+            <div id="bgmRows" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+            </div>
+            <p class="text-xs text-slate-500 leading-relaxed">登録したファイルはこの端末にだけ保存されます（端末間の同期・JSON バックアップには入りません）。効果音は 5MB、BGM は 40MB まで。BGM はループし、スタート画面と一時停止中は止まります。効果音と BGM は別々のスイッチでオン・オフできます（設定・GYM・SORTING のスタート画面）。</p>
             <input id="soundFileInput" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac,.flac,.opus" class="hidden" onchange="onSoundFile(this)">
             <div class="flex justify-end"><button onclick="closeSoundModal()" class="px-5 py-2 bg-gradient-to-b from-amber-200 to-amber-400 text-black font-bold text-sm cursor-pointer">閉じる</button></div>
         </div>
     </div>
-    <div id="studySettingsModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
-        <div class="bg-slate-900 border border-indigo-500/30 rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4 tournament-glow max-h-[92vh] overflow-y-auto">
-            <h3 class="text-lg font-black text-white">⚙️ 設定</h3>
-            <div class="grid grid-cols-2 gap-2">
-                <button type="button" onclick="toggleSfx()" class="opt-toggle sfx-toggle"><span class="sw"></span>効果音</button>
-                <button type="button" onclick="toggleBgm()" class="opt-toggle bgm-toggle"><span class="sw"></span>BGM</button>
-            </div>
-            <label class="block text-xs text-slate-300">キー操作
+    <div id="studySettingsModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 flex items-center justify-center p-2 sm:p-4 hidden">
+        <div class="set-panel bg-slate-900 border border-indigo-500/30 rounded-3xl max-w-4xl w-full p-5 sm:p-8 shadow-2xl space-y-6 tournament-glow max-h-[96vh] overflow-y-auto">
+            <div class="flex items-center justify-between"><h3 class="text-2xl font-black text-white">⚙️ 設定</h3><button onclick="closeStudySettings()" class="text-slate-400 text-xl px-3 py-1 cursor-pointer" title="閉じる">✕</button></div>
+            <section class="set-sec">
+                <p class="set-head">🔊 サウンド</p>
+                <div class="grid grid-cols-2 gap-3">
+                    <button type="button" onclick="toggleSfx()" class="opt-toggle sfx-toggle"><span class="sw"></span>効果音</button>
+                    <button type="button" onclick="toggleBgm()" class="opt-toggle bgm-toggle"><span class="sw"></span>BGM</button>
+                </div>
+                <button type="button" onclick="openSoundModal()" class="set-link"><span class="flex-1 min-w-0"><b>効果音・BGM の設定</b><small id="setSoundNow"></small></span><span>›</span></button>
+            </section>
+            <section class="set-sec">
+            <p class="set-head">🎮 操作と表示</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <label class="block text-sm text-slate-300 sm:col-span-2">キー操作
                 <select id="settingKeyMode" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white">
                     <option value="arrow">十字キー（仕分け ←↑→↓ / TRAINING ← ✕ ↑ △ → ○）</option>
                     <option value="num">1234キー（仕分け 1わかる 2微妙 3わからない 4入れない / TRAINING 1 ○ 2 ✕ 3 △）</option>
                 </select>
             </label>
-            <div class="block text-xs text-slate-300">効果音の種類
-                <div class="flex gap-2 mt-1">
-                    <select id="settingSfxType" class="flex-1 min-w-0 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white">
-                        <option value="cyber">サイバー（シャープな電子音）</option>
-                        <option value="arcade">アーケード（8bit のピロッ）</option>
-                        <option value="chime">チャイム（前の音）</option>
-                        <option value="quiz">クイズ（ピンポン／ブザー・早押し音つき）</option>
-                    </select>
-                    <button type="button" onclick="previewSfx()" class="whitespace-nowrap px-3 border border-slate-700 rounded-lg text-slate-200 hover:bg-slate-800 cursor-pointer">▶ 試聴</button>
-                </div>
-                <button type="button" onclick="openSoundModal()" class="mt-2 w-full px-3 py-2 border border-slate-700 rounded-lg text-slate-200 hover:bg-slate-800 cursor-pointer text-left">🔊 音ごとにカスタム（自分の mp3・BGM・音量）›</button>
-            </div>
-            <label class="block text-xs text-slate-300">問題文の装飾（太字・下線・色）を出すタイミング
+            <label class="block text-sm text-slate-300">問題文の装飾（太字・下線・色）を出すタイミング
                 <select id="settingFmtWhen" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white">
                     <option value="always">最初から（問題を読むときから）</option>
                     <option value="after">解答を見てから</option>
                 </select>
             </label>
-            <label class="block text-xs text-slate-300">早押し表示の速さ（文字/秒）
+            <label class="block text-sm text-slate-300">早押し表示の速さ（文字/秒）
                 <input id="settingBuzzSpeed" type="number" min="2" max="40" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white">
             </label>
-            <div class="flex justify-end gap-2 pt-2">
-                <button onclick="closeStudySettings()" class="px-4 py-2.5 bg-slate-800 text-slate-300 text-xs font-semibold rounded-xl border border-slate-700 cursor-pointer">キャンセル</button>
-                <button onclick="saveStudySettings()" class="px-5 py-2.5 bg-gradient-to-r from-indigo-600 to-violet-600 text-white font-bold text-xs rounded-xl cursor-pointer">保存</button>
+            </div>
+            </section>
+            <section id="setDataSec" class="set-sec">
+                <p class="set-head">💾 データ</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <button type="button" onclick="closeStudySettings(); openSyncModal()" class="set-link"><b>☁ 端末間の同期</b><span>›</span></button>
+                    <button type="button" onclick="closeStudySettings(); openSnapModal()" class="set-link"><b>🕘 自動バックアップから戻す</b><span>›</span></button>
+                </div>
+            </section>
+            <div class="flex justify-end gap-3 pt-1">
+                <button onclick="closeStudySettings()" class="px-6 py-3 bg-slate-800 text-slate-300 text-sm font-semibold rounded-xl border border-slate-700 cursor-pointer">キャンセル</button>
+                <button onclick="saveStudySettings()" class="px-8 py-3 bg-gradient-to-r from-indigo-600 to-violet-600 text-white font-bold text-sm rounded-xl cursor-pointer">保存</button>
             </div>
         </div>
     </div>
@@ -2094,6 +2150,7 @@ service cloud.firestore {
                 const eg = effGoal(), tg = todayGains({ pd, d: dNow });
                 if (dayHit(tg, eg.day) && !studyLog[key]?.gh) {
                     todayEntry().gh = 1; changed = true;
+                    playSlot('goal');
                     showToast(`🎯 今日の目標達成！（PD +${tg.pd} ・ D +${tg.d}）`, 2600);
                 }
                 if (changed) saveStudyLog();
@@ -3631,7 +3688,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             set('homeTrainerSub', trainerHomeSub());
             const rp = loadJSON('quiz_read_pos', {});
             set('homeReadingSub', rp.last ? `続き: ${rp.last}` : '問題集をパラパラ読む');
-            if (s.eg) set('homeRecordsSub', `PD ${s.pd.toLocaleString('ja-JP')} ・ D ${s.d.toLocaleString('ja-JP')} ・ 今日 ${s.done ? `目標の ${dayPct(s.tg, s.eg.day)}%` : `PD +${s.tg.pd}/${s.eg.day.pd} D +${s.tg.d}/${s.eg.day.d}`}`);
+            if (s.eg) set('homeRecordsSub', `PD ${s.pd.toLocaleString('ja-JP')} ・ D ${s.d.toLocaleString('ja-JP')} ・ 今日 ${s.done ? `目標の ${dayPct(s.tg, s.eg.day)}%` : `PD +${s.tg.pd}/${s.eg.day.pd} D ${s.tg.d < 0 ? '−' + (-s.tg.d) : '+' + s.tg.d}/${s.eg.day.d}`}`);
         }
 
         // ==================== メダル（問題集ごと。「入れない」にした問題は数えない） ====================
@@ -3960,6 +4017,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             if (qe) return;
             const h = st.history.pop();
             if (!h) return;
+            playSlot('undo');
             touchTier(h.id);
             if (h.entry) questionTiers[h.id] = h.entry; else delete questionTiers[h.id];
             const log = todayEntry();
@@ -4201,6 +4259,15 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             showToast('🎯 仕分け待ちに入れました', 1400);
             drawReadList();
         };
+        // 右上の「⋯」: 外側を押す・中の項目を選ぶ・Esc で閉じる
+        {
+            const hm = document.getElementById('headerMenu');
+            document.addEventListener('pointerdown', e => { if (hm.open && !hm.contains(e.target)) hm.open = false; }, true);
+            hm.addEventListener('click', e => { if (e.target.closest('button')) hm.open = false; });
+            document.addEventListener('keydown', e => { if (e.key === 'Escape' && hm.open) hm.open = false; });
+            document.addEventListener('focusin', e => { if (hm.open && !hm.contains(e.target)) hm.open = false; });
+        }
+
         // ==================== 効果音 ====================
         // ○でも×でも同じ音。1問ごとに音階が1つずつ上がっていく（正誤ではなく「進んでいる」を伝える）
         let sfxCtx = null, sfxStep = 0;
@@ -4235,7 +4302,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         ['pointerdown', 'touchend', 'keydown'].forEach(t => document.addEventListener(t, () => { if (sfxCtx?.state !== 'running') sfxReady(); if (bgmEl?.paused) bgmSync(); }, { capture: true, passive: true }));
         document.addEventListener('visibilitychange', () => { if (!document.hidden && sfxCtx) sfxReady(); });
         function sfxNote(ctx, freq, at, len, vol) {
-            const o = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain();
+            const o = sfxOsc(ctx), o2 = sfxOsc(ctx), g = ctx.createGain();
             o.type = 'triangle'; o.frequency.value = freq;
             o2.type = 'sine'; o2.frequency.value = freq * 2;
             g.gain.setValueAtTime(0.0001, at);
@@ -4246,12 +4313,26 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         }
         function sfxResetStep() { sfxStep = 0; }
         // 音の種類: cyber（サイバー・既定）/ arcade（8bit）/ chime（v38 からの音）
-        const SFX_TYPES = { cyber: 'サイバー', arcade: 'アーケード（8bit）', chime: 'チャイム（前の音）', quiz: 'クイズ' };
+        const SFX_TYPES = { cyber: 'サイバー', arcade: 'アーケード', chime: 'チャイム', quiz: 'クイズ', marimba: '木琴', glass: 'ガラス', pop: 'ポップ', drum: '太鼓' };
+        const SFX_DESC = { cyber: 'シャープな電子音', arcade: '8bit のピロッ', chime: 'やさしい音階', quiz: 'ピンポン・ブザー・早押し', marimba: 'ポコポコした木の音', glass: '澄んだ余韻', pop: '軽いポンッ', drum: 'ドンッと低い音' };
+        // 音ごとの音量・高さ: 内蔵の音を作っているあいだだけ、出口とピッチを差しかえる
+        let sfxCur = null, sfxPitch = 0;
+        function slotVol(slot) { const v = Number(settings.sfxSlotVol?.[slot] ?? 1); return Number.isFinite(v) ? Math.min(2, Math.max(0, v)) : 1; }
+        function slotPitch(slot) { const v = Number(settings.sfxSlotPitch?.[slot] ?? 0); return Number.isFinite(v) ? Math.min(12, Math.max(-12, v)) : 0; }
+        function sfxOsc(ctx) { const o = ctx['createOscillator'](); o.detune.value = sfxPitch * 100; return o; }
+        function withSlot(ctx, slot, fn) {
+            const bus = sfxOut(ctx), dry = ctx.createGain(), echo = ctx.createGain();
+            dry.gain.value = echo.gain.value = slotVol(slot);
+            dry.connect(bus.dry); echo.connect(bus.echo);
+            sfxCur = { ...bus, dry, echo }; sfxPitch = slotPitch(slot);
+            try { fn(); } finally { sfxCur = null; sfxPitch = 0; }
+        }
         function sfxVol() { const v = Number(settings.sfxVol); return Number.isFinite(v) ? Math.min(1.5, Math.max(0, v)) : 1; }
         function sfxType() { return SFX_TYPES[settings.sfxType] ? settings.sfxType : 'cyber'; }
         // 出口（コンプで音割れを防ぐ ＋ サイバー用の短いエコー）
         let sfxBus = null;
         function sfxOut(ctx) {
+            if (sfxCur?.ctx === ctx) return sfxCur;
             if (sfxBus?.ctx === ctx) { sfxBus.vol.gain.value = sfxVol(); return sfxBus; }
             const comp = ctx.createDynamicsCompressor(), vol = ctx.createGain();
             comp.threshold.value = -14; comp.ratio.value = 4;
@@ -4274,10 +4355,10 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         // サイバー: 短い「ピッ」に上へ跳ねるピッチ＋カチッというノイズ＋うしろに薄いエコー
         function cyberBlip(ctx, freq, at, len = 0.09, vol = 0.12) {
             const bus = sfxOut(ctx);
-            const o = ctx.createOscillator(), o2 = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+            const o = sfxOsc(ctx), o2 = sfxOsc(ctx), f = ctx.createBiquadFilter(), g = ctx.createGain();
             o.type = 'square'; o2.type = 'sawtooth';
             o.frequency.setValueAtTime(freq * 0.75, at); o.frequency.exponentialRampToValueAtTime(freq, at + 0.025);
-            o2.frequency.setValueAtTime(freq * 1.5, at); o2.detune.value = 8;
+            o2.frequency.setValueAtTime(freq * 1.5, at); o2.detune.value += 8;
             f.type = 'lowpass'; f.Q.value = 6;
             f.frequency.setValueAtTime(freq * 6, at); f.frequency.exponentialRampToValueAtTime(freq * 1.5, at + len);
             g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(vol, at + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, at + len);
@@ -4289,7 +4370,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         // 8bit: 2音の「ピロッ」
         function arcadeBlip(ctx, freq, at, vol = 0.07) {
             [[freq, 0], [freq * 1.5, 0.045]].forEach(([fr, dt]) => {
-                const o = ctx.createOscillator(), g = ctx.createGain();
+                const o = sfxOsc(ctx), g = ctx.createGain();
                 o.type = 'square'; o.frequency.value = fr;
                 g.gain.setValueAtTime(vol, at + dt); g.gain.setValueAtTime(0.0001, at + dt + 0.05);
                 o.connect(g); g.connect(sfxOut(ctx).dry);
@@ -4298,7 +4379,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         }
         // ===== クイズ（正解ピンポン・誤答ブザー・微妙・早押し） =====
         function qzTone(ctx, type, freq, at, len, vol, attack = 0.005) {
-            const o = ctx.createOscillator(), g = ctx.createGain();
+            const o = sfxOsc(ctx), g = ctx.createGain();
             o.type = type; o.frequency.setValueAtTime(freq, at);
             g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(vol, at + attack); g.gain.exponentialRampToValueAtTime(0.0001, at + len);
             o.connect(g); g.connect(sfxOut(ctx).dry);
@@ -4318,7 +4399,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
                 [[0, 0.17], [0.22, 0.38]].forEach(([dt, len]) => {
                     const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 1400;
                     [138, 146].forEach(fr => {
-                        const o = ctx.createOscillator(), g = ctx.createGain();
+                        const o = sfxOsc(ctx), g = ctx.createGain();
                         o.type = 'square'; o.frequency.value = fr;
                         g.gain.setValueAtTime(0.0001, t + dt); g.gain.exponentialRampToValueAtTime(0.075, t + dt + 0.01);
                         g.gain.setValueAtTime(0.075, t + dt + len - 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t + dt + len);
@@ -4332,7 +4413,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
                 // 微妙：「ぽわん？」と語尾が少し上がる柔らかい音
                 const o = qzTone(ctx, 'sine', 523.25, t, 0.36, 0.16, 0.01);
                 o.frequency.setValueAtTime(523.25, t + 0.06); o.frequency.exponentialRampToValueAtTime(698.5, t + 0.3);
-                const v = ctx.createOscillator(), vg = ctx.createGain(); // ゆらし
+                const v = sfxOsc(ctx), vg = ctx.createGain(); // ゆらし
                 v.frequency.value = 9; vg.gain.value = 10; v.connect(vg); vg.connect(o.frequency); v.start(t); v.stop(t + 0.4);
                 qzTone(ctx, 'triangle', 784, t + 0.02, 0.2, 0.04, 0.01);
                 return;
@@ -4341,9 +4422,13 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             qzBell(ctx, 1046.5, t, 0.25, 0.12);
         }
         // ===== 音ごとのカスタム（スロット）: auto = 上の「種類」の音 / none = 鳴らさない / cyber・arcade・chime・quiz = 内蔵 / file = 自分のファイル =====
-        const SND_SLOTS = { buzz: 'ボタン音（SPACE・解答を見る）', ok: '正解音（○・わかる）', maybe: '微妙音（△）', ng: '誤答音（✕・わからない）', done: '終わりの音（ラウンド完了）' };
-        const SND_SRC = { auto: 'おまかせ（上で選んだ種類）', none: 'なし', cyber: '内蔵: サイバー', arcade: '内蔵: アーケード', chime: '内蔵: チャイム', quiz: '内蔵: クイズ', file: '自分のファイル' };
-        function slotSrc(slot) { const v = settings.sfxSlots?.[slot]; return SND_SRC[v] ? v : 'auto'; }
+        const SND_SLOTS = {
+            buzz: 'ボタン音（SPACE・解答を見る）', ok: '正解音（○・わかる）', maybe: '微妙音（△）', ng: '誤答音（✕・わからない）', skip: '入れない（SORTING）', undo: '1つ戻す',
+            up: 'PLATINA・DIAMOND に昇格', combo: 'コンボ（10連続ごと）', goal: '今日の目標達成', done: '終わりの音（ラウンド完了）'
+        };
+        const SND_OFF = new Set(['undo', 'up', 'combo', 'goal']); // 選ぶまで鳴らさない音
+        const SND_SRC = { auto: 'おまかせ（上の種類）', none: 'なし', ...Object.fromEntries(Object.entries(SFX_TYPES).map(([k, v]) => [k, '内蔵: ' + v])), file: '自分のファイル' };
+        function slotSrc(slot) { const v = settings.sfxSlots?.[slot]; return SND_SRC[v] ? v : SND_OFF.has(slot) ? 'none' : 'auto'; }
         // 自分のファイル（IndexedDB に保存。端末間の同期はしない）
         let sndFiles = {}; // slot -> { name, blob }
         const sndBufs = {}; // slot -> AudioBuffer
@@ -4374,7 +4459,15 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             if (sndBufs[slot]) return sndBufs[slot];
             const f = sndFiles[slot];
             if (!f?.blob) return null;
-            try { return (sndBufs[slot] = await ctx.decodeAudioData(await f.blob.arrayBuffer())); } catch { return null; }
+            try {
+                const buf = await ctx.decodeAudioData(await f.blob.arrayBuffer());
+                // 先頭の無音をとばす（最大1秒）。押してから鳴るまでの遅れをなくすため
+                const d = buf.getChannelData(0), end = Math.min(d.length, buf.sampleRate);
+                let i = 0;
+                while (i < end && Math.abs(d[i]) < 0.01) i++;
+                buf._lead = i < end ? Math.max(0, i / buf.sampleRate - 0.005) : 0;
+                return (sndBufs[slot] = buf);
+            } catch { return null; }
         }
         // ファイルの音を鳴らす（読み込めなかったら false）
         function playFileSlot(ctx, slot, fallback) {
@@ -4382,9 +4475,11 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             const go = buf => {
                 if (!buf) { fallback?.(); return; } // 読み込めないファイルなら内蔵の音
                 const src = ctx.createBufferSource(), g = ctx.createGain();
-                src.buffer = buf; g.gain.value = 0.9;
+                if (settings.sfxCut) Object.values(sndPlaying).flat().forEach(s => { try { s.stop(); } catch {} });
+                src.buffer = buf; g.gain.value = 0.9 * slotVol(slot);
+                src.playbackRate.value = 2 ** (slotPitch(slot) / 12);
                 src.connect(g); g.connect(sfxOut(ctx).dry);
-                src.start();
+                src.start(0, buf._lead || 0);
                 (sndPlaying[slot] ||= []).push(src);
                 src.onended = () => { sndPlaying[slot] = (sndPlaying[slot] || []).filter(x => x !== src); };
             };
@@ -4393,7 +4488,39 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         }
         const sndPlaying = {};
         // 内蔵音（type ごと）
+        // 高さを指定して1音鳴らす（どの種類でも同じように使える）
+        function voice(ctx, type, freq, at, len = 0.2, vol = 0.12) {
+            if (type === 'cyber') { cyberBlip(ctx, freq, at, Math.min(len, 0.3), vol * 0.8); return; }
+            if (type === 'arcade') { arcadeBlip(ctx, freq, at, vol * 0.55); return; }
+            if (type === 'chime') { sfxNote(ctx, freq, at, len, vol * 0.8); return; }
+            if (type === 'quiz') { qzBell(ctx, freq, at, len, vol); return; }
+            if (type === 'marimba') { qzTone(ctx, 'sine', freq, at, Math.max(len, 0.28), vol * 1.7, 0.002); qzTone(ctx, 'sine', freq * 3.93, at, 0.07, vol * 0.6, 0.001); sfxNoise(ctx, at, 0.012, vol * 0.35, 1800); return; }
+            if (type === 'glass') {
+                qzTone(ctx, 'sine', freq * 2, at, Math.max(len * 2.4, 0.6), vol, 0.002);
+                qzTone(ctx, 'sine', freq * 5.4, at, 0.3, vol * 0.28, 0.001); qzTone(ctx, 'sine', freq * 2.01, at + 0.01, Math.max(len * 2, 0.5), vol * 0.4, 0.004);
+                return;
+            }
+            if (type === 'pop') {
+                const o = qzTone(ctx, 'sine', freq * 0.6, at, 0.11, vol * 1.9, 0.004);
+                o.frequency.exponentialRampToValueAtTime(freq * 1.5, at + 0.07);
+                return;
+            }
+            // 太鼓: 低い音にして、打った瞬間だけ高さが落ちる
+            const f = freq / 5, o = qzTone(ctx, 'sine', f * 2.2, at, Math.max(len, 0.26), vol * 3, 0.002);
+            o.frequency.exponentialRampToValueAtTime(f, at + 0.06);
+            sfxNoise(ctx, at, 0.03, vol * 0.8, 900);
+        }
+        function voices(ctx, type, base, notes, gap, t, len, vol) { notes.forEach((s, i) => voice(ctx, type, base * 2 ** (s / 12), t + i * gap, i === notes.length - 1 ? len * 2 : len, vol)); }
+        const SFX_NEW = new Set(['marimba', 'glass', 'pop', 'drum']);
+        // 昇格・コンボ・目標達成・1つ戻す
+        function builtinExtra(ctx, type, slot, t) {
+            if (slot === 'up') voices(ctx, type, 784, [0, 7, 12], 0.07, t + 0.1, 0.18, 0.09);
+            else if (slot === 'combo') voices(ctx, type, 1046.5, [0, 4, 7, 12], 0.045, t + 0.1, 0.12, 0.08);
+            else if (slot === 'goal') voices(ctx, type, 523.25, [0, 4, 7, 12, 7, 12, 16], 0.1, t, 0.22, 0.1);
+            else voices(ctx, type, 587.3, [5, 0], 0.07, t, 0.1, 0.08);
+        }
         function builtinBuzz(ctx, type, t) {
+            if (SFX_NEW.has(type)) { voice(ctx, type, 1046.5, t, 0.14, 0.1); return; }
             if (type === 'quiz') {
                 sfxNoise(ctx, t, 0.02, 0.18, 1500); // ボタンの「カチッ」
                 const o = qzTone(ctx, 'square', 880, t + 0.01, 0.45, 0.07, 0.004);
@@ -4405,18 +4532,28 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         }
         function builtinTick(ctx, type, kind, t) {
             if (type === 'quiz') { quizSound(ctx, kind, t); return; }
+            // ○△✕で音を変える: ○は続くほど音が上がり、✕で最初に戻る
+            if (kind && settings.sfxVary) {
+                if (kind === 'ng') { sfxStep = 0; voices(ctx, type, 392, [0, -5], 0.1, t, 0.16, 0.11); return; }
+                if (kind === 'maybe') { voice(ctx, type, 523.25, t, 0.18, 0.11); return; }
+                if (kind === 'skip') { voice(ctx, type, 329.6, t, 0.12, 0.09); return; }
+                voices(ctx, type, 523.25 * 2 ** (SFX_SCALE[sfxStep++ % SFX_SCALE.length] / 12), [0, 7], 0.06, t, 0.14, 0.11);
+                return;
+            }
             const k = sfxStep++ % SFX_SCALE.length;
+            if (SFX_NEW.has(type)) { voice(ctx, type, 523.25 * 2 ** (SFX_SCALE[k] / 12), t, 0.2, 0.12); return; }
             if (type === 'chime') sfxNote(ctx, 523.25 * 2 ** (SFX_SCALE[k] / 12), t, 0.11, 0.09);
             else if (type === 'arcade') arcadeBlip(ctx, 659.25 * 2 ** (SFX_SCALE[k] / 12), t);
             else cyberBlip(ctx, 440 * 2 ** (SFX_SCALE[k] / 12), t);
         }
         function builtinDone(ctx, type, t) {
+            if (SFX_NEW.has(type)) { voices(ctx, type, 523.25, [0, 4, 7, 12], 0.1, t, 0.25, 0.12); return; }
             if (type === 'chime') { [0, 4, 7, 12].forEach((s, i) => sfxNote(ctx, 523.25 * 2 ** (s / 12), t + i * 0.07, 0.22, 0.08)); return; }
             if (type === 'quiz') { [0, 4, 7, 12].forEach((s, i) => qzBell(ctx, 784 * 2 ** (s / 12), t + i * 0.11, i === 3 ? 0.9 : 0.3, 0.14)); return; }
             if (type === 'arcade') { [0, 4, 7, 12, 16, 19, 24].forEach((s, i) => arcadeBlip(ctx, 523.25 * 2 ** (s / 12), t + i * 0.06, 0.06)); return; }
             // サイバー: フィルターが開いていく「パワーアップ」＋最後に和音
             const bus = sfxOut(ctx);
-            const o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+            const o = sfxOsc(ctx), f = ctx.createBiquadFilter(), g = ctx.createGain();
             o.type = 'sawtooth';
             o.frequency.setValueAtTime(220, t); o.frequency.exponentialRampToValueAtTime(880, t + 0.32);
             f.type = 'lowpass'; f.Q.value = 9; f.frequency.setValueAtTime(400, t); f.frequency.exponentialRampToValueAtTime(6000, t + 0.32);
@@ -4437,9 +4574,12 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             sfxWhenReady(ctx, c => {
                 const builtin = () => {
                     const t = c.currentTime + 0.015; // ほんの少し先に予約（出だしが欠けないように）
-                    if (slot === 'buzz') builtinBuzz(c, type, t);
-                    else if (slot === 'done') builtinDone(c, type, t);
-                    else builtinTick(c, type, kind, t);
+                    withSlot(c, slot, () => {
+                        if (slot === 'buzz') builtinBuzz(c, type, t);
+                        else if (slot === 'done') builtinDone(c, type, t);
+                        else if (SND_OFF.has(slot)) builtinExtra(c, type, slot, t);
+                        else builtinTick(c, type, kind, t);
+                    });
                 };
                 if (src === 'file' && playFileSlot(c, slot, builtin)) return;
                 builtin();
@@ -4459,28 +4599,53 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             playSlot('buzz');
         }
         function sfxTick(kind) {
-            const slot = kind === 'ok' || kind === 'ng' || kind === 'maybe' ? kind : null;
+            const slot = kind === 'ok' || kind === 'ng' || kind === 'maybe' || kind === 'skip' ? kind : null;
             playSlot(slot, kind);
         }
         function sfxDone() { playSlot('done'); }
-        // 設定画面の「試聴」
-        window.previewSfx = function() {
-            const sel = document.getElementById('settingSfxType');
-            const keep = settings.sfxType, on = settings.sfx;
-            settings.sfxType = sel?.value || keep; settings.sfx = true;
+        // 音の種類を選ぶ → その種類で ○ → △ → ✕ → 終わり を鳴らす
+        let previewSeq = 0;
+        window.setSfxType = function(type) {
+            settings.sfxType = type;
+            saveSettings();
+            drawSoundModal();
+            const seq = ++previewSeq;
             sfxResetStep();
-            const back = () => { settings.sfxType = keep; settings.sfx = on; };
-            if (settings.sfxType === 'quiz') {
-                // 早押し → 正解 → 早押し → 誤答 → 早押し → 微妙 → 終わり
-                sfxBuzzAt = 0; sfxBuzz();
-                const seq = [[650, () => sfxTick('ok')], [1700, () => { sfxBuzzAt = 0; sfxBuzz(); }], [2350, () => sfxTick('ng')], [3300, () => { sfxBuzzAt = 0; sfxBuzz(); }], [3950, () => sfxTick('maybe')], [4800, sfxDone]];
-                seq.forEach(([ms, fn]) => setTimeout(() => { settings.sfxType = 'quiz'; settings.sfx = true; fn(); back(); }, ms));
-                back();
-                return;
-            }
-            [0, 1, 2, 3].forEach(i => setTimeout(sfxTick, i * 140));
-            setTimeout(() => { sfxDone(); back(); }, 620);
+            const gap = type === 'quiz' ? 800 : 380;
+            ['ok', 'maybe', 'ng', 'done'].forEach((k, i) => setTimeout(() => {
+                if (seq !== previewSeq || document.getElementById('soundModal').classList.contains('hidden')) return;
+                const on = settings.sfx; settings.sfx = true;
+                const ctx = sfxReady();
+                settings.sfx = on;
+                if (ctx) sfxWhenReady(ctx, c => withSlot(c, null, () => k === 'done' ? builtinDone(c, type, c.currentTime + 0.015) : builtinTick(c, type, k, c.currentTime + 0.015)));
+            }, i * gap));
         };
+        window.toggleSndOpt = function(key) {
+            settings[key] = !settings[key];
+            saveSettings();
+            drawSoundModal();
+            if (key === 'sfxVary') setSfxType(sfxType());
+        };
+        window.resetSfx = function() {
+            if (!confirm('音ごとの設定（選んだ音・音量・高さ）を初期に戻しますか？（登録したファイルと BGM はそのまま残ります）')) return;
+            ['sfxSlots', 'sfxSlotVol', 'sfxSlotPitch'].forEach(k => { settings[k] = {}; });
+            saveSettings();
+            drawSoundModal();
+        };
+        // 音ごとの音量・高さ（つまみを離したら保存して鳴らす）
+        window.setSlotTune = function(slot, key, v) {
+            const n = Number(v), k = key === 'vol' ? 'sfxSlotVol' : 'sfxSlotPitch';
+            settings[k] = { ...(settings[k] || {}), [slot]: key === 'vol' ? n / 100 : n };
+            saveSettings();
+            testSlot(slot);
+        };
+        function tuneLabel(key, v) { return key === 'vol' ? v + '%' : Number(v) > 0 ? '+' + v : String(v); }
+        var soundTab = 'sfx';
+        window.setSoundTab = function(tab) { soundTab = tab; if (bgmTest) { bgmTest = false; bgmSync(); } drawSoundModal(); document.querySelector('.snd-panel').scrollTop = 0; };
+        function drawSoundNow() {
+            const own = Object.keys(SND_SLOTS).filter(s => slotSrc(s) === 'file' && sndFiles[s]).length;
+            document.getElementById('setSoundNow').textContent = `いまの種類: ${SFX_TYPES[sfxType()]}${own ? ` ・ 自分の音 ${own}個` : ''} ・ 音量 ${Math.round(sfxVol() * 100)}%`;
+        }
         window.toggleSfx = function() {
             settings.sfx = settings.sfx === false;
             saveSettings();
@@ -4497,6 +4662,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         window.toggleBgm = function() {
             if (!bgmReady()) {
                 settings.bgmOn = true; saveSettings();
+                soundTab = 'bgm';
                 openSoundModal();
                 showToast('先に BGM のファイルを選んでください', 1800);
                 return;
@@ -4571,6 +4737,9 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         window.closeSoundModal = function() {
             bgmTest = false; bgmSync();
             document.getElementById('soundModal').classList.add('hidden');
+            soundTab = 'sfx';
+            drawSoundNow();
+            paintSfxToggles();
         };
         function drawSoundModal() {
             paintSfxToggles();
@@ -4578,16 +4747,23 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             document.getElementById('sndVolV').textContent = Math.round(sfxVol() * 100) + '%';
             document.getElementById('bgmVol').value = Math.round(bgmVol() * 100);
             document.getElementById('bgmVolV').textContent = Math.round(bgmVol() * 100) + '%';
-            document.getElementById('sndTypeNote').textContent = `おまかせ ＝ いまの種類「${SFX_TYPES[sfxType()]}」の音`;
+            const on = (id, v) => document.getElementById(id).classList.toggle('is-on', !!v);
+            on('sndTabSfx', soundTab === 'sfx'); on('sndTabBgm', soundTab === 'bgm'); on('sndVaryBtn', settings.sfxVary); on('sndCutBtn', settings.sfxCut);
+            document.getElementById('sndPaneSfx').classList.toggle('hidden', soundTab !== 'sfx');
+            document.getElementById('sndPaneBgm').classList.toggle('hidden', soundTab !== 'bgm');
+            document.getElementById('sndTypes').innerHTML = Object.entries(SFX_TYPES).map(([k, n]) => `<button type="button" class="snd-type ${k === sfxType() ? 'is-on' : ''}" onclick="setSfxType('${k}')"><b>${n}</b><small>${SFX_DESC[k]}</small></button>`).join('');
+            document.getElementById('sndTypeNote').textContent = `（おまかせ ＝ いまの種類「${SFX_TYPES[sfxType()]}」の音）`;
+            const slider = (slot, key, name, min, max, step, v) => `<label class="snd-sl"><span>${name}</span><input type="range" min="${min}" max="${max}" step="${step}" value="${v}" oninput="this.nextElementSibling.value = tuneLabel('${key}', this.value)" onchange="setSlotTune('${slot}', '${key}', this.value)"><output>${tuneLabel(key, v)}</output></label>`;
             document.getElementById('sndRows').innerHTML = Object.entries(SND_SLOTS).map(([slot, label]) => {
                 const src = slotSrc(slot), f = sndFiles[slot];
                 return `<div class="snd-row">
-                    <div class="flex items-center justify-between gap-2"><b class="text-[12px] text-slate-200">${label}</b><button type="button" onclick="testSlot('${slot}')">▶ 試す</button></div>
+                    <div class="flex items-center justify-between gap-2"><b>${label}</b><button type="button" ${src === 'none' ? 'disabled style="opacity:.35"' : ''} onclick="testSlot('${slot}')">▶ 試す</button></div>
                     <div class="flex items-center gap-2">
-                        <select class="flex-1 min-w-0" onchange="setSlotSrc('${slot}', this.value)">${Object.entries(SND_SRC).map(([v, t]) => `<option value="${v}" ${v === src ? 'selected' : ''}>${t}</option>`).join('')}</select>
+                        <select class="flex-1 min-w-0" onchange="setSlotSrc('${slot}', this.value)">${Object.entries(SND_SRC).map(([v, t]) => `<option value="${v}" ${v === src ? 'selected' : ''}>${slot === 'buzz' && v === 'auto' ? 'おまかせ（種類がクイズのときだけ鳴る）' : t}</option>`).join('')}</select>
                         <button type="button" onclick="pickSoundFile('${slot}')">📂 ファイル</button>
                     </div>
-                    <p class="snd-file">${f ? '🎵 ' + escapeHtml(f.name) + ` <a href="javascript:void 0" onclick="clearSoundFile('${slot}')" class="text-rose-300 ml-1">削除</a>` : src === 'file' ? '⚠ ファイルがまだありません（おまかせの音が鳴ります）' : ''}</p>
+                    ${src === 'none' ? '' : slider(slot, 'vol', '音量', 0, 200, 10, Math.round(slotVol(slot) * 100)) + slider(slot, 'pitch', '高さ', -12, 12, 1, slotPitch(slot))}
+                    ${f || src === 'file' ? `<p class="snd-file">${f ? `<a href="javascript:void 0" onclick="clearSoundFile('${slot}')" class="text-rose-300 mr-2">削除</a>🎵 ${escapeHtml(f.name)}` : '⚠ ファイルがまだありません（おまかせの音が鳴ります）'}</p>` : ''}
                 </div>`;
             }).join('');
             let group = '';
@@ -4595,7 +4771,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
                 const src = bgmSrc(sc), slot = 'bgm_' + sc, f = sndFiles[slot], play = bgmSlotFor(sc, true);
                 const head = mode === group ? '' : `<p class="font-game text-[10px] tracking-[.2em] text-slate-400 pt-1">${group = mode}</p>`;
                 return `${head}<div class="snd-row">
-                    <div class="flex items-center justify-between gap-2"><b class="text-[12px] text-slate-200">${when}</b><button type="button" ${play ? '' : 'disabled style="opacity:.35"'} onclick="testBgm('${play}')">${bgmTest && bgmTest === play ? '■ 止める' : '▶ 試す'}</button></div>
+                    <div class="flex items-center justify-between gap-2"><b>${when}</b><button type="button" ${play ? '' : 'disabled style="opacity:.35"'} onclick="testBgm('${play}')">${bgmTest && bgmTest === play ? '■ 止める' : '▶ 試す'}</button></div>
                     <div class="flex items-center gap-2">
                         <select class="flex-1 min-w-0" data-bgm="${sc}" onchange="setBgmScene('${sc}', this.value)">${Object.entries(BGM_SRC).map(([v, t]) => `<option value="${v}" ${v === src ? 'selected' : ''}>${t}</option>`).join('')}</select>
                         <button type="button" onclick="pickSoundFile('${slot}')">📂 ファイル</button>
@@ -4610,17 +4786,18 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         }
         window.setSlotSrc = function(slot, v) {
             settings.sfxSlots = { ...(settings.sfxSlots || {}), [slot]: v };
-            if (v === 'auto') delete settings.sfxSlots[slot];
+            if (v === 'auto' && !SND_OFF.has(slot)) delete settings.sfxSlots[slot];
             saveSettings();
-            if (v === 'file' && !sndFiles[slot]) { pickSoundFile(slot); return; }
             drawSoundModal();
+            if (v === 'file' && !sndFiles[slot]) { pickSoundFile(slot); return; }
+            if (v !== 'none') testSlot(slot);
         };
         window.testSlot = function(slot) {
             const on = settings.sfx; settings.sfx = true;
             sfxResetStep();
             if (slot === 'buzz') { sfxBuzzAt = 0; sfxBuzz(); }
-            else if (slot === 'done') sfxDone();
-            else sfxTick(slot);
+            else if (slot === 'ok' || slot === 'ng' || slot === 'maybe' || slot === 'skip') sfxTick(slot);
+            else playSlot(slot);
             settings.sfx = on;
         };
         let sndPickSlot = null;
@@ -5123,8 +5300,9 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         window.openStudySettings = function() {
             document.getElementById('settingBuzzSpeed').value = settings.buzzSpeed;
             document.getElementById('settingKeyMode').value = settings.keyMode === 'num' ? 'num' : 'arrow';
-            document.getElementById('settingSfxType').value = sfxType();
             paintSfxToggles();
+            drawSoundNow();
+            document.getElementById('setDataSec').classList.toggle('hidden', !!paused); // 出題の途中でデータは入れ替えない
             document.getElementById('settingFmtWhen').value = settings.fmtWhen === 'after' ? 'after' : 'always';
             document.getElementById('studySettingsModal').classList.remove('hidden');
         };
@@ -5137,7 +5315,6 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             const clamp = (v, lo, hi, d) => { const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d; };
             settings.buzzSpeed = clamp(document.getElementById('settingBuzzSpeed').value, 2, 40, DEFAULT_SETTINGS.buzzSpeed);
             settings.keyMode = document.getElementById('settingKeyMode').value;
-            settings.sfxType = document.getElementById('settingSfxType').value;
             settings.fmtWhen = document.getElementById('settingFmtWhen').value;
             saveSettings();
             renderKeyHints();
@@ -5161,21 +5338,42 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             days.forEach((x, i) => { if (typeof x.log.d === 'number') prev = x.log.d; x.dsc = i === n - 1 ? dNow : prev; });
             return days;
         }
-        function drawGrowth(elId, days, vals, deltas, barCls, label) {
-            const el = document.getElementById(elId);
-            const known = vals.filter(v => v != null);
-            let max = 1, min = Infinity;
-            for (const v of known) { if (v > max) max = v; if (v < min) min = v; }
-            if (!known.length) min = 0;
-            const floor = Math.max(0, min - (max - min) * 0.25);
-            el.innerHTML = vals.map((v, i) => {
-                const dl = deltas[i], d = days[i].date;
-                const h = v == null ? 0 : max === floor ? 100 : (v - floor) / (max - floor) * 100;
-                const tag = dl ? `<span class="font-game text-[9px] ${dl > 0 ? (barCls === 'growth-bar-d' ? 'text-violet-300' : 'text-emerald-300') : 'text-rose-300'}">${dl > 0 ? '+' + dl : '−' + (-dl)}</span>` : '';
-                return `<div class="flex-1 flex flex-col items-center gap-1 h-full justify-end" title="${d.getMonth() + 1}/${d.getDate()}: ${label} ${v ?? '—'}${dl ? ` (${dl > 0 ? '+' : ''}${dl})` : ''}">
-                    ${tag}<div class="w-full rounded-t ${v == null ? 'growth-bar-none' : barCls}" style="height:${v == null ? 4 : Math.max(4, h)}%"></div>
-                    <span class="text-[9px] ${i === days.length - 1 ? 'text-slate-200 font-bold' : 'text-slate-500'} font-mono">${d.getDate()}</span></div>`;
-            }).join('');
+        // 棒グラフ。高さは数にきっちり比例する（1問・1点の高さはどの日も同じ）
+        // cols = [{ segs: [[クラス, 下の値, 上の値]], top: ラベルを置く値, tag, tagCls, title }]、lo〜hi = 縦軸の範囲
+        function drawBars(elId, days, cols, lo, hi) {
+            const raw = (hi - lo) / 4, p10 = 10 ** Math.floor(Math.log10(raw)), step = Math.max(1, [1, 2, 5, 10].find(m => m * p10 >= raw) * p10);
+            const y = v => (v - lo) / (hi - lo) * 100;
+            let lines = '';
+            for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) lines += `<div class="gr-line" style="bottom:${y(v)}%"><span>${v.toLocaleString('ja-JP')}</span></div>`;
+            document.getElementById(elId).innerHTML = `<div class="gr-plot">${lines}${cols.map((c, i) => {
+                const d = days[i].date;
+                return `<div class="gr-col" title="${d.getMonth() + 1}/${d.getDate()}: ${c.title}">${c.segs.filter(s => s[2] > s[1]).map(([cls, a, b]) => `<div class="gr-seg ${cls}" style="bottom:${y(a)}%;height:${y(b) - y(a)}%"></div>`).join('')}` +
+                    (c.tag ? `<span class="gr-tag ${c.tagCls || ''}" style="bottom:calc(${y(c.top)}% + 3px)">${c.tag}</span>` : '') +
+                    `<span class="gr-day ${i === days.length - 1 ? 'is-today' : ''}">${d.getDate()}</span></div>`;
+            }).join('')}</div>`;
+        }
+        // スコア: 14日の始まりの値を床にして、増えた分だけ積み上がる（増えた日はそのぶん明るい段がつく）
+        function drawGrowth(elId, days, vals, deltas, cls, label, tagCls) {
+            const known = vals.map((v, i) => v == null ? null : [v, v - (deltas[i] || 0)]).filter(Boolean).flat();
+            const lo = known.length ? Math.max(0, Math.min(...known)) : 0, hi = Math.max(lo + 10, ...known);
+            drawBars(elId, days, vals.map((v, i) => {
+                if (v == null) return { segs: [], title: `${label} —` };
+                const dl = deltas[i] || 0, was = Math.max(lo, v - dl);
+                return {
+                    segs: dl >= 0 ? [[cls + '-base', lo, was], [cls, was, v]] : [[cls + '-base', lo, v], ['gr-loss', v, was]],
+                    top: Math.max(v, was), tag: dl ? (dl > 0 ? '+' + dl : '−' + (-dl)) : '', tagCls: dl < 0 ? 'text-rose-300' : tagCls,
+                    title: `${label} ${v}${dl ? ` (${dl > 0 ? '+' : ''}${dl})` : ''}`
+                };
+            }), lo, hi);
+        }
+        // 回した数: 0 から積む
+        function drawPlays(days) {
+            const rows = days.map(({ log: l }) => { const rv = l.rv || 0; return [Math.max(l.tr || 0, (l.reviews || 0) - rv), rv, l.drafted || 0]; });
+            const sum = r => r[0] + r[1] + r[2];
+            drawBars('playChart', days, rows.map(r => ({
+                segs: [['gr-train', 0, r[0]], ['gr-review', r[0], r[0] + r[1]], ['gr-sort', r[0] + r[1], sum(r)]],
+                top: sum(r), tag: sum(r) ? String(sum(r)) : '', tagCls: 'text-amber-200', title: `${sum(r)}問（TRAINING ${r[0]} ・ REVIEW ${r[1]} ・ SORTING ${r[2]}）`
+            })), 0, Math.max(10, ...rows.map(sum)));
         }
         // 週間レポート: この7日 と その前の7日
         function renderWeekly() {
@@ -5247,8 +5445,9 @@ function renderStatsPanel() {
             // 成長（過去14日）: PD-SCORE と D-SCORE
             const days = dayStats(15), view = days.slice(1);
             const diff = key => view.map((x, i) => { const p = days[i][key], v = x[key]; return v != null && p != null ? v - p : null; });
-            drawGrowth('historyChart', view, view.map(x => x.pd), view.map(x => x.log.gained || 0), 'growth-bar', 'PD-SCORE');
-            drawGrowth('dHistoryChart', view, view.map(x => x.dsc), diff('dsc'), 'growth-bar-d', 'D-SCORE');
+            drawPlays(view);
+            drawGrowth('historyChart', view, view.map(x => x.pd), view.map(x => x.log.gained || 0), 'gr-pd', 'PD-SCORE', 'text-emerald-300');
+            drawGrowth('dHistoryChart', view, view.map(x => x.dsc), diff('dsc'), 'gr-d', 'D-SCORE', 'text-violet-300');
             renderWeekly();
             renderCollection();
 
@@ -5328,6 +5527,7 @@ function renderStatsPanel() {
             if (!gymRun || cardFlying || showingRoundResult || scr || qe || document.getElementById('studyMainCard').classList.contains('hidden')) return;
             const h = gymRun.history?.pop();
             if (!h) return;
+            playSlot('undo');
             touchTier(h.id);
             if (h.entry) questionTiers[h.id] = h.entry; else delete questionTiers[h.id];
             studyLog[h.logKey] = h.log;
@@ -6090,6 +6290,8 @@ function renderStatsPanel() {
             if (maybe) round.maybe = (round.maybe || 0) + 1;
             const ups = commitTierChanges({ overlay: true });
             round.ups.push(...ups);
+            if (ups.some(u => u.to >= T_PLATINA)) playSlot('up');
+            else if (ok && combo > 0 && combo % 10 === 0) playSlot('combo');
             if (!pickup && !maybe && r === -1) round.downs++;
             gymRun.i++;
             const last = gymRun.i >= gymRun.ids.length;
