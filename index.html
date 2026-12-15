@@ -798,7 +798,7 @@
         .qe-box.qe-deco .qe-tools .fmt-bar button { white-space: nowrap; flex-shrink: 0; }
         .qe-btns { display: flex; gap: .3rem; flex-shrink: 0; }
         /* 一時停止 */
-        #pauseModal { background: rgba(3, 4, 10, .86); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+        #pauseModal, #endModal { background: rgba(3, 4, 10, .86); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
         .pause-box { display: flex; flex-direction: column; align-items: center; gap: 1rem; width: min(22rem, 90vw); text-align: center; }
         .pause-title { font-size: 2.6rem; font-weight: 900; letter-spacing: .25em; color: #fff; text-shadow: 0 0 24px rgba(129, 140, 248, .55); }
         .pause-box button { width: 100%; display: flex; align-items: center; justify-content: center; gap: .6rem; padding: .85rem 1rem; font-weight: 800; font-size: .9rem; cursor: pointer; border: 1px solid #333; background: #0e0e14; color: #ddd; }
@@ -1612,6 +1612,18 @@ service cloud.firestore {
     </div>
     <!-- Gym 設定モーダル -->
     <!-- サウンド設定（音ごとに内蔵音・自分のファイル・なしを選ぶ ＋ BGM） -->
+    <!-- 最後の問題のあと -->
+    <div id="endModal" class="fixed inset-0 z-[65] flex items-center justify-center p-3 hidden">
+        <div class="pause-box">
+            <p id="endMode" class="font-game text-xs font-bold tracking-[.3em] text-indigo-300/80"></p>
+            <p class="text-xl font-black text-white">最後の問題まで終わりました</p>
+            <p id="endInfo" class="text-sm text-slate-400"></p>
+            <button class="is-main" onclick="endAnswer('go')"><span id="endGoLabel">終了して結果を見る</span><span class="rv-key font-game">SPACE</span></button>
+            <button id="endSkipBtn" onclick="endAnswer('skip')">CHECK をとばして結果を見る<kbd class="kk">S</kbd></button>
+            <button id="endMoreBtn" onclick="endAnswer('more')"><span id="endMoreLabel">まだ続ける</span><kbd class="kk">C</kbd></button>
+            <button onclick="endAnswer('undo')">↶ 最後の問題に戻る<kbd class="kk">Z</kbd></button>
+        </div>
+    </div>
     <!-- 一時停止（出題中） -->
     <div id="pauseModal" class="fixed inset-0 z-[65] flex items-center justify-center p-3 hidden">
         <div class="pause-box">
@@ -1635,7 +1647,7 @@ service cloud.firestore {
             <div id="sndRows" class="space-y-2"></div>
             <p class="font-game text-[11px] tracking-[.3em] text-emerald-300 pt-1">BGM</p>
             <div class="snd-row">
-                <div class="flex items-center justify-between gap-2"><b class="text-[12px] text-slate-200">問題を回している間に流す</b><button id="bgmTestBtn" type="button" onclick="testBgm()">▶ 試す</button></div>
+                <div class="flex items-center justify-between gap-2"><b class="text-[12px] text-slate-200">共通の BGM</b><button id="bgmTestBtn" type="button" onclick="testBgm()">▶ 試す</button></div>
                 <div class="flex items-center gap-2">
                     <select id="bgmSel" class="flex-1 min-w-0" onchange="setBgm(this.value)"><option value="none">なし</option><option value="file">自分のファイル</option></select>
                     <button type="button" onclick="pickSoundFile('bgm')">📂 ファイル</button>
@@ -1644,7 +1656,9 @@ service cloud.firestore {
                 <div class="flex items-center justify-between"><span class="text-[11px] text-slate-400">音量</span><span id="bgmVolV" class="font-game text-[11px] text-slate-400">35%</span></div>
                 <input id="bgmVol" type="range" min="0" max="100" step="5" oninput="setBgmVol(this.value)">
             </div>
-            <p class="text-[10px] text-slate-500 leading-relaxed">登録したファイルはこの端末にだけ保存されます（端末間の同期・JSON バックアップには入りません）。効果音は 5MB、BGM は 40MB まで。BGM は TRAINING・REVIEW・仕分けで問題が出ている間だけループし、結果画面やスタート画面では止まります。効果音スイッチがオフでも BGM は鳴ります。</p>
+            <p class="text-[11px] text-slate-500">場面ごとの BGM（音量は共通）</p>
+            <div id="bgmRows" class="space-y-2"></div>
+            <p class="text-[10px] text-slate-500 leading-relaxed">登録したファイルはこの端末にだけ保存されます（端末間の同期・JSON バックアップには入りません）。効果音は 5MB、BGM は 40MB まで。BGM はループし、スタート画面と一時停止中は止まります。効果音スイッチがオフでも BGM は鳴ります。</p>
             <input id="soundFileInput" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac,.flac,.opus" class="hidden" onchange="onSoundFile(this)">
             <div class="flex justify-end"><button onclick="closeSoundModal()" class="px-5 py-2 bg-gradient-to-b from-amber-200 to-amber-400 text-black font-bold text-sm cursor-pointer">閉じる</button></div>
         </div>
@@ -2563,6 +2577,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         // LIBRARY の画面は SHELF（問題集の棚）と SEARCH（全問検索）で共通
         var libScreen = 'shelf';
         window.switchMainMode = function(mode) {
+            if (endAsk) closeEndAsk();
             setFocusMode(false);
             if (mode === 'pickup') { openReading('__weak'); return; } // PICK UP TRAINING はなくなり、READING の苦手リストへ
             if (mode === 'search') { libScreen = 'search'; mode = 'library'; }
@@ -3198,7 +3213,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             if (!g || typeof g !== 'object') {
                 g = JSON.parse(JSON.stringify(GOAL_DEF));
                 if (settings.goalKind === 'pd' && Number(settings.goalN) > 0) g.day.pd = Math.round(Number(settings.goalN)); // 旧: PD 獲得数の目標
-                settings.goals = g;
+                // ここで settings には入れない（まだ決めていない端末の初期値が、ほかの端末で決めた目標を上書きしてしまうため）
             }
             const num = (v, d) => { const n = Math.round(Number(v)); return Number.isFinite(n) && n >= 0 ? n : d; };
             return {
@@ -3373,7 +3388,9 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
                 long: goalDraft.long.filter(L => L.by).sort((a, b) => a.by.localeCompare(b.by)),
                 auto: document.getElementById('goalAuto').checked
             };
+            settings.goalsAt = Date.now(); // 同期でまとめるとき、あとで決めた方の目標を残す
             saveSettings();
+            if (syncOn() && syncCfg.auto) { clearTimeout(syncTimer); syncTimer = setTimeout(() => runSync(), 300); } // 目標はすぐ送る
             closeGoalModal();
             updateMasteryDashboard();
             if (document.body.dataset.screen === 'records') renderStatsPanel();
@@ -3730,6 +3747,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         // SORTING の画面: スタート（ライン選択）/ 仕分け / 終了
         function showDraftPart(part) {
             ['draftSetup', 'draftPlay', 'sortComplete'].forEach(id => document.getElementById(id).classList.toggle('hidden', id !== part));
+            bgmSync();
         }
         function renderSortCard() {
             qeClose('sort');
@@ -3741,6 +3759,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
                 updateDraftSetup();
                 return;
             }
+            if (st.i >= total && !st.quit && !st.confirmed && st.history.length) { setFocusMode(true); openEndAsk('sort'); return; }
             setFocusMode(st.i < total);
             if (st.i >= total) {
                 exitFullscreen();
@@ -4066,11 +4085,32 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         function sfxReady() {
             if (settings.sfx === false) return null;
             try {
+                if (sfxCtx?.state === 'closed') sfxCtx = null;
                 sfxCtx ||= new (window.AudioContext || window.webkitAudioContext)();
-                if (sfxCtx.state === 'suspended') sfxCtx.resume();
+                // 'suspended' のほかに、iPhone は電話や別アプリのあと 'interrupted' になる
+                if (sfxCtx.state !== 'running') sfxCtx.resume()?.catch?.(() => {});
                 return sfxCtx;
             } catch { return null; }
         }
+        // 音の準備ができてから鳴らす。止まったまま戻らないときは作り直す。遅れすぎた音は鳴らさない
+        function sfxWhenReady(ctx, play) {
+            if (ctx.state === 'running') { play(ctx); return; }
+            const asked = performance.now();
+            let done = false;
+            const go = c => { if (done || c.state !== 'running') return; done = true; if (performance.now() - asked < 800) play(c); };
+            ctx.resume()?.then?.(() => go(ctx), () => {});
+            setTimeout(() => {
+                go(ctx);
+                if (done) return;
+                if (sfxCtx === ctx) { sfxCtx = null; ctx.close?.().catch?.(() => {}); }
+                const c = sfxReady();
+                if (!c) return;
+                if (c.state === 'running') go(c); else c.resume()?.then?.(() => go(c), () => {});
+            }, 250);
+        }
+        // 画面に触れたとき・アプリに戻ったときに、音が止まっていたら起こしておく
+        ['pointerdown', 'touchend', 'keydown'].forEach(t => document.addEventListener(t, () => { if (sfxCtx?.state !== 'running') sfxReady(); if (bgmEl?.paused) bgmSync(); }, { capture: true, passive: true }));
+        document.addEventListener('visibilitychange', () => { if (!document.hidden && sfxCtx) sfxReady(); });
         function sfxNote(ctx, freq, at, len, vol) {
             const o = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain();
             o.type = 'triangle'; o.frequency.value = freq;
@@ -4214,10 +4254,10 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             try { return (sndBufs[slot] = await ctx.decodeAudioData(await f.blob.arrayBuffer())); } catch { return null; }
         }
         // ファイルの音を鳴らす（読み込めなかったら false）
-        function playFileSlot(ctx, slot) {
+        function playFileSlot(ctx, slot, fallback) {
             if (!sndFiles[slot]) return false;
             const go = buf => {
-                if (!buf) return;
+                if (!buf) { fallback?.(); return; } // 読み込めないファイルなら内蔵の音
                 const src = ctx.createBufferSource(), g = ctx.createGain();
                 src.buffer = buf; g.gain.value = 0.9;
                 src.connect(g); g.connect(sfxOut(ctx).dry);
@@ -4269,19 +4309,29 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             if (!ctx) return;
             const src = slot ? slotSrc(slot) : 'auto';
             if (src === 'none') return;
-            if (src === 'file' && playFileSlot(ctx, slot)) return;
             const type = src === 'auto' || src === 'file' ? sfxType() : src;
-            const t = ctx.currentTime;
-            if (slot === 'buzz') {
-                if (src === 'auto' && type !== 'quiz') return; // おまかせ＋クイズ以外の種類はボタン音なし
-                builtinBuzz(ctx, type, t);
-            } else if (slot === 'done') builtinDone(ctx, type, t);
-            else builtinTick(ctx, type, kind, t);
+            if (slot === 'buzz' && src === 'auto' && type !== 'quiz') return; // おまかせ＋クイズ以外の種類はボタン音なし
+            sfxWhenReady(ctx, c => {
+                const builtin = () => {
+                    const t = c.currentTime + 0.015; // ほんの少し先に予約（出だしが欠けないように）
+                    if (slot === 'buzz') builtinBuzz(c, type, t);
+                    else if (slot === 'done') builtinDone(c, type, t);
+                    else builtinTick(c, type, kind, t);
+                };
+                if (src === 'file' && playFileSlot(c, slot, builtin)) return;
+                builtin();
+            });
+        }
+        // 自分のファイルは先に読み込んでおく（最初の1回が遅れたり抜けたりしないように）
+        async function sndPreload() {
+            const OC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+            if (!OC) return;
+            for (const slot of Object.keys(SND_SLOTS)) if (sndFiles[slot] && !sndBufs[slot]) { try { await sndBuffer(new OC(1, 1, 44100), slot); } catch {} }
         }
         // 早押しボタン（SPACE・解答を見る）
         let sfxBuzzAt = 0;
         function sfxBuzz() {
-            if (performance.now() - sfxBuzzAt < 400) return;
+            if (performance.now() - sfxBuzzAt < 90) return; // 二重に鳴るのを防ぐだけ（速く回しても抜けない）
             sfxBuzzAt = performance.now();
             playSlot('buzz');
         }
@@ -4316,35 +4366,58 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         };
         function paintSfxToggles() { document.querySelectorAll('.sfx-toggle').forEach(b => b.classList.toggle('is-on', settings.sfx !== false)); }
 
-        // ===== BGM（問題を回している間だけループ再生） =====
-        let bgmEl = null, bgmUrl = null, bgmTest = false;
+        // ===== BGM（場面ごとに選べる。1つの Audio を使い回す） =====
+        // settings.bgmMap[場面] = common（共通の BGM）/ file（その場面だけのファイル）/ none。ファイルは sndFiles['bgm_場面']
+        const BGM_SCENES = {
+            sort: ['SORTING', '回している途中'], sortR: ['SORTING', 'リザルト'],
+            train: ['TRAINING', '回している途中'], trainR: ['TRAINING', 'リザルト'],
+            review: ['REVIEW', '回している途中'], reviewR: ['REVIEW', 'リザルト'],
+            check: ['CHECK', '並べ替えの途中']
+        };
+        const BGM_SRC = { common: '共通の BGM', file: 'この場面だけのファイル', none: 'なし' };
+        function bgmSrc(sc) { const v = settings.bgmMap?.[sc]; return BGM_SRC[v] ? v : sc.endsWith('R') ? 'none' : 'common'; }
+        // いまの場面で鳴らすファイルの名前（鳴らさないなら null）
+        function bgmSlotFor(sc) {
+            if (!sc) return null;
+            const src = bgmSrc(sc);
+            if (src === 'none') return null;
+            if (src === 'file' && sndFiles['bgm_' + sc]) return 'bgm_' + sc;
+            return bgmOn() ? 'bgm' : null;
+        }
+        let bgmEl = null, bgmUrl = null, bgmTest = false; // bgmTest = 試聴中のファイル名
         function bgmVol() { const v = Number(settings.bgmVol); return Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 0.35; }
         function bgmOn() { return settings.bgm === 'file' && !!sndFiles.bgm; }
-        function bgmEnsure() {
-            if (!sndFiles.bgm) return null;
-            if (!bgmEl || bgmEl._blob !== sndFiles.bgm.blob) {
-                if (bgmEl) bgmEl.pause();
-                if (bgmUrl) URL.revokeObjectURL(bgmUrl);
-                bgmUrl = URL.createObjectURL(sndFiles.bgm.blob);
-                bgmEl = new Audio(bgmUrl);
-                bgmEl.loop = true;
-                bgmEl._blob = sndFiles.bgm.blob;
+        function bgmEnsure(slot) {
+            const blob = sndFiles[slot]?.blob;
+            if (!blob) return null;
+            if (!bgmEl) { bgmEl = new Audio(); bgmEl.loop = true; }
+            if (bgmEl._blob !== blob) {
+                bgmEl.pause();
+                const old = bgmUrl;
+                bgmEl.src = bgmUrl = URL.createObjectURL(blob);
+                bgmEl._blob = blob;
+                if (old) URL.revokeObjectURL(old);
             }
             bgmEl.volume = bgmVol();
             return bgmEl;
         }
-        function bgmPlaying() {
+        // いまの場面（出題中・リザルト以外と、一時停止中は null）
+        function bgmScene() {
             const vis = id => { const el = document.getElementById(id); return el && !el.classList.contains('hidden') && el.offsetParent !== null; };
-            return !paused && (vis('studyMainCard') || vis('scrambleBox') || vis('draftPlay'));
+            if (paused) return null;
+            const gym = settings.gymMode === 'review' ? 'review' : 'train';
+            return vis('scrambleBox') ? 'check' : vis('studyMainCard') ? gym : vis('draftPlay') ? 'sort' : vis('roundResultBox') ? gym + 'R' : vis('sortComplete') ? 'sortR' : null;
         }
         function bgmSync() {
-            const want = bgmTest || (bgmOn() && bgmPlaying() && !document.hidden);
-            if (want) { const a = bgmEnsure(); if (a && a.paused) a.play().catch(() => {}); }
+            const slot = bgmTest || (document.hidden ? null : bgmSlotFor(bgmScene()));
+            const a = slot && bgmEnsure(slot);
+            if (a) { if (a.paused) a.play().catch(() => {}); }
             else if (bgmEl && !bgmEl.paused) bgmEl.pause();
         }
+        function bgmStop() { if (bgmEl) { bgmEl.pause(); bgmEl._blob = null; } }
         setInterval(bgmSync, 700);
         document.addEventListener('visibilitychange', bgmSync);
-        sndLoadAll();
+        sndLoadAll().then(sndPreload);
 
         // ===== サウンド設定の画面 =====
         window.openSoundModal = function() {
@@ -4374,10 +4447,23 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
                     <p class="snd-file">${f ? '🎵 ' + escapeHtml(f.name) + ` <a href="javascript:void 0" onclick="clearSoundFile('${slot}')" class="text-rose-300 ml-1">削除</a>` : src === 'file' ? '⚠ ファイルがまだありません（おまかせの音が鳴ります）' : ''}</p>
                 </div>`;
             }).join('');
+            let group = '';
+            document.getElementById('bgmRows').innerHTML = Object.entries(BGM_SCENES).map(([sc, [mode, when]]) => {
+                const src = bgmSrc(sc), slot = 'bgm_' + sc, f = sndFiles[slot], play = bgmSlotFor(sc);
+                const head = mode === group ? '' : `<p class="font-game text-[10px] tracking-[.2em] text-slate-400 pt-1">${group = mode}</p>`;
+                return `${head}<div class="snd-row">
+                    <div class="flex items-center justify-between gap-2"><b class="text-[12px] text-slate-200">${when}</b><button type="button" ${play ? '' : 'disabled style="opacity:.35"'} onclick="testBgm('${play}')">${bgmTest && bgmTest === play ? '■ 止める' : '▶ 試す'}</button></div>
+                    <div class="flex items-center gap-2">
+                        <select class="flex-1 min-w-0" data-bgm="${sc}" onchange="setBgmScene('${sc}', this.value)">${Object.entries(BGM_SRC).map(([v, t]) => `<option value="${v}" ${v === src ? 'selected' : ''}>${t}</option>`).join('')}</select>
+                        <button type="button" onclick="pickSoundFile('${slot}')">📂 ファイル</button>
+                    </div>
+                    <p class="snd-file">${f ? '🎵 ' + escapeHtml(f.name) + ` <a href="javascript:void 0" onclick="clearSoundFile('${slot}')" class="text-rose-300 ml-1">削除</a>` : src === 'file' ? '⚠ ファイルがまだありません（共通の BGM が鳴ります）' : ''}</p>
+                </div>`;
+            }).join('');
             const bf = sndFiles.bgm;
             document.getElementById('bgmSel').value = settings.bgm === 'file' ? 'file' : 'none';
             document.getElementById('bgmFile').innerHTML = bf ? '🎵 ' + escapeHtml(bf.name) + ` <a href="javascript:void 0" onclick="clearSoundFile('bgm')" class="text-rose-300 ml-1">削除</a>` : (settings.bgm === 'file' ? '⚠ ファイルがまだありません' : '');
-            document.getElementById('bgmTestBtn').textContent = bgmTest ? '■ 止める' : '▶ 試す';
+            document.getElementById('bgmTestBtn').textContent = bgmTest === 'bgm' ? '■ 止める' : '▶ 試す';
         }
         window.setSlotSrc = function(slot, v) {
             settings.sfxSlots = { ...(settings.sfxSlots || {}), [slot]: v };
@@ -4404,16 +4490,18 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         window.onSoundFile = async function(inp) {
             const file = inp.files?.[0], slot = sndPickSlot;
             if (!file || !slot) return;
-            const lim = slot === 'bgm' ? 40 : 5;
-            if (file.size > lim * 1024 * 1024) { showToast(`ファイルが大きすぎます（${slot === 'bgm' ? 'BGM' : '効果音'}は ${lim}MB まで）`, 2600); return; }
+            const isBgm = slot.startsWith('bgm');
+            const lim = isBgm ? 40 : 5;
+            if (file.size > lim * 1024 * 1024) { showToast(`ファイルが大きすぎます（${isBgm ? 'BGM' : '効果音'}は ${lim}MB まで）`, 2600); return; }
             if (!/^audio\//.test(file.type) && !/\.(mp3|m4a|aac|wav|ogg|oga|opus|flac|webm)$/i.test(file.name)) { showToast('音声ファイル（mp3・m4a・wav・ogg など）を選んでください', 2600); return; }
             try {
                 await sndPut(slot, { name: file.name, blob: file });
                 if (slot === 'bgm') settings.bgm = 'file';
+                else if (isBgm) settings.bgmMap = { ...(settings.bgmMap || {}), [slot.slice(4)]: 'file' };
                 else settings.sfxSlots = { ...(settings.sfxSlots || {}), [slot]: 'file' };
                 saveSettings();
                 // 読めるか確かめる（効果音のみ）
-                if (slot !== 'bgm') {
+                if (!isBgm) {
                     const ctx = sfxReady() || new (window.AudioContext || window.webkitAudioContext)();
                     if (!(await sndBuffer(ctx, slot))) showToast('この音声ファイルは読み込めませんでした（別の形式を試してください）', 3000);
                     else testSlot(slot);
@@ -4424,7 +4512,11 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         };
         window.clearSoundFile = async function(slot) {
             await sndPut(slot, null);
-            if (slot === 'bgm') { settings.bgm = 'none'; bgmTest = false; if (bgmEl) { bgmEl.pause(); bgmEl = null; } }
+            if (slot.startsWith('bgm')) {
+                if (slot === 'bgm') settings.bgm = 'none';
+                else if (settings.bgmMap?.[slot.slice(4)] === 'file') delete settings.bgmMap[slot.slice(4)];
+                bgmTest = false; bgmStop(); bgmSync();
+            }
             else if (slotSrc(slot) === 'file') { delete settings.sfxSlots[slot]; }
             saveSettings();
             drawSoundModal();
@@ -4449,9 +4541,17 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             bgmSync();
             drawSoundModal();
         };
-        window.testBgm = function() {
-            if (!sndFiles.bgm) { pickSoundFile('bgm'); return; }
-            bgmTest = !bgmTest;
+        window.setBgmScene = function(sc, v) {
+            settings.bgmMap = { ...(settings.bgmMap || {}), [sc]: v };
+            saveSettings();
+            bgmTest = false;
+            if (v === 'file' && !sndFiles['bgm_' + sc]) pickSoundFile('bgm_' + sc);
+            bgmSync();
+            drawSoundModal();
+        };
+        window.testBgm = function(slot = 'bgm') {
+            if (!sndFiles[slot]) { pickSoundFile(slot); return; }
+            bgmTest = bgmTest === slot ? false : slot;
             bgmSync();
             drawSoundModal();
         };
@@ -4864,6 +4964,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             stopBuzzTimer();
             round.quit = gymRun.i < gymRun.ids.length;
             gymRun.ids = gymRun.ids.slice(0, gymRun.i);
+            gymRun.confirmed = true;
             renderStudyCard();
         };
         window.endGym = function() {
@@ -4897,7 +4998,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             saveSettings();
             renderKeyHints();
             closeStudySettings();
-            if (gymRun && !studyAnswered) renderStudyCard();
+            if (gymRun && !studyAnswered && !paused) renderStudyCard();
         };
 
         function renderTrainingPanel() {}
@@ -5037,6 +5138,7 @@ function renderStatsPanel() {
         function showOnly(which) {
             ['studyMainCard', 'roundResultBox', 'studyCompleteBox', 'scrambleBox'].forEach(id =>
                 document.getElementById(id).classList.toggle('hidden', id !== which));
+            bgmSync();
         }
 
         function startBuzzReveal(q) {
@@ -5108,7 +5210,12 @@ function renderStatsPanel() {
             if (scr) return;
             setFocusMode(!!gymRun && gymRun.i < gymRun.ids.length);
             if (!gymRun) { renderGymIdle(); return; }
-            if (gymRun.i >= gymRun.ids.length) { if (round.missed?.length) startScramble(round.missed); else showRoundResult(); return; }
+            if (gymRun.i >= gymRun.ids.length) {
+                // 最後の1問も戻せるように、終わる前に聞く（途中でやめたときは聞かない）
+                if (!gymRun.confirmed && gymRun.history?.length) { setFocusMode(true); openEndAsk('study'); return; }
+                if (round.missed?.length) startScramble(round.missed); else showRoundResult();
+                return;
+            }
 
             const q = questionById(currentGymId());
             const pickup = isPickup();
@@ -5302,7 +5409,7 @@ function renderStatsPanel() {
             return null;
         }
         window.pausePlay = function() {
-            if (paused || cardFlying) return;
+            if (paused || cardFlying || endAsk) return;
             const kind = pauseKind();
             if (!kind) return;
             if (qe) qeCancel();
@@ -5346,13 +5453,75 @@ function renderStatsPanel() {
             if (m.parentElement !== document.body) document.body.appendChild(m);
             m.style.zIndex = '75';
         };
+        // 小窓を閉じるのに使ったキーが、そのまま「答えを見る」などに届かないようにする（押しっぱなしも、離すまで無視）
+        var heldKey = null;
+        function eatKey(e) { heldKey = e.key; e.preventDefault(); e.stopImmediatePropagation(); }
+        document.addEventListener('keyup', e => { if (e.key === heldKey) heldKey = null; });
+        window.addEventListener('blur', () => { heldKey = null; });
         document.addEventListener('keydown', e => {
+            if (heldKey && e.key === heldKey && e.repeat) { eatKey(e); return; }
+            if (endAsk) { endAskKey(e); return; }
             if (!paused || document.getElementById('pauseModal').classList.contains('hidden')) return;
             if (!document.getElementById('studySettingsModal').classList.contains('hidden') || !document.getElementById('soundModal').classList.contains('hidden')) return;
             if (e.target instanceof Element && e.target.closest('input, textarea, select')) return;
             const k = e.key.toLowerCase();
-            if (k === ' ' || k === 'enter' || k === 'p' || k === 'escape') { e.preventDefault(); e.stopPropagation(); resumePlay(); }
+            if ((k === ' ' || k === 'enter' || k === 'p' || k === 'escape') && !e.repeat) { eatKey(e); resumePlay(); }
         });
+
+        // ---- 最後の問題のあと: まだ続ける / 1つ戻す / CHECK・結果へ を選ぶ ----
+        var endAsk = null; // { kind: 'study' | 'sort', more: 続けるときに足す問題 }
+        const END_MORE = 10;
+        function endMoreIds(kind) {
+            const step = menuRun?.active ? menuRun.steps[menuRun.i] : null;
+            const done = new Set(kind === 'sort' ? draftState.ids : gymRun.ids);
+            const pool = step ? menuIds(step.kind, Infinity) : kind === 'sort' ? draftCandidates(draftState.mode) : buildRound();
+            return pool.filter(id => !done.has(id)).slice(0, END_MORE);
+        }
+        function openEndAsk(kind) {
+            if (paused) return;
+            endAsk = { kind, more: endMoreIds(kind) };
+            const $ = id => document.getElementById(id), miss = kind === 'study' ? (round.missed?.length || 0) : 0;
+            const c = draftState.c;
+            $('endMode').textContent = kind === 'sort' ? 'SORTING' : settings.gymMode === 'review' ? 'REVIEW' : 'TRAINING';
+            $('endInfo').textContent = kind === 'sort'
+                ? `わかる ${c.known} ・ 微妙 ${c.maybe} ・ わからない ${c.unknown} ・ 入れない ${c.skip}`
+                : `○ ${round.ok || 0} ・ △ ${round.maybe || 0} ・ ✕ ${round.count - (round.ok || 0) - (round.maybe || 0)}`;
+            $('endGoLabel').textContent = miss ? `CHECK に進む（${miss}問）` : '終了して結果を見る';
+            $('endSkipBtn').classList.toggle('hidden', !miss);
+            $('endMoreBtn').classList.toggle('hidden', !endAsk.more.length);
+            $('endMoreLabel').textContent = `まだ続ける（あと${endAsk.more.length}問）`;
+            const m = $('endModal');
+            if (m.parentElement !== document.body) document.body.appendChild(m);
+            m.classList.remove('hidden');
+            if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+        }
+        function closeEndAsk() { endAsk = null; document.getElementById('endModal').classList.add('hidden'); }
+        // go = CHECK（なければ結果）へ / skip = CHECK をとばして結果へ / undo = 最後の判定を取り消す / more = 問題を足して続ける
+        window.endAnswer = function(what) {
+            if (!endAsk) return;
+            const { kind, more } = endAsk;
+            closeEndAsk();
+            if (what === 'undo') { kind === 'sort' ? draftUndo() : gymUndo(); return; }
+            const run = kind === 'sort' ? draftState : gymRun;
+            if (what === 'more') {
+                const before = masterySnapshot(more);
+                run.ids = [...run.ids, ...more];
+                if (kind === 'sort') run.before = { ...before, ...run.before };
+                else [round, ...(run.history || []).map(h => h.round)].forEach(r => { r.before = { ...before, ...r.before }; });
+            } else run.confirmed = true;
+            if (kind === 'sort') renderSortCard();
+            else if (what === 'skip') showRoundResult();
+            else renderStudyCard();
+        };
+        function endAskKey(e) {
+            if (e.ctrlKey || e.metaKey || e.altKey) return;
+            const k = e.key.toLowerCase();
+            const what = k === ' ' || k === 'enter' ? 'go' : k === 'z' || k === 'b' ? 'undo' : k === 'c' ? 'more' : k === 's' ? 'skip' : null;
+            if (!what || e.repeat) { if (what) eatKey(e); return; }
+            if ((what === 'more' && !endAsk.more.length) || (what === 'skip' && document.getElementById('endSkipBtn').classList.contains('hidden'))) return;
+            eatKey(e);
+            endAnswer(what);
+        }
         // アプリを切りかえたり画面を消したりしたら、自動で一時停止（編集中はそのまま）
         document.addEventListener('visibilitychange', () => { if (document.hidden && !qe && !paused && pauseKind()) pausePlay(); });
         // キーボードで文字を打っても選べる（英数字やかななど）
@@ -5785,6 +5954,19 @@ function renderStatsPanel() {
         };
 
         // ==================== キーボード操作 ====================
+        // 片手で回せるように: Ctrl だけを押して離すと答えが出る（Ctrl+Tab・Ctrl+C などでは出ない）
+        let ctrlTap = false;
+        document.addEventListener('keydown', e => { ctrlTap = e.key === 'Control' && (!e.repeat || ctrlTap); }, true);
+        ['pointerdown', 'wheel'].forEach(t => document.addEventListener(t, () => { ctrlTap = false; }, { capture: true, passive: true }));
+        window.addEventListener('blur', () => { ctrlTap = false; });
+        document.addEventListener('keyup', e => {
+            if (e.key !== 'Control' || !ctrlTap) return;
+            ctrlTap = false;
+            if (qe || document.querySelector('.fixed.inset-0:not(.hidden)') || (e.target instanceof Element && e.target.closest('input, textarea, select, [contenteditable]'))) return;
+            const v = id => { const el = document.getElementById(id); return el && !el.classList.contains('hidden'); };
+            if (v('studyView') && v('studyMainCard') && (v('showAnswerBtn') || v('buzzBtn'))) studyCardTap();
+            else if (v('sortView') && v('draftPlay') && v('sortRevealBtn')) revealSortAnswer();
+        });
         document.addEventListener('keydown', event => {
             const onPlayScreen = ['sortView', 'studyView'].some(id => !document.getElementById(id).classList.contains('hidden'));
             if ((event.key === ' ' || event.key === 'Enter') && onPlayScreen && event.target instanceof Element && event.target.matches('input[type=checkbox], button, summary')) {
@@ -5794,13 +5976,6 @@ function renderStatsPanel() {
             } else if (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable]')) return;
             if (document.querySelector('.fixed.inset-0:not(.hidden)')) return;
             if (qe) { if (event.key === 'Escape') { event.preventDefault(); qeCancel(); } return; } // クイック編集中
-            // 片手で回せるように: Ctrl だけを押しても答えが出る（早押し表示なら「押す」）
-            if (event.key === 'Control' && !event.repeat) {
-                const v = id => { const el = document.getElementById(id); return el && !el.classList.contains('hidden'); };
-                if (v('studyView') && v('studyMainCard') && (v('showAnswerBtn') || v('buzzBtn'))) studyCardTap();
-                else if (v('sortView') && v('draftPlay') && v('sortRevealBtn')) revealSortAnswer();
-                return;
-            }
             if (event.ctrlKey || event.metaKey || event.altKey) return;
             if (event.key.toLowerCase() === 'p' && pauseKind() && pauseKind() !== 'scr') { event.preventDefault(); event.stopImmediatePropagation(); pausePlay(); return; }
             if ((event.key.toLowerCase() === 'd' || event.key.toLowerCase() === 'e') && (!document.getElementById('draftPlay').classList.contains('hidden') && !document.getElementById('sortView').classList.contains('hidden'))) { event.preventDefault(); quickEdit('sort', event.key.toLowerCase() === 'd' ? 'deco' : 'edit'); return; }
@@ -7107,6 +7282,8 @@ function renderStatsPanel() {
                 if (down.length || merge.length) {
                     rTexts = await fetchBucketTexts([...down, ...merge].filter(bid => R[bid]), R);
                     await takeSnapshot('同期でデータが変わる前', 30 * MIN_MS);
+                    // 受け取っている間にこの端末で変更した（目標を保存した・出題を始めたなど）→ 古い内容で上書きしないように、やり直す
+                    if (!force && (dirtySeq !== seq || (!playing && document.body.classList.contains('focus-mode')))) throw syncRetryError();
                     const localNewer = dirtyAt() > (m?.updatedAt || 0);
                     const renames = new Map();
                     const order = bid => bid.startsWith('q.') ? 0 : bid.startsWith('t.') ? 1 : 2; // 問題 → 等級 の順に（番号の付け替えを等級にも）
@@ -7117,6 +7294,10 @@ function renderStatsPanel() {
                         apply.push([bid, text, R[bid]?.[2] ?? L.get(bid)?.name ?? '']);
                     });
                     await applyBuckets(apply);
+                    // ここまでのクラウドの内容はもう取り込んだ → 基準に記録（このあと送るのに失敗してやり直しても、回数を二重に足さない）
+                    const got = [...down, ...merge].filter(bid => R[bid] && rTexts.get(bid) != null);
+                    got.forEach(bid => { base[bid] = R[bid][0]; });
+                    await idbWrite([['sbase', { uid: syncCfg.uid, b: { ...base } }], ...got.map(bid => ['sb:' + bid, rTexts.get(bid)])]);
                     L = localBuckets();
                 }
                 // 送る（変わったかたまりだけ）
@@ -7273,18 +7454,32 @@ function renderStatsPanel() {
             const stamp = e => Math.max(Number(e?.seen) || 0, Number(e?.w) || 0);
             const questionTiers = merge3(base?.questionTiers, tL, remote.questionTiers, (l, r) => stamp(l) !== stamp(r) ? (stamp(l) > stamp(r) ? l : r) : pickNewer(l, r));
             // 学習ログ: 同じ日を両方で変えたら、数の大きい方を項目ごとに
-            const studyLog = merge3(base?.studyLog, local.studyLog, remote.studyLog, (l, r) => {
-                const o = { ...r, ...l };
-                Object.keys(o).forEach(k => { if (typeof l[k] === 'number' || typeof r[k] === 'number') o[k] = Math.max(Number(l[k]) || 0, Number(r[k]) || 0); });
+            // 回数（解いた数・PD の増え方など）は、前回の同期から増えた分を両方足す。PD・D そのものや達成の印は大きい方
+            const ADD = new Set(['reviews', 'correct', 'gained', 'drafted', 'menus', 'tr', 'rv']);
+            const studyLog = merge3(base?.studyLog, local.studyLog, remote.studyLog, (l, r, day) => {
+                const o = { ...r, ...l }, b = base?.studyLog ? (base.studyLog[day] || {}) : null;
+                const num = v => Number(v) || 0;
+                Object.keys(o).forEach(k => {
+                    if (typeof l[k] !== 'number' && typeof r[k] !== 'number') return;
+                    if (k === 'd0') o[k] = Math.min(...[l[k], r[k]].filter(v => typeof v === 'number'));
+                    else if (b && ADD.has(k)) o[k] = Math.max(0, num(l[k]) + num(r[k]) - num(b[k]));
+                    else o[k] = Math.max(num(l[k]), num(r[k]));
+                });
                 return o;
             });
+            const settingsM = merge3(base?.settings, local.settings, remote.settings, pickNewer);
+            // 目標は「あとで決めた方」。決めた時刻がなければ、初期値のままの方は負け
+            const gl = local.settings || {}, gr = remote.settings || {}, atL = Number(gl.goalsAt) || 0, atR = Number(gr.goalsAt) || 0;
+            const isDef = g => JSON.stringify(g) === JSON.stringify(GOAL_DEF);
+            const gw = atL !== atR ? (atL > atR ? gl : gr) : (!atL && gl.goals && gr.goals && isDef(gl.goals) !== isDef(gr.goals)) ? (isDef(gl.goals) ? gr : gl) : null;
+            if (gw?.goals) { settingsM.goals = gw.goals; if (gw.goalsAt) settingsM.goalsAt = gw.goalsAt; }
             const rec = (local.records || {}), rrec = (remote.records || {});
             const buzz = [rec.bestBuzz, rrec.bestBuzz].filter(v => v != null);
             return {
                 app: 'Quiz Library & Gym', exportedAt: new Date().toISOString(),
                 questions, questionTiers, studyLog,
                 sourceMetaMap: merge3(base?.sourceMetaMap, local.sourceMetaMap, remote.sourceMetaMap, pickNewer),
-                settings: merge3(base?.settings, local.settings, remote.settings, pickNewer),
+                settings: settingsM,
                 version: 6,
                 achievements: [...new Set([...(local.achievements || []), ...(remote.achievements || [])])],
                 records: { ...rrec, ...rec, bestCombo: Math.max(Number(rec.bestCombo) || 0, Number(rrec.bestCombo) || 0), bestBuzz: buzz.length ? Math.min(...buzz) : null },
