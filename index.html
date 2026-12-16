@@ -975,7 +975,17 @@
         .reveal-panel.is-buzz .rv-en { color: #e2a65c; } .reveal-panel.is-buzz .rv-key { border-color: rgba(226,166,92,.4); color: #e2b47c; }
         .reveal-panel.is-buzz::before { background: linear-gradient(105deg, transparent 35%, rgba(255,200,130,.14) 50%, transparent 65%); }
         .kk { display: inline-block; margin-left: .4em; padding: .05rem .32rem; font-family: 'Orbitron', sans-serif; font-size: 8.5px; font-weight: 700; line-height: 1.5; letter-spacing: .06em; color: #a9afef; border: 1px solid rgba(150,160,240,.35); border-bottom-width: 2px; vertical-align: middle; white-space: nowrap; }
-        @media (pointer: coarse) { .rv-key, .kk { display: none; } }
+        .no-key { display: none !important; }
+        .key-rows { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: .5rem; }
+        .key-row { display: flex; align-items: center; justify-content: space-between; gap: .6rem; min-height: 3rem; padding: .45rem .7rem; font-size: 13px; font-weight: 700; color: #e5e7eb; background: #121212; border: 1px solid #2a2a2a; }
+        .key-chips { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .35rem; flex-shrink: 0; }
+        .key-set { display: inline-flex; }
+        .key-chip { min-width: 2.4rem; padding: .4rem .6rem; font-size: 12px; font-weight: 800; color: #c7ccff; background: #17182a; border: 1px solid #4a4f86; cursor: pointer; }
+        .key-chip:hover { border-color: #8f98f5; }
+        .key-chip.is-add { color: #94a3b8; background: transparent; border: 1px dashed #444; }
+        .key-chip.is-wait { color: #201a08; background: #e0c36a; border-color: #f0d27a; }
+        .key-x { padding: 0 .5rem; font-size: 10px; color: #94a3b8; background: #101010; border: 1px solid #333; border-left: 0; cursor: pointer; }
+        @media (pointer: coarse) { .rv-key, .kk, .key-hint { display: none; } }
         @media (max-width: 480px) { .reveal-panel { flex-direction: column; gap: .3rem; padding: .85rem .6rem; } .rv-en { font-size: .62rem; letter-spacing: .35em; } .rv-jp { font-size: .9rem; white-space: nowrap; } }
         /* ==== PICK UP の並べ替え ==== */
         .scr-card { display: flex; flex-direction: column; gap: 1.1rem; padding: 1.4rem 1.1rem; background: #0b0b0b; border: 1px solid #2a2418; min-height: 60vh; }
@@ -1315,7 +1325,7 @@
                 <p><span id="gymIdleCount" class="font-game text-5xl font-black text-white tabular-nums">0</span><span class="text-sm font-bold text-slate-400 ml-1">問</span></p>
                 <p id="gymIdleEmpty" class="hidden text-xs text-slate-400"></p>
                 <div id="gymCountRow" class="count-row"></div>
-                <button id="gymStartBtn" onclick="startGym()" class="setup-start"><span id="gymStartLabel">トレーニングを始める</span><span class="rv-key font-game">SPACE</span></button>
+                <button id="gymStartBtn" onclick="startGym()" class="setup-start"><span id="gymStartLabel">トレーニングを始める</span><span class="rv-key font-game" data-hk="go">SPACE</span></button>
                 <button id="completeDraftBtn" class="btn-game px-6 py-3 border border-cyan-400/30 bg-cyan-950/40 text-cyan-200 text-xs font-bold cursor-pointer">🎯 仕分け</button>
                 <p id="gymIdleRule" class="text-[10px] text-slate-500 leading-relaxed"></p>
             </div>
@@ -1323,25 +1333,25 @@
             <!-- 出題（全画面）: 戻るボタンと残り問題数だけ -->
             <div id="studyMainCard" class="hidden">
                 <div class="play-bar">
-                    <span class="flex items-center gap-2"><button onclick="quitGym()" class="play-back" title="ここで終わって結果を見る（Esc）">■ 終了<kbd class="kk">ESC</kbd></button><button onclick="pausePlay()" class="play-back" title="一時停止（P）">⏸ 一時停止<kbd class="kk">P</kbd></button></span>
-                    <span class="flex items-center gap-2"><button id="gymUndoBtn" onclick="gymUndo()" disabled class="play-back disabled:opacity-30 disabled:cursor-default" title="1つ戻す（Z / B）">↶ 1つ戻す<kbd class="kk">Z</kbd></button><span class="play-remain">残り <b id="gymRemain" class="font-game">0</b></span></span>
+                    <span class="flex items-center gap-2"><button onclick="quitGym()" class="play-back" title="ここで終わって結果を見る">■ 終了<kbd class="kk" data-hk="quit">ESC</kbd></button><button onclick="pausePlay()" class="play-back" title="一時停止">⏸ 一時停止<kbd class="kk" data-hk="pause">P</kbd></button></span>
+                    <span class="flex items-center gap-2"><button id="gymUndoBtn" onclick="gymUndo()" disabled class="play-back disabled:opacity-30 disabled:cursor-default" title="1つ戻す">↶ 1つ戻す<kbd class="kk" data-hk="undo">Z</kbd></button><span class="play-remain">残り <b id="gymRemain" class="font-game">0</b></span></span>
                 </div>
                 <div id="studyStage" class="swipe-stage locked">
-                    <button onclick="judgeChoose('maybe')" class="swipe-btn swipe-up" style="--c:#94a3b8"><span class="chev" data-dir="up"></span><span class="key-hint" data-num="3"></span>△ 微妙<small id="judgeMaybeSub">ステイ</small></button>
-                    <button onclick="judgeChoose(false)" class="swipe-btn swipe-left" style="--c:#c2626b"><span class="chev" data-dir="left"></span><span class="key-hint" data-num="2"></span>✕<span>わから<br>ない</span><small id="judgeNgSub">2回×で降格</small></button>
+                    <button onclick="judgeChoose('maybe')" class="swipe-btn swipe-up" style="--c:#94a3b8"><span class="chev" data-dir="up"></span><span class="key-hint" data-hk="g.maybe"></span>△ 微妙<small id="judgeMaybeSub">ステイ</small></button>
+                    <button onclick="judgeChoose(false)" class="swipe-btn swipe-left" style="--c:#c2626b"><span class="chev" data-dir="left"></span><span class="key-hint" data-hk="g.ng"></span>✕<span>わから<br>ない</span><small id="judgeNgSub">2回×で降格</small></button>
                     <div id="studyCardBody" onclick="studyCardTap()" class="swipe-card">
-                        <div class="card-top"><p id="studySourceBadge" class="card-src text-slate-500 font-mono truncate"></p><span class="qe-btns"><button id="rubyAllStudy" class="qe-btn" onclick="event.stopPropagation(); rubyAll('study')" title="問題文と解答の（よみ）を、左の漢字の上にまとめてのせる。もう一度押すと元に戻る（A）">ふりがな全乗せ<kbd class="kk">A</kbd></button><button class="qe-btn" onclick="event.stopPropagation(); quickEdit('study', 'deco')" title="ふりがな・太字・下線・色を付ける（文字は書きかわりません）（D）">🎨 装飾<kbd class="kk">D</kbd></button><button class="qe-btn" onclick="event.stopPropagation(); quickEdit('study')" title="問題文と解答を書きかえる（E）">✎ 編集<kbd class="kk">E</kbd></button></span></div>
+                        <div class="card-top"><p id="studySourceBadge" class="card-src text-slate-500 font-mono truncate"></p><span class="qe-btns"><button id="rubyAllStudy" class="qe-btn" onclick="event.stopPropagation(); rubyAll('study')" title="問題文と解答の（よみ）を、左の漢字の上にまとめてのせる。もう一度押すと元に戻る">ふりがな全乗せ<kbd class="kk" data-hk="ruby">A</kbd></button><button class="qe-btn" onclick="event.stopPropagation(); quickEdit('study', 'deco')" title="ふりがな・太字・下線・色を付ける（文字は書きかわりません）">🎨 装飾<kbd class="kk" data-hk="deco">D</kbd></button><button class="qe-btn" onclick="event.stopPropagation(); quickEdit('study')" title="問題文と解答を書きかえる">✎ 編集<kbd class="kk" data-hk="edit">E</kbd></button></span></div>
                         <div class="q-text-wrap"><div id="studyQuestionText" class="q-text" onclick="if (qTextTap('study', event.clientX, event.clientY)) event.stopPropagation()"></div></div>
                         <p id="studyBuzzInfo" class="hidden mt-3 text-center text-xs text-amber-300/80 font-mono"></p>
-                        <button id="showAnswerBtn" onclick="event.stopPropagation(); revealStudyAnswer()" class="hidden reveal-panel"><span class="rv-en font-game">ANSWER</span><span class="rv-jp">解答を見る</span><span class="rv-key font-game">SPACE / CTRL</span></button>
-                        <button id="buzzBtn" onclick="event.stopPropagation(); buzzIn()" class="hidden reveal-panel is-buzz"><span class="rv-en font-game">BUZZ</span><span class="rv-jp">押す！</span><span class="rv-key font-game">SPACE / CTRL</span></button>
+                        <button id="showAnswerBtn" onclick="event.stopPropagation(); revealStudyAnswer()" class="hidden reveal-panel"><span class="rv-en font-game">ANSWER</span><span class="rv-jp">解答を見る</span><span class="rv-key font-game" data-hk="go" data-all>SPACE / CTRL</span></button>
+                        <button id="buzzBtn" onclick="event.stopPropagation(); buzzIn()" class="hidden reveal-panel is-buzz"><span class="rv-en font-game">BUZZ</span><span class="rv-jp">押す！</span><span class="rv-key font-game" data-hk="go" data-all>SPACE / CTRL</span></button>
                         <div id="studyAnswerBox" class="hidden answer-box space-y-2">
                             <div id="studyAnswerText" class="a-text text-lg sm:text-xl font-bold text-indigo-200"></div>
-                            <div class="g-row"><button class="g-search" onclick="event.stopPropagation(); googleAnswer('study')" title="解答を Google で検索（G）"><span class="g-logo">G</span> 検索<kbd class="kk">G</kbd></button><button class="g-search" onclick="event.stopPropagation(); googleAnswer('study', 'yomi')" title="「（答え） 読み方」で Google 検索（Y）"><span class="g-logo">G</span> 読み方<kbd class="kk">Y</kbd></button></div>
+                            <div class="g-row"><button class="g-search" onclick="event.stopPropagation(); googleAnswer('study')" title="解答を Google で検索"><span class="g-logo">G</span> 検索<kbd class="kk" data-hk="google">G</kbd></button><button class="g-search" onclick="event.stopPropagation(); googleAnswer('study', 'yomi')" title="「（答え） 読み方」で Google 検索"><span class="g-logo">G</span> 読み方<kbd class="kk" data-hk="yomi">Y</kbd></button></div>
                             <div id="studyMemoText" class="text-xs text-slate-400 leading-relaxed"></div>
                         </div>
                     </div>
-                    <button onclick="judgeChoose(true)" class="swipe-btn swipe-right" style="--c:#4e9e7f"><span class="chev" data-dir="right"></span><span class="key-hint" data-num="1"></span>○<span>わかった</span><small id="judgeOkSub">等級 +1</small></button>
+                    <button onclick="judgeChoose(true)" class="swipe-btn swipe-right" style="--c:#4e9e7f"><span class="chev" data-dir="right"></span><span class="key-hint" data-hk="g.ok"></span>○<span>わかった</span><small id="judgeOkSub">等級 +1</small></button>
                     <div class="swipe-btn swipe-down" style="visibility:hidden" aria-hidden="true"><span class="chev" data-dir="down"></span>−<small>&nbsp;</small></div>
                 </div>
             </div>
@@ -1362,7 +1372,7 @@
                     <div class="scr-actions">
                         <button id="scrUndoBtn" onclick="scrUndo()" class="play-back">↶ 1文字戻す<kbd class="kk">BS</kbd></button>
                         <button id="scrGiveUpBtn" onclick="scrGiveUp()" class="play-back">答えを見る</button>
-                        <button id="scrNextBtn" onclick="scrNext()" class="hidden setup-start" style="width:auto;padding:.7rem 1.4rem"><span>次へ</span><span class="rv-key font-game">SPACE</span></button>
+                        <button id="scrNextBtn" onclick="scrNext()" class="hidden setup-start" style="width:auto;padding:.7rem 1.4rem"><span>次へ</span><span class="rv-key font-game" data-hk="go">SPACE</span></button>
                     </div>
                 </div>
             </div>
@@ -1381,8 +1391,8 @@
                 <div id="roundRankUpList" class="flex flex-wrap justify-center gap-1.5 max-w-lg mx-auto"></div>
                 <div id="roundBooks" class="result-books"></div>
                 <div class="flex flex-wrap justify-center gap-3 pt-2">
-                    <button id="roundAgainBtn" onclick="nextRound()" class="setup-start" style="width:auto"><span id="roundAgainLabel">もう一度</span><span class="rv-key font-game">SPACE</span></button>
-                    <button onclick="endGym()" class="px-6 py-3 border border-slate-700 bg-slate-900 text-slate-300 font-bold text-sm cursor-pointer">ライン選択に戻る<kbd class="kk">ESC</kbd></button>
+                    <button id="roundAgainBtn" onclick="nextRound()" class="setup-start" style="width:auto"><span id="roundAgainLabel">もう一度</span><span class="rv-key font-game" data-hk="go">SPACE</span></button>
+                    <button onclick="endGym()" class="px-6 py-3 border border-slate-700 bg-slate-900 text-slate-300 font-bold text-sm cursor-pointer">ライン選択に戻る<kbd class="kk" data-hk="quit">ESC</kbd></button>
                 </div>
             </div>
         </div>
@@ -1531,31 +1541,31 @@
             <p id="draftReadyNote" class="text-xs text-slate-400"></p>
             <div id="draftCountRow" class="count-row"></div>
             <div class="count-row"><button onclick="toggleSfx()" class="opt-toggle sfx-toggle" title="判定のたびに音が鳴る（種類は ⚙️ 設定で選べる）"><span class="sw"></span>効果音</button><button onclick="toggleBgm()" class="opt-toggle bgm-toggle" title="曲は ⚙️ 設定の「音ごとにカスタム」で選べる"><span class="sw"></span>BGM</button></div>
-            <button id="draftStartBtn" onclick="startDraft()" class="setup-start"><span>仕分けを始める</span><span class="rv-key font-game">SPACE</span></button>
+            <button id="draftStartBtn" onclick="startDraft()" class="setup-start"><span>仕分けを始める</span><span class="rv-key font-game" data-hk="go">SPACE</span></button>
             <p class="text-[10px] text-slate-500 leading-relaxed">選んだ問題集の仕分け待ちが出ます<br>→わかる PLATINA ・ ↑微妙 SILVER ・ ←わからない BRONZE ・ ↓入れない</p>
         </div>
 
         <!-- 仕分け（全画面）: 戻るボタンと残り問題数だけ -->
         <div id="draftPlay" class="hidden">
             <div class="play-bar">
-                <span class="flex items-center gap-2"><button onclick="draftQuit()" class="play-back" title="ここで終わって結果を見る（Esc）">■ 終了<kbd class="kk">ESC</kbd></button><button onclick="pausePlay()" class="play-back" title="一時停止（P）">⏸ 一時停止<kbd class="kk">P</kbd></button></span>
-                <span class="flex items-center gap-2"><button id="draftUndoBtn" onclick="draftUndo()" disabled class="play-back disabled:opacity-30 disabled:cursor-default" title="1つ戻す（Z / B）">↶ 1つ戻す<kbd class="kk">Z</kbd></button><span class="play-remain">残り <b id="draftRemain" class="font-game">0</b></span></span>
+                <span class="flex items-center gap-2"><button onclick="draftQuit()" class="play-back" title="ここで終わって結果を見る">■ 終了<kbd class="kk" data-hk="quit">ESC</kbd></button><button onclick="pausePlay()" class="play-back" title="一時停止">⏸ 一時停止<kbd class="kk" data-hk="pause">P</kbd></button></span>
+                <span class="flex items-center gap-2"><button id="draftUndoBtn" onclick="draftUndo()" disabled class="play-back disabled:opacity-30 disabled:cursor-default" title="1つ戻す">↶ 1つ戻す<kbd class="kk" data-hk="undo">Z</kbd></button><span class="play-remain">残り <b id="draftRemain" class="font-game">0</b></span></span>
             </div>
             <div id="sortStage" class="swipe-stage locked">
-                <button data-choice="maybe" onclick="draftChoose('maybe')" class="swipe-btn swipe-up" style="--c:#94a3b8"><span class="chev" data-dir="up"></span><span class="key-hint" data-num="2"></span>△ 微妙<small>SILVER</small></button>
-                <button data-choice="unknown" onclick="draftChoose('unknown')" class="swipe-btn swipe-left" style="--c:#d0875c"><span class="chev" data-dir="left"></span><span class="key-hint" data-num="3"></span>✕<span>わから<br>ない</span><small>BRONZE</small></button>
+                <button data-choice="maybe" onclick="draftChoose('maybe')" class="swipe-btn swipe-up" style="--c:#94a3b8"><span class="chev" data-dir="up"></span><span class="key-hint" data-hk="s.maybe"></span>△ 微妙<small>SILVER</small></button>
+                <button data-choice="unknown" onclick="draftChoose('unknown')" class="swipe-btn swipe-left" style="--c:#d0875c"><span class="chev" data-dir="left"></span><span class="key-hint" data-hk="s.unknown"></span>✕<span>わから<br>ない</span><small>BRONZE</small></button>
                 <div id="sortCard" onclick="revealSortAnswer()" class="swipe-card">
-                    <div class="card-top"><p id="sortSource" class="card-src text-slate-500 font-mono truncate"></p><span class="qe-btns"><button id="rubyAllSort" class="qe-btn" onclick="event.stopPropagation(); rubyAll('sort')" title="問題文と解答の（よみ）を、左の漢字の上にまとめてのせる。もう一度押すと元に戻る（A）">ふりがな全乗せ<kbd class="kk">A</kbd></button><button class="qe-btn" onclick="event.stopPropagation(); quickEdit('sort', 'deco')" title="ふりがな・太字・下線・色を付ける（文字は書きかわりません）（D）">🎨 装飾<kbd class="kk">D</kbd></button><button class="qe-btn" onclick="event.stopPropagation(); quickEdit('sort')" title="問題文と解答を書きかえる（E）">✎ 編集<kbd class="kk">E</kbd></button></span></div>
+                    <div class="card-top"><p id="sortSource" class="card-src text-slate-500 font-mono truncate"></p><span class="qe-btns"><button id="rubyAllSort" class="qe-btn" onclick="event.stopPropagation(); rubyAll('sort')" title="問題文と解答の（よみ）を、左の漢字の上にまとめてのせる。もう一度押すと元に戻る">ふりがな全乗せ<kbd class="kk" data-hk="ruby">A</kbd></button><button class="qe-btn" onclick="event.stopPropagation(); quickEdit('sort', 'deco')" title="ふりがな・太字・下線・色を付ける（文字は書きかわりません）">🎨 装飾<kbd class="kk" data-hk="deco">D</kbd></button><button class="qe-btn" onclick="event.stopPropagation(); quickEdit('sort')" title="問題文と解答を書きかえる">✎ 編集<kbd class="kk" data-hk="edit">E</kbd></button></span></div>
                     <div class="q-text-wrap"><p id="sortQuestion" class="q-text" onclick="if (qTextTap('sort', event.clientX, event.clientY)) event.stopPropagation()"></p></div>
-                    <button id="sortRevealBtn" onclick="event.stopPropagation(); revealSortAnswer()" class="reveal-panel"><span class="rv-en font-game">ANSWER</span><span class="rv-jp">解答を見る</span><span class="rv-key font-game">SPACE / CTRL</span></button>
+                    <button id="sortRevealBtn" onclick="event.stopPropagation(); revealSortAnswer()" class="reveal-panel"><span class="rv-en font-game">ANSWER</span><span class="rv-jp">解答を見る</span><span class="rv-key font-game" data-hk="go" data-all>SPACE / CTRL</span></button>
                     <div id="sortAnswerBox" class="hidden answer-box">
                         <p id="sortAnswer" class="a-text text-lg sm:text-xl font-bold text-cyan-100 whitespace-pre-wrap"></p>
-                        <div class="g-row"><button class="g-search" onclick="event.stopPropagation(); googleAnswer('sort')" title="解答を Google で検索（G）"><span class="g-logo">G</span> 検索<kbd class="kk">G</kbd></button><button class="g-search" onclick="event.stopPropagation(); googleAnswer('sort', 'yomi')" title="「（答え） 読み方」で Google 検索（Y）"><span class="g-logo">G</span> 読み方<kbd class="kk">Y</kbd></button></div>
+                        <div class="g-row"><button class="g-search" onclick="event.stopPropagation(); googleAnswer('sort')" title="解答を Google で検索"><span class="g-logo">G</span> 検索<kbd class="kk" data-hk="google">G</kbd></button><button class="g-search" onclick="event.stopPropagation(); googleAnswer('sort', 'yomi')" title="「（答え） 読み方」で Google 検索"><span class="g-logo">G</span> 読み方<kbd class="kk" data-hk="yomi">Y</kbd></button></div>
                         <p id="sortMemo" class="text-xs text-slate-400 mt-2 whitespace-pre-wrap"></p>
                     </div>
                 </div>
-                <button data-choice="known" onclick="draftChoose('known')" class="swipe-btn swipe-right" style="--c:#5fb3ad"><span class="chev" data-dir="right"></span><span class="key-hint" data-num="1"></span>✓<span>わかる</span><small>PLATINA</small></button>
-                <button data-choice="skip" onclick="draftChoose('skip')" class="swipe-btn swipe-down" style="--c:#525252"><span class="chev" data-dir="down"></span><span class="key-hint" data-num="4"></span>− 入れない<small>LIBRARY</small></button>
+                <button data-choice="known" onclick="draftChoose('known')" class="swipe-btn swipe-right" style="--c:#5fb3ad"><span class="chev" data-dir="right"></span><span class="key-hint" data-hk="s.known"></span>✓<span>わかる</span><small>PLATINA</small></button>
+                <button data-choice="skip" onclick="draftChoose('skip')" class="swipe-btn swipe-down" style="--c:#525252"><span class="chev" data-dir="down"></span><span class="key-hint" data-hk="s.skip"></span>− 入れない<small>LIBRARY</small></button>
             </div>
         </div>
 
@@ -1572,10 +1582,10 @@
             <div id="draftMenu" class="hidden trainer-card"></div>
             <div id="draftBooks" class="result-books"></div>
             <div class="flex flex-wrap justify-center gap-3 pt-2">
-                <button id="draftAgainBtn" onclick="startDraft()" class="setup-start" style="width:auto"><span id="draftAgainLabel">続けて仕分け</span><span class="rv-key font-game">SPACE</span></button>
+                <button id="draftAgainBtn" onclick="startDraft()" class="setup-start" style="width:auto"><span id="draftAgainLabel">続けて仕分け</span><span class="rv-key font-game" data-hk="go">SPACE</span></button>
                 <button onclick="openGym(null, 'learn')" class="px-5 py-3 border border-orange-400/30 bg-orange-950/30 text-orange-200 font-bold text-sm cursor-pointer">🔥 この問題集で TRAINING</button>
                 <button id="draftReviewBtn" onclick="openDraft('review')" class="hidden px-5 py-3 border border-cyan-400/30 bg-cyan-950/40 text-cyan-200 font-bold text-sm cursor-pointer">🔁 総ざらい</button>
-                <button onclick="draftBack()" class="px-5 py-3 border border-slate-700 bg-slate-900 text-slate-300 font-bold text-sm cursor-pointer">最初の画面に戻る<kbd class="kk">ESC</kbd></button>
+                <button onclick="draftBack()" class="px-5 py-3 border border-slate-700 bg-slate-900 text-slate-300 font-bold text-sm cursor-pointer">最初の画面に戻る<kbd class="kk" data-hk="quit">ESC</kbd></button>
             </div>
         </div>
     </div>
@@ -1697,10 +1707,10 @@ service cloud.firestore {
             <p id="endMode" class="font-game text-xs font-bold tracking-[.3em] text-indigo-300/80"></p>
             <p class="text-xl font-black text-white">最後の問題まで終わりました</p>
             <p id="endInfo" class="text-sm text-slate-400"></p>
-            <button class="is-main" onclick="endAnswer('go')"><span id="endGoLabel">終了して結果を見る</span><span class="rv-key font-game">SPACE</span></button>
-            <button id="endSkipBtn" onclick="endAnswer('skip')">CHECK をとばして結果を見る<kbd class="kk">S</kbd></button>
-            <button id="endMoreBtn" onclick="endAnswer('more')"><span id="endMoreLabel">まだ続ける</span><kbd class="kk">C</kbd></button>
-            <button onclick="endAnswer('undo')">↶ 最後の問題に戻る<kbd class="kk">Z</kbd></button>
+            <button class="is-main" onclick="endAnswer('go')"><span id="endGoLabel">終了して結果を見る</span><span class="rv-key font-game" data-hk="go">SPACE</span></button>
+            <button id="endSkipBtn" onclick="endAnswer('skip')">CHECK をとばして結果を見る<kbd class="kk" data-hk="e.skip">S</kbd></button>
+            <button id="endMoreBtn" onclick="endAnswer('more')"><span id="endMoreLabel">まだ続ける</span><kbd class="kk" data-hk="e.more">C</kbd></button>
+            <button onclick="endAnswer('undo')">↶ 最後の問題に戻る<kbd class="kk" data-hk="undo">Z</kbd></button>
         </div>
     </div>
     <!-- 一時停止（出題中） -->
@@ -1709,7 +1719,7 @@ service cloud.firestore {
             <p id="pauseMode" class="font-game text-xs font-bold tracking-[.3em] text-indigo-300/80"></p>
             <p class="pause-title font-game">PAUSE</p>
             <p id="pauseInfo" class="text-sm text-slate-400"></p>
-            <button class="is-main" onclick="resumePlay()">▶ 再開<span class="rv-key font-game">SPACE</span></button>
+            <button class="is-main" onclick="resumePlay()">▶ 再開<span class="rv-key font-game" data-hk="go">SPACE</span></button>
             <button onclick="pauseSettings()">⚙ 設定</button>
             <button id="pauseQuitBtn" onclick="pauseQuit()">■ 終了して結果を見る</button>
             <p class="text-[10px] text-slate-500">止めているあいだは問題が隠れて、早押しの文字送りや BGM も止まります</p>
@@ -1774,12 +1784,7 @@ service cloud.firestore {
             <section class="set-sec">
             <p class="set-head">🎮 操作と表示</p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <label class="block text-sm text-slate-300 sm:col-span-2">キー操作
-                <select id="settingKeyMode" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white">
-                    <option value="arrow">十字キー（仕分け ←↑→↓ / TRAINING ← ✕ ↑ △ → ○）</option>
-                    <option value="num">1234キー（仕分け 1わかる 2微妙 3わからない 4入れない / TRAINING 1 ○ 2 ✕ 3 △）</option>
-                </select>
-            </label>
+            <button type="button" onclick="openKeysModal()" class="set-link sm:col-span-2"><span class="flex-1 min-w-0"><b>⌨ ショートカットキー</b><small id="setKeysNow"></small></span><span>›</span></button>
             <label class="block text-sm text-slate-300">問題文の装飾（太字・下線・色）を出すタイミング
                 <select id="settingFmtWhen" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white">
                     <option value="always">最初から（問題を読むときから）</option>
@@ -1802,6 +1807,22 @@ service cloud.firestore {
                 <button onclick="closeStudySettings()" class="px-6 py-3 bg-slate-800 text-slate-300 text-sm font-semibold rounded-xl border border-slate-700 cursor-pointer">キャンセル</button>
                 <button onclick="saveStudySettings()" class="px-8 py-3 bg-gradient-to-r from-indigo-600 to-violet-600 text-white font-bold text-sm rounded-xl cursor-pointer">保存</button>
             </div>
+        </div>
+    </div>
+
+    <div id="keysModal" class="fixed inset-0 bg-black/80 z-[80] flex items-center justify-center p-3 hidden" onclick="if (event.target === this) closeKeysModal()">
+        <div class="goal-modal snd-panel w-full max-w-4xl max-h-[96vh] overflow-y-auto px-4 sm:px-7 pb-5 space-y-5">
+            <div class="snd-top">
+                <div class="flex items-center justify-between"><h3 class="font-game text-lg tracking-[.3em] text-amber-200">KEYS</h3><button onclick="closeKeysModal()" class="text-slate-400 text-xl px-3 py-1 cursor-pointer" title="閉じる">✕</button></div>
+                <p id="keysNote" class="text-sm text-slate-300 min-h-[2.6em]" aria-live="polite"></p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <button type="button" onclick="setKeyPreset('arrow')" class="set-link"><span><b>判定を十字キーに</b><small>✕ ← ・ △ ↑ ・ ○ →</small></span></button>
+                <button type="button" onclick="setKeyPreset('num')" class="set-link"><span><b>判定を1234キーに</b><small>TRAINING ○1 ✕2 △3 ・ 仕分け ○1 △2 ✕3</small></span></button>
+                <button type="button" onclick="resetKeys()" class="set-link"><span><b>↺ 全部最初に戻す</b><small>答え SPACE ・ 全乗せ SHIFT など</small></span></button>
+            </div>
+            <div id="keysList" class="space-y-5"></div>
+            <p class="text-xs text-slate-500 leading-relaxed">1つの操作に2つまで決められます。CTRL と SHIFT は、それだけを押して離したときに動きます。Enter はいつでも「答えを見る・次へ」に使えます。</p>
         </div>
     </div>
 
@@ -2347,6 +2368,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
                 settings = { ...DEFAULT_SETTINGS, ...parsed.settings };
                 saveSettings();
                 renderKeyHints();
+                restoreMenu();
             }
             questionTiers = parsed.questionTiers && typeof parsed.questionTiers === 'object' ? (Number(parsed.version) >= 5 ? parsed.questionTiers : migrateTiersV2(parsed.questionTiers)) : migrateTiers();
             saveTiers();
@@ -2962,12 +2984,140 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         }
         window.addEventListener('resize', () => fitStage());
         window.visualViewport?.addEventListener('resize', () => fitStage()); // スマホのアドレスバーが出たり消えたりしたとき
-        // 矢印の横に出すキー（十字キー or 数字）
+        // ==================== ショートカットキー（設定で変えられる） ====================
+        // g. = TRAINING / REVIEW の判定、s. = SORTING の判定、e. = 最後の問題のあと、それ以外は共通
+        const KEY_GROUPS = [
+            ['共通', [['go', '答えを見る・早押し・次へ'], ['undo', '1つ戻す'], ['ruby', 'ふりがな全乗せ'], ['deco', '🎨 装飾'], ['edit', '✎ 編集'], ['google', '解答を検索'], ['yomi', '読み方を検索'], ['pause', '一時停止'], ['quit', '終了・戻る']]],
+            ['TRAINING / REVIEW の判定', [['g.ok', '○ わかる'], ['g.maybe', '△ 微妙'], ['g.ng', '✕ わからない']]],
+            ['SORTING の判定', [['s.known', '○ わかる'], ['s.maybe', '△ 微妙'], ['s.unknown', '✕ わからない'], ['s.skip', '入れない']]],
+            ['最後の問題のあと', [['e.more', 'まだ続ける'], ['e.skip', 'CHECK をとばす']]]
+        ];
+        const KEY_DEF = { go: [' ', 'Control'], undo: ['z', 'b'], ruby: ['Shift'], deco: ['d'], edit: ['e'], google: ['g'], yomi: ['y'], pause: ['p'], quit: ['Escape'], 'e.more': ['c'], 'e.skip': ['s'] };
+        const KEY_ARROW = { 'g.ok': 'ArrowRight', 'g.maybe': 'ArrowUp', 'g.ng': 'ArrowLeft', 's.known': 'ArrowRight', 's.maybe': 'ArrowUp', 's.unknown': 'ArrowLeft', 's.skip': 'ArrowDown' };
+        const KEY_NUM = { 'g.ok': '1', 'g.ng': '2', 'g.maybe': '3', 's.known': '1', 's.maybe': '2', 's.unknown': '3', 's.skip': '4' };
+        const KEY_ACTS = Object.fromEntries(KEY_GROUPS.flatMap(g => g[1]));
+        const isModKey = k => k === 'Control' || k === 'Shift'; // この2つは「単独で押して離す」で使う
+        const keyOf = e => e.key.length === 1 ? e.key.toLowerCase() : e.key;
+        function keysOf(a) {
+            const v = settings.keys?.[a];
+            if (Array.isArray(v)) return v;
+            return KEY_DEF[a] || [(settings.keyMode === 'num' ? KEY_NUM : KEY_ARROW)[a]];
+        }
+        function keyText(k) {
+            return { ' ': 'SPACE', Control: 'CTRL', Shift: 'SHIFT', Escape: 'ESC', Backspace: 'BS', Delete: 'DEL', ArrowLeft: '←', ArrowUp: '↑', ArrowRight: '→', ArrowDown: '↓', PageUp: 'PGUP', PageDown: 'PGDN', NonConvert: '無変換', Convert: '変換' }[k] || k.toUpperCase();
+        }
+        // ボタンに出すキーの名前。「始める・次へ」は Ctrl・Shift だけでは動かないので、ふつうのキーか ENTER を出す
+        function keyLabel(a, all) {
+            const ks = keysOf(a);
+            if (all) return (ks.length ? ks : ['Enter']).map(keyText).join(' / ');
+            if (a === 'go') return keyText(ks.find(k => !isModKey(k)) || 'Enter');
+            return ks.length ? keyText(ks[0]) : '';
+        }
         function renderKeyHints() {
-            const num = settings.keyMode === 'num';
-            document.querySelectorAll('.key-hint').forEach(el => { el.textContent = num ? el.dataset.num : ''; });
+            ['rubyAllStudy', 'rubyAllSort'].forEach(id => { const b = document.getElementById(id); if (b?._label) { clearTimeout(b._t); b.innerHTML = b._label; b.classList.remove('is-flash'); b._label = null; } });
+            document.querySelectorAll('[data-hk]').forEach(el => {
+                const a = el.dataset.hk, arrow = el.classList.contains('key-hint');
+                // 判定のボタンは矢印の絵があるので、その向きの矢印キーなら何も出さない
+                const t = arrow && keysOf(a)[0] === KEY_ARROW[a] ? '' : keyLabel(a, 'all' in el.dataset);
+                el.textContent = t;
+                el.classList.toggle('no-key', !t);
+            });
+            drawKeysNow();
             applyFmtWhen(); // 設定を読み直したときに一緒に
         }
+        function drawKeysNow() {
+            const el = document.getElementById('setKeysNow');
+            if (el) el.textContent = `答え ${keyLabel('go', true)} ・ 判定 ${['g.ng', 'g.maybe', 'g.ok'].map(a => keyLabel(a) || 'なし').join(' ')} ・ 全乗せ ${keyLabel('ruby') || 'なし'}`;
+        }
+        // 同じ画面で使うキーどうしは、かぶらないようにする
+        function keyClash(a, b) {
+            const s = x => x[1] === '.' ? x[0] : '', p = s(a), q = s(b);
+            if (p === q) return true;
+            if (p === 'e' || q === 'e') return ['go', 'undo'].includes(p === 'e' ? b : a);
+            return !p || !q;
+        }
+        function takeKey(a, k) {
+            const lost = [];
+            Object.keys(KEY_ACTS).forEach(b => {
+                if (b === a || !keyClash(a, b) || !keysOf(b).includes(k)) return;
+                settings.keys = { ...settings.keys, [b]: keysOf(b).filter(x => x !== k) };
+                lost.push(KEY_ACTS[b]);
+            });
+            return lost;
+        }
+        let keyWait = null, keyNote = ''; // keyWait = { a, i, mod }: 次に押したキーを a の i 番目にする
+        function keyUsable(k) { return k.length === 1 || isModKey(k) || /^(Arrow(Left|Up|Right|Down)|Escape|Backspace|Delete|Insert|Home|End|PageUp|PageDown|NonConvert|Convert|F([1-4]|[6-9]|10))$/.test(k); }
+        function saveKeys() { saveSettings(); renderKeyHints(); drawKeysModal(); }
+        function setKey(a, i, k) {
+            const lost = takeKey(a, k), arr = keysOf(a).filter((x, j) => j === i || x !== k);
+            arr[Math.min(i, arr.length)] = k;
+            settings.keys = { ...settings.keys, [a]: [...new Set(arr)].slice(0, 2) };
+            keyNote = `「${KEY_ACTS[a]}」を ${keyText(k)} にしました。${lost.length ? `かぶっていた「${lost.join('」「')}」からは外しました。` : ''}`;
+            keyWait = null;
+            saveKeys();
+        }
+        window.waitKey = function(a, i) {
+            keyWait = keyWait?.a === a && keyWait.i === i ? null : { a, i, mod: null };
+            keyNote = '';
+            if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+            drawKeysModal();
+        };
+        window.dropKey = function(a, i) {
+            settings.keys = { ...settings.keys, [a]: keysOf(a).filter((_, j) => j !== i) };
+            keyWait = null; keyNote = '';
+            saveKeys();
+        };
+        window.setKeyPreset = function(mode) {
+            settings.keyMode = mode;
+            settings.keys = Object.fromEntries(Object.entries(settings.keys || {}).filter(([a]) => !KEY_ARROW[a]));
+            const lost = new Set(Object.keys(KEY_ARROW).flatMap(a => takeKey(a, keysOf(a)[0])));
+            keyWait = null;
+            keyNote = `判定を${mode === 'num' ? '1234キー' : '十字キー'}にしました。${lost.size ? `かぶっていた「${[...lost].join('」「')}」からは外しました。` : ''}`;
+            saveKeys();
+        };
+        window.resetKeys = function() {
+            if (!confirm('ショートカットキーを全部、最初の状態に戻します。よろしいですか？')) return;
+            settings.keys = {}; settings.keyMode = 'arrow';
+            keyWait = null; keyNote = '最初の状態に戻しました。';
+            saveKeys();
+        };
+        function drawKeysModal() {
+            const box = document.getElementById('keysList');
+            if (!box) return;
+            const chip = (a, k, i) => keyWait?.a === a && keyWait.i === i
+                ? `<button class="key-chip is-wait" onclick="waitKey('${a}', ${i})">キーを押す…</button>`
+                : k == null ? `<button class="key-chip is-add" onclick="waitKey('${a}', ${i})" title="キーを追加" aria-label="「${KEY_ACTS[a]}」のキーを追加">＋</button>`
+                : `<span class="key-set"><button class="key-chip" onclick="waitKey('${a}', ${i})" title="押して変える">${escapeHtml(keyText(k))}</button><button class="key-x" onclick="dropKey('${a}', ${i})" title="このキーを外す" aria-label="${escapeHtml(keyText(k))} を外す">✕</button></span>`;
+            box.innerHTML = KEY_GROUPS.map(([name, rows]) => `<section class="set-sec"><p class="set-head">${name}</p><div class="key-rows">${rows.map(([a, label]) => {
+                const ks = keysOf(a);
+                return `<div class="key-row"><span>${label}</span><span class="key-chips">${ks.map((k, i) => chip(a, k, i)).join('')}${ks.length < 2 ? chip(a, null, ks.length) : ''}</span></div>`;
+            }).join('')}</div></section>`).join('');
+            document.getElementById('keysNote').textContent = keyWait ? `「${KEY_ACTS[keyWait.a]}」に使うキーを押してください${keyWait.a === 'quit' ? '' : '（ESC でやめる）'}` : keyNote || 'キーを押して選ぶと、すぐ保存されます。';
+        }
+        window.openKeysModal = function() {
+            const m = document.getElementById('keysModal');
+            if (m.parentElement !== document.body) document.body.appendChild(m);
+            keyWait = null; keyNote = '';
+            drawKeysModal();
+            m.classList.remove('hidden');
+        };
+        window.closeKeysModal = function() { keyWait = null; document.getElementById('keysModal').classList.add('hidden'); };
+        window.addEventListener('keydown', e => {
+            if (!keyWait) return;
+            e.preventDefault(); e.stopImmediatePropagation();
+            if (e.repeat || e.isComposing) return;
+            const k = keyOf(e);
+            if (isModKey(k)) { keyWait.mod = k; return; } // 離したときに決める
+            keyWait.mod = null;
+            if (k === 'Escape' && keyWait.a !== 'quit') { waitKey(keyWait.a, keyWait.i); return; }
+            if (e.ctrlKey || e.altKey || e.metaKey || !keyUsable(k)) { document.getElementById('keysNote').textContent = 'このキーは使えません。別のキーを押してください（Enter はいつでも「次へ」に使えます）'; return; }
+            setKey(keyWait.a, keyWait.i, k);
+        }, true);
+        window.addEventListener('keyup', e => {
+            if (!keyWait) return;
+            e.preventDefault(); e.stopImmediatePropagation();
+            if (keyWait.mod && keyWait.mod === e.key) setKey(keyWait.a, keyWait.i, e.key);
+        }, true);
         // 矢印は 3つの「＞」がだんだん濃くなる形（ボタンの色 --c で塗る）
         let chevSeq = 0;
         function renderChevrons() {
@@ -4014,6 +4164,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             qeClose('sort');
             const st = draftState;
             const total = st.ids.length;
+            if (st.started && menuRun?.active && menuRun.steps[menuRun.i]?.mode === 'sort') saveMenu();
             if (!st.started) {
                 setFocusMode(false);
                 showDraftPart('draftSetup');
@@ -4505,7 +4656,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         }
         // ===== 音ごとのカスタム（スロット）: auto = 上の「種類」の音 / none = 鳴らさない / cyber・arcade・chime・quiz = 内蔵 / file = 自分のファイル =====
         const SND_SLOTS = {
-            buzz: 'ボタン音（SPACE・解答を見る）', ok: '正解音（○・わかる）', maybe: '微妙音（△）', ng: '誤答音（✕・わからない）', skip: '入れない（SORTING）', undo: '1つ戻す',
+            buzz: 'ボタン音（解答を見る・早押し）', ok: '正解音（○・わかる）', maybe: '微妙音（△）', ng: '誤答音（✕・わからない）', skip: '入れない（SORTING）', undo: '1つ戻す',
             up: 'PLATINA・DIAMOND に昇格', combo: 'コンボ（10連続ごと）', goal: '今日の目標達成', done: '終わりの音（ラウンド完了）'
         };
         const SND_OFF = new Set(['undo', 'up', 'combo', 'goal']); // 選ぶまで鳴らさない音
@@ -4961,6 +5112,35 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         // ==================== TRAINER（目標から逆算して今日のメニューを組み、続けて回す） ====================
         // 🛡 KEEP: DIAMOND の忘れかけを守る → 💎 D-UP: PLATINA を DIAMOND に → 🔥 TRAINING: GOLD から PD に → 🎯 SORTING: 新しい問題（わかる = そのまま PD）
         let menuRun = null; // { steps:[{kind,mode,n,gain}], i, active, res:[], start:{pd,d}, snap }
+        // メニューの進み具合は settings.menu に保存する（閉じても続きから。同期でほかの端末にも届く）
+        const MENU_KEEP_MS = 4 * 3600e3; // 日付をまたいでも、このあいだは続きから
+        function saveMenu() {
+            let run = null;
+            if (menuRun && !menuRun.finished) {
+                run = { steps: menuRun.steps.map(s => ({ ...s })), i: menuRun.i, start: menuRun.start };
+                if (menuRun.active) { // 回している途中: 終わった分を引いておく
+                    const s = run.steps[run.i], c = draftState.c || {};
+                    const done = s.mode === 'sort' ? ['known', 'maybe', 'unknown', 'skip'].reduce((a, k) => a + (c[k] || 0), 0) : gymRun ? round.count || 0 : 0;
+                    if (done >= s.n) run.i++; else s.n -= done;
+                    if (run.i >= run.steps.length) run = null;
+                }
+            }
+            if (!run && !settings.menu?.run) return;
+            settings.menu = { at: Date.now(), day: dateKey(), run };
+            if (menuRun) menuRun.at = settings.menu.at;
+            saveSettings();
+        }
+        // 保存してある続きを読み込む（起動したとき・同期で新しい内容が来たとき）
+        function restoreMenu() {
+            const m = settings.menu;
+            if (!m || menuRun?.active || menuRun?.at === m.at) return;
+            const r = m.run, fresh = m.day === dateKey() || Date.now() - m.at < MENU_KEEP_MS;
+            const ok = fresh && Array.isArray(r?.steps) && r.steps[r.i] && r.steps.every(s => MENU_MODE[s.kind] && s.n > 0);
+            if (!ok && !menuRun) return;
+            menuRun = ok ? { steps: r.steps.map(s => ({ ...s })), i: r.i, active: false, res: [], start: r.start || scoreNow(), at: m.at } : null;
+            const sort = document.body.dataset.screen === 'sort', box = document.getElementById(sort ? 'draftMenu' : 'roundMenu');
+            if (box && !box.classList.contains('hidden')) paintMenuBoxes(sort ? 'sort' : 'train');
+        }
         const MENU_NAME = { keep: '🛡 KEEP', dup: '💎 D-UP', train: '🔥 TRAINING', sort: '🎯 SORTING', dx: '💠 DX' };
         const MENU_WHAT = { keep: 'DIAMOND の忘れかけを守る', dup: 'PLATINA → DIAMOND を狙う', train: 'GOLD から PD を狙う', sort: '新しい問題を仕分け（わかる＝PD）', dx: 'AD になった問題集をおさらい' };
         const MENU_MODE = { keep: 'review', dup: 'review', train: 'train', sort: 'sort', dx: 'review' };
@@ -5102,7 +5282,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
                 const s = menuRun.steps[menuRun.i];
                 el.innerHTML = `<div class="trainer-head">${trainerFace()}<div class="trainer-bubble">メニューの途中だよ。続きからいこう。<br><span class="text-slate-400 text-[11px]">ステップ ${menuRun.i + 1} / ${menuRun.steps.length}</span></div></div>
                     <ol class="menu-steps">${menuStepsHtml(menuRun.steps, menuRun.i)}</ol>
-                    <div class="flex flex-wrap justify-center gap-2"><button class="trainer-go" onclick="runMenuStep()">▶ 続き：${MENU_NAME[s.kind]} ${s.n}問 <span class="rv-key font-game">SPACE</span></button><button class="trainer-sub" onclick="cancelMenu()">メニューをやめる</button></div>${self}`;
+                    <div class="flex flex-wrap justify-center gap-2"><button class="trainer-go" onclick="runMenuStep()">▶ 続き：${MENU_NAME[s.kind]} ${s.n}問 <span class="rv-key font-game" data-hk="go">${keyLabel('go')}</span></button><button class="trainer-sub" onclick="cancelMenu()">メニューをやめる</button></div>${self}`;
                 return;
             }
             const p = planMenu();
@@ -5112,7 +5292,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
                 ${goalLine}
                 ${p.steps.length ? `<p class="trainer-kicker font-game">TODAY'S MENU <span class="text-slate-500">・ ${scopeLabel()}</span></p>
                 <ol class="menu-steps">${menuStepsHtml(p.steps)}</ol>
-                <button class="trainer-go" onclick="startMenu()">▶ メニューを始める <span class="font-game text-[11px] opacity-70">${total}問</span><span class="rv-key font-game">SPACE</span></button>` : ''}
+                <button class="trainer-go" onclick="startMenu()">▶ メニューを始める <span class="font-game text-[11px] opacity-70">${total}問</span><span class="rv-key font-game" data-hk="go">${keyLabel('go')}</span></button>` : ''}
                 ${self}`;
         }
         window.startMenu = function() {
@@ -5131,6 +5311,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             if (!ids.length) { menuRun.res[menuRun.i] = { skipped: true }; menuNextStep(); runMenuStep(); return; }
             menuRun.active = true;
             menuRun.snap = scoreNow();
+            if (s.mode !== 'sort') gymRun = null;
             if (s.mode === 'sort') {
                 document.getElementById('draftModeSelect').value = 'new';
                 switchMainMode('sort');
@@ -5150,6 +5331,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
                 saveStudyLog();
                 menuRun.finished = true;
             }
+            saveMenu();
         }
         // 残りを飛ばして次のステップへ
         window.skipMenuStep = function() {
@@ -5158,7 +5340,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             if (menuRun.finished) { paintMenuBoxes(document.body.dataset.screen === 'sort' ? 'sort' : 'train'); renderCoachCard(); return; }
             runMenuStep();
         };
-        window.cancelMenu = function() { menuRun = null; renderCoachCard(); paintMenuBoxes(); updateMasteryDashboard?.(); };
+        window.cancelMenu = function() { menuRun = null; saveMenu(); renderCoachCard(); paintMenuBoxes(); updateMasteryDashboard?.(); };
         // 1ステップ終わったとき（結果画面）。mode: 'review' / 'train' / 'sort'
         function menuAfterStep(mode, res) {
             let fromMenu = false;
@@ -5172,7 +5354,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
                 menuRun.active = false;
                 // 途中で終了したときは、残りの問題をこのステップに取っておく
                 const left = res.quit ? Math.max(0, step.n - (res.count || 0)) : 0;
-                if (left > 0) { step.n = left; menuRun.paused = true; }
+                if (left > 0) { step.n = left; menuRun.paused = true; saveMenu(); }
                 else menuNextStep();
             }
             paintMenuBoxes(fromMenu ? mode : undefined); // 自分で選んで回した回には、メニューの続きを出さない
@@ -5212,12 +5394,12 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             if (menuRun.paused) {
                 target.innerHTML = `<div class="trainer-head">${trainerFace('worry')}<div class="trainer-bubble">${react ? escapeHtml(react) + '<br>' : ''}途中で終わったね。${MENU_NAME[s.kind]} の残り <b class="text-amber-200">${s.n}問</b> は取っておくよ。あとで続きからどうぞ。</div></div>
                     <ol class="menu-steps">${menuStepsHtml(menuRun.steps, menuRun.i)}</ol>
-                    <div class="flex flex-wrap justify-center gap-2"><button class="trainer-go" onclick="runMenuStep()">▶ 残り ${s.n}問 を続ける <span class="rv-key font-game">SPACE</span></button>${menuRun.i + 1 < menuRun.steps.length ? `<button class="trainer-sub" onclick="skipMenuStep()">⏭ 残りは飛ばして次へ</button>` : ''}<button class="trainer-sub" onclick="switchMainMode('home')">あとで（ホームへ）</button><button class="trainer-sub" onclick="cancelMenu()">メニューをやめる</button></div>`;
+                    <div class="flex flex-wrap justify-center gap-2"><button class="trainer-go" onclick="runMenuStep()">▶ 残り ${s.n}問 を続ける <span class="rv-key font-game" data-hk="go">${keyLabel('go')}</span></button>${menuRun.i + 1 < menuRun.steps.length ? `<button class="trainer-sub" onclick="skipMenuStep()">⏭ 残りは飛ばして次へ</button>` : ''}<button class="trainer-sub" onclick="switchMainMode('home')">あとで（ホームへ）</button><button class="trainer-sub" onclick="cancelMenu()">メニューをやめる</button></div>`;
                 return;
             }
             target.innerHTML = `<div class="trainer-head">${trainerFace()}<div class="trainer-bubble">${react ? escapeHtml(react) + '<br>' : ''}次は ${MENU_NAME[s.kind]}（${MENU_WHAT[s.kind]}）。</div></div>
                 <ol class="menu-steps">${menuStepsHtml(menuRun.steps, menuRun.i)}</ol>
-                <div class="flex flex-wrap justify-center gap-2"><button class="trainer-go" onclick="runMenuStep()">▶ 次へ：${MENU_NAME[s.kind]} ${s.n}問 <span class="rv-key font-game">SPACE</span></button><button class="trainer-sub" onclick="cancelMenu()">メニューをやめる</button></div>`;
+                <div class="flex flex-wrap justify-center gap-2"><button class="trainer-go" onclick="runMenuStep()">▶ 次へ：${MENU_NAME[s.kind]} ${s.n}問 <span class="rv-key font-game" data-hk="go">${keyLabel('go')}</span></button><button class="trainer-sub" onclick="cancelMenu()">メニューをやめる</button></div>`;
         }
         // ホームの TRAINER → GYM のスタート画面（いちばん上にトレーナー）
         window.openTrainer = function() {
@@ -5393,7 +5575,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
 
         window.openStudySettings = function() {
             document.getElementById('settingBuzzSpeed').value = settings.buzzSpeed;
-            document.getElementById('settingKeyMode').value = settings.keyMode === 'num' ? 'num' : 'arrow';
+            drawKeysNow();
             paintSfxToggles();
             drawSoundNow();
             document.getElementById('setDataSec').classList.toggle('hidden', !!paused); // 出題の途中でデータは入れ替えない
@@ -5408,7 +5590,6 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         window.saveStudySettings = function() {
             const clamp = (v, lo, hi, d) => { const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d; };
             settings.buzzSpeed = clamp(document.getElementById('settingBuzzSpeed').value, 2, 40, DEFAULT_SETTINGS.buzzSpeed);
-            settings.keyMode = document.getElementById('settingKeyMode').value;
             settings.fmtWhen = document.getElementById('settingFmtWhen').value;
             saveSettings();
             renderKeyHints();
@@ -5641,6 +5822,7 @@ function renderStatsPanel() {
 
             if (showingRoundResult) return;
             if (scr) return;
+            if (menuRun?.active && gymRun && menuRun.steps[menuRun.i]?.mode !== 'sort') saveMenu(); // 1問ごとに進み具合を残す
             setFocusMode(!!gymRun && gymRun.i < gymRun.ids.length);
             if (!gymRun) { renderGymIdle(); return; }
             if (gymRun.i >= gymRun.ids.length) {
@@ -5895,10 +6077,11 @@ function renderStatsPanel() {
             if (heldKey && e.key === heldKey && e.repeat) { eatKey(e); return; }
             if (endAsk) { endAskKey(e); return; }
             if (!paused || document.getElementById('pauseModal').classList.contains('hidden')) return;
-            if (!document.getElementById('studySettingsModal').classList.contains('hidden') || !document.getElementById('soundModal').classList.contains('hidden')) return;
+            if (['studySettingsModal', 'soundModal', 'keysModal'].some(id => !document.getElementById(id).classList.contains('hidden'))) return;
             if (e.target instanceof Element && e.target.closest('input, textarea, select')) return;
-            const k = e.key.toLowerCase();
-            if ((k === ' ' || k === 'enter' || k === 'p' || k === 'escape') && !e.repeat) { eatKey(e); resumePlay(); }
+            const k = keyOf(e);
+            if (isModKey(k) || e.ctrlKey || e.metaKey || e.altKey) return;
+            if (([' ', 'Enter', 'Escape'].includes(k) || ['go', 'pause', 'quit'].some(a => keysOf(a).includes(k))) && !e.repeat) { eatKey(e); resumePlay(); }
         });
 
         // ---- 最後の問題のあと: まだ続ける / 1つ戻す / CHECK・結果へ を選ぶ ----
@@ -5946,13 +6129,13 @@ function renderStatsPanel() {
             else if (what === 'skip') showRoundResult();
             else renderStudyCard();
         };
-        function endAskKey(e) {
-            if (e.ctrlKey || e.metaKey || e.altKey) return;
-            const k = e.key.toLowerCase();
-            const what = k === ' ' || k === 'enter' ? 'go' : k === 'z' || k === 'b' ? 'undo' : k === 'c' ? 'more' : k === 's' ? 'skip' : null;
+        function endAskKey(e, tap) {
+            if (!tap && (e.ctrlKey || e.metaKey || e.altKey || isModKey(e.key))) return;
+            const k = keyOf(e), on = a => keysOf(a).includes(k);
+            const what = !tap && (on('go') || k === 'Enter') ? 'go' : on('undo') ? 'undo' : on('e.more') ? 'more' : on('e.skip') ? 'skip' : null;
             if (!what || e.repeat) { if (what) eatKey(e); return; }
             if ((what === 'more' && !endAsk.more.length) || (what === 'skip' && document.getElementById('endSkipBtn').classList.contains('hidden'))) return;
-            eatKey(e);
+            if (!tap) eatKey(e);
             endAnswer(what);
         }
         // アプリを切りかえたり画面を消したりしたら、自動で一時停止（編集中はそのまま）
@@ -6444,7 +6627,7 @@ function renderStatsPanel() {
             });
         };
         window.rubyToParen = function(f, i) { putSpot(f, i, x => x.pre.join('') + x.base.join('') + `（${x.yomi}）` + x.post.join('')); };
-        // カードの「ふりがな全乗せ」（A）: すぐ保存する。直後にもう一度押すと元に戻る
+        // カードの「ふりがな全乗せ」: すぐ保存する。直後にもう一度押すと元に戻る
         var rubyLast = null;
         window.rubyAll = function(kind) {
             if (cardFlying || qe || paused) return;
@@ -6606,87 +6789,86 @@ function renderStatsPanel() {
         };
 
         // ==================== キーボード操作 ====================
-        // 片手で回せるように: Ctrl だけを押して離すと答えが出る（Ctrl+Tab・Ctrl+C などでは出ない）
-        let ctrlTap = false;
-        document.addEventListener('keydown', e => { ctrlTap = e.key === 'Control' && (!e.repeat || ctrlTap); }, true);
-        ['pointerdown', 'wheel'].forEach(t => document.addEventListener(t, () => { ctrlTap = false; }, { capture: true, passive: true }));
-        window.addEventListener('blur', () => { ctrlTap = false; });
+        // Ctrl・Shift は「それだけを押して離す」と動く（Ctrl+Tab・Shift+クリックなどでは動かない）
+        let modTap = null;
+        document.addEventListener('keydown', e => {
+            const others = e.altKey || e.metaKey || (e.key === 'Control' ? e.shiftKey : e.ctrlKey);
+            modTap = isModKey(e.key) && !others && (!e.repeat || modTap === e.key) ? e.key : null;
+        }, true);
+        ['pointerdown', 'wheel'].forEach(t => document.addEventListener(t, () => { modTap = null; }, { capture: true, passive: true }));
+        window.addEventListener('blur', () => { modTap = null; });
         document.addEventListener('keyup', e => {
-            if (e.key !== 'Control' || !ctrlTap) return;
-            ctrlTap = false;
+            if (!modTap || e.key !== modTap) return;
+            modTap = null;
+            if (endAsk) { endAskKey(e, true); return; }
             if (qe || document.querySelector('.fixed.inset-0:not(.hidden)') || (e.target instanceof Element && e.target.closest('input, textarea, select, [contenteditable]'))) return;
-            const v = id => { const el = document.getElementById(id); return el && !el.classList.contains('hidden'); };
-            if (v('studyView') && v('studyMainCard') && (v('showAnswerBtn') || v('buzzBtn'))) studyCardTap();
-            else if (v('sortView') && v('draftPlay') && v('sortRevealBtn')) revealSortAnswer();
+            hotKey(e, e.key, true);
         });
         document.addEventListener('keydown', event => {
             const onPlayScreen = ['sortView', 'studyView'].some(id => !document.getElementById(id).classList.contains('hidden'));
             if ((event.key === ' ' || event.key === 'Enter') && onPlayScreen && event.target instanceof Element && event.target.matches('input[type=checkbox], button, summary')) {
-                // チェックを切り替えたりボタンを押し直したりせず、SPACE はいつもの操作（ラインを始める・答えを見る）に使う
+                // チェックを切り替えたりボタンを押し直したりせず、いつもの操作（ラインを始める・答えを見る）に使う
                 event.preventDefault();
                 event.target.blur();
             } else if (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable]')) return;
             if (document.querySelector('.fixed.inset-0:not(.hidden)')) return;
             if (qe) { if (event.key === 'Escape') { event.preventDefault(); qeCancel(); } return; } // クイック編集中
-            if (event.ctrlKey || event.metaKey || event.altKey) return;
-            if (event.key.toLowerCase() === 'p' && pauseKind() && pauseKind() !== 'scr') { event.preventDefault(); event.stopImmediatePropagation(); pausePlay(); return; }
-            if (event.key.toLowerCase() === 'a') {
-                const on = id => !document.getElementById(id).classList.contains('hidden');
-                const k = on('sortView') && on('draftPlay') ? 'sort' : on('studyView') && on('studyMainCard') ? 'study' : null;
-                if (k) { event.preventDefault(); if (!event.repeat) rubyAll(k); return; }
-            }
-            if ((event.key.toLowerCase() === 'd' || event.key.toLowerCase() === 'e') && (!document.getElementById('draftPlay').classList.contains('hidden') && !document.getElementById('sortView').classList.contains('hidden'))) { event.preventDefault(); quickEdit('sort', event.key.toLowerCase() === 'd' ? 'deco' : 'edit'); return; }
-            if (event.key.toLowerCase() === 'g' || event.key.toLowerCase() === 'y') {
-                const yomi = event.key.toLowerCase() === 'y';
-                const k = !document.getElementById('sortView').classList.contains('hidden') && !document.getElementById('draftPlay').classList.contains('hidden') ? 'sort'
-                    : !document.getElementById('studyView').classList.contains('hidden') && !document.getElementById('studyMainCard').classList.contains('hidden') ? 'study' : null;
-                if (k && answerShown(k)) { event.preventDefault(); googleAnswer(k, yomi ? 'yomi' : ''); return; }
-            }
-            if ((event.key.toLowerCase() === 'd' || event.key.toLowerCase() === 'e') && !document.getElementById('studyMainCard').classList.contains('hidden') && !document.getElementById('studyView').classList.contains('hidden')) { event.preventDefault(); quickEdit('study', event.key.toLowerCase() === 'd' ? 'deco' : 'edit'); return; }
+            if (event.ctrlKey || event.metaKey || event.altKey || isModKey(event.key)) return;
+            hotKey(event, keyOf(event), false);
+        });
+        // k = 押したキー。tap = Ctrl・Shift を単独で押した（カードの操作だけに使い、開始・次へには使わない）
+        function hotKey(event, k, tap) {
             const visible = id => { const el = document.getElementById(id); return el && !el.classList.contains('hidden'); };
-            const n = Number(event.key);
-            const space = event.key === ' ' || event.key === 'Enter';
+            const on = a => keysOf(a).includes(k);
+            const did = fn => { event.preventDefault(); fn(); };
+            const go = on('go') || k === 'Enter', start = go && !tap;
+            const card = visible('sortView') && visible('draftPlay') ? 'sort' : visible('studyView') && visible('studyMainCard') ? 'study' : null;
+            const menuGo = () => { if (menuRun && !menuRun.finished) runMenuStep(); };
 
+            if (on('pause') && pauseKind() && pauseKind() !== 'scr') { event.stopImmediatePropagation(); did(pausePlay); return; }
+            if (card) {
+                if (on('ruby')) { did(() => { if (!event.repeat) rubyAll(card); }); return; }
+                if (on('deco')) { did(() => quickEdit(card, 'deco')); return; }
+                if (on('edit')) { did(() => quickEdit(card, 'edit')); return; }
+                if ((on('google') || on('yomi')) && answerShown(card)) { did(() => googleAnswer(card, on('yomi') ? 'yomi' : '')); return; }
+            }
 
             if (visible('sortView')) {
-                // Space=答え / 十字キー: ←わからない ↑微妙 →わかる ↓入れない / 1234キー: 1わかる 2微妙 3わからない 4入れない / Z・B=1つ戻す
-                const choice = settings.keyMode === 'num'
-                    ? ['known', 'maybe', 'unknown', 'skip'][n - 1]
-                    : { ArrowLeft: 'unknown', ArrowUp: 'maybe', ArrowRight: 'known', ArrowDown: 'skip' }[event.key];
-                const key = event.key.toLowerCase();
-                if (visible('draftSetup')) { if (space && visible('draftStartBtn')) { event.preventDefault(); startDraft(); } return; }
-                if (event.key === 'Escape' && visible('draftPlay')) { event.preventDefault(); draftQuit(); return; }
-                if (visible('sortComplete')) { if (space && visible('draftMenu')) { event.preventDefault(); if (menuRun && !menuRun.finished) runMenuStep(); } else if (space && visible('draftAgainBtn')) { event.preventDefault(); startDraft(); } else if (event.key === 'Escape') { event.preventDefault(); draftBack(); } return; }
-                if (space && visible('sortRevealBtn') && visible('draftPlay')) { event.preventDefault(); revealSortAnswer(); }
-                else if (choice && visible('draftPlay')) { event.preventDefault(); draftChoose(choice); }
-                else if (key === 'z' || key === 'b') { event.preventDefault(); draftUndo(); }
+                if (visible('draftSetup')) { if (start && visible('draftStartBtn')) did(startDraft); return; }
+                if (on('quit') && card) { did(draftQuit); return; }
+                if (visible('sortComplete')) {
+                    if (start && visible('draftMenu')) did(menuGo);
+                    else if (start && visible('draftAgainBtn')) did(startDraft);
+                    else if (on('quit')) did(draftBack);
+                    return;
+                }
+                const choice = ['known', 'maybe', 'unknown', 'skip'].find(c => on('s.' + c));
+                if (go && visible('sortRevealBtn') && card) did(revealSortAnswer);
+                else if (choice && card) did(() => draftChoose(choice));
+                else if (on('undo')) did(draftUndo);
                 return;
             }
             if (!visible('studyView')) return;
-            if (event.key === 'Escape' && visible('studyMainCard')) { event.preventDefault(); quitGym(); return; }
-            if (event.key === 'Escape' && visible('roundResultBox')) { event.preventDefault(); endGym(); return; }
+            if (on('quit') && card) { did(quitGym); return; }
+            if (on('quit') && visible('roundResultBox')) { did(endGym); return; }
             if (visible('scrambleBox')) {
-                if (space && scr?.done) { event.preventDefault(); scrNext(); }
-                else if (event.key === 'Backspace') { event.preventDefault(); scrUndo(); }
+                if (start && scr?.done) did(scrNext);
+                else if (k === 'Backspace') did(scrUndo);
                 else if (event.key.length === 1 && event.key !== ' ' && scrTypeChar(event.key)) event.preventDefault();
                 return;
             }
-            const lk = event.key.toLowerCase();
-            if ((lk === 'z' || lk === 'b') && visible('studyMainCard')) { event.preventDefault(); gymUndo(); return; }
-            if (space) {
-                if (visible('roundResultBox')) { event.preventDefault(); if (visible('roundMenu')) { if (menuRun && !menuRun.finished) runMenuStep(); } else if (visible('roundAgainBtn')) nextRound(); }
-                else if (visible('studyCompleteBox') && coachView) { event.preventDefault(); if (event.repeat) return; if (menuRun && !menuRun.finished) runMenuStep(); else startMenu(); }
-                else if (visible('studyCompleteBox') && visible('gymStartBtn')) { event.preventDefault(); startGym(); }
-                else if (visible('studyMainCard')) { event.preventDefault(); studyCardTap(); }
+            if (on('undo') && card) { did(gymUndo); return; }
+            if (go) {
+                if (card) did(studyCardTap);
+                else if (tap) return;
+                else if (visible('roundResultBox')) did(() => { if (visible('roundMenu')) menuGo(); else if (visible('roundAgainBtn')) nextRound(); });
+                else if (visible('studyCompleteBox') && coachView) did(() => { if (event.repeat) return; if (menuRun && !menuRun.finished) runMenuStep(); else startMenu(); });
+                else if (visible('studyCompleteBox') && visible('gymStartBtn')) did(startGym);
                 return;
             }
-            // 十字キー: → ○ / ← ✕ / ↑ △ ・ 1234キー: 1 ○ / 2 ✕ / 3 △
-            const ok = settings.keyMode === 'num'
-                ? (n === 1 ? true : n === 2 ? false : n === 3 ? 'maybe' : null)
-                : ({ ArrowRight: true, ArrowLeft: false, ArrowUp: 'maybe' }[event.key] ?? null);
-            if (ok !== null && visible('studyMainCard')) { event.preventDefault(); judgeChoose(ok); }
-        });
-
+            const ok = on('g.ok') ? true : on('g.ng') ? false : on('g.maybe') ? 'maybe' : null;
+            if (ok !== null && card) did(() => judgeChoose(ok));
+        }
         window.switchViewMode = function(mode) {
             viewMode = mode;
             openedSourceFolder = null;
@@ -7937,7 +8119,7 @@ function renderStatsPanel() {
                     if (o) {
                         sourceMetaMap = o.sourceMetaMap || {}; saveSourceMetaToStorage();
                         studyLog = o.studyLog || {}; saveStudyLog();
-                        if (o.settings) { settings = { ...DEFAULT_SETTINGS, ...o.settings }; saveSettings(); renderKeyHints(); }
+                        if (o.settings) { settings = { ...DEFAULT_SETTINGS, ...o.settings }; saveSettings(); renderKeyHints(); restoreMenu(); }
                         unlockedAchievements = new Set(o.achievements || []); saveJSON('quiz_achievements', [...unlockedAchievements]);
                         records = { bestCombo: 0, bestBuzz: null, ...(o.records || {}) }; saveJSON('quiz_records', records);
                         if (o.readPos) saveJSON('quiz_read_pos', o.readPos);
@@ -8210,6 +8392,9 @@ function renderStatsPanel() {
             const isDef = g => JSON.stringify(g) === JSON.stringify(GOAL_DEF);
             const gw = atL !== atR ? (atL > atR ? gl : gr) : (!atL && gl.goals && gr.goals && isDef(gl.goals) !== isDef(gr.goals)) ? (isDef(gl.goals) ? gr : gl) : null;
             if (gw?.goals) { settingsM.goals = gw.goals; if (gw.goalsAt) settingsM.goalsAt = gw.goalsAt; }
+            // TRAINER のメニューの続きも「あとで進めた方」
+            const mn = [gl.menu, gr.menu].filter(Boolean).sort((a, b) => (Number(b.at) || 0) - (Number(a.at) || 0))[0];
+            if (mn) settingsM.menu = mn;
             const rec = (local.records || {}), rrec = (remote.records || {});
             const buzz = [rec.bestBuzz, rrec.bestBuzz].filter(v => v != null);
             return {
@@ -8376,6 +8561,7 @@ function renderStatsPanel() {
 
         window.syncNow = force => runSync(force);
         renderKeyHints();
+        restoreMenu();
         renderChevrons();
         fillYearSelects();
         initGenres();
