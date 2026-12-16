@@ -783,6 +783,11 @@
         .q-text rt, .a-text rt, .read-row rt, .scr-question rt, .qe-preview rt { font-size: .5em; font-weight: 600; color: #a5b4fc; }
         @media (max-width: 640px) { .qe-spots { max-height: 38vh; overflow-y: auto; } .qe-spot-btns { gap: .2rem; } .qe-spot { padding: .4rem .2rem; } .qe-spot-btns button { min-width: 1.75rem; padding: .45rem .2rem; } .qe-spot-btns b { margin-left: .1rem; font-size: 9px; } .qe-spot-btns .sp-long { display: none; } }
         .qe-spot-btns > span { display: inline-flex; align-items: center; gap: .2rem; }
+        .year-pick { display: flex; gap: .35rem; }
+        .year-pick button { flex-shrink: 0; padding: .5rem .55rem; font-size: 11px; font-weight: 800; color: #a3a3a3; background: #111; border: 1px solid #2e2e2e; cursor: pointer; white-space: nowrap; }
+        .year-pick button:hover { color: #fff; border-color: #555; } .year-pick button.is-on { color: #fff; background: #171a33; border-color: #7c86e0; }
+        .year-pick input { flex: 1; min-width: 4.5rem; width: 4.5rem; padding: .5rem .6rem; font-size: 12px; color: #f1f5f9; border: 1px solid #2e2e2e; } .year-pick input:focus { outline: none; border-color: #7c86e0; } .year-pick input.is-on { border-color: #7c86e0; }
+        @media (pointer: coarse) { .year-pick input { font-size: 16px; } .year-pick input::placeholder { font-size: 11px; } }
         .flow-off { visibility: hidden; } rt .u-slash, rt .buzz-mark { font-size: 1.35em; line-height: 1; } rt .rt-dim { color: #64748b; }
         .qe-spots { display: flex; flex-direction: column; gap: .4rem; text-align: center; } .qe-spots.hidden { display: none; }
         .qe-spot-head { font-size: 11px; font-weight: 800; color: #a5b4fc; } .qe-spot-head small { color: #7c7c7c; font-weight: 500; margin-left: .4rem; }
@@ -1804,24 +1809,31 @@ service cloud.firestore {
     <div id="importModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
         <div class="bg-slate-900 border border-indigo-500/30 rounded-3xl max-w-xl w-full p-6 sm:p-7 shadow-2xl relative max-h-[90vh] overflow-y-auto tournament-glow">
             <div class="mb-5">
-                <h2 class="text-lg font-black text-slate-100 mb-1">問題の追加</h2>
+                <h2 id="importTitle" class="text-lg font-black text-slate-100 mb-1 break-all">問題の追加</h2>
                 <p class="text-xs text-slate-400">問題集名は必須です。出版年や作問者も設定できます。</p>
             </div>
 
             <div class="flex bg-slate-950 p-1 rounded-xl border border-slate-800 text-xs mb-5 shadow-inner">
-                <button onclick="switchImportTab('manual')" id="tabManualBtn" class="flex-1 py-2 rounded-lg font-bold bg-indigo-600 text-white shadow-sm transition-all cursor-pointer">✏️ 1問ずつ追加</button>
-                <button onclick="switchImportTab('file')" id="tabFileBtn" class="flex-1 py-2 rounded-lg font-medium text-slate-400 hover:text-slate-200 transition-all cursor-pointer">📁 ファイル・一括</button>
+                <button onclick="switchImportTab('file')" id="tabFileBtn" class="flex-1 py-2 rounded-lg font-bold bg-indigo-600 text-white shadow-sm transition-all cursor-pointer">📁 CSV・txt ファイル</button>
+                <button onclick="switchImportTab('manual')" id="tabManualBtn" class="flex-1 py-2 rounded-lg font-medium text-slate-400 hover:text-slate-200 transition-all cursor-pointer">✏️ 1問ずつ追加</button>
             </div>
 
-            <div id="batchSettingsBox" class="space-y-3.5 mb-5 p-4 bg-slate-950/90 rounded-2xl border border-slate-800 hidden">
+            <div id="importFileBox" class="mb-3.5 p-4 bg-slate-950 rounded-2xl border border-slate-800">
+                <label for="fileInput" class="block text-xs font-bold text-slate-300 mb-2">📁 CSV / txt ファイルを選択</label>
+                <input type="file" id="fileInput" accept=".csv,.txt,.json" class="block w-full text-xs text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-indigo-600 file:text-white hover:file:bg-indigo-500 file:cursor-pointer cursor-pointer">
+                <p id="importFileName" class="hidden mt-2 text-[11px] font-bold text-emerald-300 break-all"></p>
+            </div>
+
+            <div id="batchSettingsBox" class="space-y-3.5 mb-5 p-4 bg-slate-950/90 rounded-2xl border border-slate-800">
                 <div>
                     <label class="block text-[11px] font-bold text-slate-300 mb-1.5">📁 問題集名 <span class="text-rose-400">*必須</span></label>
-                    <input type="text" id="defaultSourceInput" placeholder="例: 〇〇オープン問題集" class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-800 rounded-xl text-xs text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/50">
+                    <datalist id="setNameList"></datalist>
+                    <input type="text" id="defaultSourceInput" list="setNameList" oninput="paintSetNote(this)" placeholder="例: 〇〇オープン問題集" class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-800 rounded-xl text-xs text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/50">
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label class="block text-[11px] font-bold text-slate-300 mb-1.5">📅 出版年</label>
-                        <select id="defaultYearInput" class="w-full px-3.5 py-2 bg-slate-900 border border-slate-800 rounded-xl text-xs text-slate-100 cursor-pointer" data-year-select="edit"></select>
+                        <input type="text" id="defaultYearInput" data-year-pick placeholder="ほかの年">
                     </div>
                     <div>
                         <label class="block text-[11px] font-bold text-slate-300 mb-1.5">✍️ 作問者タグ（複数可）</label>
@@ -1843,15 +1855,15 @@ service cloud.firestore {
                 </div>
             </div>
 
-            <div id="tabManualContent" class="space-y-4">
+            <div id="tabManualContent" class="space-y-4 hidden">
                 <div>
                     <label class="block text-[11px] font-bold text-slate-300 mb-1.5">📁 問題集名 <span class="text-rose-400">*必須</span></label>
-                    <input type="text" id="manualSource" placeholder="例: 〇〇大会ペーパー集" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/50">
+                    <input type="text" id="manualSource" list="setNameList" oninput="paintSetNote(this)" placeholder="例: 〇〇大会ペーパー集" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/50">
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label class="block text-[11px] font-bold text-slate-300 mb-1.5">📅 出版年 (問題集属性)</label>
-                        <select id="manualYear" class="w-full px-3.5 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-100 cursor-pointer" data-year-select="edit"></select>
+                        <input type="text" id="manualYear" data-year-pick placeholder="ほかの年">
                     </div>
                     <div>
                         <label class="block text-[11px] font-bold text-slate-300 mb-1.5">✍️ 作問者タグ（複数可）</label>
@@ -1886,12 +1898,7 @@ service cloud.firestore {
                 <button onclick="addSingleQuestion()" class="w-full py-3 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-bold rounded-xl text-xs transition-all cursor-pointer shadow-lg shadow-indigo-600/25 mt-2 active:scale-95 border border-indigo-400/30">この問題を追加する</button>
             </div>
 
-            <div id="tabFileContent" class="space-y-4 hidden">
-                <div class="p-4 bg-slate-950 rounded-2xl border border-slate-800">
-                    <label class="block text-xs font-bold text-slate-300 mb-2">📁 テキスト / CSV ファイルを選択</label>
-                    <input type="file" id="fileInput" accept=".csv,.txt,.json" class="block w-full text-xs text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-indigo-600 file:text-white hover:file:bg-indigo-500 file:cursor-pointer cursor-pointer">
-                </div>
-
+            <div id="tabFileContent" class="space-y-4">
                 <div class="p-4 bg-slate-950 rounded-2xl border border-slate-800">
                     <label class="block text-xs font-bold text-slate-300 mb-1.5">📋 テキストを直接貼り付け (Anki形式 / TSV / CSV)</label>
                     <textarea id="pasteArea" rows="4" placeholder="問題文 [Tab] 解答 [Tab] 解説(任意)" class="w-full p-3 bg-slate-900 border border-slate-800 rounded-xl text-xs text-slate-100 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/50"></textarea>
@@ -1900,10 +1907,13 @@ service cloud.firestore {
 
                 <div id="previewArea" class="hidden space-y-2.5 p-4 bg-slate-950 rounded-2xl border border-slate-800 max-h-48 overflow-y-auto text-xs">
                     <p class="font-bold text-indigo-400 mb-1">読み込みプレビュー (<span id="previewCount">0</span>件)</p>
+                    <div id="previewNote" class="space-y-1 text-[11px] text-slate-400"></div>
                     <div id="previewList" class="space-y-2 text-slate-300"></div>
                 </div>
 
-                <button id="commitImportBtn" onclick="commitBatchImport()" class="hidden w-full py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl text-xs transition-all cursor-pointer shadow-lg shadow-emerald-600/20 active:scale-95 border border-emerald-400/30">プレビューした問題群を登録する</button>
+                <label id="skipDupRow" class="hidden flex items-center gap-2 text-xs font-bold text-slate-300 cursor-pointer select-none"><input type="checkbox" id="skipDupToggle" checked onchange="previewParsedText()" class="cursor-pointer"> その問題集にすでにある同じ問題は入れない</label>
+
+                <button id="commitImportBtn" onclick="commitBatchImport()" class="hidden disabled:opacity-40 w-full py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl text-xs transition-all cursor-pointer shadow-lg shadow-emerald-600/20 active:scale-95 border border-emerald-400/30">プレビューした問題群を登録する</button>
             </div>
 
             <div class="mt-6 flex justify-end">
@@ -1921,7 +1931,7 @@ service cloud.firestore {
             <div class="space-y-3.5 text-xs">
                 <div>
                     <label class="block font-bold text-slate-300 mb-1.5">📅 出版年</label>
-                    <select id="metaEditYear" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-slate-100 cursor-pointer" data-year-select="edit"></select>
+                    <input type="text" id="metaEditYear" data-year-pick placeholder="ほかの年">
                 </div>
                 <div>
                     <label class="block font-bold text-slate-300 mb-1.5">✍️ 作問者タグ（複数可）</label>
@@ -1995,7 +2005,7 @@ service cloud.firestore {
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label class="block font-bold text-slate-300 mb-1.5">📅 出版年を設定</label>
-                        <select id="bulkYearInput" class="w-full px-3.5 py-2 bg-slate-950 border border-slate-800 rounded-xl text-slate-100 cursor-pointer" data-year-select="bulk"></select>
+                        <input type="text" id="bulkYearInput" data-year-pick placeholder="空 = 変えない">
                     </div>
                     <div>
                         <label class="block font-bold text-slate-300 mb-1.5">✍️ 作問者タグを設定（複数可）</label>
@@ -2241,13 +2251,51 @@ service cloud.firestore {
 
 document.getElementById('openImportModalBtn').addEventListener('click', () => {
             document.getElementById('manualSource').value = '';
-            document.getElementById('manualYear').value = '';
+            setYearValue(document.getElementById('manualYear'), '');
             setTags('manualAuthor', []);
             document.getElementById('defaultSourceInput').value = '';
-            document.getElementById('defaultYearInput').value = '';
+            setYearValue(document.getElementById('defaultYearInput'), '');
             setTags('defaultAuthorInput', []);
+            // 前に開いたときの読み込みかけは残さない
+            document.getElementById('defaultSourceInput').dataset.auto = '';
+            document.getElementById('pasteArea').value = '';
+            ['importFileName', 'previewArea', 'skipDupRow', 'commitImportBtn'].forEach(id => document.getElementById(id).classList.add('hidden'));
+            document.getElementById('skipDupToggle').checked = true;
+            pendingParsedQuestions = [];
+            importTo = '';
+            document.getElementById('importTitle').textContent = '問題の追加';
+            document.getElementById('setNameList').innerHTML = [...setIndex().keys()].filter(Boolean).sort(JA.compare).map(n => `<option value="${escapeHtml(n).replace(/"/g, '&quot;')}"></option>`).join('');
+            ['defaultSourceInput', 'manualSource'].forEach(id => paintSetNote(document.getElementById(id)));
+            switchImportTab('file');
             openModal('import');
         });
+        // 入力した名前の問題集がもうあれば、そこに足されることを書く
+        window.paintSetNote = function(el) {
+            let p = el.parentElement.querySelector('.set-note');
+            if (!p) { p = document.createElement('p'); p.className = 'set-note mt-1.5 text-[11px] font-bold text-emerald-300'; el.after(p); }
+            const n = el.value.trim() ? setIndex().get(el.value.trim())?.length || 0 : 0;
+            p.textContent = n ? `すでにある問題集（${n.toLocaleString('ja-JP')}問）に追加します` : '';
+            p.classList.toggle('hidden', !n);
+        };
+        // 「この問題集に追加」
+        window.openAddTo = function(event, name) {
+            event?.stopPropagation();
+            document.getElementById('openImportModalBtn').click();
+            importTo = name;
+            const meta = getSourceMeta(name);
+            document.getElementById('importTitle').textContent = `「${name}」に追加`;
+            [['defaultSourceInput', 'defaultYearInput', 'defaultAuthorInput'], ['manualSource', 'manualYear', 'manualAuthor']].forEach(([s, y, a]) => {
+                document.getElementById(s).value = name;
+                paintSetNote(document.getElementById(s));
+                setYearValue(document.getElementById(y), meta.year || '');
+                setTags(a, splitTags(meta.author));
+            });
+        };
+        // 追加したあと、開いている READING の一覧にも出す
+        function refreshAfterAdd() {
+            renderQuestions();
+            if (document.body.dataset.screen === 'reading') { readState.ids = null; renderReading(); }
+        }
 
         // バックアップ・同期で使う「全データ」
         function buildBackup() {
@@ -3309,30 +3357,44 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
                 .slice(0, k);
         }
 
-        // ==================== 出版年プルダウン ====================
-        // 今年〜1980年を自動生成するので、年が明ければ新しい年が自動で増える
-        const YEAR_MIN = 1980;
-        function yearOptions() {
-            const years = [];
-            for (let y = new Date().getFullYear(); y >= YEAR_MIN; y--) years.push(String(y));
-            return years;
+        // ==================== 出版年: 今年・去年はボタン、ほかの年は入力（年が明ければボタンの年も自動で変わる） ====================
+        function normYear(v) { return String(v ?? '').normalize('NFKC').trim().replace(/\s*年$/, ''); }
+        function paintYearPick(el) {
+            let box = el.closest('.year-pick');
+            if (!box) {
+                box = document.createElement('div');
+                box.className = 'year-pick';
+                el.replaceWith(box);
+                box.innerHTML = '<button type="button"></button><button type="button"></button>';
+                box.append(el);
+                el.inputMode = 'numeric';
+                el.autocomplete = 'off';
+                el.addEventListener('input', () => paintYearPick(el));
+                el.addEventListener('change', () => setYearValue(el, el.value));
+                box.querySelectorAll('button').forEach(b => b.addEventListener('click', () => setYearValue(el, el.value === b.dataset.y ? '' : b.dataset.y)));
+            }
+            const y = new Date().getFullYear(), cur = normYear(el.value);
+            box.querySelectorAll('button').forEach((b, i) => {
+                b.dataset.y = String(y - i);
+                b.textContent = `${i ? '去年' : '今年'}(${y - i})`;
+                b.classList.toggle('is-on', cur === b.dataset.y);
+                b.setAttribute('aria-pressed', cur === b.dataset.y);
+            });
+            el.classList.toggle('is-on', !!cur && cur !== String(y) && cur !== String(y - 1));
         }
         function setYearValue(el, value) {
-            const v = String(value ?? '').trim();
-            if (v && ![...el.options].some(o => o.value === v)) el.add(new Option(v, v), 1);
+            const v = normYear(value);
+            if (el.options) { if (v && ![...el.options].some(o => o.value === v)) el.add(new Option(v, v), 1); el.value = v; return; }
             el.value = v;
+            paintYearPick(el);
         }
         function fillYearSelects() {
+            document.querySelectorAll('input[data-year-pick]').forEach(paintYearPick);
             const usedYears = [...new Set(Object.values(sourceMetaMap).map(m => String(m?.year ?? '').trim()).filter(Boolean))]
                 .sort((a, b) => b.localeCompare(a, 'ja', { numeric: true }));
             document.querySelectorAll('select[data-year-select]').forEach(el => {
-                const kind = el.dataset.yearSelect;
                 const current = el.value;
-                let first, list;
-                if (kind === 'filter') { first = '📅 すべての出版年'; list = usedYears; }
-                else if (kind === 'bulk') { first = '（変更しない）'; list = yearOptions(); }
-                else { first = '未設定'; list = yearOptions(); }
-                el.innerHTML = `<option value="">${first}</option>` + list.map(y => `<option value="${escapeAttr(y)}">${escapeHtml(y)}年</option>`).join('');
+                el.innerHTML = `<option value="">📅 すべての出版年</option>` + usedYears.map(y => `<option value="${escapeAttr(y)}">${escapeHtml(y)}年</option>`).join('');
                 setYearValue(el, current);
             });
         }
@@ -4171,6 +4233,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
                 qs.length && !st.selecting ? act('setReadSelecting(true)', '☑ 選択') : '',
                 st.selecting ? act('selectAllVisible()', '☑ 全て選択') : '',
                 st.selecting ? act('setReadSelecting(false)', '✕ 選択をやめる') : '',
+                isBook ? act(`openAddTo(event, '${esc}')`, '＋ 問題を追加') : '',
                 isBook ? act(`openSourceMetaModal(event, '${esc}')`, '⚙ 属性') : '',
                 prog?.draftable ? act(`draftSource(event, '${esc}')`, '🎯 仕分けの続き', 'is-main')
                     : prog?.unsent ? act(`sendSourceToDraft(event, '${esc}')`, '🎯 仕分けに送る', 'is-main') : '',
@@ -6761,7 +6824,7 @@ function renderStatsPanel() {
                                 ${splitTags(meta.author).map(a => `<span class="px-2 py-0.5 bg-slate-950 border border-slate-800">✍️ ${escapeHtml(a)}</span>`).join('')}
                             </div>
                         </div>
-                        <button onclick="openSourceMetaModal(event, '${esc}')" class="px-2.5 py-1 bg-slate-950 text-slate-400 text-[11px] border border-slate-800 cursor-pointer shrink-0">属性</button>
+                        <div class="flex gap-1.5 shrink-0"><button onclick="openAddTo(event, '${esc}')" title="この問題集に問題を追加" class="px-2.5 py-1 bg-slate-950 text-slate-300 text-[11px] font-bold border border-slate-800 cursor-pointer whitespace-nowrap">＋ 追加</button><button onclick="openSourceMetaModal(event, '${esc}')" class="px-2.5 py-1 bg-slate-950 text-slate-400 text-[11px] border border-slate-800 cursor-pointer whitespace-nowrap">属性</button></div>
                     </div>
                     <div class="mt-3">
                         <div class="flex justify-between items-baseline text-[10px] text-slate-400 mb-1">
@@ -7113,6 +7176,7 @@ function renderStatsPanel() {
             const manualContent = document.getElementById('tabManualContent');
             const fileContent = document.getElementById('tabFileContent');
             const batchBox = document.getElementById('batchSettingsBox');
+            document.getElementById('importFileBox').classList.toggle('hidden', tab === 'manual');
 
             if (tab === 'manual') {
                 manualBtn.className = "flex-1 py-2 rounded-lg font-bold bg-indigo-600 text-white shadow-sm transition-all cursor-pointer";
@@ -7165,7 +7229,7 @@ function renderStatsPanel() {
 
             saveToStorage();
             initGenres();
-            renderQuestions();
+            refreshAfterAdd();
             alert('問題を追加しました！');
 
             document.getElementById('manualQuestion').value = '';
@@ -7221,7 +7285,7 @@ function renderStatsPanel() {
             }
             document.getElementById('bulkTargetCount').textContent = selectedIds.size;
             document.getElementById('bulkSourceInput').value = '';
-            document.getElementById('bulkYearInput').value = '';
+            setYearValue(document.getElementById('bulkYearInput'), '');
             setTags('bulkAuthorInput', []);
             document.getElementById('bulkType').value = '__keep';
         ['defaultAuthorInput', 'manualAuthor', 'metaEditAuthor', 'bulkAuthorInput'].forEach(id => setTags(id, []));
@@ -7265,29 +7329,41 @@ function renderStatsPanel() {
             alert(`${updatedCount}件の選択された問題を一括編集しました！`);
         };
 
-        function parseDelimitedLine(line, delimiter) {
-            const fields = [];
-            let value = '';
-            let inQuotes = false;
-            for (let i = 0; i < line.length; i++) {
-                const char = line[i];
-                if (char === '"') {
-                    if (inQuotes && line[i + 1] === '"') {
-                        value += '"';
-                        i++;
-                    } else {
-                        inQuotes = !inQuotes;
-                    }
-                } else if (char === delimiter && !inQuotes) {
-                    fields.push(value.trim());
-                    value = '';
-                } else {
-                    value += char;
+        // CSV / TSV を表にする。"…" の中の改行・区切り文字・"" はセルの中身として読む（スプレッドシートの書き出しどおり）
+        // "…" として閉じていない " は、ただの文字として扱う
+        function parseTable(s, d) {
+            const rows = [], isNl = c => c === '\n' || c === '\r', sp = i => { while (s[i] === ' ') i++; return i; };
+            let row = [], i = 0;
+            while (i <= s.length) {
+                let j = sp(i), v = null;
+                if (s[j] === '"') {
+                    let k = j + 1;
+                    while ((k = s.indexOf('"', k)) >= 0 && s[k + 1] === '"') k += 2;
+                    const e = k < 0 ? -1 : sp(k + 1);
+                    if (e >= 0 && (e >= s.length || s[e] === d || isNl(s[e]))) { v = s.slice(j + 1, k).replace(/""/g, '"'); i = e; }
                 }
+                if (v === null) {
+                    let k = i;
+                    while (k < s.length && s[k] !== d && !isNl(s[k])) k++;
+                    v = s.slice(i, k);
+                    i = k;
+                }
+                row.push(v.trim());
+                if (s[i] === d) { i++; continue; }
+                if (row.length > 1 || row[0]) rows.push(row);
+                row = [];
+                if (i >= s.length) break;
+                i += s[i] === '\r' && s[i + 1] === '\n' ? 2 : 1;
             }
-            fields.push(value.trim());
-            return fields;
+            return rows;
         }
+        // セルの中の改行: 問題文はつなげる（英単語の間だけ空白）、解答は空白、メモはそのまま
+        var CELL_NL = /[^\S\r\n]*[\r\n\v\f\u0085\u2028\u2029]+\s*/g;
+        function joinCell(v, sep) {
+            return String(v ?? '').trim().replace(CELL_NL, (m, at, all) => sep ?? (/[A-Za-z0-9,.]/.test(all[at - 1] || '') && /[A-Za-z0-9]/.test(all[at + m.length] || '') ? ' ' : ''));
+        }
+        function hasNl(v) { return /[\r\n\v\f\u0085\u2028\u2029]/.test(String(v ?? '').trim()); }
+        function firstLine(v) { return String(v ?? '').trim().split(/[\r\n]/)[0].trim(); }
 
         function normalizeImportedQuestion(item, defaults) {
             if (!item || typeof item !== 'object') return null;
@@ -7303,57 +7379,75 @@ function renderStatsPanel() {
                 ? rawGenre.map(v => String(v).trim()).filter(Boolean)
                 : String(rawGenre ?? '').split(/[;,、]/).map(v => v.trim()).filter(Boolean);
 
+            const memo = String(item.memo ?? item.note ?? item.extra ?? item.解説 ?? '').trim();
             return {
                 source,
                 genre,
-                question,
-                answer,
-                memo: String(item.memo ?? item.note ?? item.extra ?? item.解説 ?? '').trim()
+                question: joinCell(question),
+                answer: joinCell(answer, ' '),
+                memo: memo.replace(/\r\n?/g, '\n'),
+                raw: hasNl(question) || hasNl(answer) || hasNl(memo) ? { answer, memo } : null // 改行を直したセルがある
             };
         }
 
+        var importBad = []; // 読めなかった行
+        var importTo = ''; // 「この問題集に追加」で開いたときの問題集名
         function parseTextToQuestions(rawText) {
+            importBad = [];
             const text = String(rawText ?? '').replace(/^\uFEFF/, '').trim();
             if (!text) return [];
-            
+
             const defaultSource = document.getElementById('defaultSourceInput').value.trim();
             if (!defaultSource) {
                 alert('一括用デフォルトの問題集名が入力されていません。');
                 return null;
             }
-
-            const defaults = {
-                source: defaultSource,
-                genre: []
+            const defaults = { source: defaultSource, genre: [] };
+            const finish = list => {
+                const out = list.filter(Boolean);
+                if (importTo && defaultSource === importTo) out.forEach(p => { p.source = importTo; }); // 問題集名の列があっても、開いた問題集に入れる
+                return out;
             };
 
             if (text.startsWith('[') || text.startsWith('{')) {
                 try {
                     const parsed = JSON.parse(text);
                     const rows = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.questions) ? parsed.questions : []);
-                    return rows.map(item => normalizeImportedQuestion(item, defaults)).filter(Boolean);
+                    return finish(rows.map(item => normalizeImportedQuestion(item, defaults)));
                 } catch (error) {
                     console.warn('JSON解析に失敗したため、区切りテキストとして解析します。');
                 }
             }
 
-            const lines = text.split(/\r?\n/).filter(line => line.trim() && !line.trim().startsWith('#'));
-            if (!lines.length) return [];
-            const delimiter = lines[0].includes('\t') ? '\t' : ',';
-
-            return lines.map(line => {
-                const cols = parseDelimitedLine(line, delimiter);
-                if (cols.length < 2) return null;
-                if (cols.length >= 5) {
-                    return normalizeImportedQuestion({
-                        source: cols[0], genre: cols[1], question: cols[2],
-                        answer: cols[3], memo: cols.slice(4).join(delimiter)
-                    }, defaults);
-                }
-                return normalizeImportedQuestion({
-                    question: cols[0], answer: cols[1], memo: cols.slice(2).join(delimiter)
-                }, defaults);
-            }).filter(Boolean);
+            const read = d => parseTable(text, d).filter(c => !c[0].startsWith('#') && c.some(Boolean));
+            const tab = text.includes('\t') ? read('\t') : [];
+            const delimiter = tab.length && tab.filter(c => c.length > 1).length * 2 >= tab.length ? '\t' : ',';
+            return finish((delimiter === '\t' ? tab : read(',')).map(cols => {
+                const rest = k => cols.slice(k).join(delimiter).replace(delimiter === ',' ? /,+$/ : /\t+$/, '');
+                // 5列以上で問題文・解答の列に中身がある → 問題集 / ジャンル / 問題 / 解答 / メモ。それ以外 → 問題 / 解答 / メモ（右の空の列は無視）
+                const p = cols.length >= 5 && cols[2] && cols[3]
+                    ? normalizeImportedQuestion({ source: joinCell(cols[0]), genre: joinCell(cols[1]), question: cols[2], answer: cols[3], memo: rest(4) }, defaults)
+                    : normalizeImportedQuestion({ question: cols[0], answer: cols[1], memo: rest(2) }, defaults);
+                if (!p) importBad.push(cols.filter(Boolean).join(' | ').replace(/\s+/g, ' '));
+                return p;
+            }));
+        }
+        // すでにある問題と比べる: 同じ問題は飛ばす / 前にセルの改行で途中までしか入らなかった問題は直す / それ以外は追加
+        function markPending(list) {
+            const srcs = new Set(list.map(p => p.source)), same = new Map(), byQ = new Map();
+            // ふりがなを全乗せしたあとの問題とも比べられるように、（よみ）を上にのせた形にしてから比べる。記号の違いは無視
+            const nk = (v, f) => { const t = /[（(]/.test(v) ? f(v) : v; return dupNorm(t, false) || plainText(t).replace(/\s+/g, ''); };
+            const qk = q => q.source + '\n' + nk(q.question, parenAll);
+            const ak = q => qk(q) + '\n' + nk(q.answer, parenAnswer);
+            for (const q of questions) if (srcs.has(q.source)) { same.set(ak(q), q); byQ.set(qk(q), q); }
+            const skip = document.getElementById('skipDupToggle').checked;
+            list.forEach(p => {
+                const ex = byQ.get(qk(p));
+                const cut = p.raw && ex && (ex.answer !== p.answer || (ex.memo || '') !== p.memo)
+                    && [p.answer, firstLine(p.raw.answer)].includes(ex.answer) && [p.memo, firstLine(p.raw.memo), ''].includes(ex.memo || '');
+                p.act = cut ? 'fix' : skip && same.has(ak(p)) ? 'skip' : 'add';
+                p.exId = cut ? ex.id : null;
+            });
         }
 
         // 最初 N 問 = ペーパー / 最後 M 問 = 敗者復活筆記 / それ以外 = 早押し問題
@@ -7379,17 +7473,30 @@ function renderStatsPanel() {
             pendingParsedQuestions = parseTextToQuestions(pasteText);
             if (!pendingParsedQuestions) return;
             applyFormatTags(pendingParsedQuestions);
-            
+            markPending(pendingParsedQuestions);
+
             const previewArea = document.getElementById('previewArea');
             const previewCount = document.getElementById('previewCount');
             const previewList = document.getElementById('previewList');
             const commitBtn = document.getElementById('commitImportBtn');
 
             previewCount.textContent = pendingParsedQuestions.length;
+            const num = a => pendingParsedQuestions.filter(p => p.act === a).length, add = num('add'), fix = num('fix'), skip = num('skip');
+            const nl = pendingParsedQuestions.filter(p => p.raw).length;
+            document.getElementById('previewNote').innerHTML = [
+                skip ? `<p>すでにある同じ問題 <b class="text-slate-200">${skip}問</b> は飛ばします</p>` : '',
+                fix ? `<p>改行で途中までしか入っていなかった <b class="text-emerald-300">${fix}問</b> を直します（等級はそのまま）</p>` : '',
+                nl ? `<p>セルの中の改行をつなげた問題 <b class="text-slate-200">${nl}問</b>（↵ の印）</p>` : '',
+                importBad.length ? `<details class="text-amber-300"><summary class="cursor-pointer font-bold">⚠ 読めなかった行 ${importBad.length}行（問題文か解答が空）</summary>${importBad.slice(0, 30).map(x => `<p class="truncate text-amber-200/70">${escapeHtml(x.slice(0, 120))}</p>`).join('')}</details>` : ''
+            ].join('');
+            commitBtn.disabled = !(add + fix);
+            commitBtn.textContent = add + fix ? [add ? `${add}問を追加` : '', fix ? `${fix}問を直す` : ''].filter(Boolean).join('・') : '追加する問題がありません（全部すでにあります）';
+            const exists = pendingParsedQuestions.some(p => setIndex().has(p.source));
+            document.getElementById('skipDupRow').classList.toggle('hidden', !exists || !pendingParsedQuestions.length);
             if (pendingParsedQuestions.length > 0) {
                 previewList.innerHTML = (pendingParsedQuestions.length > 300 ? `<p class="text-slate-500">最初の300件だけ表示しています</p>` : '') + pendingParsedQuestions.slice(0, 300).map((p, idx) => `
-                    <div class="p-2.5 bg-slate-900 rounded-xl border border-slate-800">
-                        <span class="text-indigo-400 font-bold">[${idx + 1}]</span> <strong>[${escapeHtml(p.source)}]</strong>${p.format ? ` <span class="text-amber-300">#${escapeHtml(p.format)}</span>` : ''} Q: ${escapeHtml(p.question)} / A: ${escapeHtml(p.answer)}
+                    <div class="p-2.5 bg-slate-900 rounded-xl border border-slate-800 ${p.act === 'skip' ? 'opacity-40' : ''}">
+                        <span class="text-indigo-400 font-bold">[${idx + 1}]</span>${p.act === 'skip' ? ' <b>飛ばす</b>' : p.act === 'fix' ? ' <b class="text-emerald-300">直す</b>' : ''}${p.raw ? ' <b class="text-amber-300">↵</b>' : ''} <strong>[${escapeHtml(p.source)}]</strong>${p.format ? ` <span class="text-amber-300">#${escapeHtml(p.format)}</span>` : ''} Q: ${escapeHtml(p.question)} / A: ${escapeHtml(p.answer)}
                     </div>
                 `).join('');
                 previewArea.classList.remove('hidden');
@@ -7408,14 +7515,21 @@ function renderStatsPanel() {
             const defaultYear = document.getElementById('defaultYearInput').value.trim();
             const defaultAuthor = getTags('defaultAuthorInput').join('、');
 
-            if (defaultSource && (defaultYear || defaultAuthor)) {
-                setSourceMeta(defaultSource, defaultYear || undefined, defaultAuthor || undefined);
+            if (!defaultSource) {
+                alert('「問題集名」を入力してください。');
+                document.getElementById('defaultSourceInput').focus();
+                return;
             }
+            // ファイルに問題集名の列があるときは、その問題集につける
+            const adds = pendingParsedQuestions.filter(p => p.act !== 'skip' && p.act !== 'fix'), fixes = pendingParsedQuestions.filter(p => p.act === 'fix');
+            if (!adds.length && !fixes.length) return;
+            if (defaultYear || defaultAuthor) new Set(pendingParsedQuestions.map(p => p.source)).forEach(s => setSourceMeta(s, defaultYear || undefined, defaultAuthor || undefined));
 
             const setGenres = getCheckedGenres('batchGenreCheckboxes');
             if (setGenres.length) new Set(pendingParsedQuestions.map(p => p.source)).forEach(s => setSourceGenres(s, [...sourceGenres(s), ...setGenres], false));
-            const ids = newQids(pendingParsedQuestions.length);
-            pendingParsedQuestions.forEach((p, i) => {
+            fixes.forEach(p => { const q = questionById(p.exId); if (q) { q.answer = p.answer; q.memo = p.memo; } });
+            const ids = newQids(adds.length);
+            adds.forEach((p, i) => {
                 questions.push({
                     id: ids[i],
                     source: p.source,
@@ -7431,19 +7545,34 @@ function renderStatsPanel() {
             migrateModel(); // ファイルの「ジャンル」列 → 種類・問題集のジャンル
             saveSourceMetaToStorage();
             initGenres();
-            renderQuestions();
-            alert(`${pendingParsedQuestions.length}件の問題を追加登録しました！`);
-            
+            refreshAfterAdd();
+            alert([adds.length ? `${adds.length}件の問題を追加しました！` : '', fixes.length ? `途中までだった${fixes.length}件を直しました！` : ''].filter(Boolean).join('\n'));
+
             document.getElementById('pasteArea').value = '';
             document.getElementById('previewArea').classList.add('hidden');
             document.getElementById('commitImportBtn').classList.add('hidden');
+            document.getElementById('skipDupRow').classList.add('hidden');
             pendingParsedQuestions = [];
             closeModal('import');
         };
 
+        // 読み込んだあとに問題集名や種類の設定を変えたら、プレビューにも反映する
+        ['defaultSourceInput', 'formatTagToggle', 'formatPaperN', 'formatRevivalN'].forEach(id => document.getElementById(id).addEventListener('change', () => {
+            if (id === 'defaultSourceInput') document.getElementById(id).dataset.auto = '';
+            if (pendingParsedQuestions?.length && document.getElementById('defaultSourceInput').value.trim()) previewParsedText();
+        }));
         document.getElementById('fileInput').addEventListener('change', (e) => {
             const file = e.target.files[0];
             if (!file) return;
+            // 問題集名が空なら、ファイル名を入れておく（あとで直せる）
+            const nameEl = document.getElementById('defaultSourceInput');
+            if (!nameEl.value.trim() || nameEl.dataset.auto) {
+                nameEl.value = file.name.replace(/\.[^.]+$/, '').normalize('NFC').trim();
+                nameEl.dataset.auto = '1';
+            }
+            const label = document.getElementById('importFileName');
+            label.textContent = `✓ ${file.name}`;
+            label.classList.remove('hidden');
 
             const reader = new FileReader();
             reader.onload = function(event) {
