@@ -781,6 +781,17 @@
         html:has(body.focus-mode) { overscroll-behavior: none; }
         /* ふりがな・スラッシュ */
         .q-text rt, .a-text rt, .read-row rt, .scr-question rt, .qe-preview rt { font-size: .5em; font-weight: 600; color: #a5b4fc; }
+        @media (max-width: 640px) { .qe-spots { max-height: 38vh; overflow-y: auto; } .qe-spot-btns { gap: .2rem; } .qe-spot { padding: .4rem .2rem; } .qe-spot-btns button { min-width: 1.75rem; padding: .45rem .2rem; } .qe-spot-btns b { margin-left: .1rem; font-size: 9px; } .qe-spot-btns .sp-long { display: none; } }
+        .qe-spot-btns > span { display: inline-flex; align-items: center; gap: .2rem; }
+        .flow-off { visibility: hidden; } rt .u-slash, rt .buzz-mark { font-size: 1.35em; line-height: 1; } rt .rt-dim { color: #64748b; }
+        .qe-spots { display: flex; flex-direction: column; gap: .4rem; text-align: center; } .qe-spots.hidden { display: none; }
+        .qe-spot-head { font-size: 11px; font-weight: 800; color: #a5b4fc; } .qe-spot-head small { color: #7c7c7c; font-weight: 500; margin-left: .4rem; }
+        .qe-spot { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .35rem .9rem; padding: .45rem .5rem; background: #0a0a12; border: 1px solid #23263f; }
+        .qe-spot-text { font-size: 1rem; line-height: 1.7; } .qe-spot-text span { padding: .25rem .06rem; } .qe-spot-text .is-out, .qe-spot-text .is-in { cursor: pointer; }
+        .qe-spot-text .is-out, .qe-spot-text .is-post { color: #6b7280; } .qe-spot-text .is-in { color: #fff; font-weight: 800; border-bottom: 2px solid #7c86e0; } .qe-spot-text span:hover { color: #c7d2fe; }
+        .qe-spot-text i { font-style: normal; font-weight: 900; color: #5eead4; } .qe-spot-text small { font-size: .68rem; color: #a5b4fc; margin: 0 .35rem; }
+        .qe-spot-btns { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .25rem; font-size: 10px; color: #8a8a8a; } .qe-spot-btns b { margin-left: .3rem; white-space: nowrap; }
+        .qe-spot-btns button { min-width: 2.1rem; padding: .35rem .45rem; font-size: 11px; font-weight: 800; color: #ddd; background: #111; border: 1px solid #333; cursor: pointer; white-space: nowrap; } .qe-spot-btns button:disabled { opacity: .25; cursor: default; }
         .u-slash { color: #5eead4; font-weight: 900; margin: 0 .08em; text-shadow: 0 0 10px rgba(94, 234, 212, .7); }
         .swipe-card:has(.answer-box:not(.hidden)) .q-text { cursor: text; }
         /* クイック編集 */
@@ -2030,7 +2041,7 @@ service cloud.firestore {
             if (Q_TYPES[q.type]) o.type = q.type;
             const g = Array.isArray(q.genre) ? q.genre.map(String) : q.genre ? String(q.genre).split(',').map(s => s.trim()) : [];
             if (g.length) o.genre = [...new Set(g.map(x => GENRE_RENAME[x] || x).filter(Boolean))];
-            if (Number.isInteger(q.sl) && q.sl > 0) o.sl = q.sl;
+            if (Number.isFinite(q.sl) && q.sl > 0) o.sl = q.sl; // 小数 = ふりがなの途中
             return o;
         }
         function loadQuestionsFromStorage(text = localStorage.getItem('quiz_questions')) {
@@ -5502,13 +5513,18 @@ function renderStatsPanel() {
         }
         function runBuzzTimer(q) {
             const qBox = document.getElementById('studyQuestionText');
-            const n = rubyTokens(q.question).length; // ふりがな付きの言葉は1文字ぶん
+            // 下の文字の数で進む。ふりがなは、その言葉が流れるのと同じ時間でちょうど流れきる（中林 2文字 = なかばやし 5文字）
+            const n = flowLen(q.question);
             stopBuzzTimer();
+            let t = performance.now(), prev = null;
             buzzTimer = setInterval(() => {
-                buzzPos++;
-                qBox.innerHTML = qHtml(q.question, { upto: buzzPos });
+                const now = performance.now();
+                buzzPos = Math.min(n, buzzPos + Math.min(now - t, 400) / 1000 * settings.buzzSpeed);
+                t = now;
+                const h = qHtml(q.question, { upto: buzzPos });
+                if (h !== prev) { prev = h; qBox.innerHTML = h; }
                 if (buzzPos >= n) stopBuzzTimer();
-            }, 1000 / settings.buzzSpeed);
+            }, 30);
         }
 
         function resetCardUi() {
@@ -5550,7 +5566,7 @@ function renderStatsPanel() {
             syncKnowledgeSet();
             commitTierChanges();
             renderStudyCard();
-            if (settings.buzzMode) { buzzPos = rubyTokens(questionById(currentGymId())?.question).length; buzzIn(); } else revealStudyAnswer();
+            if (settings.buzzMode) { buzzPos = flowLen(questionById(currentGymId())?.question); buzzIn(); } else revealStudyAnswer();
         };
 
         function renderStudyCard() {
@@ -5898,9 +5914,9 @@ function renderStatsPanel() {
             if (!q) return;
             sfxBuzz();
             stopBuzzTimer();
-            const n = rubyTokens(q.question).length;
-            const pos = Math.min(buzzPos, n);
-            if (gymRun) { gymRun.ratio = n ? pos / n : 1; gymRun.buzzAt = pos; }
+            const n = flowLen(q.question);
+            const pos = Math.min(Math.floor(buzzPos + 1e-3), n);
+            if (gymRun) { gymRun.ratio = n ? pos / n : 1; gymRun.buzzAt = offToPos(rubyTokens(q.question), Math.min(buzzPos, n), Math.floor); }
             const info = document.getElementById('studyBuzzInfo');
             info.textContent = pos >= n
                 ? '全文を聞いてから押しました'
@@ -5962,12 +5978,27 @@ function renderStatsPanel() {
         function rubyHtml(text) { return rubyTokens(text).map(tokenHtml).join(''); }
         // 問題文: 1文字ずつ data-k を付ける（スラッシュの位置を決めるため）
         function qHtml(text, { slash = null, buzz = null, upto = null } = {}) {
-            let tk = rubyTokens(text);
-            if (upto != null) tk = tk.slice(0, upto);
-            let h = tk.map((t, i) =>
-                (slash === i && i > 0 ? '<span class="u-slash">/</span>' : '') +
-                (buzz === i ? '<span class="buzz-mark">/</span>' : '') +
-                `<span data-k="${i}"${buzz != null && i >= buzz ? ' class="text-slate-500"' : ''}>${tokenHtml(t)}</span>`).join('');
+            const tk = rubyTokens(text), SL = '<span class="u-slash">/</span>', BZ = '<span class="buzz-mark">/</span>';
+            let off = 0, h = '';
+            for (let i = 0; i < tk.length; i++) {
+                const t = tk[i], len = charLen(t.s), rn = t.rt ? charLen(t.rt) : 0;
+                let b = len, r = rn; // 見えている文字の数（本文・ふりがな）
+                if (upto != null) {
+                    const f = Math.min(1, (upto - off) / len + 1e-3 / len);
+                    b = Math.floor(f * len); r = Math.floor(f * rn);
+                    if (b <= 0 && r <= 0) break;
+                }
+                off += len;
+                const sr = slash != null ? rtAt(t, slash, i) : 0, br = buzz != null ? rtAt(t, buzz, i) : 0;
+                const lead = p => p != null && Math.floor(p) === i && !(t.rt && p > i);
+                const dim = br ? Math.floor(br / rn * len) : len; // 押したあとに流れるはずだった文字は暗く
+                const part = (c, j) => j >= b ? `<span class="flow-off">${escapeHtml(c)}</span>` : j >= dim ? `<span class="text-slate-500">${escapeHtml(c)}</span>` : escapeHtml(c);
+                const body = [...t.s].map(part).join('');
+                const inner = !t.rt ? body : `<ruby>${body}<rt>${[...t.rt].map((c, j) =>
+                    (j && sr === j ? SL : '') + (j && br === j ? BZ : '') + `<span data-r="${j}" class="${j >= r ? 'flow-off' : br && j >= br ? 'rt-dim' : ''}">${escapeHtml(c)}</span>`).join('')}</rt></ruby>`;
+                h += (i > 0 && lead(slash) ? SL : '') + (lead(buzz) ? BZ : '') +
+                    `<span data-k="${i}"${buzz != null && i >= buzz ? ' class="text-slate-500"' : ''}>${t.f ? `<span class="fm ${t.f}">${inner}</span>` : inner}</span>`;
+            }
             if (buzz != null && buzz >= tk.length) h += '<span class="buzz-mark">/</span>';
             return h;
         }
@@ -6004,14 +6035,22 @@ function renderStatsPanel() {
         window.qTextTap = function(kind, x, y) {
             if (!answerShown(kind) || qe) return false;
             const el = document.getElementById(CARD_EL[kind].q);
-            const hit = document.elementFromPoint(x, y)?.closest('[data-k]');
-            if (!hit || !el.contains(hit)) return false;
+            const at = dy => { const h = document.elementFromPoint(x, y + dy)?.closest('[data-k]'); return h && el.contains(h) ? h : null; };
+            const hit = at(0) || at(8); // ふりがなの少し上を触っても拾う
+            if (!hit) return false;
             const r = hit.getBoundingClientRect();
-            const k = Number(hit.dataset.k) + (x > r.left + r.width / 2 ? 1 : 0);
+            let k = Number(hit.dataset.k) + (x > r.left + r.width / 2 ? 1 : 0);
+            // ふりがなのところを触った → ふりがなの文字と文字の間に入れる
+            const rt = hit.querySelector('rt');
+            if (rt && y <= rt.getBoundingClientRect().bottom) {
+                const cs = [...rt.querySelectorAll('[data-r]')], mid = c => { const b = c.getBoundingClientRect(); return b.left + b.width / 2; };
+                const n = cs.filter(c => mid(c) < x).length;
+                k = n === cs.length ? Number(hit.dataset.k) + 1 : +(Number(hit.dataset.k) + n / cs.length).toFixed(4);
+            }
             const q = cardQ(kind);
             if (!q) return false;
             if (k <= 0 || k >= rubyTokens(q.question).length) return true; // いちばん前・後ろには入れない
-            if (q.sl === k) delete q.sl; else q.sl = k;
+            if (q.sl != null && Math.abs(q.sl - k) < 1e-3) delete q.sl; else q.sl = k;
             saveToStorage();
             paintQ(kind);
             return true;
@@ -6027,6 +6066,7 @@ function renderStatsPanel() {
             const has = /《|<\/?[buryc]>/.test(v + a);
             p.classList.toggle('hidden', !has);
             if (has) p.innerHTML = rubyHtml(v) + '<br><b>' + rubyHtml(a) + '</b>';
+            drawRubySpots(box);
         }
         // mode 'edit' = 問題文・解答・メモを書きかえる / 'deco' = 文字はそのまま、ふりがな・太字・下線・色だけ付ける
         window.quickEdit = function(kind, mode = 'edit') {
@@ -6091,7 +6131,12 @@ function renderStatsPanel() {
             const nq = box.querySelector('.qe-q').value.trim(), na = box.querySelector('.qe-a').value.trim();
             if (!nq || !na) { box.querySelector('.qe-msg').textContent = '問題文と解答は空にできません'; return; }
             if (q) {
-                if (nq !== q.question) { q.question = nq; if (q.sl != null && q.sl >= rubyTokens(nq).length) delete q.sl; }
+                if (nq !== q.question) {
+                    const len = rubyTokens(nq).length;
+                    if (q.sl != null) { const p = movePos(q.question, nq, q.sl) ?? q.sl; if (p > 0 && p < len) q.sl = p; else delete q.sl; }
+                    if (k === 'study' && gymRun?.buzzAt != null) gymRun.buzzAt = movePos(q.question, nq, gymRun.buzzAt) ?? gymRun.buzzAt;
+                    q.question = nq;
+                }
                 q.answer = na;
                 const nm = box.querySelector('.qe-m').value.trim();
                 if (nm) q.memo = nm; else delete q.memo;
@@ -6185,55 +6230,157 @@ function renderStatsPanel() {
         }
         // （よみ）をふりがなに: 文字を選んで押す → 選んだ文字のすぐ後ろの（かな）をその文字の上にのせる
         //   選ばずに押す → 問題文は「漢字（かな）」を全部、解答は答え全体（なければ「漢字（かな）」）
-        var KANA_PAREN_RE = /[（(]\s*[\p{Script=Hiragana}\p{Script=Katakana}ー・゠\s]+?\s*[）)]/u;
-        var PAREN_AFTER_RE = /^\s*[（(]\s*([\p{Script=Hiragana}\p{Script=Katakana}ー・゠\s]+?)\s*[）)]/u;
-        //   のせる範囲は左の漢字のつながり全体。「食べ物（たべもの）」のように送りがなをはさむときは、よみと合うところまで広げる
-        var HAN_RE = /[\p{Script=Han}々〆ヶヵ]/u;
+        var ANY_PAREN_RE = /[（(]\s*[^（）()《》｜|\n]+?\s*[）)]/u;
+        var PAREN_AFTER_RE = /^\s*[（(]\s*([^（）()《》｜|<>\n]+?)\s*[）)]/u; // 自分で文字を選んだときは、かっこの中身は何でもよい
+        //   のせる範囲は左の漢字・英字・数字のつながり全体。「食べ物（たべもの）」のように送りがなをはさむときは、よみと合うところまで広げる
+        //   「 」『 』のすぐ後ろのかっこは中の言葉にのせ、「 」は外に残す（よみが長くて中の字だけだと間のびするときは「 」ごと）
+        var KANA_ONLY_RE = /^[\p{Script=Hiragana}\p{Script=Katakana}ー・゠\s]+$/u;
+        var QUOTE_PAIR = { '」': '「', '』': '『', '”': '“', '’': '‘', '〉': '〈', '】': '【', '］': '［', '"': '"' };
         function toHira(s) { return s.replace(/[ァ-ヴ]/g, c => String.fromCharCode(c.charCodeAt(0) - 96)); }
+        // かっこの中が「上にのせるもの」か: かな / 英字 / 数字（2026年・19世紀・1939〜1945年 など）
+        function isYomi(t) {
+            if (KANA_ONLY_RE.test(t)) return true;
+            if (!/^[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Latin}ー・゠\s0-9０-９.,．，'’&＆+＋\-‐–—−〜～~:：\/／年月日世紀前後時分秒代約頃第回号]+$/u.test(t)) return false;
+            if (/[年月日世紀前後時分秒代約頃第回号]/.test(t) && !/[0-9０-９]/.test(t)) return false;
+            return /[\p{Script=Latin}0-9０-９]/u.test(t) && !/^\s*(?:[0-9０-９]{1,2}|\p{Script=Latin})\s*$/u.test(t); // （1）（a）のような番号はそのまま
+        }
         function rubyBase(tail, yomi, atHead) {
-            const c = [...tail], y = toHira(yomi).replace(/・/g, '');
-            const han = x => x != null && HAN_RE.test(x), kata = x => x != null && !han(x) && /[ァ-ヴー]/.test(x);
+            if (!KANA_ONLY_RE.test(yomi)) return tail.match(/[^\p{Script=Hiragana}]+$/u)?.[0].replace(/^[ー・.&'’\-\s]+/, '') || '';
+            const latin = tail.match(/[\p{Script=Latin}0-9０-９.&'’\-\s]*\p{Script=Latin}[0-9０-９]*$/u)?.[0];
+            if (latin && /^[\p{Script=Katakana}ー・゠\s]+$/u.test(yomi)) return latin.trimStart();
+            const c = [...tail], y = toHira(yomi).replace(/[・゠]/g, '');
+            const kana = x => /[\p{Script=Hiragana}\p{Script=Katakana}ー・]/u.test(x) && !/[ヶヵ]/.test(x);
+            const word = x => x != null && !kana(x), kata = x => x != null && kana(x) && /[ァ-ヴー]/.test(x);
             for (let i = 0; i < c.length; i++) {
-                if (han(c[i]) ? han(c[i - 1]) : !(i === 0 && atHead || /[おごオゴ]/.test(c[i]) && !kata(c[i - 1]) || kata(c[i]) && !kata(c[i - 1]))) continue;
-                const part = c.slice(i).join('');
-                if (!HAN_RE.test(part)) return '';
-                const re = part.replace(/([\p{Script=Han}々〆ヶヵ]+)|([^\p{Script=Han}々〆ヶヵ]+)/gu, (m0, h, k) => h ? '.+' : toHira(k));
-                if (new RegExp('^' + re + '$', 'u').test(y)) return part;
+                if (word(c[i]) ? word(c[i - 1]) : !(i === 0 && atHead || /[おごオゴ]/.test(c[i]) && !kata(c[i - 1]) || kata(c[i]) && !kata(c[i - 1]))) continue;
+                const part = c.slice(i);
+                if (!part.some(word)) return '';
+                const re = part.map((x, j) => word(x) ? (word(part[j - 1]) ? '' : '.+') : x === '・' ? '' : toHira(x)).join('');
+                if (new RegExp('^' + re + '$', 'u').test(y)) return part.join('');
             }
             return '';
         }
         function parenAll(v) {
             const s = String(v || '');
             let out = '', last = 0;
-            for (const m of s.matchAll(/((?:<\/[buryc]>)*)\s*[（(]\s*([\p{Script=Hiragana}\p{Script=Katakana}ー・゠\s]+?)\s*[）)]/gu)) {
-                const before = s.slice(last, m.index), yomi = m[2].replace(/\s+/g, '');
-                const tail = before.match(/[\p{Script=Han}々〆\p{Script=Hiragana}\p{Script=Katakana}ー]+$/u)?.[0] || '';
-                const base = tail && rubyBase(tail, yomi, !(last && tail.length === before.length));
-                out += base ? before.slice(0, before.length - base.length) + `｜${base}《${yomi}》` + m[1] : before + m[0];
+            for (const m of s.matchAll(/((?:<\/[buryc]>)*)\s*[（(]\s*([^（）()《》｜|<>\n]+?)\s*[）)]/gu)) {
+                const before = s.slice(last, m.index);
+                let put = null;
+                if (isYomi(m[2])) {
+                    const yomi = KANA_ONLY_RE.test(m[2]) ? m[2].replace(/\s+/g, '') : m[2].replace(/\s+/g, ' ');
+                    const close = before.slice(-1), open = QUOTE_PAIR[close];
+                    const oi = open ? before.lastIndexOf(open, before.length - 2) : -1;
+                    const q = oi >= 0 ? before.slice(oi + 1, -1).match(/^((?:<[buryc]>)*)([^<>｜|《》\n]+)((?:<\/[buryc]>)*)$/) : null;
+                    if (q) {
+                        const wide = !q[1] && !q[3] && [...yomi].length > [...q[2]].length * 2 + 1;
+                        put = before.slice(0, oi) + (wide ? `｜${open}${q[2]}${close}《${yomi}》` : `${open}${q[1]}｜${q[2]}《${yomi}》${q[3]}${close}`) + m[1];
+                    } else if (!open) {
+                        const tail = before.match(/(?:[\p{Script=Han}々〆\p{Script=Hiragana}\p{Script=Katakana}ー・\p{Script=Latin}0-9０-９]|(?<=[\p{Script=Latin}0-9])[ .&'’\-]+(?=[\p{Script=Latin}0-9]))+$/u)?.[0] || '';
+                        const base = tail && rubyBase(tail, yomi, !(last && tail.length === before.length));
+                        if (base) put = before.slice(0, before.length - base.length) + `｜${base}《${yomi}》` + m[1];
+                    }
+                }
+                out += put ?? before + m[0];
                 last = m.index + m[0].length;
             }
             return out + s.slice(last);
         }
-        // 解答: かっこが1つだけなら、その前の言葉全体にのせる（いくつもある・区切りがある・装飾があるときは問題文と同じ）
+        // 解答: かっこが1つだけなら、その前の言葉全体にのせる（いくつもある・区切りがある・「 」や装飾があるときは問題文と同じ）
         function parenAnswer(v) {
-            const s = String(v || ''), ps = s.match(/[（(][^（）()]*[）)]/g) || [], left = s.split(/[（(]/)[0];
-            const whole = ps.length === 1 && !/<\/?[buryc]>/.test(s) && (!/[、，,\/／・\s]/.test(left.trim()) || /[・\s]/.test(ps[0].slice(1, -1).trim()));
+            const s = String(v || ''), ps = s.match(/[（(][^（）()]*[）)]/g) || [], left = s.split(/[（(]/)[0].trim();
+            const whole = ps.length === 1 && !/<\/?[buryc]>/.test(s) && !QUOTE_PAIR[left.slice(-1)] && (!/[、，,\/／・\s]/.test(left) || /[・\s]/.test(ps[0].slice(1, -1).trim()));
             return (whole && parenYomi(s)) || parenAll(s);
         }
-        // スラッシュなどの位置（文字の番号）を、かっこが消えたあとの番号に直す
-        function movePos(from, to, k) {
+        // ---- 位置の数え方 ----
+        // スラッシュ・早押しの位置 = 何番目の言葉か。ふりがなの途中は小数（3.4 = 3番目の言葉のふりがなを 4割 進んだところ）
+        function charLen(s) { return [...s].length; }
+        function flowLen(text) { return charLen(plainText(text)); } // 流れる長さ（ふりがなの付いた言葉も、下の文字の数で数える）
+        function rtAt(t, p, k) { return t?.rt && p > k && p < k + 1 ? Math.min(charLen(t.rt), Math.max(1, Math.round((p - k) * charLen(t.rt)))) : 0; }
+        function posToOff(tk, p) {
+            const k = Math.floor(p);
+            let n = 0;
+            for (let i = 0; i < k && i < tk.length; i++) n += charLen(tk[i].s);
+            return n + (tk[k] ? (p - k) * charLen(tk[k].s) : 0);
+        }
+        function offToPos(tk, off, snap = Math.round) {
+            let n = 0;
+            for (let k = 0; k < tk.length; k++) {
+                const len = charLen(tk[k].s);
+                if (off < n + len - 1e-3) {
+                    const f = (off - n) / len;
+                    if (!tk[k].rt || f < 1e-3) return k;
+                    const rn = charLen(tk[k].rt), r = snap(f * rn + (snap === Math.floor ? 1e-3 : 0));
+                    return r <= 0 ? k : r >= rn ? k + 1 : +(k + r / rn).toFixed(4);
+                }
+                n += len;
+            }
+            return tk.length;
+        }
+        // 文のかっこが増えたり消えたりしたあとの位置。合わないときは null
+        function movePos(from, to, p) {
             const a = rubyTokens(from), b = rubyTokens(to), A = [...a.map(t => t.s).join('')], B = [...b.map(t => t.s).join('')];
-            const goal = [...a.slice(0, k).map(t => t.s).join('')].length;
+            const g = posToOff(a, p), goal = Math.floor(g + 1e-3);
+            const skip = (X, i) => { if (!/[（(]/.test(X[i] || '')) return -1; while (i < X.length && !/[）)]/.test(X[i])) i++; return i + 1; };
             let i = 0, j = 0;
             while (i < goal) {
                 if (A[i] === B[j]) { i++; j++; continue; }
-                while (i < A.length && !/[）)]/.test(A[i])) i++;
-                i++;
+                const na = skip(A, i);
+                if (na >= 0) { i = na; continue; }
+                const nb = skip(B, j);
+                if (nb < 0) return null;
+                j = nb;
             }
-            let n = 0, sum = 0;
-            while (n < b.length && sum < j) sum += [...b[n++].s].length;
-            return n;
+            return offToPos(b, j + (i > goal ? 0 : Math.max(0, g - goal)));
         }
+        // ---- 装飾モード: ふりがなの範囲を動かす ----
+        function rubySpots(v) {
+            const out = [], cuts = [0];
+            for (const m of v.matchAll(FMT_TAG_RE)) cuts.push(m.index, m.index + m[0].length);
+            cuts.push(v.length);
+            for (let c = 0; c < cuts.length; c += 2) {
+                const a = cuts[c], chunk = v.slice(a, cuts[c + 1]), ms = [...chunk.matchAll(RUBY_RE)];
+                ms.forEach((m, i) => {
+                    const st = m.index, en = st + m[0].length, p = i ? ms[i - 1] : null;
+                    const pre = chunk.slice(p ? p.index + p[0].length : 0, st), post = chunk.slice(en, ms[i + 1] ? ms[i + 1].index : chunk.length);
+                    out.push({ st: a + st, en: a + en, base: [...(m[1] ?? m[3])], yomi: m[2] ?? m[4], pre: [...pre.slice(pre.lastIndexOf('\n') + 1)], post: [...post.split('\n')[0]] });
+                });
+            }
+            return out;
+        }
+        function drawRubySpots(box) {
+            const el = box.querySelector('.qe-spots');
+            if (!qe?.deco) { el.classList.add('hidden'); return; }
+            const row = f => rubySpots(box.querySelector('.qe-' + f).value).map((x, i) => {
+                const b = (ds, de, t, title) => `<button type="button" onmousedown="event.preventDefault()" onclick="rubyMove('${f}', ${i}, ${ds}, ${de})" title="${title}" ${x.pre.length + ds < 0 || de > x.post.length || x.base.length + de - ds < 1 ? 'disabled' : ''}>${t}</button>`;
+                const from = Math.max(0, x.pre.length - 8);
+                const ch = (c, ds, cls) => `<span class="${cls}" onclick="rubyMove('${f}', ${i}, ${ds}, 0)">${escapeHtml(c)}</span>`;
+                return `<div class="qe-spot"><p class="qe-spot-text">${from ? '…' : ''}${x.pre.slice(from).map((c, j) => ch(c, from + j - x.pre.length, 'is-out')).join('')}<i>｜</i>${x.base.map((c, j) => ch(c, j, 'is-in')).join('')}<small>${escapeHtml(x.yomi)}</small><span class="is-post">${escapeHtml(x.post.slice(0, 4).join(''))}</span></p>
+                    <p class="qe-spot-btns"><span><b>｜始まり</b>${b(-1, 0, '◀', '1文字ひろげる')}${b(1, 0, '▶', '1文字せばめる')}</span><span><b>終わり</b>${b(0, -1, '◀', '1文字せばめる')}${b(0, 1, '▶', '1文字ひろげる')}</span><button type="button" onmousedown="event.preventDefault()" onclick="rubyToParen('${f}', ${i})" title="ふりがなをやめて（よみ）に戻す">（ ）<span class="sp-long">に戻す</span></button></p></div>`;
+            }).join('');
+            const h = row('q') + row('a');
+            el.innerHTML = h && `<p class="qe-spot-head">ふりがなの範囲 <small>始めたい文字をタップしても動きます</small></p>${h}`;
+            el.classList.toggle('hidden', !h);
+        }
+        function putSpot(f, i, make) {
+            if (!qe) return;
+            const box = qeBox(qe.kind), ta = box.querySelector('.qe-' + f), v = ta.value, all = rubySpots(v), x = all[i];
+            const mid = x && make(x);
+            if (!mid) return;
+            const a = x.st - x.pre.join('').length, z = x.en + x.post.join('').length, nx = all[i + 1];
+            qe.hist.push(qeSnapVal(box)); qeUndoSync(box);
+            ta.value = v.slice(0, a) + mid + (nx?.st === z && !/[｜|]/.test(v[z]) ? '｜' : '') + v.slice(z);
+            box.querySelector('.qe-ruby').classList.add('hidden');
+            qe.sel = null;
+            autoGrow(ta); qePreview(box); qeParenSync(box);
+        }
+        window.rubyMove = function(f, i, ds, de) {
+            putSpot(f, i, x => {
+                const c = [...x.pre, ...x.base, ...x.post], s = x.pre.length + ds, e = x.pre.length + x.base.length + de;
+                if ((!ds && !de) || s < 0 || e > c.length || s >= e) return null;
+                return c.slice(0, s).join('') + `｜${c.slice(s, e).join('')}《${x.yomi}》` + c.slice(e).join('');
+            });
+        };
+        window.rubyToParen = function(f, i) { putSpot(f, i, x => x.pre.join('') + x.base.join('') + `（${x.yomi}）` + x.post.join('')); };
         // カードの「ふりがな全乗せ」（A）: すぐ保存する。直後にもう一度押すと元に戻る
         var rubyLast = null;
         window.rubyAll = function(kind) {
@@ -6283,7 +6430,7 @@ function renderStatsPanel() {
             if (!m || !base) return false;
             return ta.value.slice(0, s) + `｜${base}《${m[1].replace(/\s+/g, '')}》` + ta.value.slice(e + m[0].length);
         }
-        function qeParenSync(box) { box.querySelector('.qe-paren').classList.toggle('hidden', !KANA_PAREN_RE.test(box.querySelector('.qe-q').value + box.querySelector('.qe-a').value)); }
+        function qeParenSync(box) { box.querySelector('.qe-paren').classList.toggle('hidden', !ANY_PAREN_RE.test(box.querySelector('.qe-q').value + box.querySelector('.qe-a').value)); }
         window.qeParenRuby = function() {
             if (!qe) return;
             const box = qeBox(qe.kind), tq = box.querySelector('.qe-q'), ta = box.querySelector('.qe-a');
@@ -6306,6 +6453,7 @@ function renderStatsPanel() {
                 box.innerHTML = `
                     <p class="qe-head"></p>
                     <div class="qe-preview hidden"></div>
+                    <div class="qe-spots hidden"></div>
                     <textarea class="qe-q q-text" rows="2" placeholder="問題文"></textarea>
                     <textarea class="qe-a a-text" rows="1" placeholder="解答"></textarea>
                     <textarea class="qe-m" rows="1" placeholder="メモ・解説（なくてもOK）"></textarea>
