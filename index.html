@@ -383,6 +383,7 @@
         /* ---- 画面タイトル ---- */
         .screen-title { font-size: 1.05rem; letter-spacing: .18em; }
         .screen-title-study { color: #fb923c; } .screen-title-sort { color: #2dd4bf; }
+        .screen-title-trainer { color: #e0c36a; }
         .screen-title-library { color: #a5b4fc; } .screen-title-records { color: #fbbf24; }
         .screen-title-reading { color: #93c5fd; } .screen-title-review { color: #c4b5fd; }
 
@@ -553,7 +554,15 @@
         .trainer-go { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; padding: .75rem 1.2rem; font-weight: 900; font-size: .85rem; color: #1a1406; background: linear-gradient(90deg, #f0d27a, #d9ad45); border: 0; cursor: pointer; }
         .trainer-go .rv-key { color: #3a2c08; border-color: rgba(0,0,0,.25); }
         .trainer-sub { padding: .75rem 1rem; font-size: .78rem; font-weight: 700; color: #a3a3a3; background: #111; border: 1px solid #2e2e2e; cursor: pointer; }
-        .trainer-or { text-align: center; font-size: 10px; color: #666; }
+        .trainer-or { text-align: center; font-size: 10px; color: #777; }
+        /* TRAINER の画面はメニューだけ、TRAINING / REVIEW の画面は自分で選ぶほうだけ（SPACE で始まるものは1画面に1つ） */
+        #studyCompleteBox.coach-only > :not(#trainerCard) { display: none !important; }
+        #studyCompleteBox:not(.coach-only) > #trainerCard { padding: 0; border: 0; background: none; }
+        .trainer-link { display: flex; align-items: center; gap: .6rem; width: 100%; padding: .4rem .8rem .4rem .5rem; font-size: .75rem; font-weight: 700; color: #cdbb85; background: #14120c; border: 1px solid #3a321a; cursor: pointer; text-align: left; }
+        .trainer-link:hover { border-color: #e0c36a; color: #fff; }
+        .trainer-link svg { width: 1.9rem; height: 1.9rem; flex-shrink: 0; } .trainer-link > b { margin-left: auto; white-space: nowrap; }
+        .zone-tab[data-tab="trainer"].is-on { background: linear-gradient(135deg, #d9ad45, #a16207); }
+        @media (max-width: 480px) { .zone-tab { padding-left: .15rem; padding-right: .15rem; font-size: .58rem; letter-spacing: .02em; } }
         #trainerCard > .trainer-go { align-self: stretch; }
         .menu-hide { display: none !important; }
         .menu-gain { margin-left: .4rem; padding: 0 .3rem; font-size: 10px; color: #fde68a; border: 1px solid #5c4d22; white-space: nowrap; }
@@ -813,7 +822,7 @@
         .qe-box.qe-deco .qe-preview { font-size: 1.05rem; border: 1px solid #1f2340; background: #08080f; padding: .5rem .6rem; }
         .qe-box.qe-deco .qe-tools .fmt-bar { margin-right: 0; width: 100%; display: flex; justify-content: center; flex-wrap: nowrap; }
         .qe-box.qe-deco .qe-tools .fmt-bar button { white-space: nowrap; flex-shrink: 0; }
-        .qe-btns { display: flex; gap: .3rem; flex-shrink: 0; }
+        .qe-btns { display: flex; gap: .3rem; flex-shrink: 0; } .qe-btn { white-space: nowrap; } .qe-btn.is-flash { color: #a5f3d0; border-color: #34d399; }
         /* 一時停止 */
         #pauseModal, #endModal { background: rgba(3, 4, 10, .86); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
         .pause-box { display: flex; flex-direction: column; align-items: center; gap: 1rem; width: min(22rem, 90vw); text-align: center; }
@@ -879,7 +888,8 @@
         .next-ms { padding: .5rem .65rem; border: 1px solid rgba(245,197,66,.22); background: rgba(245,197,66,.05); }
         .next-ms-fill { background: linear-gradient(90deg, #f59e0b, #fde68a); }
         .gr-chart { position: relative; height: clamp(15rem, 42vh, 20rem); padding-left: 2.4rem; }
-        .gr-plot { position: absolute; inset: 1.1rem 0 1.4rem 2.4rem; display: flex; gap: 3px; }
+        .gr-plot { position: absolute; inset: 1.1rem 0 1.4rem 2.4rem; display: flex; gap: clamp(3px, .8vw, 8px); }
+        .gr-stack { position: absolute; left: 0; right: 0; bottom: 0; overflow: hidden; border-radius: 8px 8px 3px 3px; transition: height .4s; }
         .gr-line { position: absolute; left: 0; right: 0; border-top: 1px solid #262626; }
         .gr-line span { position: absolute; right: calc(100% + .35rem); top: -.5rem; font-size: 10px; color: #7c7c7c; font-family: monospace; white-space: nowrap; }
         .gr-col { position: relative; flex: 1; min-width: 0; height: 100%; }
@@ -887,9 +897,8 @@
         .gr-tag { position: absolute; left: -4px; right: -4px; text-align: center; font-size: 10px; font-weight: 800; line-height: 1; white-space: nowrap; }
         .gr-day { position: absolute; left: -4px; right: -4px; top: calc(100% + .35rem); text-align: center; font-size: 10px; color: #6b7280; font-family: monospace; }
         .gr-day.is-today { color: #f1f5f9; font-weight: 800; }
-        .gr-legend { display: flex; flex-wrap: wrap; gap: .2rem .8rem; font-size: 10px; color: #94a3b8; } .gr-legend i { display: inline-block; width: .6rem; height: .6rem; margin-right: .3rem; vertical-align: -1px; }
-        .gr-train { background: #d98a62; } .gr-review { background: #a798d4; } .gr-sort { background: #6fb1ad; }
-        .gr-pd { background: #34d399; } .gr-pd-base { background: #17493b; } .gr-d { background: #a78bfa; } .gr-d-base { background: #35295c; }
+        .gr-legend { display: flex; flex-wrap: wrap; gap: .2rem .8rem; font-size: 10px; color: #94a3b8; } .gr-legend i { display: inline-block; border-radius: 3px; width: .6rem; height: .6rem; margin-right: .3rem; vertical-align: -1px; }
+        .gr-pd { background: linear-gradient(180deg, #5eead4, #34d399); } .gr-pd-base { background: linear-gradient(180deg, #1b5645, #123a2f); } .gr-d { background: linear-gradient(180deg, #c4b5fd, #a78bfa); } .gr-d-base { background: linear-gradient(180deg, #3f316d, #2a2049); }
         .gr-loss { background: repeating-linear-gradient(45deg, #f87171 0 2px, transparent 2px 5px); }
         .growth-bar-d { background: linear-gradient(180deg, #c4b5fd, #7c3aed); box-shadow: 0 0 10px rgba(167,139,250,.3); }
         .growth-bar-none { background: repeating-linear-gradient(45deg, #1e293b 0 3px, transparent 3px 6px); }
@@ -1305,7 +1314,7 @@
                     <button onclick="judgeChoose('maybe')" class="swipe-btn swipe-up" style="--c:#94a3b8"><span class="chev" data-dir="up"></span><span class="key-hint" data-num="3"></span>△ 微妙<small id="judgeMaybeSub">ステイ</small></button>
                     <button onclick="judgeChoose(false)" class="swipe-btn swipe-left" style="--c:#c2626b"><span class="chev" data-dir="left"></span><span class="key-hint" data-num="2"></span>✕<span>わから<br>ない</span><small id="judgeNgSub">2回×で降格</small></button>
                     <div id="studyCardBody" onclick="studyCardTap()" class="swipe-card">
-                        <div class="card-top"><p id="studySourceBadge" class="card-src text-slate-500 font-mono truncate"></p><span class="qe-btns"><button class="qe-btn" onclick="event.stopPropagation(); quickEdit('study', 'deco')" title="ふりがな・太字・下線・色を付ける（文字は書きかわりません）（D）">🎨 装飾<kbd class="kk">D</kbd></button><button class="qe-btn" onclick="event.stopPropagation(); quickEdit('study')" title="問題文と解答を書きかえる（E）">✎ 編集<kbd class="kk">E</kbd></button></span></div>
+                        <div class="card-top"><p id="studySourceBadge" class="card-src text-slate-500 font-mono truncate"></p><span class="qe-btns"><button id="rubyAllStudy" class="qe-btn" onclick="event.stopPropagation(); rubyAll('study')" title="問題文と解答の（よみ）を、左の漢字の上にまとめてのせる。もう一度押すと元に戻る（A）">ふりがな全乗せ<kbd class="kk">A</kbd></button><button class="qe-btn" onclick="event.stopPropagation(); quickEdit('study', 'deco')" title="ふりがな・太字・下線・色を付ける（文字は書きかわりません）（D）">🎨 装飾<kbd class="kk">D</kbd></button><button class="qe-btn" onclick="event.stopPropagation(); quickEdit('study')" title="問題文と解答を書きかえる（E）">✎ 編集<kbd class="kk">E</kbd></button></span></div>
                         <div class="q-text-wrap"><div id="studyQuestionText" class="q-text" onclick="if (qTextTap('study', event.clientX, event.clientY)) event.stopPropagation()"></div></div>
                         <p id="studyBuzzInfo" class="hidden mt-3 text-center text-xs text-amber-300/80 font-mono"></p>
                         <button id="showAnswerBtn" onclick="event.stopPropagation(); revealStudyAnswer()" class="hidden reveal-panel"><span class="rv-en font-game">ANSWER</span><span class="rv-jp">解答を見る</span><span class="rv-key font-game">SPACE / CTRL</span></button>
@@ -1460,11 +1469,6 @@
                     <div id="weeklyReport" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
                 </div>
                 <div>
-                    <p class="font-game text-[11px] tracking-[.3em] text-amber-300 mb-1">PLAY COUNT <span class="font-sans tracking-normal text-slate-500">（過去14日に回した問題数）</span></p>
-                    <p class="gr-legend"><span><i class="gr-train"></i>TRAINING</span><span><i class="gr-review"></i>REVIEW</span><span><i class="gr-sort"></i>SORTING</span></p>
-                    <div id="playChart" class="gr-chart"></div>
-                </div>
-                <div>
                     <p class="font-game text-[11px] tracking-[.3em] text-emerald-300 mb-1">PD-SCORE GROWTH <span class="font-sans tracking-normal text-slate-500">（過去14日）</span></p>
                     <p class="gr-legend"><span><i class="gr-pd"></i>その日に増えた分</span><span><i class="gr-pd-base"></i>それまでに増えた分</span></p>
                     <div id="historyChart" class="gr-chart"></div>
@@ -1525,7 +1529,7 @@
                 <button data-choice="maybe" onclick="draftChoose('maybe')" class="swipe-btn swipe-up" style="--c:#94a3b8"><span class="chev" data-dir="up"></span><span class="key-hint" data-num="2"></span>△ 微妙<small>SILVER</small></button>
                 <button data-choice="unknown" onclick="draftChoose('unknown')" class="swipe-btn swipe-left" style="--c:#d0875c"><span class="chev" data-dir="left"></span><span class="key-hint" data-num="3"></span>✕<span>わから<br>ない</span><small>BRONZE</small></button>
                 <div id="sortCard" onclick="revealSortAnswer()" class="swipe-card">
-                    <div class="card-top"><p id="sortSource" class="card-src text-slate-500 font-mono truncate"></p><span class="qe-btns"><button class="qe-btn" onclick="event.stopPropagation(); quickEdit('sort', 'deco')" title="ふりがな・太字・下線・色を付ける（文字は書きかわりません）（D）">🎨 装飾<kbd class="kk">D</kbd></button><button class="qe-btn" onclick="event.stopPropagation(); quickEdit('sort')" title="問題文と解答を書きかえる（E）">✎ 編集<kbd class="kk">E</kbd></button></span></div>
+                    <div class="card-top"><p id="sortSource" class="card-src text-slate-500 font-mono truncate"></p><span class="qe-btns"><button id="rubyAllSort" class="qe-btn" onclick="event.stopPropagation(); rubyAll('sort')" title="問題文と解答の（よみ）を、左の漢字の上にまとめてのせる。もう一度押すと元に戻る（A）">ふりがな全乗せ<kbd class="kk">A</kbd></button><button class="qe-btn" onclick="event.stopPropagation(); quickEdit('sort', 'deco')" title="ふりがな・太字・下線・色を付ける（文字は書きかわりません）（D）">🎨 装飾<kbd class="kk">D</kbd></button><button class="qe-btn" onclick="event.stopPropagation(); quickEdit('sort')" title="問題文と解答を書きかえる（E）">✎ 編集<kbd class="kk">E</kbd></button></span></div>
                     <div class="q-text-wrap"><p id="sortQuestion" class="q-text" onclick="if (qTextTap('sort', event.clientX, event.clientY)) event.stopPropagation()"></p></div>
                     <button id="sortRevealBtn" onclick="event.stopPropagation(); revealSortAnswer()" class="reveal-panel"><span class="rv-en font-game">ANSWER</span><span class="rv-jp">解答を見る</span><span class="rv-key font-game">SPACE / CTRL</span></button>
                     <div id="sortAnswerBox" class="hidden answer-box">
@@ -2662,15 +2666,15 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         // ==================== 画面切り替え ====================
         // 活動は LIBRARY（本棚・READING）と GYM（SORTING・TRAINING・REVIEW）の2つ
         const SHELF_ICON = () => document.querySelector('.home-tile-icon .shelf-icon')?.outerHTML || '📚';
-        const SCREEN_TITLES = { library: '%SHELF% SHELF', search: '🔍 SEARCH', reading: '📖 READING', pickread: '⚠ PICK UP READING', training: '🔥 TRAINING', review: '💎 REVIEW', pickup: '⚠ PICK UP TRAINING', sort: '🎯 SORTING', records: '📊 ANALYZE' };
+        const SCREEN_TITLES = { trainer: '🤖 TRAINER', library: '%SHELF% SHELF', search: '🔍 SEARCH', reading: '📖 READING', pickread: '⚠ PICK UP READING', training: '🔥 TRAINING', review: '💎 REVIEW', pickup: '⚠ PICK UP TRAINING', sort: '🎯 SORTING', records: '📊 ANALYZE' };
         // [タブ, ラベル, 押したときの処理]
         const ZONE_TABS = {
-            gym: [['sort', '🎯 SORTING', "openDraft()"], ['training', '🔥 TRAINING'], ['review', '💎 REVIEW']],
+            gym: [['trainer', '🤖 TRAINER', 'openTrainer()'], ['sort', '🎯 SORTING', "openDraft()"], ['training', '🔥 TRAINING'], ['review', '💎 REVIEW']],
             library: [['library', '%SHELF% SHELF'], ['reading', '📖 READING', "openReading(readState.source === '__weak' ? '' : undefined)"], ['search', '🔍 SEARCH'], ['pickread', '⚠ PICK UP', "openReading('__weak')"]]
         };
         const GYM_SCREENS = ['training', 'review'];
         function currentTab(mode) {
-            if (mode === 'study') return settings.gymMode;
+            if (mode === 'study') return coachView ? 'trainer' : settings.gymMode;
             if (mode === 'reading') return readState.source === '__weak' ? 'pickread' : 'reading';
             if (mode === 'library') return libScreen === 'search' ? 'search' : 'library';
             return mode;
@@ -2691,6 +2695,8 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         }
         // LIBRARY の画面は SHELF（問題集の棚）と SEARCH（全問検索）で共通
         var libScreen = 'shelf';
+        // TRAINER（メニュー）の画面か、自分で選んで回す画面か。coachNext = 次の画面切り替えを TRAINER として開く
+        var coachView = false, coachNext = false;
         window.switchMainMode = function(mode) {
             if (endAsk) closeEndAsk();
             setFocusMode(false);
@@ -2703,6 +2709,8 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
                 mode = 'study';
             }
             if (mode === 'study' && !GYM_SCREENS.includes(settings.gymMode)) settings.gymMode = 'training';
+            if (mode === 'study' && coachView !== coachNext) { coachView = coachNext; gymRun = null; showingRoundResult = false; }
+            coachNext = false;
             const tab = currentTab(mode);
             const views = {
                 home: document.getElementById('homeView'),
@@ -3903,7 +3911,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         window.startDraft = function(preset) {
             const mode = Array.isArray(preset) ? 'new' : document.getElementById('draftModeSelect').value;
             const ids = Array.isArray(preset) ? preset : takeCount(draftCandidates(mode), 'draft');
-            if (!Array.isArray(preset) && menuRun?.finished) menuRun = null;
+            if (!Array.isArray(preset) && menuRun) { if (menuRun.finished) menuRun = null; else menuRun.active = false; }
             sfxResetStep();
             if (!ids.length) { showToast('仕分ける問題がありません', 1800); return; }
             draftState = { ids, i: 0, c: { known: 0, maybe: 0, unknown: 0, skip: 0 }, mode, history: [], started: true, quit: false, before: masterySnapshot(ids) };
@@ -5009,11 +5017,18 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             const el = document.getElementById('trainerCard');
             if (!el) return;
             if (menuRun?.finished) menuRun = null;
+            document.getElementById('studyCompleteBox').classList.toggle('coach-only', coachView);
+            if (!coachView) {
+                el.innerHTML = `<button class="trainer-link" onclick="openTrainer()">${robotSvg('normal')}<span>${menuRun ? `メニューの途中（${menuRun.i + 1}/${menuRun.steps.length}）` : '何を回すか迷ったら'}</span><b>${menuRun ? '続きへ' : 'TRAINER におまかせ'} ›</b></button>`;
+                return;
+            }
+            const self = `<p class="trainer-or">— 自分で選んで回すなら —</p>
+                <div class="flex flex-wrap justify-center gap-2"><button class="trainer-sub" onclick="switchMainMode('training')">🔥 TRAINING へ</button><button class="trainer-sub" onclick="switchMainMode('review')">💎 REVIEW へ</button></div>`;
             if (menuRun) {
                 const s = menuRun.steps[menuRun.i];
                 el.innerHTML = `<div class="trainer-head">${trainerFace()}<div class="trainer-bubble">メニューの途中だよ。続きからいこう。<br><span class="text-slate-400 text-[11px]">ステップ ${menuRun.i + 1} / ${menuRun.steps.length}</span></div></div>
                     <ol class="menu-steps">${menuStepsHtml(menuRun.steps, menuRun.i)}</ol>
-                    <div class="flex flex-wrap justify-center gap-2"><button class="trainer-go" onclick="runMenuStep()">▶ 続き：${MENU_NAME[s.kind]} ${s.n}問</button><button class="trainer-sub" onclick="cancelMenu()">メニューをやめる</button></div>`;
+                    <div class="flex flex-wrap justify-center gap-2"><button class="trainer-go" onclick="runMenuStep()">▶ 続き：${MENU_NAME[s.kind]} ${s.n}問 <span class="rv-key font-game">SPACE</span></button><button class="trainer-sub" onclick="cancelMenu()">メニューをやめる</button></div>${self}`;
                 return;
             }
             const p = planMenu();
@@ -5023,8 +5038,8 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
                 ${goalLine}
                 ${p.steps.length ? `<p class="trainer-kicker font-game">TODAY'S MENU <span class="text-slate-500">・ ${scopeLabel()}</span></p>
                 <ol class="menu-steps">${menuStepsHtml(p.steps)}</ol>
-                <button class="trainer-go" onclick="startMenu()">▶ メニューを始める <span class="font-game text-[11px] opacity-70">${total}問</span></button>` : ''}
-                <p class="trainer-or">— 自分で選んで回すなら下から —</p>`;
+                <button class="trainer-go" onclick="startMenu()">▶ メニューを始める <span class="font-game text-[11px] opacity-70">${total}問</span><span class="rv-key font-game">SPACE</span></button>` : ''}
+                ${self}`;
         }
         window.startMenu = function() {
             const p = planMenu();
@@ -5037,6 +5052,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             const s = menuRun.steps[menuRun.i];
             if (!s) { finishMenuView(); return; }
             menuRun.paused = false;
+            coachNext = true; // メニューで回しているあいだは TRAINER の画面のまま
             const ids = menuIds(s.kind, s.n);
             if (!ids.length) { menuRun.res[menuRun.i] = { skipped: true }; menuNextStep(); runMenuStep(); return; }
             menuRun.active = true;
@@ -5044,6 +5060,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             if (s.mode === 'sort') {
                 document.getElementById('draftModeSelect').value = 'new';
                 switchMainMode('sort');
+                coachView = true;
                 startDraft(ids);
             } else {
                 switchMainMode(s.mode === 'review' ? 'review' : 'training');
@@ -5070,7 +5087,9 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         window.cancelMenu = function() { menuRun = null; renderCoachCard(); paintMenuBoxes(); updateMasteryDashboard?.(); };
         // 1ステップ終わったとき（結果画面）。mode: 'review' / 'train' / 'sort'
         function menuAfterStep(mode, res) {
+            let fromMenu = false;
             if (menuRun?.active && menuRun.steps[menuRun.i]?.mode === mode) {
+                fromMenu = true;
                 const now = scoreNow(), sn = menuRun.snap || now;
                 const step = menuRun.steps[menuRun.i];
                 res = { ...res, kind: step.kind, dpd: now.pd - sn.pd, dd: now.d - sn.d };
@@ -5082,7 +5101,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
                 if (left > 0) { step.n = left; menuRun.paused = true; }
                 else menuNextStep();
             }
-            paintMenuBoxes(mode);
+            paintMenuBoxes(fromMenu ? mode : undefined); // 自分で選んで回した回には、メニューの続きを出さない
         }
         function trainerReact(r) {
             if (!r || !r.count) return '';
@@ -5099,8 +5118,8 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             const boxes = { round: document.getElementById('roundMenu'), sort: document.getElementById('draftMenu') };
             const target = mode === 'sort' ? boxes.sort : mode ? boxes.round : null;
             Object.values(boxes).forEach(b => b && b !== target && b.classList.add('hidden'));
-            document.getElementById('roundAgainBtn')?.classList.toggle('menu-hide', !!menuRun);
-            document.getElementById('draftAgainBtn')?.classList.toggle('menu-hide', !!menuRun);
+            document.getElementById('roundAgainBtn')?.classList.toggle('menu-hide', !!(menuRun && target));
+            document.getElementById('draftAgainBtn')?.classList.toggle('menu-hide', !!(menuRun && target));
             if (!target) return;
             if (!menuRun) { target.classList.add('hidden'); return; }
             target.classList.remove('hidden');
@@ -5128,12 +5147,13 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         }
         // ホームの TRAINER → GYM のスタート画面（いちばん上にトレーナー）
         window.openTrainer = function() {
+            gymRun = null; showingRoundResult = false;
+            coachNext = true;
             switchMainMode(settings.gymMode === 'review' ? 'review' : 'training');
-            if (showingRoundResult || gymRun) return;
             window.scrollTo({ top: 0, behavior: 'instant' });
         };
         window.menuEncore = function() { menuRun = null; startMenu(); };
-        function finishMenuView() { menuRun = null; switchMainMode('training'); }
+        function finishMenuView() { menuRun = null; openTrainer(); }
         // ホームのトレーナー行
         function trainerHomeSub() {
             if (menuRun?.finished) menuRun = null;
@@ -5268,7 +5288,7 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
         // preset: トレーナーのメニューで決めた問題（なければ今の設定で組む）
         window.startGym = function(preset) {
             const ids = Array.isArray(preset) ? preset : takeCount(buildRound(), 'gym');
-            if (!Array.isArray(preset) && menuRun?.finished) menuRun = null;
+            if (!Array.isArray(preset) && menuRun) { if (menuRun.finished) menuRun = null; else menuRun.active = false; }
             sfxResetStep();
             if (!ids.length) { showToast('この範囲に問題がありません', 1800); renderStudyCard(); return; }
             gymRun = { ids, i: 0 };
@@ -5346,8 +5366,8 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
             let lines = '';
             for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) lines += `<div class="gr-line" style="bottom:${y(v)}%"><span>${v.toLocaleString('ja-JP')}</span></div>`;
             document.getElementById(elId).innerHTML = `<div class="gr-plot">${lines}${cols.map((c, i) => {
-                const d = days[i].date;
-                return `<div class="gr-col" title="${d.getMonth() + 1}/${d.getDate()}: ${c.title}">${c.segs.filter(s => s[2] > s[1]).map(([cls, a, b]) => `<div class="gr-seg ${cls}" style="bottom:${y(a)}%;height:${y(b) - y(a)}%"></div>`).join('')}` +
+                const d = days[i].date, segs = c.segs.filter(s => s[2] > s[1]), h = segs.length ? y(Math.max(...segs.map(s => s[2]))) : 0;
+                return `<div class="gr-col" title="${d.getMonth() + 1}/${d.getDate()}: ${c.title}">${h ? `<div class="gr-stack" style="height:${h}%">${segs.map(([cls, a, b]) => `<div class="gr-seg ${cls}" style="bottom:${y(a) / h * 100}%;height:${(y(b) - y(a)) / h * 100}%"></div>`).join('')}</div>` : ''}` +
                     (c.tag ? `<span class="gr-tag ${c.tagCls || ''}" style="bottom:calc(${y(c.top)}% + 3px)">${c.tag}</span>` : '') +
                     `<span class="gr-day ${i === days.length - 1 ? 'is-today' : ''}">${d.getDate()}</span></div>`;
             }).join('')}</div>`;
@@ -5365,15 +5385,6 @@ document.getElementById('openImportModalBtn').addEventListener('click', () => {
                     title: `${label} ${v}${dl ? ` (${dl > 0 ? '+' : ''}${dl})` : ''}`
                 };
             }), lo, hi);
-        }
-        // 回した数: 0 から積む
-        function drawPlays(days) {
-            const rows = days.map(({ log: l }) => { const rv = l.rv || 0; return [Math.max(l.tr || 0, (l.reviews || 0) - rv), rv, l.drafted || 0]; });
-            const sum = r => r[0] + r[1] + r[2];
-            drawBars('playChart', days, rows.map(r => ({
-                segs: [['gr-train', 0, r[0]], ['gr-review', r[0], r[0] + r[1]], ['gr-sort', r[0] + r[1], sum(r)]],
-                top: sum(r), tag: sum(r) ? String(sum(r)) : '', tagCls: 'text-amber-200', title: `${sum(r)}問（TRAINING ${r[0]} ・ REVIEW ${r[1]} ・ SORTING ${r[2]}）`
-            })), 0, Math.max(10, ...rows.map(sum)));
         }
         // 週間レポート: この7日 と その前の7日
         function renderWeekly() {
@@ -5445,7 +5456,6 @@ function renderStatsPanel() {
             // 成長（過去14日）: PD-SCORE と D-SCORE
             const days = dayStats(15), view = days.slice(1);
             const diff = key => view.map((x, i) => { const p = days[i][key], v = x[key]; return v != null && p != null ? v - p : null; });
-            drawPlays(view);
             drawGrowth('historyChart', view, view.map(x => x.pd), view.map(x => x.log.gained || 0), 'gr-pd', 'PD-SCORE', 'text-emerald-300');
             drawGrowth('dHistoryChart', view, view.map(x => x.dsc), diff('dsc'), 'gr-d', 'D-SCORE', 'text-violet-300');
             renderWeekly();
@@ -6177,9 +6187,94 @@ function renderStatsPanel() {
         //   選ばずに押す → 問題文は「漢字（かな）」を全部、解答は答え全体（なければ「漢字（かな）」）
         var KANA_PAREN_RE = /[（(]\s*[\p{Script=Hiragana}\p{Script=Katakana}ー・゠\s]+?\s*[）)]/u;
         var PAREN_AFTER_RE = /^\s*[（(]\s*([\p{Script=Hiragana}\p{Script=Katakana}ー・゠\s]+?)\s*[）)]/u;
-        function parenAll(v) {
-            return String(v || '').replace(/([\p{Script=Han}々〆ヶ]+)\s*[（(]\s*([\p{Script=Hiragana}\p{Script=Katakana}ー・\s]+?)\s*[）)]/gu, (m0, b, y) => `｜${b}《${y.replace(/\s+/g, '')}》`);
+        //   のせる範囲は左の漢字のつながり全体。「食べ物（たべもの）」のように送りがなをはさむときは、よみと合うところまで広げる
+        var HAN_RE = /[\p{Script=Han}々〆ヶヵ]/u;
+        function toHira(s) { return s.replace(/[ァ-ヴ]/g, c => String.fromCharCode(c.charCodeAt(0) - 96)); }
+        function rubyBase(tail, yomi, atHead) {
+            const c = [...tail], y = toHira(yomi).replace(/・/g, '');
+            const han = x => x != null && HAN_RE.test(x), kata = x => x != null && !han(x) && /[ァ-ヴー]/.test(x);
+            for (let i = 0; i < c.length; i++) {
+                if (han(c[i]) ? han(c[i - 1]) : !(i === 0 && atHead || /[おごオゴ]/.test(c[i]) && !kata(c[i - 1]) || kata(c[i]) && !kata(c[i - 1]))) continue;
+                const part = c.slice(i).join('');
+                if (!HAN_RE.test(part)) return '';
+                const re = part.replace(/([\p{Script=Han}々〆ヶヵ]+)|([^\p{Script=Han}々〆ヶヵ]+)/gu, (m0, h, k) => h ? '.+' : toHira(k));
+                if (new RegExp('^' + re + '$', 'u').test(y)) return part;
+            }
+            return '';
         }
+        function parenAll(v) {
+            const s = String(v || '');
+            let out = '', last = 0;
+            for (const m of s.matchAll(/((?:<\/[buryc]>)*)\s*[（(]\s*([\p{Script=Hiragana}\p{Script=Katakana}ー・゠\s]+?)\s*[）)]/gu)) {
+                const before = s.slice(last, m.index), yomi = m[2].replace(/\s+/g, '');
+                const tail = before.match(/[\p{Script=Han}々〆\p{Script=Hiragana}\p{Script=Katakana}ー]+$/u)?.[0] || '';
+                const base = tail && rubyBase(tail, yomi, !(last && tail.length === before.length));
+                out += base ? before.slice(0, before.length - base.length) + `｜${base}《${yomi}》` + m[1] : before + m[0];
+                last = m.index + m[0].length;
+            }
+            return out + s.slice(last);
+        }
+        // 解答: かっこが1つだけなら、その前の言葉全体にのせる（いくつもある・区切りがある・装飾があるときは問題文と同じ）
+        function parenAnswer(v) {
+            const s = String(v || ''), ps = s.match(/[（(][^（）()]*[）)]/g) || [], left = s.split(/[（(]/)[0];
+            const whole = ps.length === 1 && !/<\/?[buryc]>/.test(s) && (!/[、，,\/／・\s]/.test(left.trim()) || /[・\s]/.test(ps[0].slice(1, -1).trim()));
+            return (whole && parenYomi(s)) || parenAll(s);
+        }
+        // スラッシュなどの位置（文字の番号）を、かっこが消えたあとの番号に直す
+        function movePos(from, to, k) {
+            const a = rubyTokens(from), b = rubyTokens(to), A = [...a.map(t => t.s).join('')], B = [...b.map(t => t.s).join('')];
+            const goal = [...a.slice(0, k).map(t => t.s).join('')].length;
+            let i = 0, j = 0;
+            while (i < goal) {
+                if (A[i] === B[j]) { i++; j++; continue; }
+                while (i < A.length && !/[）)]/.test(A[i])) i++;
+                i++;
+            }
+            let n = 0, sum = 0;
+            while (n < b.length && sum < j) sum += [...b[n++].s].length;
+            return n;
+        }
+        // カードの「ふりがな全乗せ」（A）: すぐ保存する。直後にもう一度押すと元に戻る
+        var rubyLast = null;
+        window.rubyAll = function(kind) {
+            if (cardFlying || qe || paused) return;
+            const q = cardQ(kind), btn = document.getElementById(kind === 'sort' ? 'rubyAllSort' : 'rubyAllStudy');
+            if (!q) return;
+            const flash = (t, ok) => {
+                clearTimeout(btn._t);
+                btn._label ??= btn.innerHTML;
+                btn.textContent = t;
+                btn.classList.toggle('is-flash', !!ok);
+                btn._t = setTimeout(() => { btn.innerHTML = btn._label; btn.classList.remove('is-flash'); }, 1300);
+            };
+            if (kind === 'study' && settings.buzzMode && !answerShown(kind)) { flash('解答のあとで'); return; } // 読み上げ中は文字がずれるので
+            const run = kind === 'study' ? gymRun : null;
+            const put = v => {
+                q.question = v.q; q.answer = v.a;
+                if (v.sl == null) delete q.sl; else q.sl = v.sl;
+                if (run && v.buzz != null) run.buzzAt = v.buzz;
+                saveToStorage();
+                paintQ(kind);
+                fitStage();
+            };
+            const L = rubyLast;
+            if (L && L.id === q.id && q.question === L.now.q && q.answer === L.now.a) {
+                rubyLast = null;
+                put({ ...L.was, sl: q.sl === L.now.sl ? L.was.sl : undefined, buzz: L.run === run ? L.was.buzz : null });
+                flash('↶ 戻しました');
+                return;
+            }
+            const was = { q: q.question, a: q.answer, sl: q.sl, buzz: run?.buzzAt };
+            const now = { q: parenAll(was.q), a: parenAnswer(was.a) };
+            if (now.q === was.q && now.a === was.a) { flash('（よみ）なし'); return; }
+            const len = rubyTokens(now.q).length;
+            if (was.sl != null) { const k = movePos(was.q, now.q, was.sl); if (k > 0 && k < len) now.sl = k; }
+            if (was.buzz != null) now.buzz = movePos(was.q, now.q, was.buzz);
+            rubyLast = { id: q.id, was, now, run };
+            put(now);
+            const cnt = t => rubyTokens(t).filter(x => x.rt).length;
+            flash(`✓ ${Math.max(1, cnt(now.q) + cnt(now.a) - cnt(was.q) - cnt(was.a))}か所`, true);
+        };
         function parenAfterSel(ta) {
             const s = ta.selectionStart, e = ta.selectionEnd;
             if (s === e) return null;
@@ -6198,7 +6293,7 @@ function renderStatsPanel() {
             if (hit === false) { msg('選んだ文字のすぐ後ろに（よみ）がありません'); return; }
             const snap = qeSnapVal(box);
             if (hit) cur.value = hit;
-            else { tq.value = parenAll(tq.value); ta.value = parenYomi(ta.value) || parenAll(ta.value); }
+            else { tq.value = parenAll(tq.value); ta.value = parenAnswer(ta.value); }
             if (tq.value === snap[0] && ta.value === snap[1]) { msg('ふりがなにできる（よみ）がありません'); return; }
             msg('');
             qe.hist.push(snap); qeUndoSync(box);
@@ -6324,6 +6419,11 @@ function renderStatsPanel() {
             if (qe) { if (event.key === 'Escape') { event.preventDefault(); qeCancel(); } return; } // クイック編集中
             if (event.ctrlKey || event.metaKey || event.altKey) return;
             if (event.key.toLowerCase() === 'p' && pauseKind() && pauseKind() !== 'scr') { event.preventDefault(); event.stopImmediatePropagation(); pausePlay(); return; }
+            if (event.key.toLowerCase() === 'a') {
+                const on = id => !document.getElementById(id).classList.contains('hidden');
+                const k = on('sortView') && on('draftPlay') ? 'sort' : on('studyView') && on('studyMainCard') ? 'study' : null;
+                if (k) { event.preventDefault(); if (!event.repeat) rubyAll(k); return; }
+            }
             if ((event.key.toLowerCase() === 'd' || event.key.toLowerCase() === 'e') && (!document.getElementById('draftPlay').classList.contains('hidden') && !document.getElementById('sortView').classList.contains('hidden'))) { event.preventDefault(); quickEdit('sort', event.key.toLowerCase() === 'd' ? 'deco' : 'edit'); return; }
             if (event.key.toLowerCase() === 'g' || event.key.toLowerCase() === 'y') {
                 const yomi = event.key.toLowerCase() === 'y';
@@ -6345,7 +6445,7 @@ function renderStatsPanel() {
                 const key = event.key.toLowerCase();
                 if (visible('draftSetup')) { if (space && visible('draftStartBtn')) { event.preventDefault(); startDraft(); } return; }
                 if (event.key === 'Escape' && visible('draftPlay')) { event.preventDefault(); draftQuit(); return; }
-                if (visible('sortComplete')) { if (space && menuRun && !menuRun.finished && visible('draftMenu')) { event.preventDefault(); runMenuStep(); } else if (space && !menuRun && visible('draftAgainBtn')) { event.preventDefault(); startDraft(); } else if (event.key === 'Escape') { event.preventDefault(); draftBack(); } return; }
+                if (visible('sortComplete')) { if (space && visible('draftMenu')) { event.preventDefault(); if (menuRun && !menuRun.finished) runMenuStep(); } else if (space && visible('draftAgainBtn')) { event.preventDefault(); startDraft(); } else if (event.key === 'Escape') { event.preventDefault(); draftBack(); } return; }
                 if (space && visible('sortRevealBtn') && visible('draftPlay')) { event.preventDefault(); revealSortAnswer(); }
                 else if (choice && visible('draftPlay')) { event.preventDefault(); draftChoose(choice); }
                 else if (key === 'z' || key === 'b') { event.preventDefault(); draftUndo(); }
@@ -6363,7 +6463,8 @@ function renderStatsPanel() {
             const lk = event.key.toLowerCase();
             if ((lk === 'z' || lk === 'b') && visible('studyMainCard')) { event.preventDefault(); gymUndo(); return; }
             if (space) {
-                if (visible('roundResultBox')) { event.preventDefault(); if (menuRun && !menuRun.finished) runMenuStep(); else if (!menuRun && visible('roundAgainBtn')) nextRound(); }
+                if (visible('roundResultBox')) { event.preventDefault(); if (visible('roundMenu')) { if (menuRun && !menuRun.finished) runMenuStep(); } else if (visible('roundAgainBtn')) nextRound(); }
+                else if (visible('studyCompleteBox') && coachView) { event.preventDefault(); if (event.repeat) return; if (menuRun && !menuRun.finished) runMenuStep(); else startMenu(); }
                 else if (visible('studyCompleteBox') && visible('gymStartBtn')) { event.preventDefault(); startGym(); }
                 else if (visible('studyMainCard')) { event.preventDefault(); studyCardTap(); }
                 return;
