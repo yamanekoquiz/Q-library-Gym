@@ -994,6 +994,36 @@
         .swipe-card::before, .swipe-card::after { content: ''; margin: auto 0; } .swipe-card > * { flex-shrink: 0; }
         @media (prefers-reduced-motion: reduce) { .swipe-card { transition: none; } }
         @media (max-width: 480px) { #homeGymBtn .home-start { display: none; } #homeGymBtn .home-tile-title { font-size: 1.35rem; } }
+        /* 矢印は答えを出してから見せる */
+        .swipe-stage.locked .swipe-btn { opacity: 0; }
+        .swipe-stage:has(.swipe-card.editing) .swipe-btn { opacity: 0; pointer-events: none; }
+        .play-back, .play-remain { white-space: nowrap; }
+        /* ==== スマホの出題画面: カードは横いっぱい・低め、矢印はその下に大きく（カードの下の端に重なる） ==== */
+        @media (max-width: 640px) {
+            .play-bar, .play-bar > span { gap: .35rem; }
+            .play-back { padding: .5rem .55rem; font-size: .72rem; }
+            .swipe-stage { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); grid-template-rows: auto auto auto; gap: 0; align-content: center; }
+            .swipe-stage .swipe-card { grid-column: 1 / -1; grid-row: 1; min-height: calc(var(--sh, 100vh) * .56); max-height: calc(var(--sh, 100vh) - 8.2rem); padding: .8rem .8rem 1.9rem; }
+            .swipe-stage .swipe-card.editing { max-height: var(--sh, 100vh); }
+            .swipe-stage:has(.swipe-card.editing) .swipe-btn { display: none; }
+            .card-top { order: -1; flex-wrap: wrap; row-gap: .4rem; margin-bottom: .6rem; }
+            .card-top .card-src { flex: 1 0 100%; text-align: center; }
+            .card-top .qe-btns { margin: 0 auto; }
+            .swipe-stage .swipe-btn { z-index: 6; margin-top: -1.5rem; padding: 0; gap: .3rem; font-size: .85rem; }
+            .swipe-stage .swipe-left { grid-column: 1; grid-row: 2 / span 2; justify-self: start; align-self: center; padding-left: .3rem; }
+            .swipe-stage .swipe-right { grid-column: 3; grid-row: 2 / span 2; justify-self: end; align-self: center; padding-right: .3rem; }
+            .swipe-stage .swipe-up { grid-column: 2; grid-row: 2; }
+            .swipe-stage .swipe-down { grid-column: 2; grid-row: 3; margin-top: .3rem; }
+            .swipe-stage .swipe-down[aria-hidden] { display: none; }
+            .swipe-left br { display: none; }
+            .swipe-stage .swipe-left .chev:not(.ghost), .swipe-stage .swipe-right .chev:not(.ghost) { width: 6.6rem; height: 3.7rem; }
+            #studyStage .swipe-up { flex-direction: column; }
+            #studyStage .swipe-up .chev:not(.ghost) { width: 2.9rem; height: 5.2rem; }
+            #sortStage .swipe-up, #sortStage .swipe-down { width: 7.2rem; justify-content: flex-start; gap: .5rem; white-space: nowrap; }
+            #sortStage .swipe-up small, #sortStage .swipe-down small { display: none; }
+            #sortStage .swipe-up .chev:not(.ghost), #sortStage .swipe-down .chev:not(.ghost) { flex-shrink: 0; width: 2.1rem; height: 3.8rem; }
+            .swipe-stage .swipe-btn .chev.ghost { top: 42%; }
+        }
     </style>
 </head>
 <body class="bg-[#070a13] text-slate-100 min-h-screen selection:bg-indigo-500 selection:text-white flex flex-col justify-between antialiased">
@@ -2992,6 +3022,7 @@ $('openImportModalBtn').addEventListener('click', () => {
                 // それでもページがはみ出すなら、その分だけ縮める
                 const over = document.documentElement.scrollHeight - innerHeight;
                 if (over > 0) st.style.height = Math.max(320, Math.floor(h) - over) + 'px';
+                st.style.setProperty('--sh', st.style.height);
             });
         }
         window.addEventListener('resize', () => fitStage());
@@ -8672,6 +8703,67 @@ $('openImportModalBtn').addEventListener('click', () => {
             const list = (await idbGet('snaps')) || [];
             if (questions.length && (!list[0] || Date.now() - list[0].at > 6 * 3600e3)) takeSnapshot('起動時');
         }, 1500);
+
+        // ==================== 端末・ブラウザの「戻る」 ====================
+        // 開いている深さ（ホーム 0 → 画面 1 → 出題中・小窓 2 …）と同じ数だけ履歴を積み、戻るたびに1段ずつ閉じる
+        const NAV_CLOSE = {
+            goalModal: () => closeGoalModal(), syncModal: () => closeSyncModal(), snapModal: () => hideEl('snapModal'), setPickModal: () => closeSetPicker(),
+            soundModal: () => closeSoundModal(), studySettingsModal: () => closeStudySettings(), keysModal: () => closeKeysModal(), importModal: () => closeModal('import'),
+            editModal: () => closeModal('edit'), bulkEditModal: () => closeModal('bulkEdit'), sourceMetaModal: () => closeModal('sourceMeta')
+        };
+        let navBusy = false, navHold = false, navTimer = 0, navWait = 0;
+        const navScreen = () => document.body.dataset.screen || 'home';
+        const navModals = () => Object.keys(NAV_CLOSE).filter(id => isShown(id)).sort((a, b) => (+getComputedStyle($(a)).zIndex || 0) - (+getComputedStyle($(b)).zIndex || 0));
+        function navDepth() {
+            const play = !!endAsk || (!paused && !!pauseKind());
+            return (navScreen() !== 'home' ? 1 : 0) + (play ? 1 : 0) + (qe ? 1 : 0) + navModals().length + ($('headerMenu').open ? 1 : 0);
+        }
+        // いま見えているものを1段だけ閉じる
+        function navStep() {
+            const top = navModals().pop();
+            if ($('headerMenu').open) $('headerMenu').open = false;
+            else if (top) NAV_CLOSE[top]();
+            else if (qe) qeCancel();
+            else if (endAsk) endAnswer(isShown('endSkipBtn') ? 'skip' : 'go');
+            else if (!paused && pauseKind()) pausePlay(); // 出題中は、まず一時停止
+            else if (navScreen() !== 'home') {
+                if (paused) { // 一時停止からもう一度戻る → 「終了」と同じ扱いにしてホームへ
+                    pauseQuit();
+                    for (let i = 0; i < 4 && pauseKind(); i++) ({ scr: skipScramble, study: quitGym, sort: draftQuit })[pauseKind()]();
+                }
+                switchMainMode('home');
+            }
+        }
+        function navSync() {
+            if (navBusy || navHold) return;
+            let cur = history.state?.d || 0;
+            const want = navDepth();
+            while (cur < want) history.pushState({ d: ++cur }, '');
+            if (cur > want) {
+                navBusy = true;
+                navWait = setTimeout(() => { navBusy = false; }, 800);
+                history.go(want - cur);
+            }
+        }
+        function navSoon() { clearTimeout(navTimer); navTimer = setTimeout(navSync, 30); }
+        function navBack() {
+            if (cardFlying) { navHold = true; setTimeout(navBack, 220); return; } // カードが飛んでいるあいだは待つ
+            navHold = false;
+            const to = history.state?.d || 0;
+            for (let i = 0; i < 8 && navDepth() > to; i++) navStep();
+            navSoon();
+        }
+        history.scrollRestoration = 'manual';
+        window.addEventListener('popstate', () => {
+            if (navBusy) { navBusy = false; clearTimeout(navWait); navSoon(); return; } // 自分で戻した分
+            navBack();
+        });
+        {
+            const ob = new MutationObserver(navSoon);
+            [document.body, $('headerMenu'), ...[...Object.keys(NAV_CLOSE), 'pauseModal', 'endModal', 'studyMainCard', 'scrambleBox', 'draftPlay', 'studyCardBody', 'sortCard'].map($)]
+                .forEach(el => ob.observe(el, { attributes: true, attributeFilter: ['class', 'data-screen', 'open'] }));
+            navSoon();
+        }
 
         window.syncNow = force => runSync(force);
         renderKeyHints();
