@@ -746,8 +746,9 @@
         .flow-off { visibility: hidden; } rt .u-slash, rt .buzz-mark { font-size: 1.35em; line-height: 1; } rt .rt-dim { color: #64748b; }
         .qe-spots { display: flex; flex-direction: column; gap: .4rem; text-align: center; } .qe-spots.hidden { display: none; }
         .qe-spot-head { font-size: 11px; font-weight: 800; color: #a5b4fc; } .qe-spot-head small { color: #7c7c7c; font-weight: 500; margin-left: .4rem; }
-        .qe-spot { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .35rem .9rem; padding: .45rem .5rem; background: #0a0a12; border: 1px solid #23263f; }
-        .qe-spot-text { font-size: 1rem; line-height: 1.7; } .qe-spot-text span { padding: .25rem .06rem; } .qe-spot-text .is-out, .qe-spot-text .is-in { cursor: pointer; }
+        /* 文字は必ず1行（長ければ横に流す）、ボタンはその下。範囲を動かしてもボタンの場所が変わらないように */
+        .qe-spot { display: flex; flex-direction: column; align-items: stretch; gap: .3rem; padding: .45rem .5rem; background: #0a0a12; border: 1px solid #23263f; }
+        .qe-spot-text { position: relative; height: 2.1rem; font-size: 1.05rem; line-height: 2.1rem; white-space: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; } .qe-spot-text::-webkit-scrollbar { display: none; } .qe-spot-text span { padding: .25rem .06rem; } .qe-spot-text .is-out, .qe-spot-text .is-in { cursor: pointer; }
         .qe-spot-text .is-out, .qe-spot-text .is-post { color: #6b7280; } .qe-spot-text .is-in { color: #fff; font-weight: 800; border-bottom: 2px solid #7c86e0; } .qe-spot-text span:hover { color: #c7d2fe; }
         .qe-spot-text i { font-style: normal; font-weight: 900; color: #5eead4; } .qe-spot-text small { font-size: .68rem; color: #a5b4fc; margin: 0 .35rem; }
         .qe-spot-btns { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .25rem; font-size: 10px; color: #8a8a8a; } .qe-spot-btns b { margin-left: .3rem; white-space: nowrap; }
@@ -849,7 +850,20 @@
         .mastery-3 { color: #fde68a; border-color: #c9a227; background: linear-gradient(120deg, #2a2108, #3a2c08); box-shadow: 0 0 10px rgba(245,197,66,.3); }
         .mastery-4 { color: #ccfbf1; border-color: #5eead4; background: linear-gradient(120deg, #0b2428, #102a33); box-shadow: 0 0 12px rgba(94,234,212,.35); letter-spacing: .12em; }
         .mastery-5 { color: #fff; border-color: transparent; background: linear-gradient(#0d1020, #0d1020) padding-box, linear-gradient(120deg, #7dd3fc, #a78bfa, #f0abfc, #7dd3fc) border-box; box-shadow: 0 0 16px rgba(167,139,250,.45); letter-spacing: .12em; }
+        /* SEARCH の検索窓 */
+        .search-big { position: relative; }
+        .search-big input { width: 100%; height: 3.9rem; padding: 0 3.4rem 0 3.5rem; font-size: 1.2rem; font-weight: 700; color: #f8fafc; background: #07070d; border: 2px solid #4b5bb5; border-radius: 0; }
+        .search-big input::placeholder { color: #64748b; font-weight: 500; font-size: 1rem; }
+        .search-big input:focus { outline: none; border-color: #8b93ff; box-shadow: 0 0 0 3px rgba(129, 140, 248, .22); }
+        .search-big svg { position: absolute; left: 1.1rem; top: 50%; width: 1.5rem; height: 1.5rem; transform: translateY(-50%); color: #a5b4fc; pointer-events: none; }
+        .search-big button { position: absolute; right: .5rem; top: 50%; transform: translateY(-50%); width: 2.6rem; height: 2.6rem; font-size: 1.3rem; color: #94a3b8; cursor: pointer; } .search-big button:hover { color: #fff; }
+        .search-big input:placeholder-shown ~ button { display: none; }
         /* ANALYZE */
+        .an-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .35rem; position: sticky; top: 0; z-index: 20; padding: .35rem 0; background: #000; }
+        .an-tabs button { padding: .6rem .2rem .5rem; font-family: 'Orbitron', sans-serif; font-size: clamp(.66rem, 2.9vw, .85rem); font-weight: 900; letter-spacing: .06em; color: #94a3b8; background: #111; border: 1px solid #262626; cursor: pointer; }
+        .an-tabs button small { display: block; margin-top: .2rem; font-family: 'Noto Sans JP', system-ui, sans-serif; font-size: .66rem; font-weight: 600; letter-spacing: 0; color: #7c8798; white-space: nowrap; }
+        .an-tabs button:hover { color: #e2e8f0; border-color: #555; }
+        .an-tabs button.is-on { color: #fff; background: linear-gradient(135deg, #0e7490, #5b21b6); border-color: transparent; } .an-tabs button.is-on small { color: #dbeafe; }
         #masteryDashboard .knowledge-num { font-size: clamp(2.8rem, 12vw, 5rem); }
         .d-num { text-shadow: 0 0 30px rgba(196,181,253,.45); }
         .goal-ring { position: relative; width: 4.6rem; height: 4.6rem; flex: none; }
@@ -1130,6 +1144,11 @@
             </div>
             <!-- SEARCH: 全問から検索 -->
             <div id="searchPanel" class="bg-slate-900/90 border border-indigo-500/20 rounded-2xl p-4 sm:p-5 tournament-glow space-y-3.5">
+                <div class="search-big">
+                    <input type="text" id="searchInput" enterkeyhint="search" autocomplete="off" placeholder="キーワード・問題集名・年・作問者">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                    <button type="button" onclick="clearSearchText()" title="文字を消す" aria-label="文字を消す">✕</button>
+                </div>
                 <div class="flex flex-col sm:flex-row justify-between items-center gap-3 border-b border-slate-800/80 pb-3">
                     <div class="flex bg-slate-950 p-1 rounded-xl border border-slate-800 text-xs w-full sm:w-auto shadow-inner">
                         <button id="viewModeList" onclick="switchViewMode('list')" class="flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg font-medium transition-all cursor-pointer bg-indigo-600 text-white shadow-sm">📜 全問一覧</button>
@@ -1140,9 +1159,8 @@
                     <button id="openImportModalBtn" class="btn-game px-3.5 py-2 bg-gradient-to-r from-indigo-600 to-violet-600 text-white text-xs font-bold rounded-xl cursor-pointer">＋ 問題を追加</button></div>
                 </div>
 
-                <div class="flex flex-col md:flex-row gap-3">
-                    <div class="w-full md:w-48">
-                        <select id="searchModeSelect" class="w-full px-3 py-2.5 bg-slate-950 border border-slate-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50 text-xs text-slate-200 cursor-pointer shadow-inner">
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-2">
+                    <select id="searchModeSelect" class="px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50 text-xs text-slate-200 cursor-pointer shadow-inner">
                             <option value="all_fields">🌐 一括検索 (すべて)</option>
                             <option value="question_only">❓ 問題文のみ検索</option>
                             <option value="answer_only">🎯 解答のみ検索</option>
@@ -1153,23 +1171,9 @@
                             <option value="after_comma">📌 「、」の後一致</option>
                             <option value="bracket">🏷️ 括弧内 [...]</option>
                         </select>
-                    </div>
-
-                    <div class="relative flex-grow">
-                        <input type="text" id="searchInput" placeholder="キーワード・問題集名・出版年・作問者タグで検索..." 
-                            class="w-full pl-10 pr-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50 text-sm text-slate-100 placeholder-slate-500 transition-all shadow-inner">
-                        <svg class="absolute left-3.5 top-3.5 h-4 w-4 text-indigo-400/70" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
-                        </svg>
-                    </div>
-
-                    <div class="w-full md:w-38">
-                        <select id="genreFilter" class="w-full px-3 py-2.5 bg-slate-950 border border-slate-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50 text-xs text-slate-200 cursor-pointer shadow-inner" title="問題集のジャンル">
+                    <select id="genreFilter" class="px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50 text-xs text-slate-200 cursor-pointer shadow-inner" title="問題集のジャンル">
                             <option value="">すべてのジャンル</option>
                         </select>
-                    </div>
-                </div>
-                <div class="grid grid-cols-2 gap-3">
                     <select id="typeFilter" class="px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-200 cursor-pointer" title="問題の種類">
                         <option value="">すべての種類</option>
                         <option value="paper">ペーパー</option>
@@ -1406,7 +1410,13 @@
 
         <!-- ==================== 記録 ==================== -->
         <div id="recordsView" class="hidden space-y-4">
-            <section id="masteryDashboard" class="home-hero hud rounded-3xl border border-cyan-400/25 bg-slate-900/90 p-5 sm:p-6">
+            <nav id="anTabs" class="an-tabs">
+                <button data-an="score" onclick="setAnTab('score')">SCORE<small>目標・連続</small></button>
+                <button data-an="growth" onclick="setAnTab('growth')">GROWTH<small>成長の記録</small></button>
+                <button data-an="medals" onclick="setAnTab('medals')">MEDALS<small>等級・問題集</small></button>
+                <button data-an="awards" onclick="setAnTab('awards')">AWARDS<small>実績</small></button>
+            </nav>
+            <section id="masteryDashboard" data-an-page="score" class="home-hero hud rounded-3xl border border-cyan-400/25 bg-slate-900/90 p-5 sm:p-6">
                 <div class="grid grid-cols-2 gap-3 text-center">
                     <div>
                         <p class="font-game text-[11px] tracking-[.35em] text-cyan-300">PD-SCORE</p>
@@ -1432,12 +1442,9 @@
                     <p class="font-game text-[11px] tracking-[.3em] text-emerald-300">STREAKS <span class="font-sans tracking-normal text-slate-500">（1日1回で つながる）</span></p>
                     <div id="streakGrid" class="mt-2 grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
                 </div>
-                <!-- 次の目標（実績）まで -->
-                <div id="nextMilestone" class="mt-5 space-y-2"></div>
-                <div id="tierSummary" class="mt-5 grid grid-cols-5 gap-1.5 sm:gap-2"></div>
             </section>
 
-            <section id="statsPanel" class="hud rounded-2xl border border-violet-400/25 bg-slate-950/80 p-4 sm:p-5 space-y-6">
+            <section data-an-page="growth" class="an-page hud border border-violet-400/25 bg-slate-950/80 p-4 sm:p-5 space-y-6">
                 <div>
                     <p class="font-game text-[11px] tracking-[.3em] text-sky-300 mb-2">WEEKLY REPORT <span class="font-sans tracking-normal text-slate-500">（この7日 と その前の7日）</span></p>
                     <div id="weeklyReport" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
@@ -1452,19 +1459,26 @@
                     <p class="gr-legend"><span><i class="gr-d"></i>その日に増えた分</span><span><i class="gr-d-base"></i>それまでに増えた分</span><span><i class="gr-loss"></i>減った分</span></p>
                     <div id="dHistoryChart" class="gr-chart"></div>
                 </div>
+            </section>
+            <section data-an-page="medals" class="an-page hud border border-violet-400/25 bg-slate-950/80 p-4 sm:p-5 space-y-6">
+                <div>
+                    <p class="font-game text-[11px] tracking-[.3em] text-violet-300 mb-2">RANK DISTRIBUTION</p>
+                    <div id="tierSummary" class="mb-3 grid grid-cols-5 gap-1.5 sm:gap-2"></div>
+                    <div id="tierDistBar" class="h-4 rounded-full overflow-hidden flex bg-slate-800"></div>
+                    <div id="tierDistLegend" class="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-[11px] text-slate-400"></div>
+                </div>
                 <div>
                     <p class="font-game text-[11px] tracking-[.3em] text-amber-300 mb-2">MEDALS <span class="font-sans tracking-normal text-slate-500">（次のメダルに近い順）</span></p>
                     <div id="medalSummary" class="flex flex-wrap gap-1.5 mb-3"></div>
                     <div id="sourceProgressList" class="space-y-2.5"></div>
                 </div>
+            </section>
+            <section data-an-page="awards" class="an-page hud border border-violet-400/25 bg-slate-950/80 p-4 sm:p-5 space-y-6">
+                <!-- 次の目標（実績）まで -->
+                <div id="nextMilestone" class="space-y-2"></div>
                 <div>
                     <p class="font-game text-[11px] tracking-[.3em] text-cyan-300 mb-2">ACHIEVEMENTS <span id="achvCount" class="text-slate-400"></span></p>
                     <div id="achievementGrid" class="grid grid-cols-4 sm:grid-cols-5 gap-2"></div>
-                </div>
-                <div>
-                    <p class="font-game text-[11px] tracking-[.3em] text-violet-300 mb-2">RANK DISTRIBUTION</p>
-                    <div id="tierDistBar" class="h-4 rounded-full overflow-hidden flex bg-slate-800"></div>
-                    <div id="tierDistLegend" class="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-[11px] text-slate-400"></div>
                 </div>
             </section>
         </div>
@@ -2098,6 +2112,56 @@ service cloud.firestore {
         function newQids(n) {
             const base = Math.max(maxQid() + 1, Date.now() * 100 + Math.floor(Math.random() * 100));
             return Array.from({ length: n }, (_, i) => base + i);
+        }
+        // 番号がかぶった別の問題につけ直す番号。中身から決めるので、どの端末でも同じ番号になる
+        // （端末ごとに違う番号をつけると、次の同期で同じ問題が2つになる）。newQids の番号（時刻）とは重ならない大きさ
+        function altQid(q) { return 1e12 + parseInt(strHash([q.id, q.source, q.question, q.answer].join('\n')).slice(0, 9), 36); }
+        // 見た目が同じ問題か（ふりがな・装飾・空白の違いは無視）
+        function sameKey(q) {
+            const n = v => plainText(v).normalize('NFKC').replace(/\s+/g, '');
+            return n(parenAll(q.question)) + '\n' + n(parenAnswer(q.answer));
+        }
+        // 同じ番号で中身が違うとき: 片方の端末で直しただけの同じ問題か
+        function alikeQ(a, b) {
+            const A = sameKey(a), B = sameKey(b);
+            if (A === B) return true;
+            const [qa, aa] = A.split('\n'), [qb, ab] = B.split('\n'), sim = textSim(qa, qb);
+            return sim >= .9 || (sim >= .5 && aa === ab);
+        }
+        // 同じ問題集の中の同じ問題を1つにする（names = 調べる問題集。なければ全部）。残すのは番号の小さい方で、
+        // ふりがな・メモ・進んでいる等級は引きつぐ。まとめた数を返す。dry = 数えるだけ
+        function mergeSameQuestions(names = null, dry = false) {
+            const set = q => q.source || '未分類', byId = new Map(), seen = new Map(), drop = new Set(), act = [];
+            const absorb = (a, b) => {
+                const size = q => q.question.length + q.answer.length;
+                if (size(b) > size(a)) { a.question = b.question; a.answer = b.answer; if (b.sl != null) a.sl = b.sl; else delete a.sl; }
+                else if (a.sl == null && b.sl != null && a.question === b.question) a.sl = b.sl;
+                const ma = (a.memo || '').trim(), mb = (b.memo || '').trim();
+                if (mb && !ma.includes(mb)) a.memo = !ma || mb.includes(ma) ? b.memo : a.memo + '\n' + b.memo;
+                if (!a.type && b.type) a.type = b.type;
+                if (a.id === b.id) return;
+                const ta = questionTiers[a.id], tb = questionTiers[b.id], t = ta && tb ? pickTier(ta, tb, x => x) : ta || tb;
+                if (t) questionTiers[a.id] = t;
+                delete questionTiers[b.id];
+            };
+            for (const q of questions) {
+                const p = byId.get(q.id);
+                if (!p) byId.set(q.id, q);
+                else if (alikeQ(p, q)) { drop.add(q); act.push(() => absorb(p, q)); }
+                else act.push(() => { const id = altQid(q); if (questionTiers[q.id]) questionTiers[id] = { ...questionTiers[q.id] }; q.id = id; });
+            }
+            for (const q of questions) {
+                if (drop.has(q) || (names && !names.has(set(q)))) continue;
+                const k = set(q) + '\n' + sameKey(q), p = seen.get(k);
+                if (!p) { seen.set(k, q); continue; }
+                const [a, b] = p.id <= q.id ? [p, q] : [q, p];
+                seen.set(k, a); drop.add(b); act.push(() => absorb(a, b));
+            }
+            if (dry || !act.length) return drop.size;
+            act.forEach(f => f());
+            questions = questions.filter(q => !drop.has(q));
+            qVer++;
+            return drop.size;
         }
         function typeLabel(t) { return Q_TYPES[t] || ''; }
 
@@ -5642,7 +5706,15 @@ $('openImportModalBtn').addEventListener('click', () => {
                 (rows.length > 20 ? `<button onclick="toggleCollAll()" class="w-full py-2 text-[11px] text-slate-400 border border-slate-800 cursor-pointer">${collAll ? '20冊だけ表示' : `すべて表示（${rows.length}冊）`}</button>` : '');
         }
 
-function renderStatsPanel() {
+        // ANALYZE のタブ（開いている間は、選んだタブを覚えておく）
+        var anTab = 'score';
+        function drawAnTab() {
+            document.querySelectorAll('#anTabs [data-an]').forEach(b => b.classList.toggle('is-on', b.dataset.an === anTab));
+            document.querySelectorAll('#recordsView [data-an-page]').forEach(p => p.classList.toggle('hidden', p.dataset.anPage !== anTab));
+        }
+        window.setAnTab = function(t) { anTab = t; drawAnTab(); window.scrollTo({ top: 0, behavior: 'instant' }); };
+        function renderStatsPanel() {
+            drawAnTab();
             const sgEl = $('streakGrid');
             if (sgEl) sgEl.innerHTML = streaksHtml();
             const counts = tierCounts();
@@ -5650,8 +5722,7 @@ function renderStatsPanel() {
             const ranked = counts.reduce((a, b) => a + b, 0);
             $('tierDistBar').innerHTML = [4, 3, 2, 1, 0].map(t =>
                 counts[t] ? `<div class="tier-seg-${t}" style="width:${counts[t] / total * 100}%" title="${TIERS[t]} ${counts[t]}"></div>` : '').join('');
-            $('tierDistLegend').innerHTML = counts.map((n, t) => `<span>${tierChip(t)} ${n.toLocaleString('ja-JP')}</span>`).join('') +
-                `<span>未仕分け・除外 ${(questions.length - ranked).toLocaleString('ja-JP')}</span>`;
+            $('tierDistLegend').innerHTML = `<span>未仕分け・除外 ${(questions.length - ranked).toLocaleString('ja-JP')}</span>`;
 
             // 成長（過去14日）: PD-SCORE と D-SCORE
             const days = dayStats(15), view = days.slice(1);
@@ -6260,13 +6331,15 @@ function renderStatsPanel() {
         // ---- クイック編集: カードの見た目のまま、問題文と解答だけ直す ----
         var qe = null; // { kind, id, last: 最後に触った入力欄, sel }
         function qeBox(kind) { return $(CARD_EL[kind].card).querySelector('.qe-box'); }
-        function autoGrow(ta) { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; }
+        // 装飾モードでは縮めない（範囲を動かすたびに下の欄が上下しないように）
+        function autoGrow(ta) { const min = qe?.deco ? parseFloat(ta.style.height) || 0 : 0; ta.style.height = 'auto'; ta.style.height = Math.max(min, ta.scrollHeight) + 'px'; }
         function qePreview(box) {
             const v = box.querySelector('.qe-q').value, a = box.querySelector('.qe-a').value;
             const p = box.querySelector('.qe-preview');
             const has = /《|<\/?[buryc]>/.test(v + a);
             p.classList.toggle('hidden', !has);
             if (has) p.innerHTML = rubyHtml(v) + '<br><b>' + rubyHtml(a) + '</b>';
+            if (has && qe?.deco) p.style.minHeight = p.offsetHeight + 'px';
             drawRubySpots(box);
         }
         // mode 'edit' = 問題文・解答・メモを書きかえる / 'deco' = 文字はそのまま、ふりがな・太字・下線・色だけ付ける
@@ -6295,7 +6368,8 @@ function renderStatsPanel() {
             tq.readOnly = ta.readOnly = deco;
             box.querySelector('.qe-head').innerHTML = deco ? '🎨 装飾<small>文字を選んで（長押し・ドラッグ）ボタンを押す。文字は書きかわりません</small>' : '✎ 編集<small>問題文・解答・メモを書きかえる</small>';
             box.classList.remove('hidden');
-            qe = { kind, id: q.id, last: tq, deco, hist: [] };
+            qe = { kind, id: q.id, last: tq, deco, hist: [], win: {} };
+            tq.style.height = ta.style.height = box.querySelector('.qe-preview').style.minHeight = '';
             qeUndoSync(box);
             autoGrow(tq); autoGrow(ta); autoGrow(tm); qePreview(box); qeParenSync(box);
             if (!matchMedia('(pointer: coarse)').matches) tq.focus();
@@ -6553,14 +6627,28 @@ function renderStatsPanel() {
             if (!qe?.deco) { el.classList.add('hidden'); return; }
             const row = f => rubySpots(box.querySelector('.qe-' + f).value).map((x, i) => {
                 const b = (ds, de, t, title) => `<button type="button" onmousedown="event.preventDefault()" onclick="rubyMove('${f}', ${i}, ${ds}, ${de})" title="${title}" ${x.pre.length + ds < 0 || de > x.post.length || x.base.length + de - ds < 1 ? 'disabled' : ''}>${t}</button>`;
-                const from = Math.max(0, x.pre.length - 8);
+                // 見せる範囲は動かしている間そのまま（端まで来たときだけ広げる）
+                const s = x.pre.length, e = s + x.base.length, len = e + x.post.length, key = f + i;
+                let w = qe.win[key];
+                if (w?.len !== len) w = qe.win[key] = { len, a: Math.max(0, s - 6), b: Math.min(len, e + 6), x: 0 };
+                if (s <= w.a) w.a = Math.max(0, s - 4);
+                if (e >= w.b) w.b = Math.min(len, e + 4);
+                const from = w.a;
                 const ch = (c, ds, cls) => `<span class="${cls}" onclick="rubyMove('${f}', ${i}, ${ds}, 0)">${escapeHtml(c)}</span>`;
-                return `<div class="qe-spot"><p class="qe-spot-text">${from ? '…' : ''}${x.pre.slice(from).map((c, j) => ch(c, from + j - x.pre.length, 'is-out')).join('')}<i>｜</i>${x.base.map((c, j) => ch(c, j, 'is-in')).join('')}<small>${escapeHtml(x.yomi)}</small><span class="is-post">${escapeHtml(x.post.slice(0, 4).join(''))}</span></p>
+                return `<div class="qe-spot"><p class="qe-spot-text" data-w="${key}">${from ? '…' : ''}${x.pre.slice(from).map((c, j) => ch(c, from + j - x.pre.length, 'is-out')).join('')}<i>｜</i>${x.base.map((c, j) => ch(c, j, 'is-in')).join('')}<small>${escapeHtml(x.yomi)}</small><span class="is-post">${escapeHtml(x.post.slice(0, Math.max(0, w.b - e)).join(''))}</span>${w.b < len ? '…' : ''}</p>
                     <p class="qe-spot-btns"><span><b>｜始まり</b>${b(-1, 0, '◀', '1文字ひろげる')}${b(1, 0, '▶', '1文字せばめる')}</span><span><b>終わり</b>${b(0, -1, '◀', '1文字せばめる')}${b(0, 1, '▶', '1文字ひろげる')}</span><button type="button" onmousedown="event.preventDefault()" onclick="rubyToParen('${f}', ${i})" title="ふりがなをやめて（よみ）に戻す">（ ）<span class="sp-long">に戻す</span></button></p></div>`;
             }).join('');
+            el.querySelectorAll('[data-w]').forEach(t => { const w = qe.win[t.dataset.w]; if (w) w.x = t.scrollLeft; });
             const h = row('q') + row('a');
             el.innerHTML = h && `<p class="qe-spot-head">ふりがなの範囲 <small>始めたい文字をタップしても動きます</small></p>${h}`;
             el.classList.toggle('hidden', !h);
+            // 1行に入りきらないとき: 横の位置を保ったまま、始まりと終わりが見えるように
+            el.querySelectorAll('[data-w]').forEach(t => {
+                t.scrollLeft = qe.win[t.dataset.w].x;
+                const l = t.querySelector('i').offsetLeft - 24, y = t.querySelector('small'), r = y.offsetLeft + y.offsetWidth + 8 - t.clientWidth;
+                const fix = [() => { if (t.scrollLeft < r) t.scrollLeft = r; }, () => { if (t.scrollLeft > l) t.scrollLeft = l; }];
+                (qe.win[t.dataset.w].end ? fix.reverse() : fix).forEach(f => f()); // 両方入らないときは、いま動かしている側を見せる
+            });
         }
         function putSpot(f, i, make) {
             if (!qe) return;
@@ -6575,6 +6663,7 @@ function renderStatsPanel() {
             autoGrow(ta); qePreview(box); qeParenSync(box);
         }
         window.rubyMove = function(f, i, ds, de) {
+            if (qe?.win[f + i]) qe.win[f + i].end = !!de;
             putSpot(f, i, x => {
                 const c = [...x.pre, ...x.base, ...x.post], s = x.pre.length + ds, e = x.pre.length + x.base.length + de;
                 if ((!ds && !de) || s < 0 || e > c.length || s >= e) return null;
@@ -6653,8 +6742,8 @@ function renderStatsPanel() {
                 box.className = 'qe-box hidden';
                 box.innerHTML = `
                     <p class="qe-head"></p>
-                    <div class="qe-preview hidden"></div>
                     <div class="qe-spots hidden"></div>
+                    <div class="qe-preview hidden"></div>
                     <textarea class="qe-q q-text" rows="2" placeholder="問題文"></textarea>
                     <textarea class="qe-a a-text" rows="1" placeholder="解答"></textarea>
                     <textarea class="qe-m" rows="1" placeholder="メモ・解説（なくてもOK）"></textarea>
@@ -7743,6 +7832,8 @@ function renderStatsPanel() {
 
         let searchTimer = null;
         searchInput.addEventListener('input', () => { clearTimeout(searchTimer); searchTimer = setTimeout(onFilterChange, questions.length > 20000 ? 250 : 80); });
+        searchInput.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { clearTimeout(searchTimer); onFilterChange(); searchInput.blur(); } }); // スマホのキーボードをしまう
+        window.clearSearchText = function() { searchInput.value = ''; onFilterChange(); searchInput.focus(); };
         searchModeSelect.addEventListener('change', onFilterChange);
         genreFilter.addEventListener('change', onFilterChange);
         $('typeFilter').addEventListener('change', onFilterChange);
@@ -8017,8 +8108,8 @@ function renderStatsPanel() {
                 Object.keys(qL).forEach(id => {
                     if (qB[id] || !qR[id]) return;
                     const a = qL[id], c = qR[id];
-                    if (a.question === c.question && a.answer === c.answer) return;
-                    const nid = newQids(1)[0] + renames.size;
+                    if (alikeQ(a, c)) return; // 片方で直しただけの同じ問題 → 下で新しい方を残す
+                    const nid = altQid(a);
                     qL[nid] = { ...a, id: nid };
                     delete qL[id];
                     renames.set(String(id), nid);
@@ -8033,7 +8124,7 @@ function renderStatsPanel() {
         }
         // 受け取った（まとめた）かたまりをこの端末に入れる。list = [[かたまりid, 中身 or null（消えた）, 問題集名]]
         async function applyBuckets(list) {
-            let p;
+            let p, same = 0;
             syncApplying = true;
             try {
                 const P = t => t ? JSON.parse(t) : null;
@@ -8047,9 +8138,9 @@ function renderStatsPanel() {
                         if (rm.has(q.source || '未分類')) continue;
                         const c = incoming.get(q.id);
                         if (c) {
-                            if (c.question === q.question && c.answer === q.answer) continue; // 別の問題集に移った問題
+                            if (alikeQ(c, q)) continue; // 別の問題集に移った問題
                             // 番号がかぶった別の問題 → この端末の方に新しい番号
-                            const nid = newQids(1)[0] + keep.length;
+                            const nid = altQid(q);
                             if (questionTiers[q.id]) { questionTiers[nid] = questionTiers[q.id]; delete questionTiers[q.id]; }
                             keep.push({ ...q, id: nid });
                             continue;
@@ -8064,6 +8155,7 @@ function renderStatsPanel() {
                     (setIndex().get(o?.name ?? name) || []).forEach(id => { delete questionTiers[id]; });
                     if (o) Object.entries(o.t || {}).forEach(([id, e]) => { questionTiers[id] = e; });
                 });
+                if (qs.length) same = mergeSameQuestions(new Set(qs.map(([, text, name]) => P(text)?.name ?? name)));
                 if (core) {
                     const o = P(core[1]);
                     if (o) {
@@ -8088,6 +8180,7 @@ function renderStatsPanel() {
             if (isShown('studyView')) renderStudyCard();
             if (isShown('readingView')) renderReading();
             if (isShown('sortView') && !draftState.started) renderSortCard();
+            return same;
         }
         // 古い版（v1）のクラウドのデータを読み込んで、この端末とまとめる
         async function legacyMerge(m, force) {
@@ -8101,6 +8194,7 @@ function renderStatsPanel() {
             const merged = force === 'down' ? remote : mergeData(questions.length ? await getBase() : null, buildBackup(), remote, dirtyAt() > (m.updatedAt || 0));
             syncApplying = true;
             try { applyBackup(merged, false); } finally { syncApplying = false; }
+            if (mergeSameQuestions()) { syncKnowledgeSet(); saveToStorage(); }
             await flushStore();
             if (isShown('studyView')) renderStudyCard();
             if (isShown('readingView')) renderReading();
@@ -8162,13 +8256,18 @@ function renderStatsPanel() {
                         const text = mergeBucket(bid, typeof sb[i] === 'string' && strHash(sb[i]) === base[bid] ? sb[i] : null, L.get(bid)?.text ?? null, rTexts.get(bid) ?? null, localNewer, renames);
                         apply.push([bid, text, R[bid]?.[2] ?? L.get(bid)?.name ?? '']);
                     });
-                    await applyBuckets(apply);
+                    const joined = await applyBuckets(apply);
                     // ここまでのクラウドの内容はもう取り込んだ → 基準に記録（このあと送るのに失敗してやり直しても、回数を二重に足さない）
                     const got = [...down, ...merge].filter(bid => R[bid] && rTexts.get(bid) != null);
                     got.forEach(bid => { base[bid] = R[bid][0]; });
                     syncBaseMem = { uid: syncCfg.uid, b: { ...base } };
                     await idbWrite([['sbase', { uid: syncCfg.uid, b: { ...base } }], ...got.map(bid => ['sb:' + bid, rTexts.get(bid)])]);
                     L = localBuckets();
+                    // 同じ問題をまとめた → 受け取っただけのかたまりも変わったので、クラウドにも送る
+                    if (joined) {
+                        new Set([...L.keys(), ...Object.keys(R)]).forEach(bid => { if ((L.get(bid)?.h ?? null) !== (R[bid]?.[0] ?? null) && !up.includes(bid) && !merge.includes(bid)) up.push(bid); });
+                        setTimeout(() => showToast(`🧹 同じ問題 ${joined}問を1つにまとめました`, 2400), 2000);
+                    }
                 }
                 // 送る（変わったかたまりだけ）
                 const send = [...up, ...merge];
@@ -8307,14 +8406,11 @@ function renderStatsPanel() {
             const qB = byId(base?.questions), qL = byId(local.questions), qR = byId(remote.questions);
             const tL = { ...(local.questionTiers || {}) };
             // 両方の端末で同じ番号の新しい問題を作っていたら、この端末の方に新しい番号をつける
-            let next = 0;
-            for (const o of [qL, qR, qB]) for (const k in o) { const n = Number(k); if (n > next) next = n; }
-            next = Math.max(next + 1, newQids(1)[0]);
             Object.keys(qL).forEach(id => {
                 if (qB[id] || !qR[id]) return;
                 const a = qL[id], c = qR[id];
-                if (a.question === c.question && a.answer === c.answer) return;
-                const nid = next++;
+                if (alikeQ(a, c)) return;
+                const nid = altQid(a);
                 qL[nid] = { ...a, id: nid };
                 delete qL[id];
                 if (tL[id]) { tL[nid] = tL[id]; delete tL[id]; }
@@ -8565,6 +8661,17 @@ function renderStatsPanel() {
                 if (storePending) flushStore();
             }
             storePending = false;
+            // v57 で1回だけ: 前の版の同期で2つになってしまった同じ問題をまとめる
+            if (!localStorage.getItem('quiz_same_merged') && !tabIsStale()) {
+                const n = mergeSameQuestions(null, true);
+                if (n) {
+                    await takeSnapshot('同じ問題をまとめる前');
+                    mergeSameQuestions();
+                    await flushStore(true);
+                    setTimeout(() => showToast(`🧹 同期で2つになっていた同じ問題 ${n}問を1つにまとめました`, 4000), 1500);
+                }
+                localStorage.setItem('quiz_same_merged', '1');
+            }
             syncKnowledgeSet();
             readState.ids = null;
             initGenres();
