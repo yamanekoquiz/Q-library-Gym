@@ -531,6 +531,11 @@
         /* GOALS */
         .goal-box { padding: .7rem .8rem; background: rgba(10, 10, 10, .6); border: 1px solid #262626; }
         .goal-long { border-left: 3px solid #e0c36a; }
+        .goal-sub { padding-top: .5rem; border-top: 1px solid #222; }
+        .goal-grp { display: flex; flex-direction: column; gap: .5rem; padding: .6rem; background: #101010; border: 1px solid #2a2a2a; border-left: 3px solid #e0c36a; }
+        .goal-grp-head { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; font-size: 11px; color: #94a3b8; } .goal-grp-head b { font-size: .9rem; color: #fde68a; }
+        .gl-quick { display: flex; flex-wrap: wrap; gap: .3rem; } .gl-quick button { padding: .3rem .55rem; font-size: 11px; color: #cbd5e1; background: #161616; border: 1px solid #333; cursor: pointer; }
+        .gl-more { color: #fde68a; white-space: nowrap; }
         .goal-bar .goal-track { height: 6px; margin-top: 3px; background: #1e1e1e; overflow: hidden; }
         .goal-bar .goal-pct { margin-left: .3rem; color: #94a3b8 !important; } .goal-bar .goal-pct.is-over { font-size: 1rem; color: #fde047 !important; }
         .goal-bar .goal-fill { height: 100%; transition: width .4s; }
@@ -539,11 +544,10 @@
         .goal-modal { background: #0b0b0b; border: 1px solid #5c4d22; }
         .goal-modal input { background: #111 !important; border: 1px solid #333; color: #eee; padding: .35rem .45rem; font-size: 16px; }
         .goal-modal input[type="number"] { width: 5.5rem; }
-        .goal-modal .gl-genre { background: #111; border: 1px solid #333; color: #eee; padding: .35rem .45rem; font-size: 16px; }
-        .goal-genre { flex-shrink: 0; padding: .05rem .4rem; font-size: 10px; color: #fde68a; border: 1px solid #5c4d22; }
         .goal-modal input:disabled { opacity: .5; }
-        .goal-long-row { display: flex; flex-direction: column; gap: .4rem; padding: .55rem; background: #121212; border: 1px solid #2a2a2a; border-left: 3px solid #e0c36a; }
+        .goal-long-row { display: flex; flex-direction: column; gap: .4rem; padding: .55rem; background: #171717; border: 1px solid #2a2a2a; }
         .goal-long-row .gl-by { width: 9.5rem; }
+        @media (max-width: 480px) { .goal-long-row .gl-name { flex: 1 0 100%; } .goal-long-row .gl-by { flex: 1; } }
         .gl-del { padding: 0 .6rem; color: #fca5a5; border: 1px solid #4b2323; background: transparent; cursor: pointer; }
         .goal-add { padding: .35rem .7rem; font-size: 11px; font-weight: 700; color: #fde68a; border: 1px dashed #5c4d22; background: transparent; cursor: pointer; }
         .goal-short-row { display: flex; align-items: center; gap: .5rem; }
@@ -873,7 +877,7 @@
         .next-ms-fill { background: linear-gradient(90deg, #f59e0b, #fde68a); }
         .gr-chart { position: relative; height: clamp(15rem, 42vh, 20rem); padding-left: 2.4rem; }
         .gr-plot { position: absolute; inset: 1.1rem 0 1.4rem 2.4rem; display: flex; gap: clamp(3px, .8vw, 8px); }
-        .gr-stack { position: absolute; left: 0; right: 0; bottom: 0; overflow: hidden; border-radius: 8px 8px 3px 3px; transition: height .4s; }
+        .gr-stack { min-height: 3px; position: absolute; left: 0; right: 0; bottom: 0; overflow: hidden; border-radius: 8px 8px 3px 3px; transition: height .4s; }
         .gr-line { position: absolute; left: 0; right: 0; border-top: 1px solid #262626; }
         .gr-line span { position: absolute; right: calc(100% + .35rem); top: -.5rem; font-size: 10px; color: #7c7c7c; font-family: monospace; white-space: nowrap; }
         .gr-col { position: relative; flex: 1; min-width: 0; height: 100%; }
@@ -1392,9 +1396,9 @@
             <div class="goal-modal w-full max-w-md max-h-[92vh] overflow-y-auto p-4 space-y-4 text-sm">
                 <div class="flex items-center justify-between"><h3 class="font-game text-amber-300 tracking-[.3em] text-sm">GOALS</h3><span id="goalNowHint" class="text-[11px] text-slate-400"></span></div>
                 <section class="space-y-2">
-                    <p class="text-xs font-bold text-slate-200">中長期の目標 <span class="font-normal text-slate-500">（期日までに PD・D をいくつにするか。ジャンルごとにも作れます）</span></p>
+                    <p class="text-xs font-bold text-slate-200">中長期の目標 <span class="font-normal text-slate-500">（期日までに PD・D をいくつにするか。ジャンルごとに、いくつでも作れます）</span></p>
                     <div id="goalLongList" class="space-y-2"></div>
-                    <div class="flex flex-wrap gap-2"><button onclick="addGoalLong(1)" class="goal-add">＋ 1か月後</button><button onclick="addGoalLong(3)" class="goal-add">＋ 3か月後</button><button onclick="addGoalLong(12)" class="goal-add">＋ 1年後</button></div>
+                    <div id="goalAddList" class="flex flex-wrap gap-2"></div>
                 </section>
                 <label class="flex items-start gap-2 text-xs text-slate-300 cursor-pointer"><input id="goalAuto" type="checkbox" onchange="syncGoalAuto()" class="mt-0.5 accent-amber-400"> 今日・今週の目標を、中長期の目標のペースから自動で決める</label>
                 <p id="goalAutoNote" class="text-[11px] text-amber-200/70 -mt-2"></p>
@@ -1450,12 +1454,12 @@
                     <div id="weeklyReport" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
                 </div>
                 <div>
-                    <p class="font-game text-[11px] tracking-[.3em] text-emerald-300 mb-1">PD-SCORE GROWTH <span class="font-sans tracking-normal text-slate-500">（過去14日）</span></p>
+                    <p class="font-game text-[11px] tracking-[.3em] text-emerald-300 mb-1">PD-SCORE GROWTH <span class="font-sans tracking-normal text-slate-500 whitespace-nowrap">（下の数字 ＝ 何日前）</span></p>
                     <p class="gr-legend"><span><i class="gr-pd"></i>その日に増えた分</span><span><i class="gr-pd-base"></i>それまでに増えた分</span></p>
                     <div id="historyChart" class="gr-chart"></div>
                 </div>
                 <div>
-                    <p class="font-game text-[11px] tracking-[.3em] text-violet-300 mb-1">D-SCORE GROWTH <span class="font-sans tracking-normal text-slate-500">（過去14日）</span></p>
+                    <p class="font-game text-[11px] tracking-[.3em] text-violet-300 mb-1">D-SCORE GROWTH <span class="font-sans tracking-normal text-slate-500 whitespace-nowrap">（下の数字 ＝ 何日前）</span></p>
                     <p class="gr-legend"><span><i class="gr-d"></i>その日に増えた分</span><span><i class="gr-d-base"></i>それまでに増えた分</span><span><i class="gr-loss"></i>減った分</span></p>
                     <div id="dHistoryChart" class="gr-chart"></div>
                 </div>
@@ -3390,6 +3394,7 @@ $('openImportModalBtn').addEventListener('click', () => {
                 pendingRankUps.push({ id, from: e.t, to: e.t + 1 });
                 e.t++;
                 if (e.t === T_PLATINA) { gainKnowledge(id); e.g = Date.now(); }
+                if (e.t === T_DIAMOND) e.gd = Date.now(); // DIAMOND になった時刻（ジャンル別のペース用）
                 return 1;
             }
             // PICK UP は2回連続で×のときだけ（増えすぎないように）
@@ -3583,15 +3588,25 @@ $('openImportModalBtn').addEventListener('click', () => {
             });
             return { pd, d };
         }
+        // startKey の日から今までに、そのジャンルで増えた PD・D。問題ごとの「PLATINA・DIAMOND になった時刻」から数えるので、
+        // 目標を作る前の日の分も、あとからジャンルを付けた問題集の分も正しく出る
         function genreGain(genre, startKey, now) {
-            let bk = '', base = null, fk = '', first = null;
-            for (const k in studyLog) {
-                const l = studyLog[k];
-                if (k < startKey) { if (l?.g?.[genre] && k > bk) { bk = k; base = l.g[genre]; } }
-                else if (l?.g0?.[genre] && (!fk || k < fk)) { fk = k; first = l.g0[genre]; }
-            }
-            base = base || first;
-            return base ? { pd: now.pd - base.pd, d: now.d - base.d } : { pd: 0, d: 0 };
+            const from = +new Date(startKey + 'T00:00:00');
+            let pd = 0, d = 0;
+            setIndex().forEach((ids, name) => {
+                if (genre && !sourceGenres(name).includes(genre)) return;
+                for (const id of ids) {
+                    const e = questionTiers[id], t = getTier(id);
+                    if (t < T_PLATINA) continue;
+                    if (e.g >= from) pd++;
+                    // 前の版では DIAMOND になった時刻がない → 「そのあと一度も解いていない DIAMOND」は最後に解いた時刻がそれ
+                    if (t >= T_DIAMOND && (e.gd ? e.gd >= from : e.g >= from || (!e.dp && e.seen >= from))) d++;
+                }
+            });
+            // 落ちた DIAMOND の分も引く（前の日の記録があるとき）
+            let bk = '', base = null;
+            for (const k in studyLog) if (k < startKey && k > bk && studyLog[k]?.g?.[genre]) { bk = k; base = studyLog[k].g[genre]; }
+            return { pd, d: base ? Math.min(d, now.d - base.d) : d };
         }
         function recordGenres() {
             let changed = false;
@@ -3643,7 +3658,8 @@ $('openImportModalBtn').addEventListener('click', () => {
             active.forEach(L => { const p = longPace(L, now, tg), o = by[L.genre] ||= { pd: 0, d: 0 }; o.pd = Math.max(o.pd, p.pd); o.d = Math.max(o.d, p.d); if (p.pd + p.d > best) { best = p.pd + p.d; from = L; } });
             const sum = k => Object.entries(by).reduce((a, [g, o]) => g ? a + o[k] : a, 0);
             const pd = Math.max(by['']?.pd || 0, sum('pd')), d = Math.max(by['']?.d || 0, sum('d'));
-            return { ...g, day: { pd, d }, week: { pd: pd * 7, d: d * 7 }, from };
+            const names = Object.keys(by).filter(Boolean), mix = names.length > 1 && (sum('pd') > (by['']?.pd || 0) || sum('d') > (by['']?.d || 0));
+            return { ...g, day: { pd, d }, week: { pd: pd * 7, d: d * 7 }, from, mix: mix ? names.length : 0 };
         }
         function dayHit(gn, goal) { return (goal.pd || goal.d) ? gn.pd >= goal.pd && gn.d >= goal.d : false; }
         // 今日の目標の進み（0〜1）: PD と D の平均
@@ -3717,15 +3733,19 @@ $('openImportModalBtn').addEventListener('click', () => {
                 .map(s => ({ s, st: streakInfo(s) })).filter(x => !x.st.today && x.st.n >= 2)
                 .sort((a, b) => b.st.n - a.st.n)[0] || null;
         }
+        // 直近 n 日（今日を入れて）の増え方。使い始めてまだ n 日たっていなければ、その日数で割る
         function recentPace(n = 7, genre = '') {
-            if (genre) {
-                // 記録を始めてまだ n 日たっていなければ、その日数で割る
-                const keys = Object.keys(studyLog).filter(k => studyLog[k]?.g?.[genre]).sort();
-                const days = keys.length ? Math.round((new Date(dateKey() + 'T12:00:00') - new Date(keys[0] + 'T12:00:00')) / DAY_MS) + 1 : 1;
-                const m = Math.max(1, Math.min(n, days)), g = genreGain(genre, keyDaysAgo(m - 1), genreScore(genre));
-                return { pd: g.pd / m, d: g.d / m };
-            }
-            const gn = gainsSince(keyDaysAgo(n - 1)); return { pd: gn.pd / n, d: gn.d / n };
+            const first = Object.keys(studyLog).filter(k => isActiveDay(studyLog[k])).sort()[0];
+            const days = first ? Math.round((new Date(dateKey() + 'T12:00:00') - new Date(first + 'T12:00:00')) / DAY_MS) + 1 : 1;
+            const m = Math.max(1, Math.min(n, days)), from = keyDaysAgo(m - 1);
+            const g = genre ? genreGain(genre, from, genreScore(genre)) : gainsSince(from);
+            if (!genre && prevDScore(from) == null) g.d = genreGain('', from, scoreNow()).d; // D の記録が7日分ない → 問題ごとの時刻から数える
+            return { pd: g.pd / m, d: g.d / m, sumPd: g.pd, sumD: g.d, days: m };
+        }
+        // 目標のグループ（すべて → ジャンルの順）。[[ジャンル, その目標たち]]
+        function goalGroups(long) {
+            const order = ['', ...usedSetGenres()];
+            return [...new Set([...order, ...long.map(L => L.genre)])].map(g => [g, long.filter(L => L.genre === g)]).filter(x => x[1].length);
         }
 
         // ---------- 目標の設定画面 ----------
@@ -3745,8 +3765,8 @@ $('openImportModalBtn').addEventListener('click', () => {
         window.closeGoalModal = function() { hideEl('goalModal'); goalDraft = null; };
         function readGoalLong() {
             if (!goalDraft) return;
-            document.querySelectorAll('#goalLongList .goal-long-row').forEach((row, i) => {
-                const L = goalDraft.long[i];
+            document.querySelectorAll('#goalLongList .goal-long-row').forEach(row => {
+                const L = goalDraft.long[row.dataset.i];
                 if (!L) return;
                 L.name = row.querySelector('.gl-name').value.trim() || '目標';
                 L.by = row.querySelector('.gl-by').value;
@@ -3754,33 +3774,46 @@ $('openImportModalBtn').addEventListener('click', () => {
                 L.d = Math.max(0, Math.round(Number(row.querySelector('.gl-d').value)) || 0);
             });
         }
+        function genreLabel(g) { return g || 'すべてのジャンル'; }
+        function genreTotal(g) { let n = 0; setIndex().forEach((ids, name) => { if (!g || sourceGenres(name).includes(g)) n += ids.length; }); return n; }
+        // 「いまから +N」の表示
+        function goalMore(L, s) { return ['pd', 'd'].filter(k => L[k]).map(k => `${k.toUpperCase()} ${L[k] > s[k] ? '+' + (L[k] - s[k]).toLocaleString('ja-JP') : '達成済み'}`).join(' ・ '); }
         function drawGoalLong() {
-            const list = $('goalLongList');
-            const genres = usedSetGenres();
-            list.innerHTML = goalDraft.long.length ? goalDraft.long.map((L, i) => {
-                const s = longNow(L), opts = L.genre && !genres.includes(L.genre) ? [...genres, L.genre] : genres;
-                return `
-                <div class="goal-long-row">
-                    <div class="flex items-center gap-2 text-[11px] text-slate-400"><select class="gl-genre flex-1 min-w-0" onchange="setGoalGenre(${i}, this.value)"><option value="">すべてのジャンル</option>${opts.map(g => `<option value="${escapeAttr(g)}" ${g === L.genre ? 'selected' : ''}>${escapeHtml(g)}</option>`).join('')}</select><span class="shrink-0">いま PD ${s.pd.toLocaleString('ja-JP')} ・ D ${s.d.toLocaleString('ja-JP')}</span></div>
-                    <div class="flex gap-2"><input class="gl-name flex-1 min-w-0" value="${escapeAttr(L.name)}" placeholder="名前（例: 春の大会）"><input class="gl-by" type="date" value="${escapeAttr(L.by)}"><button class="gl-del" onclick="delGoalLong(${i})" title="消す">×</button></div>
-                    <div class="flex items-center gap-2 text-[11px] text-slate-400"><span class="font-game text-cyan-300">PD</span><input class="gl-pd" type="number" min="0" value="${L.pd}"><span class="font-game text-violet-300">D</span><input class="gl-d" type="number" min="0" value="${L.d}"><span>まで</span></div>
-                </div>`; }).join('') : '<p class="text-[11px] text-slate-500">まだありません。大会や月末など、期日と PD・D の到達点を決めましょう。</p>';
+            const long = goalDraft.long, groups = goalGroups(long);
+            const addBtn = (g, label) => `<button data-genre="${escapeAttr(g)}" onclick="addGoalLong(this.dataset.genre)" class="goal-add">＋ ${escapeHtml(genreLabel(g))}${label}</button>`;
+            $('goalLongList').innerHTML = groups.map(([genre, goals]) => {
+                const s = longNow({ genre });
+                return `<div class="goal-grp"><div class="goal-grp-head"><b>${escapeHtml(genreLabel(genre))}</b><span>いま PD ${s.pd.toLocaleString('ja-JP')} ・ D ${s.d.toLocaleString('ja-JP')} ／ 全${genreTotal(genre).toLocaleString('ja-JP')}問</span></div>` +
+                    goals.map(L => { const i = long.indexOf(L); return `<div class="goal-long-row" data-i="${i}" oninput="goalRowInput(this)">
+                    <div class="flex flex-wrap sm:flex-nowrap gap-2"><input class="gl-name flex-1 min-w-0" value="${escapeAttr(L.name)}" placeholder="名前（例: 春の大会）"><input class="gl-by" type="date" value="${escapeAttr(L.by)}"><button class="gl-del" onclick="delGoalLong(${i})" title="消す">×</button></div>
+                    <div class="gl-quick">${[[1, '1か月後'], [3, '3か月後'], [6, '半年後'], [12, '1年後']].map(([m, t]) => `<button onclick="setGoalBy(${i}, ${m})">${t}</button>`).join('')}</div>
+                    <div class="flex flex-wrap items-center gap-2 text-[11px] text-slate-400"><span class="font-game text-cyan-300">PD</span><input class="gl-pd" type="number" min="0" value="${L.pd}"><span class="font-game text-violet-300">D</span><input class="gl-d" type="number" min="0" value="${L.d}"><span>まで</span><span class="gl-more">${goalMore(L, s)}</span></div>
+                </div>`; }).join('') + addBtn(genre, 'に目標を足す') + '</div>';
+            }).join('') || '<p class="text-[11px] text-slate-500">まだありません。下から範囲を選ぶと作れます（大会・月末など、期日と PD・D の到達点を決めます）。</p>';
+            const has = new Set(groups.map(x => x[0])), used = usedSetGenres();
+            $('goalAddList').innerHTML = ['', ...used].filter(g => !has.has(g)).map(g => addBtn(g, '')).join('') +
+                (used.length ? '' : '<p class="w-full text-[11px] text-slate-500">SHELF の「属性」で問題集にジャンルを付けると、ジャンルごとの目標も作れます。</p>');
         }
-        // ジャンルを変えたら、「いまから増やす数」はそのままで到達点を計算し直す
-        window.setGoalGenre = function(i, genre) {
+        window.goalRowInput = function(row) {
             readGoalLong();
-            const L = goalDraft.long[i], was = longNow(L), now = longNow({ genre });
-            L.genre = genre;
-            L.pd = L.pd && now.pd + Math.max(0, L.pd - was.pd);
-            L.d = L.d && now.d + Math.max(0, L.d - was.d);
-            drawGoalLong();
+            const L = goalDraft.long[row.dataset.i];
+            row.querySelector('.gl-more').textContent = goalMore(L, longNow(L));
         };
-        window.addGoalLong = function(months) {
+        // n か月後の同じ日（その日がない月は月末）
+        function monthsLater(n, from) {
+            const d = from ? new Date(from + 'T12:00:00') : new Date(), day = d.getDate();
+            d.setDate(1); d.setMonth(d.getMonth() + n);
+            d.setDate(Math.min(day, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate()));
+            return dateKey(d);
+        }
+        window.setGoalBy = function(i, months) { readGoalLong(); goalDraft.long[i].by = monthsLater(months); drawGoalLong(); };
+        // その範囲に目標を1つ足す。2つ目からは、いちばん先の目標のさらに1か月後
+        window.addGoalLong = function(genre) {
             readGoalLong();
-            const now = scoreNow(), d = new Date();
-            d.setMonth(d.getMonth() + (months || 1));
-            const by = dateKey(d);
-            goalDraft.long.push({ id: 'g' + Date.now(), name: months >= 3 ? `${d.getMonth() + 1}月の目標` : '今月の目標', by, genre: '', pd: now.pd + 300 * (months || 1), d: now.d + 150 * (months || 1) });
+            const last = goalDraft.long.filter(L => L.genre === genre && L.by).sort((a, b) => b.by.localeCompare(a.by))[0];
+            const s = longNow({ genre }), total = genreTotal(genre), up = genre ? 100 : 300, cap = v => total ? Math.min(total, v) : v;
+            const by = monthsLater(1, last && last.by > dateKey() ? last.by : '');
+            goalDraft.long.push({ id: 'g' + Date.now() + Math.floor(Math.random() * 1000), name: `${Number(by.split('-')[1])}月の目標`, by, genre, pd: cap(Math.max(s.pd, last?.pd || 0) + up), d: cap(Math.max(s.d, last?.d || 0) + up / 2) });
             drawGoalLong();
             syncGoalAuto();
         };
@@ -3864,7 +3897,7 @@ $('openImportModalBtn').addEventListener('click', () => {
         function goalPanelHtml(now, eg, tg) {
             const wk = gainsSince(weekStartKey(), now), done = dayHit(tg, eg.day);
             const weekLeft = 7 - (new Date().getDay() + 6) % 7;
-            const auto = eg.from ? `<span class="text-amber-200/70">「${escapeHtml(eg.from.name)}」のペースから自動</span>` : '';
+            const auto = eg.mix ? `<span class="text-amber-200/70">${eg.mix}ジャンルの目標を合わせて自動</span>` : eg.from ? `<span class="text-amber-200/70">「${escapeHtml(eg.from.name)}」のペースから自動</span>` : '';
             let html = `<div class="goal-box">
                     <div class="flex items-center gap-3">
                         <div class="goal-ring">${ringSvg(dayProgress(tg, eg.day), done)}<span class="goal-ring-num font-game">${dayPct(tg, eg.day)}%</span></div>
@@ -3874,9 +3907,14 @@ $('openImportModalBtn').addEventListener('click', () => {
                 <div class="goal-box space-y-1.5"><p class="text-[11px] text-slate-400"><span class="font-game text-amber-300 tracking-widest mr-1">THIS WEEK</span>月曜から ・ 残り ${weekLeft}日</p>
                     ${goalBar('PD', 'gb-pd', wk.pd, eg.week.pd, '+')}${goalBar('D', 'gb-d', wk.d, eg.week.d, '+')}</div>`;
             const allNow = now;
-            eg.long.forEach(L => {
-                const rp = recentPace(7, L.genre), now = longNow(L, allNow);
-                const left = daysLeftTo(L.by), p = longPace(L, now, tg);
+            const sg = v => (v < 0 ? '−' : '+') + Math.abs(v).toLocaleString('ja-JP');
+            goalGroups(eg.long).forEach(([genre, goals]) => {
+                const rp = recentPace(7, genre), now = longNow({ genre }, allNow);
+                html += `<div class="goal-box goal-long space-y-2">
+                    <div class="flex items-baseline justify-between gap-2"><b class="text-sm text-amber-200 truncate">🏁 ${escapeHtml(genreLabel(genre))}</b><span class="text-[11px] text-slate-400 shrink-0">いま PD <b class="text-slate-200">${now.pd.toLocaleString('ja-JP')}</b> ・ D <b class="text-slate-200">${now.d.toLocaleString('ja-JP')}</b></span></div>
+                    <p class="text-[11px] text-slate-400">直近${rp.days}日で PD <b class="text-cyan-200">${sg(rp.sumPd)}</b> ・ D <b class="text-violet-200">${sg(rp.sumD)}</b>（1日 PD ${rp.pd.toFixed(1)} ・ D ${rp.d.toFixed(1)}）</p>`;
+                goals.forEach(L => {
+                const left = daysLeftTo(L.by), p = longPace(L, allNow, tg);
                 const reached = (!L.pd || now.pd >= L.pd) && (!L.d || now.d >= L.d);
                 // このままのペースで行くと、いつ届くか
                 const eta = (need, pace) => need <= 0 ? 0 : pace > 0 ? Math.ceil(need / pace) : Infinity;
@@ -3884,17 +3922,19 @@ $('openImportModalBtn').addEventListener('click', () => {
                 let verdict;
                 if (reached) verdict = '<b class="text-amber-200">🎉 達成！</b>';
                 else if (!left) verdict = '<span class="text-rose-300">期日を過ぎました</span>';
-                else if (etaDays === Infinity) verdict = `<span class="text-slate-400">直近7日の伸びがまだないので予想できません</span>`;
+                else if (etaDays === Infinity) verdict = `<span class="text-slate-400">直近${rp.days}日の伸びがまだないので予想できません</span>`;
                 else {
                     const d = new Date(); d.setDate(d.getDate() + etaDays);
                     verdict = etaDays <= left ? `<span class="text-emerald-300">このペースなら ${d.getMonth() + 1}/${d.getDate()} ごろ到達 ✓ 間に合う</span>`
                         : `<span class="text-rose-300">このペースだと ${d.getMonth() + 1}/${d.getDate()} ごろ（${etaDays - left}日おくれ）</span>`;
                 }
-                html += `<div class="goal-box goal-long space-y-1.5">
-                    <div class="flex items-baseline justify-between gap-2"><span class="flex items-center gap-1.5 min-w-0"><b class="text-sm text-slate-100 truncate">🏁 ${escapeHtml(L.name)}</b>${L.genre ? `<span class="goal-genre">${escapeHtml(L.genre)}</span>` : ''}</span><span class="text-[11px] text-slate-400 shrink-0">${mdLabel(L.by)} まで ${left ? `あと <b class="font-game text-slate-200">${left}</b>日` : ''}</span></div>
+                html += `<div class="goal-sub space-y-1.5">
+                    <div class="flex items-baseline justify-between gap-2"><b class="text-xs text-slate-100 truncate">${escapeHtml(L.name)}</b><span class="text-[11px] text-slate-400 shrink-0">${mdLabel(L.by)} まで ${left ? `あと <b class="font-game text-slate-200">${left}</b>日` : ''}</span></div>
                     ${goalBar('PD', 'gb-pd', now.pd, L.pd)}${goalBar('D', 'gb-d', now.d, L.d)}
-                    ${reached || !left ? '' : `<p class="text-[11px] text-slate-400">必要ペース 1日 <b class="text-cyan-200">PD ${p.pd}</b> ・ <b class="text-violet-200">D ${p.d}</b> ／ 直近7日 PD ${rp.pd.toFixed(1)} ・ D ${rp.d.toFixed(1)}</p>`}
+                    ${reached || !left ? '' : `<p class="text-[11px] text-slate-400">必要ペース 1日 <b class="text-cyan-200">PD ${p.pd}</b> ・ <b class="text-violet-200">D ${p.d}</b></p>`}
                     <p class="text-[11px]">${verdict}</p></div>`;
+                });
+                html += '</div>';
             });
             if (!eg.long.length) html += `<button onclick="openGoalModal()" class="goal-box w-full text-left text-[11px] text-slate-400 cursor-pointer">🏁 中長期の目標（大会・月末など）を決めると、そこから逆算して毎日の目標とメニューをトレーナーが組みます →</button>`;
             return html;
@@ -5614,9 +5654,16 @@ $('openImportModalBtn').addEventListener('click', () => {
             const pdNow = counts[3] + counts[4], dNow = counts[4];
             const days = [];
             for (let i = n - 1; i >= 0; i--) { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - i); days.push({ date: d, key: dateKey(d) }); }
-            // PD: 今から、各日より後に増えた分を引いて戻す
-            let after = 0;
-            for (let i = n - 1; i >= 0; i--) { const l = studyLog[days[i].key]; days[i].log = l || {}; days[i].pd = Math.max(0, pdNow - after); after += l?.gained || 0; }
+            // PD: その日の終わりに記録した値。何もしなかった日は前の日のまま。
+            // 記録がない古い日は、次の日から増えた分を引いて戻す（その日に増えた数より小さくはしない）
+            let carry = null, ck = '';
+            for (const k in studyLog) if (k < days[0].key && k > ck && typeof studyLog[k]?.pd === 'number') { ck = k; carry = studyLog[k].pd; }
+            days.forEach((x, i) => {
+                const l = x.log = studyLog[x.key] || {}, up = l.gained || 0;
+                x.pd = i === n - 1 ? pdNow : typeof l.pd === 'number' ? Math.max(l.pd, up) : up ? null : carry;
+                if (x.pd != null) carry = x.pd;
+            });
+            for (let i = n - 2; i >= 0; i--) if (days[i].pd == null) days[i].pd = Math.max(days[i].log.gained || 0, days[i + 1].pd - (days[i + 1].log.gained || 0), 0);
             // D: その日の終わりに記録した値（記録がない日は前の日のまま。記録を始める前の日はなし）
             let prev = prevDScore(days[0].key);
             days.forEach((x, i) => { if (typeof x.log.d === 'number') prev = x.log.d; x.dsc = i === n - 1 ? dNow : prev; });
@@ -5630,10 +5677,10 @@ $('openImportModalBtn').addEventListener('click', () => {
             let lines = '';
             for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) lines += `<div class="gr-line" style="bottom:${y(v)}%"><span>${v.toLocaleString('ja-JP')}</span></div>`;
             $(elId).innerHTML = `<div class="gr-plot">${lines}${cols.map((c, i) => {
-                const d = days[i].date, segs = c.segs.filter(s => s[2] > s[1]), h = segs.length ? y(Math.max(...segs.map(s => s[2]))) : 0;
-                return `<div class="gr-col" title="${d.getMonth() + 1}/${d.getDate()}: ${c.title}">${h ? `<div class="gr-stack" style="height:${h}%">${segs.map(([cls, a, b]) => `<div class="gr-seg ${cls}" style="bottom:${y(a) / h * 100}%;height:${(y(b) - y(a)) / h * 100}%"></div>`).join('')}</div>` : ''}` +
+                const d = days[i].date, ago = days.length - 1 - i, segs = c.segs.filter(s => s[2] > s[1]), h = segs.length ? y(Math.max(...segs.map(s => s[2]))) : 0;
+                return `<div class="gr-col" title="${ago ? ago + '日前' : '今日'}（${d.getMonth() + 1}/${d.getDate()}）: ${c.title}">${h ? `<div class="gr-stack" style="height:${h}%">${segs.map(([cls, a, b], j) => `<div class="gr-seg ${cls}" style="${j === segs.length - 1 ? 'top:0;min-height:3px' : `bottom:${y(a) / h * 100}%`};height:${(y(b) - y(a)) / h * 100}%"></div>`).join('')}</div>` : ''}` +
                     (c.tag ? `<span class="gr-tag ${c.tagCls || ''}" style="bottom:calc(${y(c.top)}% + 3px)">${c.tag}</span>` : '') +
-                    `<span class="gr-day ${i === days.length - 1 ? 'is-today' : ''}">${d.getDate()}</span></div>`;
+                    `<span class="gr-day ${ago ? '' : 'is-today'}">${ago || '今日'}</span></div>`;
             }).join('')}</div>`;
         }
         // スコア: 14日の始まりの値を床にして、増えた分だけ積み上がる（増えた日はそのぶん明るい段がつく）
@@ -6448,7 +6495,7 @@ $('openImportModalBtn').addEventListener('click', () => {
             const yomi = box.querySelector('.qe-yomi').value.trim().replace(/[《》｜|]/g, '');
             if (!yomi) return false;
             const base = plainText(ta.value.slice(s, e)).replace(/[｜|《》]/g, '');
-            const ins = `｜${base}《${yomi}》`;
+            const ins = putRuby(base, yomi);
             qe.hist.push(qeSnapVal(box)); qeUndoSync(box);
             ta.value = ta.value.slice(0, s) + ins + ta.value.slice(e);
             box.querySelector('.qe-ruby').classList.add('hidden');
@@ -6501,16 +6548,39 @@ $('openImportModalBtn').addEventListener('click', () => {
             if (!m) return null;
             const base = plainText(m[2]).replace(/[｜|《》]/g, '').trim();
             if (!base || /^[\p{Script=Hiragana}\p{Script=Katakana}ー・\s]+$/u.test(base)) return null; // かなにかなは付けない
-            return m[1] + `｜${base}《${m[3].replace(/\s+/g, '')}》` + m[4];
+            return m[1] + putRuby(base, m[3].replace(/\s+/g, '')) + m[4];
         }
         // （よみ）をふりがなに: 文字を選んで押す → 選んだ文字のすぐ後ろの（かな）をその文字の上にのせる
         //   選ばずに押す → 問題文は「漢字（かな）」を全部、解答は答え全体（なければ「漢字（かな）」）
         var ANY_PAREN_RE = /[（(]\s*[^（）()《》｜|\n]+?\s*[）)]/u;
         var PAREN_AFTER_RE = /^\s*[（(]\s*([^（）()《》｜|<>\n]+?)\s*[）)]/u; // 自分で文字を選んだときは、かっこの中身は何でもよい
         //   のせる範囲は左の漢字・英字・数字のつながり全体。「食べ物（たべもの）」のように送りがなをはさむときは、よみと合うところまで広げる
-        //   「 」『 』のすぐ後ろのかっこは中の言葉にのせ、「 」は外に残す（よみが長くて中の字だけだと間のびするときは「 」ごと）
+        //   「 」『 』のすぐ後ろのかっこは中の言葉にのせ、「 」『 』の上にはのせない
         var KANA_ONLY_RE = /^[\p{Script=Hiragana}\p{Script=Katakana}ー・゠\s]+$/u;
         var QUOTE_PAIR = { '」': '「', '』': '『', '”': '“', '’': '‘', '〉': '〈', '】': '【', '］': '［', '"': '"' };
+        // ふりがなを付ける。「 」『 』などのかっこは外に残して、中の言葉だけにのせる
+        function putRuby(base, yomi) {
+            const c = [...base], a = c[0], z = c[c.length - 1], open = QUOTE_PAIR[z], close = Object.keys(QUOTE_PAIR).find(k => QUOTE_PAIR[k] === a);
+            let i = 0, j = c.length;
+            if (c.length > 2 && open && open === a && !c.slice(1, -1).includes(z)) { i = 1; j--; }
+            else if (c.length > 1 && close && !c.includes(close)) i = 1;
+            else if (c.length > 1 && open && !c.includes(open)) j--;
+            return c.slice(0, i).join('') + `｜${c.slice(i, j).join('')}《${yomi}》` + c.slice(j).join('');
+        }
+        // 前の版で「 」『 』ごと付けたふりがなを、中の言葉だけに直す
+        function unquoteRuby(v) {
+            return String(v || '').replace(/[｜|]([^｜|《》<>\n]+)《([^《》]+)》/g, (m, b, y) => { const r = putRuby(b, y); return r[0] === '｜' && r.endsWith('》') ? m : r; });
+        }
+        function fixQuotedRuby() {
+            let n = 0;
+            for (const q of questions) {
+                const nq = unquoteRuby(q.question), na = unquoteRuby(q.answer);
+                if (nq === q.question && na === q.answer) continue;
+                if (q.sl != null && nq !== q.question) { const p = movePos(q.question, nq, q.sl); if (p > 0 && p < rubyTokens(nq).length) q.sl = p; else delete q.sl; }
+                q.question = nq; q.answer = na; n++;
+            }
+            return n;
+        }
         function toHira(s) { return s.replace(/[ァ-ヴ]/g, c => String.fromCharCode(c.charCodeAt(0) - 96)); }
         // かっこの中が「上にのせるもの」か: かな / 英字 / 数字（2026年・19世紀・1939〜1945年 など）
         function isYomi(t) {
@@ -6541,14 +6611,14 @@ $('openImportModalBtn').addEventListener('click', () => {
             for (const m of s.matchAll(/((?:<\/[buryc]>)*)\s*[（(]\s*([^（）()《》｜|<>\n]+?)\s*[）)]/gu)) {
                 const before = s.slice(last, m.index);
                 let put = null;
-                if (isYomi(m[2])) {
-                    const yomi = KANA_ONLY_RE.test(m[2]) ? m[2].replace(/\s+/g, '') : m[2].replace(/\s+/g, ' ');
+                const said = m[2].replace(/^[「『](.+)[」』]$/u, '$1'); // 『雪国』（『ゆきぐに』）
+                if (isYomi(said)) {
+                    const yomi = KANA_ONLY_RE.test(said) ? said.replace(/\s+/g, '') : said.replace(/\s+/g, ' ');
                     const close = before.slice(-1), open = QUOTE_PAIR[close];
                     const oi = open ? before.lastIndexOf(open, before.length - 2) : -1;
                     const q = oi >= 0 ? before.slice(oi + 1, -1).match(/^((?:<[buryc]>)*)([^<>｜|《》\n]+)((?:<\/[buryc]>)*)$/) : null;
                     if (q) {
-                        const wide = !q[1] && !q[3] && [...yomi].length > [...q[2]].length * 2 + 1;
-                        put = before.slice(0, oi) + (wide ? `｜${open}${q[2]}${close}《${yomi}》` : `${open}${q[1]}｜${q[2]}《${yomi}》${q[3]}${close}`) + m[1];
+                        put = before.slice(0, oi) + `${open}${q[1]}｜${q[2]}《${yomi}》${q[3]}${close}` + m[1];
                     } else if (!open) {
                         const tail = before.match(/(?:[\p{Script=Han}々〆\p{Script=Hiragana}\p{Script=Katakana}ー・\p{Script=Latin}0-9０-９]|(?<=[\p{Script=Latin}0-9])[ .&'’\-]+(?=[\p{Script=Latin}0-9]))+$/u)?.[0] || '';
                         const base = tail && rubyBase(tail, yomi, !(last && tail.length === before.length));
@@ -6563,7 +6633,7 @@ $('openImportModalBtn').addEventListener('click', () => {
         // 解答: かっこが1つだけなら、その前の言葉全体にのせる（いくつもある・区切りがある・「 」や装飾があるときは問題文と同じ）
         function parenAnswer(v) {
             const s = String(v || ''), ps = s.match(/[（(][^（）()]*[）)]/g) || [], left = s.split(/[（(]/)[0].trim();
-            const whole = ps.length === 1 && !/<\/?[buryc]>/.test(s) && !QUOTE_PAIR[left.slice(-1)] && (!/[、，,\/／・\s]/.test(left) || /[・\s]/.test(ps[0].slice(1, -1).trim()));
+            const whole = ps.length === 1 && !/<\/?[buryc]>/.test(s) && !/[「」『』]/.test(left) && !QUOTE_PAIR[left.slice(-1)] && (!/[、，,\/／・\s]/.test(left) || /[・\s]/.test(ps[0].slice(1, -1).trim()));
             return (whole && parenYomi(s)) || parenAll(s);
         }
         // ---- 位置の数え方 ----
@@ -6718,7 +6788,7 @@ $('openImportModalBtn').addEventListener('click', () => {
             const m = ta.value.slice(e).match(PAREN_AFTER_RE);
             const base = plainText(ta.value.slice(s, e)).replace(/[｜|《》]/g, '').trim();
             if (!m || !base) return false;
-            return ta.value.slice(0, s) + `｜${base}《${m[1].replace(/\s+/g, '')}》` + ta.value.slice(e + m[0].length);
+            return ta.value.slice(0, s) + putRuby(base, m[1].replace(/\s+/g, '')) + ta.value.slice(e + m[0].length);
         }
         function qeParenSync(box) { box.querySelector('.qe-paren').classList.toggle('hidden', !ANY_PAREN_RE.test(box.querySelector('.qe-q').value + box.querySelector('.qe-a').value)); }
         window.qeParenRuby = function() {
@@ -8671,6 +8741,11 @@ $('openImportModalBtn').addEventListener('click', () => {
                     setTimeout(() => showToast(`🧹 同期で2つになっていた同じ問題 ${n}問を1つにまとめました`, 4000), 1500);
                 }
                 localStorage.setItem('quiz_same_merged', '1');
+            }
+            // v58 で1回だけ: 「 」『 』ごと付いていたふりがなを中の言葉だけに直す
+            if (!localStorage.getItem('quiz_unquoted') && !tabIsStale()) {
+                if (fixQuotedRuby()) await flushStore(true);
+                localStorage.setItem('quiz_unquoted', '1');
             }
             syncKnowledgeSet();
             readState.ids = null;
