@@ -735,7 +735,7 @@
         @media (min-width: 641px) { .card-src { font-size: 13px; } }
         html:has(body.focus-mode) { overscroll-behavior: none; }
         /* ふりがな・スラッシュ */
-        .q-text rt, .a-text rt, .read-row rt, .qe-preview rt { font-size: .5em; font-weight: 600; color: #a5b4fc; }
+        .q-text rt, .a-text rt, .read-row rt, .scr-question rt, .qe-preview rt { font-size: .5em; font-weight: 600; color: #a5b4fc; }
         @media (max-width: 640px) { .qe-spots { max-height: 38vh; overflow-y: auto; } .qe-spot-btns { gap: .2rem; } .qe-spot { padding: .4rem .2rem; } .qe-spot-btns button { min-width: 1.75rem; padding: .45rem .2rem; } .qe-spot-btns b { margin-left: .1rem; font-size: 9px; } .qe-spot-btns .sp-long { display: none; } }
         .qe-spot-btns > span { display: inline-flex; align-items: center; gap: .2rem; }
         .year-pick { display: flex; gap: .35rem; }
@@ -945,6 +945,16 @@
         .key-x { padding: 0 .5rem; font-size: 10px; color: #94a3b8; background: #101010; border: 1px solid #333; border-left: 0; cursor: pointer; }
         @media (pointer: coarse) { .rv-key, .kk, .key-hint { display: none; } }
         @media (max-width: 480px) { .reveal-panel { flex-direction: column; gap: .3rem; padding: .85rem .6rem; } .rv-en { font-size: .62rem; letter-spacing: .35em; } .rv-jp { font-size: .9rem; white-space: nowrap; } }
+        /* ==== PICK UP の並べ替え ==== */
+        .scr-card { display: flex; flex-direction: column; gap: 1.1rem; padding: 1.4rem 1.1rem; background: #0b0b0b; border: 1px solid #2a2418; min-height: 60vh; }
+        .scr-card.is-done { border-color: #3d5a3f; }
+        .scr-question { font-size: 1.05rem; font-weight: 700; line-height: 1.7; color: #e5e5e5; text-align: center; white-space: pre-wrap; }
+        .scr-slots { display: flex; flex-wrap: wrap; justify-content: center; gap: .3rem; min-height: 2.6rem; }
+        .scr-slot { display: grid; place-items: center; min-width: 2.1rem; height: 2.5rem; padding: 0 .2rem; border-bottom: 2px solid #3a3a3a; font-size: 1.25rem; font-weight: 900; color: #fde68a; }
+        .scr-slot.is-next { border-bottom-color: #d4a24c; animation: slot-blink 1s ease-in-out infinite; }
+        .scr-slot.is-on { border-bottom-color: #6b5a33; animation: slot-pop .18s ease-out; }
+        .scr-card.is-done .scr-slot { color: #b7f0c4; border-bottom-color: #3d6b47; }
+        .scr-gap { width: .8rem; }
         .dia-plus { margin-left: .2em; font-weight: 900; }
         /* タグ入力 */
         .tag-box { padding: .5rem; background: #0b0b0b; border: 1px solid #262626; cursor: text; font-size: .75rem; }
@@ -955,6 +965,16 @@
         .tag-sug { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .5rem; padding-top: .45rem; border-top: 1px dashed #222; }
         .tag-sug button { padding: .2rem .5rem; border: 1px solid #2a2a2a; color: #8f8f8f; font-size: 11px; cursor: pointer; }
         .tag-sug button:hover { color: #e5e5e5; border-color: #4b5563; }
+        @media (max-width: 480px) { .scr-slots { gap: .15rem; } .scr-slot { min-width: 1.6rem; height: 2.2rem; font-size: 1.1rem; padding: 0; } .scr-tile { min-width: 2.6rem; height: 2.6rem; } }
+        .scr-tiles { display: flex; flex-wrap: wrap; justify-content: center; gap: .45rem; }
+        .scr-tile { min-width: 2.8rem; height: 2.8rem; padding: 0 .55rem; background: #151515; border: 1px solid #3a3326; color: #f5f5f5; font-size: 1.2rem; font-weight: 800; cursor: pointer; transition: transform .1s ease, opacity .15s ease; }
+        .scr-tile:hover { border-color: #b8872e; } .scr-tile:active { transform: scale(.93); }
+        .scr-tile.is-used { opacity: .12; cursor: default; }
+        .scr-tile.is-miss { animation: tile-miss .32s ease; border-color: #b4463b; }
+        .scr-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; margin-top: auto; }
+        @keyframes slot-blink { 50% { border-bottom-color: #4a3a1c; } }
+        @keyframes slot-pop { from { transform: translateY(-5px); opacity: 0; } }
+        @keyframes tile-miss { 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
         /* スワイプ中のカード */
         .swipe-card.dragging { transition: none !important; }
         .swipe-card.snap-back { transition: transform .18s ease, opacity .18s ease; }
@@ -1325,6 +1345,27 @@
             </div>
 
             <!-- 最後まで解いたとき -->
+            <!-- PICK UP: ×だった問題を、解答の文字を並べ替えて復習 -->
+            <div id="scrambleBox" class="hidden">
+                <div class="play-bar">
+                    <span class="flex items-center gap-2"><button onclick="skipScramble()" class="play-back">スキップ ▶▶</button><button onclick="pausePlay()" class="play-back" title="一時停止">⏸ 一時停止</button></span>
+                    <span class="play-remain"><span class="font-game text-amber-300/80 tracking-widest mr-2">PICK UP</span>残り <b id="scrRemain" class="font-game">0</b></span>
+                </div>
+                <p id="scrMidNote" class="hidden -mt-1 mb-2 text-right text-[11px] text-slate-400"></p>
+                <div id="scrCard" class="scr-card">
+                    <p id="scrSource" class="text-[10px] text-slate-500 font-mono truncate"></p>
+                    <p id="scrQuestion" class="scr-question"></p>
+                    <div id="scrSlots" class="scr-slots"></div>
+                    <div id="scrTiles" class="scr-tiles"></div>
+                    <p id="scrMemo" class="hidden text-xs text-slate-400 text-center whitespace-pre-wrap"></p>
+                    <div class="scr-actions">
+                        <button id="scrUndoBtn" onclick="scrUndo()" class="play-back">↶ 1文字戻す<kbd class="kk">BS</kbd></button>
+                        <button id="scrGiveUpBtn" onclick="scrGiveUp()" class="play-back">答えを見る</button>
+                        <button id="scrNextBtn" onclick="scrNext()" class="hidden setup-start" style="width:auto;padding:.7rem 1.4rem"><span>次へ</span><span class="rv-key font-game" data-hk="go">SPACE</span></button>
+                    </div>
+                </div>
+            </div>
+
             <div id="roundResultBox" class="hidden setup-panel">
                 <p id="roundResultLabel" class="setup-kicker font-game">COMPLETE</p>
                 <h2 id="roundResultTitle" class="font-game text-3xl font-black text-white">TRAINING</h2>
@@ -1409,7 +1450,7 @@
             <nav id="anTabs" class="an-tabs">
                 <button data-an="score" onclick="setAnTab('score')">SCORE<small>目標・連続</small></button>
                 <button data-an="growth" onclick="setAnTab('growth')">GROWTH<small>成長の記録</small></button>
-                <button data-an="medals" onclick="setAnTab('medals')">MEDALS<small>等級・問題集</small></button>
+                <button data-an="medals" onclick="setAnTab('medals')">MEDALS<small>問題集</small></button>
                 <button data-an="awards" onclick="setAnTab('awards')">AWARDS<small>実績</small></button>
             </nav>
             <section id="masteryDashboard" data-an-page="score" class="home-hero hud rounded-3xl border border-cyan-400/25 bg-slate-900/90 p-5 sm:p-6">
@@ -1453,12 +1494,6 @@
                 </div>
             </section>
             <section data-an-page="medals" class="an-page hud border border-violet-400/25 bg-slate-950/80 p-4 sm:p-5 space-y-6">
-                <div>
-                    <p class="font-game text-[11px] tracking-[.3em] text-violet-300 mb-2">RANK DISTRIBUTION</p>
-                    <div id="tierSummary" class="mb-3 grid grid-cols-5 gap-1.5 sm:gap-2"></div>
-                    <div id="tierDistBar" class="h-4 rounded-full overflow-hidden flex bg-slate-800"></div>
-                    <div id="tierDistLegend" class="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-[11px] text-slate-400"></div>
-                </div>
                 <div>
                     <p class="font-game text-[11px] tracking-[.3em] text-amber-300 mb-2">MEDALS <span class="font-sans tracking-normal text-slate-500">（次のメダルに近い順）</span></p>
                     <div id="medalSummary" class="flex flex-wrap gap-1.5 mb-3"></div>
@@ -1662,6 +1697,7 @@ service cloud.firestore {
             <p class="text-xl font-black text-white">最後の問題まで終わりました</p>
             <p id="endInfo" class="text-sm text-slate-400"></p>
             <button class="is-main" onclick="endAnswer('go')"><span id="endGoLabel">終了して結果を見る</span><span class="rv-key font-game" data-hk="go">SPACE</span></button>
+            <button id="endSkipBtn" onclick="endAnswer('skip')">PICK UP をとばして結果を見る<kbd class="kk" data-hk="e.skip">S</kbd></button>
             <button id="endMoreBtn" onclick="endAnswer('more')"><span id="endMoreLabel">まだ続ける</span><kbd class="kk" data-hk="e.more">C</kbd></button>
             <button onclick="endAnswer('undo')">↶ 最後の問題に戻る<kbd class="kk" data-hk="undo">Z</kbd></button>
         </div>
@@ -1742,6 +1778,14 @@ service cloud.firestore {
                 <select id="settingFmtWhen" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white">
                     <option value="always">最初から（問題を読むときから）</option>
                     <option value="after">解答を見てから</option>
+                </select>
+            </label>
+            <label class="block text-sm text-slate-300 sm:order-last sm:col-span-2">PICK UP（解答の並べ替え）を出すタイミング
+                <select id="settingCheckEvery" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white">
+                    <option value="3">3問溜まったら、途中ではさむ</option>
+                    <option value="5">5問溜まったら、途中ではさむ</option>
+                    <option value="10">10問溜まったら、途中ではさむ</option>
+                    <option value="0">最後にまとめて</option>
                 </select>
             </label>
             <label class="block text-sm text-slate-300">早押し表示の速さ（文字/秒）
@@ -2991,9 +3035,9 @@ $('openImportModalBtn').addEventListener('click', () => {
             ['共通', [['go', '答えを見る・早押し・次へ'], ['undo', '1つ戻す'], ['ruby', 'ふりがな全乗せ'], ['deco', '🎨 装飾'], ['edit', '✎ 編集'], ['google', '解答を検索'], ['yomi', '読み方を検索'], ['pause', '一時停止'], ['quit', '終了・戻る']]],
             ['TRAINING / REVIEW の判定', [['g.ok', '○ わかる'], ['g.maybe', '△ 微妙'], ['g.ng', '✕ わからない']]],
             ['SORTING の判定', [['s.known', '○ わかる'], ['s.maybe', '△ 微妙'], ['s.unknown', '✕ わからない'], ['s.skip', '入れない']]],
-            ['最後の問題のあと', [['e.more', 'まだ続ける']]]
+            ['最後の問題のあと', [['e.more', 'まだ続ける'], ['e.skip', 'PICK UP をとばす']]]
         ];
-        const KEY_DEF = { go: [' ', 'Control'], undo: ['z', 'b'], ruby: ['Shift'], deco: ['d'], edit: ['e'], google: ['g'], yomi: ['y'], pause: ['p'], quit: ['Escape'], 'e.more': ['c'] };
+        const KEY_DEF = { go: [' ', 'Control'], undo: ['z', 'b'], ruby: ['Shift'], deco: ['d'], edit: ['e'], google: ['g'], yomi: ['y'], pause: ['p'], quit: ['Escape'], 'e.more': ['c'], 'e.skip': ['s'] };
         const KEY_ARROW = { 'g.ok': 'ArrowRight', 'g.maybe': 'ArrowUp', 'g.ng': 'ArrowLeft', 's.known': 'ArrowRight', 's.maybe': 'ArrowUp', 's.unknown': 'ArrowLeft', 's.skip': 'ArrowDown' };
         const KEY_NUM = { 'g.ok': '1', 'g.ng': '2', 'g.maybe': '3', 's.known': '1', 's.maybe': '2', 's.unknown': '3', 's.skip': '4' };
         const KEY_ACTS = Object.fromEntries(KEY_GROUPS.flatMap(g => g[1]));
@@ -3867,12 +3911,6 @@ $('openImportModalBtn').addEventListener('click', () => {
                         <span class="shrink-0 font-bold text-amber-200">あと ${(n - c).toLocaleString('ja-JP')}</span>
                     </div>
                     <div class="h-1.5 mt-1 bg-slate-800 overflow-hidden"><div class="h-full next-ms-fill" style="width:${Math.max(2, c / n * 100)}%"></div></div>
-                </div>`).join('');
-            const sum = $('tierSummary');
-            if (sum) sum.innerHTML = counts.map((n, t) => `
-                <div class="tier-tile tier-tile-${t}">
-                    <span class="font-game text-[9px] sm:text-[10px] font-black tracking-wider">${TIERS[t]}</span>
-                    <span class="font-game text-base sm:text-lg font-black tabular-nums">${n.toLocaleString('ja-JP')}</span>
                 </div>`).join('');
             renderHome({ counts, pd, d, eg, tg, done });
         }
@@ -4929,7 +4967,8 @@ $('openImportModalBtn').addEventListener('click', () => {
         const BGM_SCENES = {
             sort: ['SORTING', '回している途中'], sortR: ['SORTING', 'リザルト'],
             train: ['TRAINING', '回している途中'], trainR: ['TRAINING', 'リザルト'],
-            review: ['REVIEW', '回している途中'], reviewR: ['REVIEW', 'リザルト']
+            review: ['REVIEW', '回している途中'], reviewR: ['REVIEW', 'リザルト'],
+            check: ['PICK UP', '並べ替えの途中']
         };
         const BGM_SRC = { common: '共通の BGM', file: 'この場面だけのファイル', none: 'なし' };
         function bgmSrc(sc) { const v = settings.bgmMap?.[sc]; return BGM_SRC[v] ? v : sc.endsWith('R') ? 'none' : 'common'; }
@@ -4962,7 +5001,7 @@ $('openImportModalBtn').addEventListener('click', () => {
         function bgmScene() {
             if (paused || tabStale) return null;
             const gym = settings.gymMode === 'review' ? 'review' : 'train';
-            return isOnScreen('studyMainCard') ? gym : isOnScreen('draftPlay') ? 'sort' : isOnScreen('roundResultBox') ? gym + 'R' : isOnScreen('sortComplete') ? 'sortR' : null;
+            return isOnScreen('scrambleBox') ? 'check' : isOnScreen('studyMainCard') ? gym : isOnScreen('draftPlay') ? 'sort' : isOnScreen('roundResultBox') ? gym + 'R' : isOnScreen('sortComplete') ? 'sortR' : null;
         }
         function bgmSync() {
             const slot = bgmTest || (document.hidden ? null : bgmSlotFor(bgmScene()));
@@ -5610,9 +5649,9 @@ $('openImportModalBtn').addEventListener('click', () => {
             enterFullscreen();
             renderStudyCard();
         };
-        // 途中でやめる: 1問でも解いていれば結果を出す
+        // 途中でやめる: 1問でも解いていれば（PICK UP の並べ替えをしてから）結果を出す
         window.quitGym = function() {
-            if (!gymRun || showingRoundResult) return;
+            if (!gymRun || showingRoundResult || scr) return;
             if (!round.count) { endGym(); return; }
             stopBuzzTimer();
             round.quit = gymRun.i < gymRun.ids.length;
@@ -5624,6 +5663,7 @@ $('openImportModalBtn').addEventListener('click', () => {
             stopBuzzTimer();
             exitFullscreen();
             gymRun = null;
+            scr = null;
             showingRoundResult = false;
             round = { no: 1, count: 0, maxCombo: 0, ups: [], downs: 0 };
             renderStudyCard();
@@ -5635,6 +5675,7 @@ $('openImportModalBtn').addEventListener('click', () => {
             paintSfxToggles();
             drawSoundNow();
             $('setDataSec').classList.toggle('hidden', !!paused); // 出題の途中でデータは入れ替えない
+            $('settingCheckEvery').value = String(checkEvery());
             $('settingFmtWhen').value = settings.fmtWhen === 'after' ? 'after' : 'always';
             showEl('studySettingsModal');
         };
@@ -5647,6 +5688,7 @@ $('openImportModalBtn').addEventListener('click', () => {
             const clamp = (v, lo, hi, d) => { const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d; };
             settings.buzzSpeed = clamp($('settingBuzzSpeed').value, 2, 40, DEFAULT_SETTINGS.buzzSpeed);
             settings.fmtWhen = $('settingFmtWhen').value;
+            settings.checkEvery = Number($('settingCheckEvery').value);
             saveSettings();
             renderKeyHints();
             closeStudySettings();
@@ -5736,12 +5778,6 @@ $('openImportModalBtn').addEventListener('click', () => {
             drawAnTab();
             const sgEl = $('streakGrid');
             if (sgEl) sgEl.innerHTML = streaksHtml();
-            const counts = tierCounts();
-            const total = questions.length || 1;
-            const ranked = counts.reduce((a, b) => a + b, 0);
-            $('tierDistBar').innerHTML = [4, 3, 2, 1, 0].map(t =>
-                counts[t] ? `<div class="tier-seg-${t}" style="width:${counts[t] / total * 100}%" title="${TIERS[t]} ${counts[t]}"></div>` : '').join('');
-            $('tierDistLegend').innerHTML = `<span>未仕分け・除外 ${(questions.length - ranked).toLocaleString('ja-JP')}</span>`;
 
             // 成長（過去14日）: PD-SCORE と D-SCORE
             const days = dayStats(15), view = days.slice(1);
@@ -5768,7 +5804,7 @@ $('openImportModalBtn').addEventListener('click', () => {
         }
 
         function showOnly(which) {
-            ['studyMainCard', 'roundResultBox', 'studyCompleteBox'].forEach(id =>
+            ['studyMainCard', 'roundResultBox', 'studyCompleteBox', 'scrambleBox'].forEach(id =>
                 $(id).classList.toggle('hidden', id !== which));
             bgmSync();
         }
@@ -5817,7 +5853,7 @@ $('openImportModalBtn').addEventListener('click', () => {
         function currentGymId() { return gymRun ? gymRun.ids[gymRun.i] : null; }
         // TRAINING / REVIEW の「1つ戻す」
         window.gymUndo = function() {
-            if (!gymRun || cardFlying || showingRoundResult || qe || !isShown('studyMainCard')) return;
+            if (!gymRun || cardFlying || showingRoundResult || scr || qe || !isShown('studyMainCard')) return;
             const h = gymRun.history?.pop();
             if (!h) return;
             playSlot('undo');
@@ -5842,15 +5878,20 @@ $('openImportModalBtn').addEventListener('click', () => {
             studyAnswered = false;
 
             if (showingRoundResult) return;
+            if (scr) return;
             if (menuRun?.active && gymRun && menuRun.steps[menuRun.i]?.mode !== 'sort') saveMenu(); // 1問ごとに進み具合を残す
             setFocusMode(!!gymRun && gymRun.i < gymRun.ids.length);
             if (!gymRun) { renderGymIdle(); return; }
             if (gymRun.i >= gymRun.ids.length) {
                 // 最後の1問も戻せるように、終わる前に聞く（途中でやめたときは聞かない）
                 if (!gymRun.confirmed && gymRun.history?.length) { setFocusMode(true); openEndAsk('study'); return; }
-                showRoundResult();
+                const rest = checkLeft();
+                if (rest.length) startScramble(rest); else showRoundResult();
                 return;
             }
+            // PICK UP が溜まったら、途中ではさむ
+            const every = checkEvery(), waiting = every ? checkLeft() : [];
+            if (every && waiting.length >= every) { startScramble(waiting, true); return; }
 
             const q = questionById(currentGymId());
             const pickup = isPickup();
@@ -5889,7 +5930,7 @@ $('openImportModalBtn').addEventListener('click', () => {
             $('gymSetupKicker').textContent = { training: 'TRAINING', review: 'REVIEW', pickup: 'PICK UP TRAINING' }[settings.gymMode] || 'TRAINING';
             $('gymIdleRule').innerHTML = isPickup()
                 ? 'さっき見た問題なので答えやすい → 等級は動きません<br>○で苦手リストから外れる ・ ×ならリストに残る'
-                : '○で等級が1つ上がる ・ △微妙は何回でもステイ ・ ×1回はステイ、2回続けて×で1つ下がる<br>2回続けて×の問題は PICK UP へ → 次のトレーニングで○なら卒業';
+                : '○で等級が1つ上がる ・ △微妙は何回でもステイ ・ ×1回はステイ、2回続けて×で1つ下がる<br>2回続けて×の問題は PICK UP へ → 解答を並べ替える → 次のトレーニングで○なら卒業';
             renderCoachCard();
             const dueN = settings.gymMode === 'review' ? gymScopeIds().filter(id => dueScore(id) >= 1).length : 0;
             $('gymIdleScope').textContent = isPickup() ? '⚠ 苦手リスト（○で外れる）' : gymGroup().label + (settings.gymMode === 'review' ? ` ・ 復習どき ${dueN}問` : '');
@@ -5919,6 +5960,7 @@ $('openImportModalBtn').addEventListener('click', () => {
 
         function showRoundResult() {
             showingRoundResult = true;
+            scr = null;
             setFocusMode(false);
             stopBuzzTimer();
             showOnly('roundResultBox');
@@ -5939,21 +5981,125 @@ $('openImportModalBtn').addEventListener('click', () => {
                 ? round.ups.map(u => { const q = questionById(u.id); return `<span class="rank-pill">${tierChip(u.to)} ${escapeHtml(q ? q.answer : '')}</span>`; }).join('')
                 : `<p class="text-xs text-slate-400">ランクアップは次のラウンドで。</p>`) +
                 (round.downs ? `<p class="w-full text-[11px] text-rose-300 mt-1">▼ 降格 ${round.downs}問</p>` : '') +
-                (round.missed?.length ? `<p class="w-full text-[11px] text-amber-300 mt-1">⚠ 2回連続×で PICK UP に ${round.missed.length}問（次のトレーニングで○なら卒業）<button onclick="openReading('__weak')" class="ml-2 px-2 py-0.5 border border-amber-500/50 font-bold cursor-pointer">一覧を見る</button></p>` : '') +
+                (round.missed?.length ? `<p class="w-full text-[11px] text-amber-300 mt-1">⚠ 2回連続×で PICK UP に ${round.missed.length}問（並べ替え済み・次のトレーニングで○なら卒業）<button onclick="openReading('__weak')" class="ml-2 px-2 py-0.5 border border-amber-500/50 font-bold cursor-pointer">一覧を見る</button></p>` : '') +
 
                 (round.graduated ? `<p class="w-full text-[11px] text-emerald-300 mt-1">🎓 PICK UP から卒業 ${round.graduated}問</p>` : '');
             if (round.count) sfxDone();
             menuAfterStep(settings.gymMode === 'review' ? 'review' : 'train', { count: round.count, ok: okN, ups: round.ups.length, quit: !!round.quit });
         }
 
+        // ==================== PICK UP: 解答の文字を並べ替える ====================
+        let scr = null; // { ids, i, chars, tiles:[{c,used}], picked:[tileIndex], done }
+        function shuffleTiles(chars) {
+            const idx = chars.map((_, i) => i);
+            for (let k = 0; k < 6; k++) {
+                shuffle(idx);
+                if (idx.length < 2 || idx.some((v, i) => v !== i)) break;
+            }
+            return idx.map(i => ({ c: chars[i], used: false }));
+        }
+        function checkEvery() { const n = Number(settings.checkEvery ?? 5); return n > 0 ? n : 0; } // 0 = 最後にまとめて
+        // まだ PICK UP していない、2回連続×の問題
+        function checkLeft() { const done = round.checked || []; return (round.missed || []).filter(id => !done.includes(id)); }
+        // mid = トレーニングの途中ではさむ PICK UP（終わったら続きに戻る）
+        function startScramble(ids, mid = false) {
+            scr = { ids: [...ids], i: 0, mid };
+            const note = $('scrMidNote');
+            note.classList.toggle('hidden', !mid);
+            if (mid) note.textContent = `終わったら続きへ（あと ${gymRun.ids.length - gymRun.i}問）`;
+            setFocusMode(true);
+            showOnly('scrambleBox');
+            loadScramble();
+        }
+        function loadScramble() {
+            if (!scr || scr.i >= scr.ids.length) {
+                if (scr) {
+                    // 「1つ戻す」で前の状態に戻っても、同じ PICK UP がもう一度出ないように履歴の方にも印を付ける
+                    const ids = scr.ids;
+                    [round, ...(gymRun?.history || []).map(h => h.round)].forEach(r => { r.checked = [...new Set([...(r.checked || []), ...ids])]; });
+                }
+                if (scr?.mid && gymRun) { scr = null; renderStudyCard(); return; }
+                showRoundResult();
+                return;
+            }
+            const q = questionById(scr.ids[scr.i]);
+            if (!q) { scr.i++; loadScramble(); return; }
+            // 空白はタイルにせず、最初から埋めておく
+            const all = [...plainText(q.answer)];
+            scr.chars = all;
+            scr.need = all.map((c, i) => /\s/.test(c) ? -1 : i).filter(i => i >= 0);
+            scr.tiles = shuffleTiles(scr.need.map(i => all[i]));
+            scr.picked = [];
+            scr.done = false;
+            $('scrRemain').textContent = scr.ids.length - scr.i;
+            $('scrSource').textContent = q.source || '未分類';
+            $('scrQuestion').innerHTML = rubyHtml(q.question);
+            const memo = $('scrMemo');
+            memo.textContent = q.memo ? `メモ：${q.memo}` : '';
+            memo.classList.add('hidden');
+            cardIn($('scrCard'));
+            drawScramble();
+        }
+        function drawScramble() {
+            const filled = scr.picked.length;
+            let k = 0;
+            $('scrSlots').innerHTML = scr.chars.map((c, i) => {
+                if (/\s/.test(c)) return '<span class="scr-gap"></span>';
+                const n = k++;
+                const on = n < filled || scr.done;
+                return `<span class="scr-slot ${on ? 'is-on' : ''} ${n === filled && !scr.done ? 'is-next' : ''}">${on ? escapeHtml(c) : ''}</span>`;
+            }).join('');
+            $('scrTiles').innerHTML = scr.done ? '' : scr.tiles.map((t, i) =>
+                `<button class="scr-tile ${t.used ? 'is-used' : ''}" ${t.used ? 'disabled' : ''} onclick="scrPick(${i}, this)">${escapeHtml(t.c)}</button>`).join('');
+            $('scrUndoBtn').classList.toggle('hidden', scr.done);
+            $('scrUndoBtn').disabled = !filled;
+            $('scrGiveUpBtn').classList.toggle('hidden', scr.done);
+            $('scrNextBtn').classList.toggle('hidden', !scr.done);
+            $('scrMemo').classList.toggle('hidden', !scr.done || !$('scrMemo').textContent);
+            $('scrCard').classList.toggle('is-done', scr.done);
+            fitStage();
+        }
+        // 同じ文字が複数あるときは、どれを押しても正解
+        window.scrPick = function(i, el) {
+            if (!scr || scr.done) return;
+            const t = scr.tiles[i];
+            if (!t || t.used) return;
+            const want = scr.chars[scr.need[scr.picked.length]];
+            if (t.c !== want) {
+                el?.classList.remove('is-miss'); void el?.offsetWidth; el?.classList.add('is-miss');
+                return;
+            }
+            t.used = true;
+            scr.picked.push(i);
+            if (scr.picked.length === scr.need.length) scr.done = true;
+            drawScramble();
+        };
+        window.scrUndo = function() {
+            if (!scr || scr.done || !scr.picked.length) return;
+            scr.tiles[scr.picked.pop()].used = false;
+            drawScramble();
+        };
+        window.scrGiveUp = function() {
+            if (!scr || scr.done) return;
+            scr.done = true;
+            drawScramble();
+        };
+        window.scrNext = function() {
+            if (!scr || !scr.done) return;
+            scr.i++;
+            loadScramble();
+        };
+        window.skipScramble = function() { if (scr) { scr.i = scr.ids.length; loadScramble(); } };
+
         // ---- 一時停止: 問題を隠して、早押しの文字送り・BGM を止める ----
-        var paused = null; // { kind: 'study' | 'sort', buzz: 文字送りの途中だったか }
+        var paused = null; // { kind: 'study' | 'scr' | 'sort', buzz: 文字送りの途中だったか }
         function pauseKind() {
+            if (isOnScreen('scrambleBox')) return 'scr';
             if (isOnScreen('studyMainCard')) return 'study';
             if (isOnScreen('draftPlay')) return 'sort';
             return null;
         }
-        function playTitle(kind) { return kind === 'sort' ? 'SORTING' : settings.gymMode === 'review' ? 'REVIEW' : 'TRAINING'; }
+        function playTitle(kind) { return kind === 'scr' ? 'PICK UP' : kind === 'sort' ? 'SORTING' : settings.gymMode === 'review' ? 'REVIEW' : 'TRAINING'; }
         window.pausePlay = function() {
             if (paused || cardFlying || endAsk) return;
             const kind = pauseKind();
@@ -5964,7 +6110,8 @@ $('openImportModalBtn').addEventListener('click', () => {
             paused = { kind, buzz };
             const txt = id => $(id)?.textContent || '0';
             $('pauseMode').textContent = (menuRun && !menuRun.finished ? 'MENU · ' : '') + playTitle(kind);
-            $('pauseInfo').textContent = `残り ${txt(kind === 'sort' ? 'draftRemain' : 'gymRemain')} 問`;
+            $('pauseInfo').textContent = `残り ${txt(kind === 'scr' ? 'scrRemain' : kind === 'sort' ? 'draftRemain' : 'gymRemain')} 問`;
+            $('pauseQuitBtn').textContent = kind === 'scr' ? '▶▶ 並べ替えをスキップ' : '■ 終了して結果を見る';
             const m = toBody('pauseModal');
             m.classList.remove('hidden');
             blurActive();
@@ -5986,6 +6133,7 @@ $('openImportModalBtn').addEventListener('click', () => {
             paused = null;
             hideEl('pauseModal');
             if (k === 'study') quitGym();
+            else if (k === 'scr') skipScramble();
             else if (k === 'sort') draftQuit();
             bgmSync();
         };
@@ -6010,7 +6158,7 @@ $('openImportModalBtn').addEventListener('click', () => {
             if (([' ', 'Enter', 'Escape'].includes(k) || ['go', 'pause', 'quit'].some(a => keysOf(a).includes(k))) && !e.repeat) { eatKey(e); resumePlay(); }
         });
 
-        // ---- 最後の問題のあと: まだ続ける / 1つ戻す / 結果へ を選ぶ ----
+        // ---- 最後の問題のあと: まだ続ける / 1つ戻す / PICK UP・結果へ を選ぶ ----
         var endAsk = null; // { kind: 'study' | 'sort', more: 続けるときに足す問題 }
         const END_MORE = 10;
         function endMoreIds(kind) {
@@ -6022,11 +6170,14 @@ $('openImportModalBtn').addEventListener('click', () => {
         function openEndAsk(kind) {
             if (paused) return;
             endAsk = { kind, more: endMoreIds(kind) };
+            const miss = kind === 'study' ? checkLeft().length : 0;
             const c = draftState.c;
             $('endMode').textContent = playTitle(kind);
             $('endInfo').textContent = kind === 'sort'
                 ? `わかる ${c.known} ・ 微妙 ${c.maybe} ・ わからない ${c.unknown} ・ 入れない ${c.skip}`
                 : `○ ${round.ok || 0} ・ △ ${round.maybe || 0} ・ ✕ ${round.count - (round.ok || 0) - (round.maybe || 0)}`;
+            $('endGoLabel').textContent = miss ? `PICK UP の並べ替えに進む（${miss}問）` : '終了して結果を見る';
+            $('endSkipBtn').classList.toggle('hidden', !miss);
             $('endMoreBtn').classList.toggle('hidden', !endAsk.more.length);
             $('endMoreLabel').textContent = `まだ続ける（あと${endAsk.more.length}問）`;
             const m = toBody('endModal');
@@ -6034,7 +6185,7 @@ $('openImportModalBtn').addEventListener('click', () => {
             blurActive();
         }
         function closeEndAsk() { endAsk = null; hideEl('endModal'); }
-        // go = 結果へ / undo = 最後の判定を取り消す / more = 問題を足して続ける
+        // go = PICK UP（なければ結果）へ / skip = PICK UP をとばして結果へ / undo = 最後の判定を取り消す / more = 問題を足して続ける
         window.endAnswer = function(what) {
             if (!endAsk) return;
             const { kind, more } = endAsk;
@@ -6047,14 +6198,16 @@ $('openImportModalBtn').addEventListener('click', () => {
                 if (kind === 'sort') run.before = { ...before, ...run.before };
                 else [round, ...(run.history || []).map(h => h.round)].forEach(r => { r.before = { ...before, ...r.before }; });
             } else run.confirmed = true;
-            if (kind === 'sort') renderSortCard(); else renderStudyCard();
+            if (kind === 'sort') renderSortCard();
+            else if (what === 'skip') showRoundResult();
+            else renderStudyCard();
         };
         function endAskKey(e, tap) {
             if (!tap && (e.ctrlKey || e.metaKey || e.altKey || isModKey(e.key))) return;
             const k = keyOf(e), on = a => keysOf(a).includes(k);
-            const what = !tap && (on('go') || k === 'Enter') ? 'go' : on('undo') ? 'undo' : on('e.more') ? 'more' : null;
+            const what = !tap && (on('go') || k === 'Enter') ? 'go' : on('undo') ? 'undo' : on('e.more') ? 'more' : on('e.skip') ? 'skip' : null;
             if (!what || e.repeat) { if (what) eatKey(e); return; }
-            if (what === 'more' && !endAsk.more.length) return;
+            if ((what === 'more' && !endAsk.more.length) || (what === 'skip' && !isShown('endSkipBtn'))) return;
             if (!tap) eatKey(e);
             endAnswer(what);
         }
@@ -6063,9 +6216,18 @@ $('openImportModalBtn').addEventListener('click', () => {
         var searchedId = null;
         document.addEventListener('visibilitychange', () => {
             const kind = document.hidden && !qe && !paused && pauseKind();
-            if (!kind || (searchedId != null && answerShown(kind) && cardQ(kind)?.id === searchedId)) return;
+            if (!kind || (kind !== 'scr' && searchedId != null && answerShown(kind) && cardQ(kind)?.id === searchedId)) return;
             pausePlay();
         });
+        // キーボードで文字を打っても選べる（英数字やかななど）
+        function scrTypeChar(ch) {
+            if (!scr || scr.done) return false;
+            const i = scr.tiles.findIndex(t => !t.used && t.c.toLowerCase() === ch.toLowerCase());
+            if (i < 0) return false;
+            scrPick(i, document.querySelectorAll('#scrTiles .scr-tile')[i]);
+            return true;
+        }
+
         window.nextRound = function() {
             showingRoundResult = false;
             round.no++;
@@ -6720,7 +6882,7 @@ $('openImportModalBtn').addEventListener('click', () => {
                 // 前のトレーニングで×だった（PICK UP の）問題を、ふつうの回しで○ → 卒業
                 if (ok && isWeak(id)) { setWeak(id, false); round.graduated = (round.graduated || 0) + 1; }
                 r = judgeTier(id, ok);
-                // 2回連続×で PICK UP に入った問題
+                // 2回連続×で PICK UP に入った問題だけ、最後に（または溜まったら途中で）解答の並べ替え
                 if (!ok && (questionTiers[id]?.c || 0) >= 2 && !(round.missed || []).includes(id)) round.missed = [...(round.missed || []), id];
             }
             if (ok && settings.buzzMode && gymRun.ratio != null && (records.bestBuzz == null || gymRun.ratio < records.bestBuzz)) {
@@ -6783,7 +6945,7 @@ $('openImportModalBtn').addEventListener('click', () => {
             const card = isShown('sortView') && isShown('draftPlay') ? 'sort' : isShown('studyView') && isShown('studyMainCard') ? 'study' : null;
             const menuGo = () => { if (menuRun && !menuRun.finished) runMenuStep(); };
 
-            if (on('pause') && pauseKind()) { event.stopImmediatePropagation(); did(pausePlay); return; }
+            if (on('pause') && pauseKind() && pauseKind() !== 'scr') { event.stopImmediatePropagation(); did(pausePlay); return; }
             if (card) {
                 if (on('ruby')) { did(() => { if (!event.repeat) rubyAll(card); }); return; }
                 if (on('deco')) { did(() => quickEdit(card, 'deco')); return; }
@@ -6809,6 +6971,12 @@ $('openImportModalBtn').addEventListener('click', () => {
             if (!isShown('studyView')) return;
             if (on('quit') && card) { did(quitGym); return; }
             if (on('quit') && isShown('roundResultBox')) { did(endGym); return; }
+            if (isShown('scrambleBox')) {
+                if (start && scr?.done) did(scrNext);
+                else if (k === 'Backspace') did(scrUndo);
+                else if (event.key.length === 1 && event.key !== ' ' && scrTypeChar(event.key)) event.preventDefault();
+                return;
+            }
             if (on('undo') && card) { did(gymUndo); return; }
             if (go) {
                 if (card) did(studyCardTap);
@@ -8532,11 +8700,12 @@ $('openImportModalBtn').addEventListener('click', () => {
             if ($('headerMenu').open) $('headerMenu').open = false;
             else if (top) NAV_CLOSE[top]();
             else if (qe) qeCancel();
-            else if (endAsk) endAnswer('go');
+            else if (endAsk) endAnswer(isShown('endSkipBtn') ? 'skip' : 'go');
             else if (!paused && pauseKind()) pausePlay(); // 出題中は、まず一時停止
             else if (navScreen() !== 'home') {
                 if (paused) { // 一時停止からもう一度戻る → 「終了」と同じ扱いにしてホームへ
                     pauseQuit();
+                    for (let i = 0; i < 4 && pauseKind(); i++) ({ scr: skipScramble, study: quitGym, sort: draftQuit })[pauseKind()]();
                 }
                 switchMainMode('home');
             }
@@ -8567,7 +8736,7 @@ $('openImportModalBtn').addEventListener('click', () => {
         });
         {
             const ob = new MutationObserver(navSoon);
-            [document.body, $('headerMenu'), ...[...Object.keys(NAV_CLOSE), 'pauseModal', 'endModal', 'studyMainCard', 'draftPlay', 'studyCardBody', 'sortCard'].map($)]
+            [document.body, $('headerMenu'), ...[...Object.keys(NAV_CLOSE), 'pauseModal', 'endModal', 'studyMainCard', 'scrambleBox', 'draftPlay', 'studyCardBody', 'sortCard'].map($)]
                 .forEach(el => ob.observe(el, { attributes: true, attributeFilter: ['class', 'data-screen', 'open'] }));
             navSoon();
         }
