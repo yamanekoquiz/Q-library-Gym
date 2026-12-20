@@ -320,8 +320,6 @@
         @keyframes toast-in { from { opacity: 0; transform: translate(-50%, 10px); } }
 
         /* ---- 実績 ---- */
-        .achv { text-align: center; padding: .6rem .3rem; border-radius: .8rem; border: 1px dashed rgba(100,116,139,.45); color: #64748b; filter: grayscale(1); opacity: .65; }
-        .achv-on { filter: none; opacity: 1; color: #fde68a; border: 1px solid rgba(245,197,66,.45); background: linear-gradient(160deg, rgba(245,197,66,.16), rgba(245,197,66,.03)); }
 
         /* ==================== home-screen ==================== */
         /* ---- ホーム ---- */
@@ -376,20 +374,10 @@
         .home-tile-sm .home-tile-title { font-size: .85rem; letter-spacing: .08em; }
         .home-tile-sm > span:last-child { width: 100%; }
         .screen-title-pickup, .screen-title-pickread { color: #fbbf24; }
-        .zone-tab[data-tab="pickup"].is-on, .zone-tab[data-tab="pickread"].is-on { background: linear-gradient(135deg, #d97706, #b91c1c); }
         body[data-gym-mode="pickup"] #gymStartBtn { background: linear-gradient(135deg, #d97706, #b91c1c); }
         .weak-chip { font-size: 10px; font-weight: 900; padding: .1rem .4rem; color: #fde68a; background: rgba(180,83,9,.35); border: 1px solid rgba(251,191,36,.45); }
 
         /* ---- 画面上のタブ（GYM: SORTING/TRAINING/REVIEW, LIBRARY: 本棚/READING） ---- */
-        .zone-tabs { display: flex; gap: .35rem; margin-bottom: 1rem; }
-        .zone-tab { flex: 1; padding: .6rem .4rem; font-family: 'Orbitron', sans-serif; font-size: .7rem; font-weight: 900; letter-spacing: .12em; color: #94a3b8; background: #0f172a; border: 1px solid #1e293b; cursor: pointer; clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); }
-        .zone-tab:hover { color: #e2e8f0; border-color: #475569; }
-        .zone-tab.is-on { color: #fff; border-color: transparent; }
-        .zone-tab[data-tab="sort"].is-on { background: linear-gradient(135deg, #0891b2, #0d9488); }
-        .zone-tab[data-tab="training"].is-on { background: linear-gradient(135deg, #f97316, #e11d48); }
-        .zone-tab[data-tab="review"].is-on { background: linear-gradient(135deg, #7c3aed, #c026d3); }
-        .zone-tab[data-tab="library"].is-on { background: linear-gradient(135deg, #4f46e5, #2563eb); }
-        .zone-tab[data-tab="reading"].is-on { background: linear-gradient(135deg, #0284c7, #4f46e5); }
         body[data-gym-mode="review"] #gymStartBtn { background: linear-gradient(135deg, #7c3aed, #c026d3); }
 
         /* ---- READING ---- */
@@ -430,16 +418,16 @@
         body { color: #d4d4d4 !important; }
         body::before, body::after, .hud::before, .hud::after, #masteryDashboard::after, .home-tile::after { display: none !important; }
         *, *::before, *::after { text-shadow: none !important; }
-        .tournament-glow, .hud, .stat-tile, .home-tile, .book-card, .book-card:hover, .brand-mark, .gym-tier-btn.is-on, .zone-tab, #studyMainCard, #studyAnswerBox, #sortCard { box-shadow: none !important; }
+        .tournament-glow, .hud, .stat-tile, .home-tile, .book-card, .book-card:hover, .brand-mark, .gym-tier-btn.is-on, #studyMainCard, #studyAnswerBox, #sortCard { box-shadow: none !important; }
         /* 彩度を少し落とす（モーダルやトーストは除く） */
         body > .max-w-4xl, #sortView, footer, .fixed.inset-0 > div { filter: saturate(.7) brightness(.95); }
 
         /* パネル: 青み → ニュートラルな黒〜グレー */
         [class*="bg-slate-950"], .home-hero, #studyAnswerBox, #libraryView > div:first-child { background: #0a0a0a !important; }
-        [class*="bg-slate-900"], .stat-tile, .gym-tier-btn, .zone-tab { background-color: #111 !important; }
+        [class*="bg-slate-900"], .stat-tile, .gym-tier-btn { background-color: #111 !important; }
         [class*="bg-slate-800"] { background-color: #1b1b1b !important; }
         [class*="from-slate-9"] { background-image: none !important; background-color: #0b0b0b !important; }
-        [class*="border-slate-8"], [class*="border-slate-9"], .tournament-glow, .hud, .gym-tier-btn, .zone-tab { border-color: #232323 !important; }
+        [class*="border-slate-8"], [class*="border-slate-9"], .tournament-glow, .hud, .gym-tier-btn { border-color: #232323 !important; }
         [class*="border-slate-7"] { border-color: #2e2e2e !important; }
         #studyMainCard[data-tier] { border-color: #2a2a2a !important; }
         .text-white { color: #ececec !important; }
@@ -517,8 +505,6 @@
         .trainer-link { display: flex; align-items: center; gap: .6rem; width: 100%; padding: .4rem .8rem .4rem .5rem; font-size: .75rem; font-weight: 700; color: #cdbb85; background: #14120c; border: 1px solid #3a321a; cursor: pointer; text-align: left; }
         .trainer-link:hover { border-color: #e0c36a; color: #fff; }
         .trainer-link svg { width: 1.9rem; height: 1.9rem; flex-shrink: 0; } .trainer-link > b { margin-left: auto; white-space: nowrap; }
-        .zone-tab[data-tab="trainer"].is-on { background: linear-gradient(135deg, #d9ad45, #a16207); }
-        @media (max-width: 480px) { .zone-tab { padding-left: .15rem; padding-right: .15rem; font-size: .58rem; letter-spacing: .02em; } }
         #trainerCard > .trainer-go { align-self: stretch; }
         .menu-hide { display: none !important; }
         .menu-gain { margin-left: .4rem; padding: 0 .3rem; font-size: 10px; color: #fde68a; border: 1px solid #5c4d22; white-space: nowrap; }
@@ -550,14 +536,20 @@
         /* 問題文の装飾 */
         .fm.fb { font-weight: 900; -webkit-text-stroke: .045em currentColor; paint-order: stroke fill; }
         .fm.fu { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; }
-        .fm.fr { color: #f87171; } .fm.fy { color: #facc15; } .fm.fc { color: #67e8f9; }
-        .fm.fu.fr { text-decoration-color: #f87171; } .fm.fu.fy { text-decoration-color: #facc15; } .fm.fu.fc { text-decoration-color: #67e8f9; }
-        body.fmt-after #studyCardBody:has(#studyAnswerBox.hidden) .fm,
-        body.fmt-after #sortCard:has(#sortAnswerBox.hidden) .fm { font-weight: inherit; text-decoration: none; color: inherit; }
+        .fm.fy { color: #facc15; } .fm.fu.fy { text-decoration-color: #facc15; }
+        /* 設定で「解答のあと」にした装飾は、答えを出すまで消しておく（場所はそのまま） */
+        body.fa-b :is(#studyCardBody:has(#studyAnswerBox.hidden), #sortCard:has(#sortAnswerBox.hidden)) .fm.fb { font-weight: inherit; -webkit-text-stroke: 0; }
+        body.fa-u :is(#studyCardBody:has(#studyAnswerBox.hidden), #sortCard:has(#sortAnswerBox.hidden)) .fm.fu { text-decoration: none; }
+        body.fa-y :is(#studyCardBody:has(#studyAnswerBox.hidden), #sortCard:has(#sortAnswerBox.hidden)) .fm.fy { color: inherit; }
+        body.fa-ruby :is(#studyCardBody:has(#studyAnswerBox.hidden), #sortCard:has(#sortAnswerBox.hidden)) rt { visibility: hidden; }
+        body.fa-ruby :is(#studyCardBody:has(#studyAnswerBox.hidden), #sortCard:has(#sortAnswerBox.hidden)) rt :is(.buzz-mark, .u-slash) { visibility: visible; }
+        .fmt-when { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem .75rem; margin-top: .35rem; }
+        .fmt-when label { display: flex; flex-direction: column; gap: .2rem; font-size: 12px; color: #cbd5e1; }
+        @media (min-width: 640px) { .fmt-when { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
         .fmt-bar { display: inline-flex; flex-wrap: wrap; gap: 3px; }
         .fmt-bar button { min-width: 1.9rem; padding: .2rem .4rem; font-size: 11px; font-weight: 700; line-height: 1.2; background: #141414; border: 1px solid #333; color: #ddd; cursor: pointer; }
         .fmt-bar .fmt-b { font-weight: 900; } .fmt-bar .fmt-u { text-decoration: underline; }
-        .fmt-bar .fmt-r { color: #f87171; } .fmt-bar .fmt-y { color: #facc15; } .fmt-bar .fmt-c { color: #67e8f9; } .fmt-bar .fmt-x { color: #888; }
+        .fmt-bar .fmt-y { color: #facc15; } .fmt-bar .fmt-x { color: #888; }
         .qe-tools .fmt-bar { margin-right: auto; }
         /* 回す数（自由入力） */
         .count-in { width: 4.2rem; padding: .25rem .4rem; font-size: 16px; text-align: center; background: #0d0d0d; border: 1px dashed #444; color: #eee; }
@@ -591,8 +583,6 @@
         .zone-label { opacity: .75; }
 
         /* タブ・ボタン: 選択中だけ控えめに色を付ける */
-        .zone-tab { color: #8a8a8a; }
-        .zone-tab.is-on { background: #1d1d1d !important; color: #e5e5e5; border-color: #3a3a3a !important; }
         .gym-tier-btn.is-on { filter: saturate(.6) brightness(.85); }
         [class*="bg-gradient-to-r"] { filter: saturate(.75) brightness(.88); }
 
@@ -859,7 +849,7 @@
         .search-big button { position: absolute; right: .5rem; top: 50%; transform: translateY(-50%); width: 2.6rem; height: 2.6rem; font-size: 1.3rem; color: #94a3b8; cursor: pointer; } .search-big button:hover { color: #fff; }
         .search-big input:placeholder-shown ~ button { display: none; }
         /* ANALYZE */
-        .an-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .35rem; position: sticky; top: 0; z-index: 20; padding: .35rem 0; background: #000; }
+        .an-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem; position: sticky; top: 0; z-index: 20; padding: .35rem 0; background: #000; }
         .an-tabs button { padding: .6rem .2rem .5rem; font-family: 'Orbitron', sans-serif; font-size: clamp(.66rem, 2.9vw, .85rem); font-weight: 900; letter-spacing: .06em; color: #94a3b8; background: #111; border: 1px solid #262626; cursor: pointer; }
         .an-tabs button small { display: block; margin-top: .2rem; font-family: 'Noto Sans JP', system-ui, sans-serif; font-size: .66rem; font-weight: 600; letter-spacing: 0; color: #7c8798; white-space: nowrap; }
         .an-tabs button:hover { color: #e2e8f0; border-color: #555; }
@@ -869,8 +859,6 @@
         .goal-ring { position: relative; width: 4.6rem; height: 4.6rem; flex: none; }
         .goal-ring svg { width: 100%; height: 100%; display: block; }
         .goal-ring-num { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: .95rem; font-weight: 900; color: #f1f5f9; }
-        .next-ms { padding: .5rem .65rem; border: 1px solid rgba(245,197,66,.22); background: rgba(245,197,66,.05); }
-        .next-ms-fill { background: linear-gradient(90deg, #f59e0b, #fde68a); }
         .gr-chart { position: relative; height: clamp(15rem, 42vh, 20rem); padding-left: 2.4rem; }
         .gr-plot { position: absolute; inset: 1.1rem 0 1.4rem 2.4rem; display: flex; gap: clamp(3px, .8vw, 8px); }
         .gr-stack { min-height: 3px; position: absolute; left: 0; right: 0; bottom: 0; overflow: hidden; border-radius: 8px 8px 3px 3px; transition: height .4s; }
@@ -884,8 +872,6 @@
         .gr-legend { display: flex; flex-wrap: wrap; gap: .2rem .8rem; font-size: 10px; color: #94a3b8; } .gr-legend i { display: inline-block; border-radius: 3px; width: .6rem; height: .6rem; margin-right: .3rem; vertical-align: -1px; }
         .gr-pd { background: linear-gradient(180deg, #5eead4, #34d399); } .gr-pd-base { background: linear-gradient(180deg, #1b5645, #123a2f); } .gr-d { background: linear-gradient(180deg, #c4b5fd, #a78bfa); } .gr-d-base { background: linear-gradient(180deg, #3f316d, #2a2049); }
         .gr-loss { background: repeating-linear-gradient(45deg, #f87171 0 2px, transparent 2px 5px); }
-        .achv-prog { height: 3px; margin-top: .3rem; background: #1e293b; }
-        .achv-prog > div { height: 100%; background: #94a3b8; }
         .medal-count { display: inline-flex; align-items: center; gap: .3rem; font-size: 12px; color: #cbd5e1; padding-right: .4rem; }
         .mastery.is-new { animation: mastery-pop .6s ease-out both; }
         @keyframes mastery-pop { 0% { transform: scale(.6); opacity: 0; } 60% { transform: scale(1.15); opacity: 1; } }
@@ -895,7 +881,7 @@
         .result-books { display: flex; flex-direction: column; gap: .35rem; width: 100%; max-width: 26rem; font-size: .75rem; color: #cbd5e1; }
         .result-books > div { display: flex; justify-content: space-between; align-items: center; gap: .5rem; padding: .45rem .7rem; background: #101010; border: 1px solid #222; }
         /* カードに集中: 出題中は周りを隠す */
-        body.focus-mode #zoneTabs, body.focus-mode header, body.focus-mode footer, body.focus-mode #selectionBar { display: none !important; }
+        body.focus-mode header, body.focus-mode footer, body.focus-mode #selectionBar { display: none !important; }
         body.focus-mode > .max-w-4xl { padding-top: .6rem; padding-bottom: 0; max-width: 68rem; }
         html:has(body.focus-mode), body.focus-mode { overflow: hidden; }
         body.focus-mode #sortView, body.focus-mode #studyView { max-width: none; }
@@ -1046,16 +1032,7 @@
             <div class="flex items-center gap-2 shrink-0">
 
                 <button id="syncIndicator" onclick="openSyncModal()" class="hidden" title="同期"></button>
-                <details id="headerMenu" class="relative">
-                    <summary class="list-none w-10 h-10 grid place-items-center bg-slate-900/80 text-slate-300 rounded-xl border border-slate-800 cursor-pointer select-none" title="メニュー">⋯</summary>
-                    <div class="absolute right-0 mt-2 w-48 p-1.5 rounded-xl border border-slate-800 bg-slate-900 shadow-xl z-30 text-xs space-y-1">
-                        <button onclick="openStudySettings()" class="w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800 cursor-pointer">⚙️ 設定（キー操作など）</button>
-                        <button onclick="openSyncModal(); this.closest('details').open = false" class="w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800 cursor-pointer">☁ 端末間の同期</button>
-                        <button id="exportBackupBtn" class="w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800 cursor-pointer">💾 JSONバックアップ</button>
-                        <button id="importBackupBtn" class="w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800 cursor-pointer">📂 JSONから復元</button>
-                        <button onclick="openSnapModal(); this.closest('details').open = false" class="w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800 cursor-pointer">🕘 自動バックアップから戻す</button>
-                    </div>
-                </details>
+                <button id="headerGear" onclick="openStudySettings()" class="w-10 h-10 grid place-items-center bg-slate-900/80 text-slate-300 rounded-xl border border-slate-800 cursor-pointer select-none" title="設定">⚙️</button>
                 <input type="file" id="backupFileInput" accept=".json,application/json" class="hidden">
             </div>
         </header>
@@ -1131,9 +1108,6 @@
                 </div>
             </section>
         </div>
-
-        <!-- GYM / LIBRARY の中のタブ -->
-        <nav id="zoneTabs" class="zone-tabs hidden"></nav>
 
             <!-- 選択中だけ出るアクションバー -->
             <div id="selectionBar" class="hidden sticky top-2 z-30 mb-3 bg-slate-900/95 border border-indigo-500/40 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs shadow-xl backdrop-blur">
@@ -1328,7 +1302,7 @@
                     <button onclick="judgeChoose('maybe')" class="swipe-btn swipe-up" style="--c:#94a3b8"><span class="chev" data-dir="up"></span><span class="key-hint" data-hk="g.maybe"></span>△ 微妙<small id="judgeMaybeSub">ステイ</small></button>
                     <button onclick="judgeChoose(false)" class="swipe-btn swipe-left" style="--c:#c2626b"><span class="chev" data-dir="left"></span><span class="key-hint" data-hk="g.ng"></span>✕<span>わから<br>ない</span><small id="judgeNgSub">2回×で降格</small></button>
                     <div id="studyCardBody" onclick="studyCardTap()" class="swipe-card">
-                        <div class="card-top"><p id="studySourceBadge" class="card-src text-slate-500 font-mono truncate"></p><span class="qe-btns"><button id="rubyAllStudy" class="qe-btn" onclick="event.stopPropagation(); rubyAll('study')" title="問題文と解答の（よみ）を、左の漢字の上にまとめてのせる。もう一度押すと元に戻る">ふりがな全乗せ<kbd class="kk" data-hk="ruby">A</kbd></button><button class="qe-btn" onclick="event.stopPropagation(); quickEdit('study', 'deco')" title="ふりがな・太字・下線・色を付ける（文字は書きかわりません）">🎨 装飾<kbd class="kk" data-hk="deco">D</kbd></button><button class="qe-btn" onclick="event.stopPropagation(); quickEdit('study')" title="問題文と解答を書きかえる">✎ 編集<kbd class="kk" data-hk="edit">E</kbd></button></span></div>
+                        <div class="card-top"><p id="studySourceBadge" class="card-src text-slate-500 font-mono truncate"></p><span class="qe-btns"><button id="rubyAllStudy" class="qe-btn" onclick="event.stopPropagation(); rubyAll('study')" title="問題文と解答の（よみ）を、左の漢字の上にまとめてのせる。もう一度押すと元に戻る">ふりがな全乗せ<kbd class="kk" data-hk="ruby">A</kbd></button><button class="qe-btn" onclick="event.stopPropagation(); quickEdit('study', 'deco')" title="ふりがな・太字・下線・黄色を付ける（文字は書きかわりません）">🎨 装飾<kbd class="kk" data-hk="deco">D</kbd></button><button class="qe-btn" onclick="event.stopPropagation(); quickEdit('study')" title="問題文と解答を書きかえる">✎ 編集<kbd class="kk" data-hk="edit">E</kbd></button></span></div>
                         <div class="q-text-wrap"><div id="studyQuestionText" class="q-text" onclick="if (qTextTap('study', event.clientX, event.clientY)) event.stopPropagation()"></div></div>
                         <p id="studyBuzzInfo" class="hidden mt-3 text-center text-xs text-amber-300/80 font-mono"></p>
                         <button id="showAnswerBtn" onclick="event.stopPropagation(); revealStudyAnswer()" class="hidden reveal-panel"><span class="rv-en font-game">ANSWER</span><span class="rv-jp">解答を見る</span><span class="rv-key font-game" data-hk="go" data-all>SPACE / CTRL</span></button>
@@ -1451,7 +1425,6 @@
                 <button data-an="score" onclick="setAnTab('score')">SCORE<small>目標・連続</small></button>
                 <button data-an="growth" onclick="setAnTab('growth')">GROWTH<small>成長の記録</small></button>
                 <button data-an="medals" onclick="setAnTab('medals')">MEDALS<small>問題集</small></button>
-                <button data-an="awards" onclick="setAnTab('awards')">AWARDS<small>実績</small></button>
             </nav>
             <section id="masteryDashboard" data-an-page="score" class="home-hero hud rounded-3xl border border-cyan-400/25 bg-slate-900/90 p-5 sm:p-6">
                 <div class="grid grid-cols-2 gap-3 text-center">
@@ -1500,14 +1473,6 @@
                     <div id="sourceProgressList" class="space-y-2.5"></div>
                 </div>
             </section>
-            <section data-an-page="awards" class="an-page hud border border-violet-400/25 bg-slate-950/80 p-4 sm:p-5 space-y-6">
-                <!-- 次の目標（実績）まで -->
-                <div id="nextMilestone" class="space-y-2"></div>
-                <div>
-                    <p class="font-game text-[11px] tracking-[.3em] text-cyan-300 mb-2">ACHIEVEMENTS <span id="achvCount" class="text-slate-400"></span></p>
-                    <div id="achievementGrid" class="grid grid-cols-4 sm:grid-cols-5 gap-2"></div>
-                </div>
-            </section>
         </div>
     </div>
 
@@ -1544,7 +1509,7 @@
                 <button data-choice="maybe" onclick="draftChoose('maybe')" class="swipe-btn swipe-up" style="--c:#94a3b8"><span class="chev" data-dir="up"></span><span class="key-hint" data-hk="s.maybe"></span>△ 微妙<small>SILVER</small></button>
                 <button data-choice="unknown" onclick="draftChoose('unknown')" class="swipe-btn swipe-left" style="--c:#d0875c"><span class="chev" data-dir="left"></span><span class="key-hint" data-hk="s.unknown"></span>✕<span>わから<br>ない</span><small>BRONZE</small></button>
                 <div id="sortCard" onclick="revealSortAnswer()" class="swipe-card">
-                    <div class="card-top"><p id="sortSource" class="card-src text-slate-500 font-mono truncate"></p><span class="qe-btns"><button id="rubyAllSort" class="qe-btn" onclick="event.stopPropagation(); rubyAll('sort')" title="問題文と解答の（よみ）を、左の漢字の上にまとめてのせる。もう一度押すと元に戻る">ふりがな全乗せ<kbd class="kk" data-hk="ruby">A</kbd></button><button class="qe-btn" onclick="event.stopPropagation(); quickEdit('sort', 'deco')" title="ふりがな・太字・下線・色を付ける（文字は書きかわりません）">🎨 装飾<kbd class="kk" data-hk="deco">D</kbd></button><button class="qe-btn" onclick="event.stopPropagation(); quickEdit('sort')" title="問題文と解答を書きかえる">✎ 編集<kbd class="kk" data-hk="edit">E</kbd></button></span></div>
+                    <div class="card-top"><p id="sortSource" class="card-src text-slate-500 font-mono truncate"></p><span class="qe-btns"><button id="rubyAllSort" class="qe-btn" onclick="event.stopPropagation(); rubyAll('sort')" title="問題文と解答の（よみ）を、左の漢字の上にまとめてのせる。もう一度押すと元に戻る">ふりがな全乗せ<kbd class="kk" data-hk="ruby">A</kbd></button><button class="qe-btn" onclick="event.stopPropagation(); quickEdit('sort', 'deco')" title="ふりがな・太字・下線・黄色を付ける（文字は書きかわりません）">🎨 装飾<kbd class="kk" data-hk="deco">D</kbd></button><button class="qe-btn" onclick="event.stopPropagation(); quickEdit('sort')" title="問題文と解答を書きかえる">✎ 編集<kbd class="kk" data-hk="edit">E</kbd></button></span></div>
                     <div class="q-text-wrap"><p id="sortQuestion" class="q-text" onclick="if (qTextTap('sort', event.clientX, event.clientY)) event.stopPropagation()"></p></div>
                     <button id="sortRevealBtn" onclick="event.stopPropagation(); revealSortAnswer()" class="reveal-panel"><span class="rv-en font-game">ANSWER</span><span class="rv-jp">解答を見る</span><span class="rv-key font-game" data-hk="go" data-all>SPACE / CTRL</span></button>
                     <div id="sortAnswerBox" class="hidden answer-box">
@@ -1774,20 +1739,14 @@ service cloud.firestore {
             <p class="set-head">🎮 操作と表示</p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <button type="button" onclick="openKeysModal()" class="set-link sm:col-span-2"><span class="flex-1 min-w-0"><b>⌨ ショートカットキー</b><small id="setKeysNow"></small></span><span>›</span></button>
-            <label class="block text-sm text-slate-300">問題文の装飾（太字・下線・色）を出すタイミング
-                <select id="settingFmtWhen" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white">
-                    <option value="always">最初から（問題を読むときから）</option>
-                    <option value="after">解答を見てから</option>
-                </select>
-            </label>
-            <label class="block text-sm text-slate-300 sm:order-last sm:col-span-2">PICK UP（解答の並べ替え）を出すタイミング
-                <select id="settingCheckEvery" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white">
-                    <option value="3">3問溜まったら、途中ではさむ</option>
-                    <option value="5">5問溜まったら、途中ではさむ</option>
-                    <option value="10">10問溜まったら、途中ではさむ</option>
-                    <option value="0">最後にまとめて</option>
-                </select>
-            </label>
+            <div class="block text-sm text-slate-300 sm:col-span-2">問題文の装飾を出すタイミング
+                <div class="fmt-when">
+                    <label>ふりがな<select id="fwRuby" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-2 text-white"><option value="0">最初から</option><option value="1">解答のあと</option></select></label>
+                    <label><span class="font-black">太字</span><select id="fwB" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-2 text-white"><option value="0">最初から</option><option value="1">解答のあと</option></select></label>
+                    <label><span class="underline">下線</span><select id="fwU" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-2 text-white"><option value="0">最初から</option><option value="1">解答のあと</option></select></label>
+                    <label><span class="text-yellow-400">黄色</span><select id="fwY" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-2 text-white"><option value="0">最初から</option><option value="1">解答のあと</option></select></label>
+                </div>
+            </div>
             <label class="block text-sm text-slate-300">早押し表示の速さ（文字/秒）
                 <input id="settingBuzzSpeed" type="number" min="2" max="40" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white">
             </label>
@@ -1798,6 +1757,8 @@ service cloud.firestore {
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <button type="button" onclick="closeStudySettings(); openSyncModal()" class="set-link"><b>☁ 端末間の同期</b><span>›</span></button>
                     <button type="button" onclick="closeStudySettings(); openSnapModal()" class="set-link"><b>🕘 自動バックアップから戻す</b><span>›</span></button>
+                    <button type="button" id="exportBackupBtn" class="set-link"><b>💾 JSONバックアップ</b><span>›</span></button>
+                    <button type="button" id="importBackupBtn" onclick="closeStudySettings()" class="set-link"><b>📂 JSONから復元</b><span>›</span></button>
                 </div>
             </section>
             <div class="flex justify-end gap-3 pt-1">
@@ -1813,9 +1774,7 @@ service cloud.firestore {
                 <div class="flex items-center justify-between"><h3 class="font-game text-lg tracking-[.3em] text-amber-200">KEYS</h3><button onclick="closeKeysModal()" class="text-slate-400 text-xl px-3 py-1 cursor-pointer" title="閉じる">✕</button></div>
                 <p id="keysNote" class="text-sm text-slate-300 min-h-[2.6em]" aria-live="polite"></p>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                <button type="button" onclick="setKeyPreset('arrow')" class="set-link"><span><b>判定を十字キーに</b><small>✕ ← ・ △ ↑ ・ ○ →</small></span></button>
-                <button type="button" onclick="setKeyPreset('num')" class="set-link"><span><b>判定を1234キーに</b><small>TRAINING ○1 ✕2 △3 ・ 仕分け ○1 △2 ✕3</small></span></button>
+            <div class="grid grid-cols-1 gap-2">
                 <button type="button" onclick="resetKeys()" class="set-link"><span><b>↺ 全部最初に戻す</b><small>答え SPACE ・ 全乗せ SHIFT など</small></span></button>
             </div>
             <div id="keysList" class="space-y-5"></div>
@@ -1991,7 +1950,7 @@ service cloud.firestore {
                     </select>
                 </div>
                 <div>
-                    <div class="flex flex-wrap items-center justify-between gap-1 font-bold text-slate-300 mb-1.5"><span>❓ 問題文</span><span class="fmt-bar"><button type="button" onmousedown="event.preventDefault()" onclick="editFmt('b')" class="fmt-b" title="太字">B</button><button type="button" onmousedown="event.preventDefault()" onclick="editFmt('u')" class="fmt-u" title="下線">U</button><button type="button" onmousedown="event.preventDefault()" onclick="editFmt('r')" class="fmt-r" title="赤">赤</button><button type="button" onmousedown="event.preventDefault()" onclick="editFmt('y')" class="fmt-y" title="黄">黄</button><button type="button" onmousedown="event.preventDefault()" onclick="editFmt('c')" class="fmt-c" title="水色">水</button><button type="button" onmousedown="event.preventDefault()" onclick="editFmt('x')" class="fmt-x" title="選んだところ（選ばなければ全部）の装飾を消す">消す</button></span></div>
+                    <div class="flex flex-wrap items-center justify-between gap-1 font-bold text-slate-300 mb-1.5"><span>❓ 問題文</span><span class="fmt-bar"><button type="button" onmousedown="event.preventDefault()" onclick="editFmt('b')" class="fmt-b" title="太字">B</button><button type="button" onmousedown="event.preventDefault()" onclick="editFmt('u')" class="fmt-u" title="下線">U</button><button type="button" onmousedown="event.preventDefault()" onclick="editFmt('y')" class="fmt-y" title="黄色">黄</button><button type="button" onmousedown="event.preventDefault()" onclick="editFmt('x')" class="fmt-x" title="選んだところ（選ばなければ全部）の装飾を消す">消す</button></span></div>
                     <textarea id="editQuestion" rows="3" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/50"></textarea>
                 </div>
                 <div>
@@ -2783,11 +2742,6 @@ $('openImportModalBtn').addEventListener('click', () => {
         // 活動は LIBRARY（本棚・READING）と GYM（SORTING・TRAINING・REVIEW）の2つ
         const SHELF_ICON = () => document.querySelector('.home-tile-icon .shelf-icon')?.outerHTML || '📚';
         const SCREEN_TITLES = { trainer: '🤖 TRAINER', library: '%SHELF% SHELF', search: '🔍 SEARCH', reading: '📖 READING', pickread: '⚠ PICK UP READING', training: '🔥 TRAINING', review: '💎 REVIEW', pickup: '⚠ PICK UP TRAINING', sort: '🎯 SORTING', records: '📊 ANALYZE' };
-        // [タブ, ラベル, 押したときの処理]
-        const ZONE_TABS = {
-            gym: [['trainer', '🤖 TRAINER', 'openTrainer()'], ['sort', '🎯 SORTING', "openDraft()"], ['training', '🔥 TRAINING'], ['review', '💎 REVIEW']],
-            library: [['library', '%SHELF% SHELF'], ['reading', '📖 READING', "openReading(readState.source === '__weak' ? '' : undefined)"], ['search', '🔍 SEARCH'], ['pickread', '⚠ PICK UP', "openReading('__weak')"]]
-        };
         const GYM_SCREENS = ['training', 'review'];
         function currentTab(mode) {
             if (mode === 'study') return coachView ? 'trainer' : settings.gymMode;
@@ -2795,19 +2749,10 @@ $('openImportModalBtn').addEventListener('click', () => {
             if (mode === 'library') return libScreen === 'search' ? 'search' : 'library';
             return mode;
         }
-        function renderZoneTabs(tab) {
-            const nav = $('zoneTabs');
-            const zone = Object.keys(ZONE_TABS).find(z => ZONE_TABS[z].some(([k]) => k === tab));
-            nav.classList.toggle('hidden', !zone);
-            if (!zone) return;
-            nav.innerHTML = ZONE_TABS[zone].map(([key, label, action]) =>
-                `<button data-tab="${key}" onclick="${action || `switchMainMode('${key}')`}" class="zone-tab ${key === tab ? 'is-on' : ''}">${label.replace('%SHELF%', SHELF_ICON())}</button>`).join('');
-        }
         function renderScreenTitle(tab) {
             const title = $('screenTitleText');
             title.className = `screen-title screen-title-${tab === 'training' ? 'study' : tab} font-game truncate`;
             title.innerHTML = String(SCREEN_TITLES[tab] ?? '').replace('%SHELF%', SHELF_ICON());
-            renderZoneTabs(tab);
         }
         // LIBRARY の画面は SHELF（問題集の棚）と SEARCH（全問検索）で共通
         var libScreen = 'shelf';
@@ -2846,7 +2791,6 @@ $('openImportModalBtn').addEventListener('click', () => {
             if (isHome) {
                 title.className = 'brand-name truncate';
                 title.innerHTML = 'Quiz Library <span class="brand-amp">&amp;</span> Gym';
-                renderZoneTabs('');
             } else renderScreenTitle(tab);
             if (mode !== 'study') { stopBuzzTimer(); gymRun = null; showingRoundResult = false; }
             if (mode === 'reading') renderReading();
@@ -3110,14 +3054,6 @@ $('openImportModalBtn').addEventListener('click', () => {
         window.dropKey = function(a, i) {
             settings.keys = { ...settings.keys, [a]: keysOf(a).filter((_, j) => j !== i) };
             keyWait = null; keyNote = '';
-            saveKeys();
-        };
-        window.setKeyPreset = function(mode) {
-            settings.keyMode = mode;
-            settings.keys = Object.fromEntries(Object.entries(settings.keys || {}).filter(([a]) => !KEY_ARROW[a]));
-            const lost = new Set(Object.keys(KEY_ARROW).flatMap(a => takeKey(a, keysOf(a)[0])));
-            keyWait = null;
-            keyNote = `判定を${mode === 'num' ? '1234キー' : '十字キー'}にしました。${lost.size ? `かぶっていた「${[...lost].join('」「')}」からは外しました。` : ''}`;
             saveKeys();
         };
         window.resetKeys = function() {
@@ -3447,105 +3383,12 @@ $('openImportModalBtn').addEventListener('click', () => {
             saveTiers();
             saveStudyLog();
             updateMasteryDashboard();
-            checkAchievements();
             return ups;
         }
         function tierCounts(qs = questions) {
             const c = [0, 0, 0, 0, 0];
             qs.forEach(q => { const t = getTier(q.id); if (t >= 0) c[t]++; });
             return c;
-        }
-
-        // ==================== 実績 ====================
-        // goal: 今いくつ / いくつで解除（「次の目標まで」に使う）
-        const ACH = (id, icon, name, desc, key, n) => ({ id, icon, name, desc, key, n, test: s => (s[key] || 0) >= n, goal: s => [s[key] || 0, n] });
-        const ACHIEVEMENTS = [
-            ACH('k1', '🌱', 'はじめの一問', 'PD-SCORE 1', 'pd', 1),
-            ACH('k50', '📗', 'PD 50', 'PD-SCORE 50', 'pd', 50),
-            ACH('k100', '📘', 'PD 100', 'PD-SCORE 100', 'pd', 100),
-            ACH('k200', '📙', 'PD 200', 'PD-SCORE 200', 'pd', 200),
-            ACH('k500', '📚', 'PD 500', 'PD-SCORE 500', 'pd', 500),
-            ACH('k1000', '🏛️', 'PD 1000', 'PD-SCORE 1000', 'pd', 1000),
-            ACH('k2000', '🗼', 'PD 2000', 'PD-SCORE 2000', 'pd', 2000),
-            ACH('k3000', '👑', 'PD 3000', 'PD-SCORE 3000', 'pd', 3000),
-            ACH('k5000', '🌋', 'PD 5000', 'PD-SCORE 5000', 'pd', 5000),
-            ACH('k10000', '🪐', 'PD 10000', 'PD-SCORE 10000', 'pd', 10000),
-            ACH('dia1', '💎', '初DIAMOND', 'D-SCORE 1', 'd', 1),
-            ACH('dia10', '💍', 'D 10', 'D-SCORE 10', 'd', 10),
-            ACH('d50', '🔷', 'D 50', 'D-SCORE 50', 'd', 50),
-            ACH('dia100', '🌌', 'D 100', 'D-SCORE 100', 'd', 100),
-            ACH('d300', '🌠', 'D 300', 'D-SCORE 300', 'd', 300),
-            ACH('d1000', '✨', 'D 1000', 'D-SCORE 1000', 'd', 1000),
-            ACH('d3000', '🌟', 'D 3000', 'D-SCORE 3000', 'd', 3000),
-            ACH('gold1', '🟡', '初GOLD', 'GOLD以上の問題ができた', 'gold', 1),
-            ACH('m1', '🥉', '初メダル', '問題集で銅メダル（PD率50%）', 'medals', 1),
-            ACH('m3', '🥇', '初金メダル', '問題集で金メダル（PD率90%）', 'golds', 1),
-            ACH('m3x5', '🎖️', '金メダル 5冊', '5冊で金メダル以上', 'golds', 5),
-            ACH('book1', '💠', 'はじめての AP', '1冊の全問を PLATINA 以上に（ALL PLATINA・5問以上）', 'ap', 1),
-            ACH('book5', '🏆', 'AP 5冊', '5冊を ALL PLATINA に', 'ap', 5),
-            ACH('ad1', '🌈', 'はじめての AD', '1冊の全問を DIAMOND に（ALL DIAMOND・5問以上）', 'ad', 1),
-            ACH('ad5', '🏰', 'AD 5冊', '5冊を ALL DIAMOND に', 'ad', 5),
-            ACH('draft100', '🎯', 'スカウト 100', '100問を仕分け', 'drafted', 100),
-            ACH('draft1000', '🔭', 'スカウト 1000', '1000問を仕分け', 'drafted', 1000),
-            ACH('goal1', '✅', '目標達成', '今日の目標をはじめて達成', 'goalHits', 1),
-            ACH('gs3', '📅', '目標 3日連続', '3日続けて今日の目標を達成', 'goalStreak', 3),
-            ACH('gs7', '🗓️', '目標 7日連続', '1週間続けて今日の目標を達成', 'goalStreak', 7),
-            ACH('st3', '🔥', '3日連続', '3日続けて学習', 'streak', 3),
-            ACH('st7', '🔥', '7日連続', '1週間続けて学習', 'streak', 7),
-            ACH('st30', '☄️', '30日連続', '1か月続けて学習', 'streak', 30),
-            ACH('in7', '🔑', '皆勤 1週間', '7日連続でログイン', 'loginBest', 7),
-            ACH('in30', '🗝️', '皆勤 1か月', '30日連続でログイン', 'loginBest', 30),
-            ACH('tr7', '🔥', '鍛錬の1週間', 'TRAINING を7日連続', 'trainBest', 7),
-            ACH('tr30', '🌋', '鍛錬の1か月', 'TRAINING を30日連続', 'trainBest', 30),
-            ACH('rv7', '💎', '復習の1週間', 'REVIEW を7日連続', 'reviewBest', 7),
-            ACH('rv30', '🔮', '復習の1か月', 'REVIEW を30日連続', 'reviewBest', 30),
-            ACH('combo10', '⚡', '10コンボ', 'Gymで10連続', 'combo', 10),
-            ACH('combo30', '🌩️', '30コンボ', 'Gymで30連続', 'combo', 30)
-        ];
-        function achievementStats() {
-            const counts = tierCounts();
-            let medals = 0, golds = 0, ap = 0, ad = 0;
-            setIndex().forEach(ids => {
-                const m = masteryInfo(ids);
-                if (m.lv >= 1) medals++;
-                if (m.lv >= 3) golds++;
-                if (m.n >= 5 && m.lv >= 4) ap++;
-                if (m.n >= 5 && m.lv >= 5) ad++;
-            });
-            return {
-                counts,
-                pd: counts[3] + counts[4], knowledge: counts[3] + counts[4], d: counts[4],
-                gold: counts[2] + counts[3] + counts[4],
-                medals, golds, ap, ad,
-                drafted: Object.values(studyLog).reduce((a, l) => a + (l?.drafted || 0), 0),
-                streak: getDayStreak(),
-                combo: records.bestCombo || 0,
-                goalStreak: goalStreak(),
-                goalHits: Object.values(studyLog).filter(l => l?.gh).length,
-                ...streakBests()
-            };
-        }
-        function streakBests() {
-            try {
-                const b = k => streakInfo(STREAKS.find(s => s.key === k)).best;
-                return { loginBest: b('login'), trainBest: b('train'), reviewBest: b('review') };
-            } catch { return { loginBest: 0, trainBest: 0, reviewBest: 0 }; }
-        }
-        function checkAchievements() {
-            const s = achievementStats();
-            const fresh = ACHIEVEMENTS.filter(a => !unlockedAchievements.has(a.id) && a.test(s));
-            if (!fresh.length) return;
-            fresh.forEach(a => unlockedAchievements.add(a.id));
-            saveJSON('quiz_achievements', [...unlockedAchievements]);
-            fresh.forEach((a, i) => setTimeout(() => showToast(`${a.icon} 実績解除「${a.name}」`, 2600), 600 + i * 900));
-        }
-        // まだ取っていない実績のうち、達成に近いもの
-        function nextMilestones(s, k = 2) {
-            return ACHIEVEMENTS.filter(a => !unlockedAchievements.has(a.id))
-                .map(a => { const [c, n] = a.goal(s); return { a, c: Math.min(c, n), n, r: c / n }; })
-                .filter(x => x.r < 1)
-                .sort((x, y) => y.r - x.r || x.n - y.n)
-                .slice(0, k);
         }
 
         // ==================== 出版年: 今年・去年はボタン、ほかの年は入力（年が明ければボタンの年も自動で変わる） ====================
@@ -3902,16 +3745,6 @@ $('openImportModalBtn').addEventListener('click', () => {
             if (gp) gp.innerHTML = goalPanelHtml(now, eg, tg);
             const sg = $('streakGrid');
             if (sg && document.body.dataset.screen === 'records') sg.innerHTML = streaksHtml();
-            // 次の目標（実績）まで
-            const nm = $('nextMilestone');
-            if (nm) nm.innerHTML = nextMilestones(achievementStats()).map(({ a, c, n }) => `
-                <div class="next-ms">
-                    <div class="flex items-baseline justify-between gap-2 text-xs">
-                        <span class="truncate"><span class="font-game text-[10px] tracking-widest text-amber-300 mr-1.5">NEXT</span>${a.icon} <b class="text-slate-100">${escapeHtml(a.name)}</b> <span class="text-slate-500">${escapeHtml(a.desc)}</span></span>
-                        <span class="shrink-0 font-bold text-amber-200">あと ${(n - c).toLocaleString('ja-JP')}</span>
-                    </div>
-                    <div class="h-1.5 mt-1 bg-slate-800 overflow-hidden"><div class="h-full next-ms-fill" style="width:${Math.max(2, c / n * 100)}%"></div></div>
-                </div>`).join('');
             renderHome({ counts, pd, d, eg, tg, done });
         }
         // 目標のバー1本
@@ -4547,15 +4380,6 @@ $('openImportModalBtn').addEventListener('click', () => {
             showToast('🎯 仕分け待ちに入れました', 1400);
             drawReadList();
         };
-        // 右上の「⋯」: 外側を押す・中の項目を選ぶ・Esc で閉じる
-        {
-            const hm = $('headerMenu');
-            document.addEventListener('pointerdown', e => { if (hm.open && !hm.contains(e.target)) hm.open = false; }, true);
-            hm.addEventListener('click', e => { if (e.target.closest('button')) hm.open = false; });
-            document.addEventListener('keydown', e => { if (e.key === 'Escape' && hm.open) hm.open = false; });
-            document.addEventListener('focusin', e => { if (hm.open && !hm.contains(e.target)) hm.open = false; });
-        }
-
         // ==================== 効果音 ====================
         // ○でも×でも同じ音。1問ごとに音階が1つずつ上がっていく（正誤ではなく「進んでいる」を伝える）
         let sfxCtx = null, sfxStep = 0;
@@ -5675,8 +5499,7 @@ $('openImportModalBtn').addEventListener('click', () => {
             paintSfxToggles();
             drawSoundNow();
             $('setDataSec').classList.toggle('hidden', !!paused); // 出題の途中でデータは入れ替えない
-            $('settingCheckEvery').value = String(checkEvery());
-            $('settingFmtWhen').value = settings.fmtWhen === 'after' ? 'after' : 'always';
+            { const fa = fmtAfter(); for (const [k, id] of FW_IDS) $(id).value = fa[k] ? '1' : '0'; }
             showEl('studySettingsModal');
         };
         window.closeStudySettings = function() {
@@ -5687,8 +5510,8 @@ $('openImportModalBtn').addEventListener('click', () => {
         window.saveStudySettings = function() {
             const clamp = (v, lo, hi, d) => { const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d; };
             settings.buzzSpeed = clamp($('settingBuzzSpeed').value, 2, 40, DEFAULT_SETTINGS.buzzSpeed);
-            settings.fmtWhen = $('settingFmtWhen').value;
-            settings.checkEvery = Number($('settingCheckEvery').value);
+            settings.fmtAfter = Object.fromEntries(FW_IDS.map(([k, id]) => [k, $(id).value === '1']));
+            delete settings.fmtWhen;
             saveSettings();
             renderKeyHints();
             closeStudySettings();
@@ -5785,18 +5608,6 @@ $('openImportModalBtn').addEventListener('click', () => {
             drawGrowth('historyChart', view, view.map(x => x.pd), view.map(x => x.log.gained || 0), 'gr-pd', 'PD-SCORE', 'text-emerald-300');
             drawGrowth('dHistoryChart', view, view.map(x => x.dsc), diff('dsc'), 'gr-d', 'D-SCORE', 'text-violet-300');
             renderCollection();
-
-            const s = achievementStats();
-            const shownAch = ACHIEVEMENTS;
-            $('achvCount').textContent = `${ACHIEVEMENTS.filter(a => unlockedAchievements.has(a.id)).length} / ${ACHIEVEMENTS.length}`;
-            $('achievementGrid').innerHTML = shownAch.map(a => {
-                const got = unlockedAchievements.has(a.id);
-                const [c, n] = a.goal(s);
-                return `<div class="achv ${got ? 'achv-on' : ''}" title="${escapeAttr(a.desc)}">
-                    <div class="text-2xl">${got ? a.icon : '🔒'}</div>
-                    <div class="text-[10px] font-bold mt-1 leading-tight">${escapeHtml(a.name)}</div>
-                    ${got ? '' : `<div class="achv-prog"><div style="width:${Math.min(100, c / n * 100)}%"></div></div><div class="text-[9px] mt-0.5 tabular-nums">${Math.min(c, n).toLocaleString('ja-JP')}/${n.toLocaleString('ja-JP')}</div>`}</div>`;
-            }).join('');
         }
 
         function stopBuzzTimer() {
@@ -5998,7 +5809,7 @@ $('openImportModalBtn').addEventListener('click', () => {
             }
             return idx.map(i => ({ c: chars[i], used: false }));
         }
-        function checkEvery() { const n = Number(settings.checkEvery ?? 5); return n > 0 ? n : 0; } // 0 = 最後にまとめて
+        function checkEvery() { return 5; } // 5問溜まったら、途中ではさむ
         // まだ PICK UP していない、2回連続×の問題
         function checkLeft() { const done = round.checked || []; return (round.missed || []).filter(id => !done.includes(id)); }
         // mid = トレーニングの途中ではさむ PICK UP（終わったら続きに戻る）
@@ -6264,7 +6075,7 @@ $('openImportModalBtn').addEventListener('click', () => {
         // ==================== ふりがな・スラッシュ・クイック編集 ====================
         // ふりがな: ｜漢字《かんじ》 または 漢字《かんじ》（直前の漢字に付く）
         var RUBY_RE = /[｜|]([^｜|《》\n]+?)《([^《》\n]+?)》|([\p{Script=Han}々〆ヶ]+)《([^《》\n]+?)》/gu;
-        // 装飾: <b>太字</b> <u>下線</u> <r>赤</r> <y>黄</y> <c>水色</c>（文字数には数えない）
+        // 装飾: <b>太字</b> <u>下線</u> <y>黄色</y>（文字数には数えない）。前に付けた <r>赤</r> <c>水色</c> も黄色で出す
         var FMT_TAG_RE = /<(\/?)([buryc])>/g;
         function stripFmt(text) { return String(text ?? '').replace(FMT_TAG_RE, ''); }
         function rubyTokens(text) {
@@ -6273,7 +6084,7 @@ $('openImportModalBtn').addEventListener('click', () => {
             const out = [], st = { b: 0, u: 0, col: [] };
             let last = 0;
             const push = chunk => {
-                const f = [st.b ? 'fb' : '', st.u ? 'fu' : '', st.col.length ? 'f' + st.col[st.col.length - 1] : ''].filter(Boolean).join(' ');
+                const f = [st.b ? 'fb' : '', st.u ? 'fu' : '', st.col.length ? 'fy' : ''].filter(Boolean).join(' ');
                 for (const t of rubyTokensRaw(chunk)) { if (f) t.f = f; out.push(t); }
             };
             for (const m of s.matchAll(FMT_TAG_RE)) {
@@ -6396,7 +6207,7 @@ $('openImportModalBtn').addEventListener('click', () => {
             if (has && qe?.deco) p.style.minHeight = p.offsetHeight + 'px';
             drawRubySpots(box);
         }
-        // mode 'edit' = 問題文・解答・メモを書きかえる / 'deco' = 文字はそのまま、ふりがな・太字・下線・色だけ付ける
+        // mode 'edit' = 問題文・解答・メモを書きかえる / 'deco' = 文字はそのまま、ふりがな・太字・下線・黄色だけ付ける
         window.quickEdit = function(kind, mode = 'edit') {
             if (cardFlying || qe || paused) return;
             const deco = mode === 'deco';
@@ -6513,7 +6324,7 @@ $('openImportModalBtn').addEventListener('click', () => {
             return true;
         };
         window.qeApplyRubySave = function() { if (qeApplyRuby()) qeSave(); };
-        // 装飾（太字・下線・色）: 選んだ文字をタグで囲む。'x' = 選んだところ（選ばなければ全部）の装飾を消す
+        // 装飾（太字・下線・黄色）: 選んだ文字をタグで囲む。'x' = 選んだところ（選ばなければ全部）の装飾を消す
         function fmtApply(ta, tag) {
             let s = ta.selectionStart, e = ta.selectionEnd;
             const v = ta.value;
@@ -6547,7 +6358,17 @@ $('openImportModalBtn').addEventListener('click', () => {
             if (!fmtApply(ta, tag)) { showToast('装飾する文字を選んでから押してください', 1600); return; }
             ta.focus();
         };
-        function applyFmtWhen() { document.body.classList.toggle('fmt-after', settings.fmtWhen === 'after'); }
+        // 装飾ごとに「解答のあと」で出すか（v61 までの fmtWhen: after は太字・下線・色をまとめて後に）
+        var FW_IDS = [['ruby', 'fwRuby'], ['b', 'fwB'], ['u', 'fwU'], ['y', 'fwY']];
+        function fmtAfter() {
+            if (settings.fmtAfter) return settings.fmtAfter;
+            const a = settings.fmtWhen === 'after';
+            return { ruby: false, b: a, u: a, y: a };
+        }
+        function applyFmtWhen() {
+            const fa = fmtAfter();
+            for (const [k] of FW_IDS) document.body.classList.toggle('fa-' + k, !!fa[k]);
+        }
         // 解答の後ろのかっこがよみ（かなだけ）なら上にのせる: 鬼灯（ほおずき） → ｜鬼灯《ほおずき》
         var PAREN_YOMI_RE = /^(\s*)([^（(]+?)\s*[（(]\s*([\p{Script=Hiragana}\p{Script=Katakana}ー・゠\s]+?)\s*[）)](.*)$/su;
         function parenYomi(v) {
@@ -6827,7 +6648,7 @@ $('openImportModalBtn').addEventListener('click', () => {
                     <div class="qe-ruby hidden"><span class="qe-base"></span><span class="text-slate-500">の よみ</span><input class="qe-yomi" placeholder="ひらがな"><button onclick="qeApplyRuby()">付ける<kbd class="kk">ENTER</kbd></button><button class="is-main" onclick="qeApplyRubySave()">付けて保存<kbd class="kk">CTRL+ENTER</kbd></button></div>
                     <p class="qe-msg"></p>
                     <div class="qe-tools">
-                        <span class="fmt-bar"><button type="button" onmousedown="event.preventDefault()" onclick="qeFmt('b')" class="fmt-b" title="太字">B</button><button type="button" onmousedown="event.preventDefault()" onclick="qeFmt('u')" class="fmt-u" title="下線">U</button><button type="button" onmousedown="event.preventDefault()" onclick="qeFmt('r')" class="fmt-r" title="赤">赤</button><button type="button" onmousedown="event.preventDefault()" onclick="qeFmt('y')" class="fmt-y" title="黄">黄</button><button type="button" onmousedown="event.preventDefault()" onclick="qeFmt('c')" class="fmt-c" title="水色">水</button><button type="button" onmousedown="event.preventDefault()" onclick="qeFmt('x')" class="fmt-x" title="選んだところ（選ばなければ全部）の装飾を消す">消す</button></span>
+                        <span class="fmt-bar"><button type="button" onmousedown="event.preventDefault()" onclick="qeFmt('b')" class="fmt-b" title="太字">B</button><button type="button" onmousedown="event.preventDefault()" onclick="qeFmt('u')" class="fmt-u" title="下線">U</button><button type="button" onmousedown="event.preventDefault()" onclick="qeFmt('y')" class="fmt-y" title="黄色">黄</button><button type="button" onmousedown="event.preventDefault()" onclick="qeFmt('x')" class="fmt-x" title="選んだところ（選ばなければ全部）の装飾を消す">消す</button></span>
                         <button class="qe-deco-only qe-undo" onmousedown="event.preventDefault()" onclick="qeUndo()" disabled title="1つ前に戻す">↶ 戻す</button>
                         <button class="qe-deco-only" onclick="qeRuby()" title="文字を選んでから押す（解答欄で選ばずに押すと答え全体）">ふりがな</button>
                         <button class="qe-paren qe-deco-only hidden" onmousedown="event.preventDefault()" onclick="qeParenRuby()" title="（ ）の前の言葉を選んで押す → （よみ）をその言葉のふりがなにする。選ばずに押すと「漢字（かな）」をまとめて">（よみ）を上に</button>
@@ -8692,13 +8513,12 @@ $('openImportModalBtn').addEventListener('click', () => {
         const navModals = () => Object.keys(NAV_CLOSE).filter(id => isShown(id)).sort((a, b) => (+getComputedStyle($(a)).zIndex || 0) - (+getComputedStyle($(b)).zIndex || 0));
         function navDepth() {
             const play = !!endAsk || (!paused && !!pauseKind());
-            return (navScreen() !== 'home' ? 1 : 0) + (play ? 1 : 0) + (qe ? 1 : 0) + navModals().length + ($('headerMenu').open ? 1 : 0);
+            return (navScreen() !== 'home' ? 1 : 0) + (play ? 1 : 0) + (qe ? 1 : 0) + navModals().length;
         }
         // いま見えているものを1段だけ閉じる
         function navStep() {
             const top = navModals().pop();
-            if ($('headerMenu').open) $('headerMenu').open = false;
-            else if (top) NAV_CLOSE[top]();
+            if (top) NAV_CLOSE[top]();
             else if (qe) qeCancel();
             else if (endAsk) endAnswer(isShown('endSkipBtn') ? 'skip' : 'go');
             else if (!paused && pauseKind()) pausePlay(); // 出題中は、まず一時停止
@@ -8736,7 +8556,7 @@ $('openImportModalBtn').addEventListener('click', () => {
         });
         {
             const ob = new MutationObserver(navSoon);
-            [document.body, $('headerMenu'), ...[...Object.keys(NAV_CLOSE), 'pauseModal', 'endModal', 'studyMainCard', 'scrambleBox', 'draftPlay', 'studyCardBody', 'sortCard'].map($)]
+            [document.body, ...[...Object.keys(NAV_CLOSE), 'pauseModal', 'endModal', 'studyMainCard', 'scrambleBox', 'draftPlay', 'studyCardBody', 'sortCard'].map($)]
                 .forEach(el => ob.observe(el, { attributes: true, attributeFilter: ['class', 'data-screen', 'open'] }));
             navSoon();
         }
