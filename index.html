@@ -537,10 +537,13 @@
         .fm.fb { font-weight: 900; -webkit-text-stroke: .045em currentColor; paint-order: stroke fill; }
         .fm.fu { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; }
         .fm.fy { color: #facc15; } .fm.fu.fy { text-decoration-color: #facc15; }
+        /* 黄色の文字をほんのり光らせる（設定でなしにできる） */
+        body.fy-glow .fm.fy, body.fy-glow .fm.fy :is(ruby, span):not(.text-slate-500, rt *) { text-shadow: 0 0 .3em rgba(250, 204, 21, .6), 0 0 .85em rgba(250, 204, 21, .4) !important; }
         /* 設定で「解答のあと」にした装飾は、答えを出すまで消しておく（場所はそのまま） */
         body.fa-b :is(#studyCardBody:has(#studyAnswerBox.hidden), #sortCard:has(#sortAnswerBox.hidden)) .fm.fb { font-weight: inherit; -webkit-text-stroke: 0; }
         body.fa-u :is(#studyCardBody:has(#studyAnswerBox.hidden), #sortCard:has(#sortAnswerBox.hidden)) .fm.fu { text-decoration: none; }
         body.fa-y :is(#studyCardBody:has(#studyAnswerBox.hidden), #sortCard:has(#sortAnswerBox.hidden)) .fm.fy { color: inherit; }
+        body.fa-y :is(#studyCardBody:has(#studyAnswerBox.hidden), #sortCard:has(#sortAnswerBox.hidden)) :is(.fm.fy, .fm.fy *) { text-shadow: none !important; }
         body.fa-ruby :is(#studyCardBody:has(#studyAnswerBox.hidden), #sortCard:has(#sortAnswerBox.hidden)) rt { visibility: hidden; }
         body.fa-ruby :is(#studyCardBody:has(#studyAnswerBox.hidden), #sortCard:has(#sortAnswerBox.hidden)) rt :is(.buzz-mark, .u-slash) { visibility: visible; }
         .fmt-when { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem .75rem; margin-top: .35rem; }
@@ -987,31 +990,40 @@
         .swipe-stage.locked .swipe-btn { opacity: 0; }
         .swipe-stage:has(.swipe-card.editing) .swipe-btn { opacity: 0; pointer-events: none; }
         .play-back, .play-remain { white-space: nowrap; }
-        /* ==== スマホの出題画面: カードは横いっぱい・低め、矢印はその下に大きく（カードの下の端に重なる） ==== */
+        /* ==== スマホの出題画面: カードは画面いっぱい。大きな矢印は十字のまま、カードの端に重ねる ====
+           問題文は上半分・解答は下半分に置き、左右の矢印が通る真ん中の帯（--band）をあけておく */
         @media (max-width: 640px) {
             .play-bar, .play-bar > span { gap: .35rem; }
             .play-back { padding: .5rem .55rem; font-size: .72rem; }
-            .swipe-stage { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); grid-template-rows: auto auto auto; gap: 0; align-content: center; }
-            .swipe-stage .swipe-card { grid-column: 1 / -1; grid-row: 1; min-height: calc(var(--sh, 100vh) * .56); max-height: calc(var(--sh, 100vh) - 8.2rem); padding: .8rem .8rem 1.9rem; }
-            .swipe-stage .swipe-card.editing { max-height: var(--sh, 100vh); }
+            .swipe-stage { --up: 2.5rem; --down: 0rem; --band: 6.4rem; grid-template-columns: minmax(0, 1fr); grid-template-rows: var(--up) minmax(0, 1fr) var(--down); gap: 0; }
+            #sortStage { --down: 2.5rem; }
+            .swipe-stage .swipe-card { grid-column: 1; grid-row: 2; padding: 1.9rem .8rem 1rem; }
+            #sortStage .swipe-card { padding-bottom: 1.9rem; }
+            .swipe-stage .swipe-card.editing { grid-row: 1 / -1; padding: .8rem; }
             .swipe-stage:has(.swipe-card.editing) .swipe-btn { display: none; }
+            .swipe-card:not(.editing)::before, .swipe-card:not(.editing)::after { display: none; }
+            /* 1段目 = 問題文、2段目 = 帯（問題文が長いときは、その分だけ縮む） */
+            .swipe-card .q-text-wrap { --half: calc((var(--sh, 100vh) - var(--up) - var(--down) - var(--band)) / 2 - 6.1rem); display: grid; align-items: center; grid-template-rows: minmax(var(--half), auto) minmax(0, 1fr); min-height: calc(var(--half) + var(--band)); }
+            .swipe-card .q-text { width: 100%; }
+            .swipe-card .answer-box { margin-top: .4rem; }
+            .swipe-card #studyBuzzInfo { margin-top: 0; }
+            .swipe-card .reveal-panel { margin-top: auto; margin-bottom: auto; }
             .card-top { order: -1; flex-wrap: wrap; row-gap: .4rem; margin-bottom: .6rem; }
             .card-top .card-src { flex: 1 0 100%; text-align: center; }
             .card-top .qe-btns { margin: 0 auto; }
-            .swipe-stage .swipe-btn { z-index: 6; margin-top: -1.5rem; padding: 0; gap: .3rem; font-size: .85rem; }
-            .swipe-stage .swipe-left { grid-column: 1; grid-row: 2 / span 2; justify-self: start; align-self: center; padding-left: .3rem; }
-            .swipe-stage .swipe-right { grid-column: 3; grid-row: 2 / span 2; justify-self: end; align-self: center; padding-right: .3rem; }
-            .swipe-stage .swipe-up { grid-column: 2; grid-row: 2; }
-            .swipe-stage .swipe-down { grid-column: 2; grid-row: 3; margin-top: .3rem; }
+            .swipe-stage .swipe-btn { grid-column: 1; z-index: 6; padding: 0; gap: .2rem; font-size: .85rem; white-space: nowrap; touch-action: none; }
+            .swipe-stage .swipe-btn small { display: none; }
+            .swipe-stage .swipe-left { grid-row: 2; justify-self: start; align-self: center; }
+            .swipe-stage .swipe-right { grid-row: 2; justify-self: end; align-self: center; }
+            .swipe-stage .swipe-left, .swipe-stage .swipe-right { flex-flow: row wrap; width: 7.6rem; gap: .1rem .35rem; }
+            /* 上下: 矢印を真ん中に、文字はその右に */
+            .swipe-stage .swipe-up { grid-row: 1; justify-self: center; align-self: start; }
+            .swipe-stage .swipe-down { grid-row: 3; justify-self: center; align-self: end; }
+            .swipe-stage .swipe-up, .swipe-stage .swipe-down { display: grid; grid-template-columns: 4.6rem auto 4.6rem; justify-items: start; gap: .4rem; }
+            .swipe-stage .swipe-up .chev:not(.ghost), .swipe-stage .swipe-down .chev:not(.ghost) { grid-column: 2; width: 2.4rem; height: 4.3rem; }
             .swipe-stage .swipe-down[aria-hidden] { display: none; }
             .swipe-left br { display: none; }
-            .swipe-stage .swipe-left .chev:not(.ghost), .swipe-stage .swipe-right .chev:not(.ghost) { width: 6.6rem; height: 3.7rem; }
-            #studyStage .swipe-up { flex-direction: column; }
-            #studyStage .swipe-up .chev:not(.ghost) { width: 2.9rem; height: 5.2rem; }
-            #sortStage .swipe-up, #sortStage .swipe-down { width: 7.2rem; justify-content: flex-start; gap: .5rem; white-space: nowrap; }
-            #sortStage .swipe-up small, #sortStage .swipe-down small { display: none; }
-            #sortStage .swipe-up .chev:not(.ghost), #sortStage .swipe-down .chev:not(.ghost) { flex-shrink: 0; width: 2.1rem; height: 3.8rem; }
-            .swipe-stage .swipe-btn .chev.ghost { top: 42%; }
+            .swipe-stage .swipe-left .chev:not(.ghost), .swipe-stage .swipe-right .chev:not(.ghost) { width: 7.6rem; height: 4.2rem; }
         }
     </style>
 </head>
@@ -1747,6 +1759,9 @@ service cloud.firestore {
                     <label><span class="text-yellow-400">黄色</span><select id="fwY" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-2 text-white"><option value="0">最初から</option><option value="1">解答のあと</option></select></label>
                 </div>
             </div>
+            <label class="block text-sm text-slate-300 sm:col-span-2"><span class="fm fy">黄色の文字</span>を光らせる
+                <select id="settingGlow" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white"><option value="1">あり</option><option value="0">なし</option></select>
+            </label>
             <label class="block text-sm text-slate-300">早押し表示の速さ（文字/秒）
                 <input id="settingBuzzSpeed" type="number" min="2" max="40" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white">
             </label>
@@ -2884,13 +2899,16 @@ $('openImportModalBtn').addEventListener('click', () => {
         function attachSwipe(card, stage, dirs, choose, onTap) {
             let s = null, moved = false, tappedAt = 0;
             card.style.touchAction = 'none';
-            card.addEventListener('pointerdown', e => {
+            // スマホでは矢印がカードに重なるので、矢印の上から始めたスワイプも同じように受ける（タップは矢印自身の click）
+            const parts = [card, ...stage.querySelectorAll('button.swipe-btn')];
+            const on = (t, f) => parts.forEach(el => el.addEventListener(t, f));
+            on('pointerdown', e => {
                 if (e.pointerType === 'mouse' || cardFlying || card.classList.contains('editing')) return;
                 // 答えを出す前（locked）はスワイプはしないが、タップは受け付ける
-                s = { x: e.clientX, y: e.clientY, id: e.pointerId, swipe: !stage.classList.contains('locked'), top: card.scrollTop };
+                s = { x: e.clientX, y: e.clientY, id: e.pointerId, swipe: !stage.classList.contains('locked'), top: card.scrollTop, btn: e.currentTarget !== card };
                 moved = false;
             });
-            card.addEventListener('pointermove', e => {
+            on('pointermove', e => {
                 if (!s || e.pointerId !== s.id) return;
                 let dx = e.clientX - s.x, dy = e.clientY - s.y;
                 if (s.scroll) { card.scrollTop = s.top - dy; return; }
@@ -2915,11 +2933,12 @@ $('openImportModalBtn').addEventListener('click', () => {
                 if (!s || e.pointerId !== s.id) return;
                 let dx = e.clientX - s.x, dy = e.clientY - s.y;
                 if (!dirs.includes('up') && !dirs.includes('down')) dy = 0;
-                const swipe = s.swipe;
+                const swipe = s.swipe, onBtn = s.btn;
                 s = null;
                 card.classList.remove('dragging');
                 stage.querySelectorAll('.swipe-btn.flash').forEach(b => b.classList.remove('flash'));
                 if (!moved) {
+                    if (onBtn) return;
                     // カードの中のボタン（編集など）は、そのボタン自身の click に任せる
                     const btn = e.target?.closest?.('button');
                     if (btn && card.contains(btn) && !btn.classList.contains('reveal-panel')) return;
@@ -2935,8 +2954,8 @@ $('openImportModalBtn').addEventListener('click', () => {
                     card.classList.add('snap-back'); setTimeout(() => card.classList.remove('snap-back'), 200);
                 }
             };
-            card.addEventListener('pointerup', end);
-            card.addEventListener('pointercancel', end);
+            on('pointerup', end);
+            on('pointercancel', end);
             // スワイプした指を離したときに「答えを見る」などのタップが起きないように
             // タップは上で処理済みなので、あとから来る click では二重に動かさない
             card.addEventListener('click', e => { if (moved || Date.now() - tappedAt < 700) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
@@ -5545,6 +5564,7 @@ $('openImportModalBtn').addEventListener('click', () => {
             drawSoundNow();
             $('setDataSec').classList.toggle('hidden', !!paused); // 出題の途中でデータは入れ替えない
             { const fa = fmtAfter(); for (const [k, id] of FW_IDS) $(id).value = fa[k] ? '1' : '0'; }
+            $('settingGlow').value = settings.glow === false ? '0' : '1';
             showEl('studySettingsModal');
         };
         window.closeStudySettings = function() {
@@ -5557,6 +5577,7 @@ $('openImportModalBtn').addEventListener('click', () => {
             settings.buzzSpeed = clamp($('settingBuzzSpeed').value, 2, 40, DEFAULT_SETTINGS.buzzSpeed);
             settings.fmtAfter = Object.fromEntries(FW_IDS.map(([k, id]) => [k, $(id).value === '1']));
             delete settings.fmtWhen;
+            settings.glow = $('settingGlow').value === '1';
             saveSettings();
             renderKeyHints();
             closeStudySettings();
@@ -6414,6 +6435,7 @@ $('openImportModalBtn').addEventListener('click', () => {
         function applyFmtWhen() {
             const fa = fmtAfter();
             for (const [k] of FW_IDS) document.body.classList.toggle('fa-' + k, !!fa[k]);
+            document.body.classList.toggle('fy-glow', settings.glow !== false);
         }
         // 解答の後ろのかっこがよみ（かなだけ）なら上にのせる: 鬼灯（ほおずき） → ｜鬼灯《ほおずき》
         var PAREN_YOMI_RE = /^(\s*)([^（(]+?)\s*[（(]\s*([\p{Script=Hiragana}\p{Script=Katakana}ー・゠\s]+?)\s*[）)](.*)$/su;
