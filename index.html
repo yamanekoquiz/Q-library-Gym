@@ -3341,6 +3341,7 @@ $('openImportModalBtn').addEventListener('click', () => {
             e.t = t;
             e.m = 0;
             delete e.dp;
+            delete e.iv; // 間隔は新しい等級のめやすから数え直す
             if (cur < T_PLATINA && t >= T_PLATINA) gainKnowledge(id);
             if (cur >= 0 && t > cur) pendingRankUps.push({ id, from: cur, to: t });
             if (cur < 0 || (cur < T_PLATINA) !== (t < T_PLATINA)) e.g = Date.now(); // TRAINING / REVIEW に入った時刻（新入り優先用）
@@ -5057,10 +5058,10 @@ $('openImportModalBtn').addEventListener('click', () => {
                 const k = Math.max(Math.min(adN, n), n - base.length); // AD 以外が足りなければ AD で埋める
                 return [...base.slice(0, n - Math.min(k, ad.length)), ...ad.slice(0, k)];
             }
-            // TRAINING: 決めた割合（mix = [GOLD, SILVER, BRONZE]）で、それぞれしばらく出ていない順に取ってから混ぜる。
+            // TRAINING: 決めた割合（mix = [GOLD, SILVER, BRONZE]）で、それぞれ忘れそうな順に取ってから混ぜる。
             // 途中でやめても下の等級だけ残らないように、等級の順には並べない
-            const seen = id => questionTiers[id]?.seen || 0;
-            const by = [T_GOLD, T_SILVER, T_BRONZE].map(t => shuffle(pool.filter(id => getTier(id) === t)).sort((a, b) => seen(a) - seen(b)));
+            // それぞれの等級の中は「忘れそうな順」（間隔反復）
+            const by = [T_GOLD, T_SILVER, T_BRONZE].map(t => sortByDue(pool.filter(id => getTier(id) === t)));
             const take = [], total = mix ? mix.reduce((a, x) => a + x, 0) : 0;
             if (total) {
                 const r = Math.min(1, n / total), s = Math.round(mix[1] * r), b = Math.round(mix[2] * r);
@@ -5383,23 +5384,67 @@ $('openImportModalBtn').addEventListener('click', () => {
         // due = 忘れそうな順（REVIEW）: 等級が高いほど間をあけ、×が残っている問題は早めに
         const ORDER_OPTS = { due: '忘れそうな順', old: '古い順', new: '新入り優先', random: 'ランダム', all: '卒業も含めてランダム' };
         function gymOrderKey() { return settings.gymMode === 'review' ? 'reviewOrder' : 'trainOrder'; }
-        function gymOrderOpts() { return settings.gymMode === 'review' ? ['due', 'old', 'new', 'random', 'all'] : ['old', 'new', 'random']; }
+        function gymOrderOpts() { return settings.gymMode === 'review' ? ['due', 'old', 'new', 'random', 'all'] : ['due', 'old', 'new', 'random']; }
         function gymOrder() { const o = settings[gymOrderKey()]; return gymOrderOpts().includes(o) ? o : gymOrderOpts()[0]; }
         // 復習の間隔（日）: PLATINA 3日 / DIAMOND 7日 → +1 ごとに倍（最大 112日）。×が残っていると半分
+        // （間隔反復を入れる前のデータ用のめやす。BRONZE 半日 / SILVER 1日 / GOLD 2日）
         function reviewIntervalDays(e) {
-            let d = e.t >= T_DIAMOND ? 7 * 2 ** Math.min(e.dp || 0, 4) : 3;
+            let d = e.t >= T_DIAMOND ? 7 * 2 ** Math.min(e.dp || 0, 4) : e.t >= T_PLATINA ? 3 : [0.5, 1, 2][e.t] ?? 1;
             if (e.m) d /= 2;
             if (e.c) d /= 2;
             return d;
         }
+        // ==================== 間隔反復（SRS） ====================
+        // 等級の entry に iv（次に出すまでの間隔・日）と lp（×になった回数）を持つ。同期・バックアップはそのまま乗る。
+        // ○: 間隔を約2.5倍に（×が多い問題ほど伸びにくい。最低1.3倍）/ △微妙: 1.2倍 / ×: 10分後にもう一度
+        // iv がまだない問題（前の版のデータ）は、等級と×の残りから間隔を見積もって引き継ぐ
+        const SRS_RETRY_DAYS = 10 / 1440; // ×のあと、10分で復習どき
+        const SRS_MAYBE_SHORT = 1 / 24;   // ×のすぐあとに△なら1時間後
+        const SRS_MAX_DAYS = 365;
+        function srsInterval(e) {
+            if (!e || !Number.isInteger(e.t) || e.t < 0) return 0;
+            if (Number.isFinite(e.iv) && e.iv > 0) return e.iv;
+            return reviewIntervalDays(e);
+        }
+        function srsEase(e) { return Math.max(1.3, 2.5 - 0.2 * (e.lp || 0)); }
+        // 答える前の状態（等級の判定で seen や等級が変わる前に取っておく）
+        function srsBefore(id) { const e = questionTiers[id]; return { last: srsLast(id), iv: srsInterval(e), fresh: !e?.seen && !(e?.t >= T_PLATINA) }; }
+        // res: 'ok' / 'maybe' / 'ng'。prev = srsBefore() の結果
+        function srsAnswer(id, res, prev) {
+            const e = questionTiers[id];
+            if (!e || !Number.isInteger(e.t) || e.t < 0) return;
+            touchTier(id);
+            const last = prev.last;
+            const cur = last && !prev.fresh ? prev.iv : 0; // 一度も解いていない BRONZE〜GOLD は新しい問題として1日から始める
+            const now = Date.now();
+            // 予定より早く解いたときは、実際にあいた日数をもとに伸ばす（詰め込みで間隔が伸びすぎないように）
+            const gap = last ? Math.max(0, (now - last) / DAY_MS) : 0;
+            const base = Math.min(cur, Math.max(gap, cur * 0.25));
+            let next;
+            if (res === 'ng') {
+                e.lp = (e.lp || 0) + 1;
+                next = SRS_RETRY_DAYS;
+            } else if (res === 'maybe') {
+                next = cur < 1 ? (last ? SRS_MAYBE_SHORT : 1) : Math.max(cur, base * 1.2);
+            } else {
+                next = cur < 1 ? 1 : Math.max(cur, base * srsEase(e));
+            }
+            e.iv = Math.round(Math.min(SRS_MAX_DAYS, next) * 1e4) / 1e4;
+            e.seen = now;
+        }
+        function srsLast(id) { const e = questionTiers[id]; return e ? Math.max(e.seen || 0, e.g || 0) : 0; }
         // 1 以上で「復習どき」。大きいほど忘れかけ
+        // 一度も解いていない問題: PLATINA・DIAMOND は最優先（前と同じ）、BRONZE〜GOLD は「ちょうど復習どき」扱い
         function dueScore(id) {
             const e = questionTiers[id];
-            if (!e || !(e.t >= T_PLATINA)) return 0;
-            const last = Math.max(e.seen || 0, e.g || 0);
-            if (!last) return 50;
-            return (Date.now() - last) / (reviewIntervalDays(e) * DAY_MS);
+            if (!e || !Number.isInteger(e.t) || e.t < 0) return 0;
+            const last = srsLast(id);
+            if (!last) return e.t >= T_PLATINA ? 50 : 1;
+            if (!e.seen && e.t < T_PLATINA) return 1;
+            return (Date.now() - last) / (srsInterval(e) * DAY_MS);
         }
+        // 解いたことがあって、復習どきになっている問題
+        function isDueReview(id) { return !!questionTiers[id]?.seen && dueScore(id) >= 1; }
         function sortByDue(ids) {
             const s = new Map(ids.map(id => [id, dueScore(id)]));
             return shuffle(ids).sort((a, b) => s.get(b) - s.get(a));
@@ -5743,8 +5788,9 @@ $('openImportModalBtn').addEventListener('click', () => {
                 ? 'さっき見た問題なので答えやすい → 等級は動きません<br>○で苦手リストから外れる ・ ×ならリストに残る'
                 : '○で等級が1つ上がる ・ △微妙は何回でもステイ ・ ×1回はステイ、2回続けて×で1つ下がる<br>2回続けて×の問題は PICK UP へ → 解答を並べ替える → 次のトレーニングで○なら卒業';
             renderCoachCard();
-            const dueN = settings.gymMode === 'review' ? gymScopeIds().filter(id => dueScore(id) >= 1).length : 0;
-            $('gymIdleScope').textContent = isPickup() ? '⚠ 苦手リスト（○で外れる）' : gymGroup().label + (settings.gymMode === 'review' ? ` ・ 復習どき ${dueN}問` : '');
+            const dueN = isPickup() ? 0 : settings.gymMode === 'review' ? gymScopeIds().filter(id => dueScore(id) >= 1).length : gymScopeIds().filter(isDueReview).length;
+            $('gymIdleScope').textContent = isPickup() ? '⚠ 苦手リスト（○で外れる）' : gymGroup().label + ` ・ 復習どき ${dueN}問`;
+            if (!isPickup() && gymOrder() === 'due') $('gymIdleRule').innerHTML += '<br>忘れそうな順（間隔反復）: ×の問題は10分後から先頭に戻る ・ ○は次まで約2.5倍ずつ間をあける（×が多い問題ほどゆっくり）';
             $('gymIdleCount').textContent = n.toLocaleString('ja-JP');
             $('gymStartBtn').classList.toggle('hidden', n === 0);
             drawCountRow('gymCountRow', 'gym', n);
@@ -6690,6 +6736,7 @@ $('openImportModalBtn').addEventListener('click', () => {
             const maybe = ok === 'maybe';
             if (maybe) ok = false;
             const before = getTier(id);
+            const srsPrev = srsBefore(id); // 間隔反復用（判定で seen や等級が変わる前に）
             // PICK UP は直前に見た問題なので答えやすい → 等級は動かさず、○なら苦手リストから外すだけ
             const pickup = isPickup();
             let r = 0;
@@ -6699,10 +6746,12 @@ $('openImportModalBtn').addEventListener('click', () => {
                 if (questionTiers[id]) questionTiers[id].seen = Date.now();
             } else if (maybe) {
                 if (questionTiers[id]) questionTiers[id].seen = Date.now(); // 等級も×の回数も変えない
+                srsAnswer(id, 'maybe', srsPrev);
             } else {
                 // 前のトレーニングで×だった（PICK UP の）問題を、ふつうの回しで○ → 卒業
                 if (ok && isWeak(id)) { setWeak(id, false); round.graduated = (round.graduated || 0) + 1; }
                 r = judgeTier(id, ok);
+                srsAnswer(id, ok ? 'ok' : 'ng', srsPrev);
                 // 2回連続×で PICK UP に入った問題だけ、最後に（または溜まったら途中で）解答の並べ替え
                 if (!ok && (questionTiers[id]?.c || 0) >= 2 && !(round.missed || []).includes(id)) round.missed = [...(round.missed || []), id];
             }
