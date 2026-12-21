@@ -998,7 +998,7 @@
             .swipe-stage {
                 --m: 1.6rem;            /* カードの左右の余白（矢印の外側の部分が入る） */
                 --in: 1.15rem;          /* 上下の矢印がカードに重なる深さ */
-                --ch: 3.8rem;           /* 矢印の長さ */
+                --ch: 3.4rem;           /* 矢印の長さ */
                 --cw: 2.3rem;           /* 矢印の太さ */
                 container-type: inline-size;
                 grid-template-columns: var(--m) minmax(0, 1fr) var(--m);
@@ -1007,8 +1007,8 @@
             }
             .swipe-stage .swipe-card {
                 grid-column: 2; grid-row: 2; align-self: center;
-                /* 大きさは問題文の長さで変えない。70字の問題と解答が収まる高さに固定し、それより長いときはカードの中でスクロール */
-                height: min(23rem, calc(var(--sh, 100vh) - 2 * (var(--ch) - var(--in))));
+                /* 大きさは問題文の長さで変えない。70字の問題に3行ぶんゆとりを足した高さに固定（長い問題文は問題文の部分だけスクロール） */
+                height: min(28rem, calc(var(--sh, 100vh) - 2 * (var(--ch) - var(--in))));
                 padding: calc(var(--in) + .5rem) 1.15rem 1.1rem;
             }
             #sortStage .swipe-card { padding-bottom: calc(var(--in) + .5rem); }
@@ -1016,10 +1016,15 @@
             .swipe-stage:has(.swipe-card.editing) .swipe-btn { display: none; }
             /* 問題文は真ん中、ANSWER はカードの下に。文字は少し小さめにして1行に入る字数を増やす */
             .swipe-card:not(.editing)::before, .swipe-card:not(.editing)::after { display: none; }
-            .swipe-card .q-text-wrap { margin: auto 0; }
-            .swipe-card .q-text { width: 100%; font-size: 1rem; line-height: 1.7; }
+            /* 問題文の欄: 残りの高さを使い、はみ出す分はここだけスクロール。左右は矢印がかからない分だけあける */
+            .swipe-card .q-text-wrap {
+                flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column;
+                margin: 0; padding: 0 max(0rem, calc(var(--ch) - var(--m) - 1.15rem + .25rem));
+            }
+            .swipe-stage .swipe-card.editing .q-text-wrap { display: none; }
+            .swipe-card .q-text { width: 100%; margin: auto; font-size: .95rem; line-height: 1.7; }
             .swipe-card .reveal-panel { margin-top: 1rem; }
-            .swipe-card .answer-box { margin-top: .6rem; padding-top: .7rem; margin-bottom: auto; }
+            .swipe-card .answer-box { margin-top: .6rem; padding-top: .7rem; }
             .swipe-card #studyBuzzInfo { margin-top: 0; }
             .card-top { order: -1; flex-wrap: wrap; row-gap: .4rem; margin-bottom: .6rem; }
             .card-top .card-src { flex: 1 0 100%; text-align: center; }
@@ -1040,7 +1045,7 @@
             }
             .swipe-stage .swipe-btn .lb {
                 position: relative; z-index: 1; line-height: 1.1;
-                color: #fff; font-size: .66rem; font-weight: 900; letter-spacing: .02em;
+                color: #fff; font-size: .62rem; font-weight: 900; letter-spacing: 0;
                 text-shadow: 0 0 2px #000, 0 0 3px #000, 0 0 6px #000;
             }
             .swipe-stage .swipe-left .lb br { display: none; }
@@ -2898,6 +2903,7 @@ $('openImportModalBtn').addEventListener('click', () => {
             // 飛んでいった位置から「戻ってくる」動きが出ないように、動きを止めてから元の位置に戻す（Safari で目立つ）
             card.style.transition = 'none'; card.style.transform = ''; card.style.opacity = '';
             card.scrollTop = 0;
+            const qw = card.querySelector('.q-text-wrap'); if (qw) qw.scrollTop = 0; // スマホは問題文の欄だけスクロールするので、そこも先頭に戻す
             void card.offsetWidth;
             card.style.transition = '';
             card.classList.add('card-in');
@@ -2942,19 +2948,23 @@ $('openImportModalBtn').addEventListener('click', () => {
             on('pointerdown', e => {
                 if (e.pointerType === 'mouse' || cardFlying || card.classList.contains('editing')) return;
                 // 答えを出す前（locked）はスワイプはしないが、タップは受け付ける
-                s = { x: e.clientX, y: e.clientY, id: e.pointerId, swipe: !stage.classList.contains('locked'), top: card.scrollTop, btn: e.currentTarget !== card };
+                // 問題文の欄だけがはみ出しているとき（スマホ）は、そこをスクロールする。それ以外はカードごと
+                const wrap = card.querySelector('.q-text-wrap');
+                const sc = wrap && wrap.scrollHeight - wrap.clientHeight > 2 ? wrap : card;
+                s = { x: e.clientX, y: e.clientY, id: e.pointerId, swipe: !stage.classList.contains('locked'), sc, top: sc.scrollTop, btn: e.currentTarget !== card };
                 moved = false;
             });
             on('pointermove', e => {
                 if (!s || e.pointerId !== s.id) return;
                 let dx = e.clientX - s.x, dy = e.clientY - s.y;
-                if (s.scroll) { card.scrollTop = s.top - dy; return; }
+                if (s.scroll) { s.sc.scrollTop = s.top - dy; return; }
                 if (!moved && Math.hypot(dx, dy) < 10) return;
                 // 長い問題: その向きにまだ続きがあれば、選ぶ代わりに中身を動かす（端まで読んだら、いつものスワイプ）
-                if (!moved && Math.abs(dy) > Math.abs(dx) && (dy < 0 ? card.scrollHeight - card.clientHeight - card.scrollTop > 2 : card.scrollTop > 2)) {
+                const sc = s.sc;
+                if (!moved && Math.abs(dy) > Math.abs(dx) && (dy < 0 ? sc.scrollHeight - sc.clientHeight - sc.scrollTop > 2 : sc.scrollTop > 2)) {
                     moved = s.scroll = true; s.swipe = false;
                     try { card.setPointerCapture(e.pointerId); } catch {}
-                    card.scrollTop = s.top - dy;
+                    sc.scrollTop = s.top - dy;
                     return;
                 }
                 if (!dirs.includes('up') && !dirs.includes('down')) dy = 0;
