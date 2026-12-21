@@ -990,40 +990,75 @@
         .swipe-stage.locked .swipe-btn { opacity: 0; }
         .swipe-stage:has(.swipe-card.editing) .swipe-btn { opacity: 0; pointer-events: none; }
         .play-back, .play-remain { white-space: nowrap; }
-        /* ==== スマホの出題画面: カードは画面いっぱい。大きな矢印は十字のまま、カードの端に重ねる ====
-           問題文は上半分・解答は下半分に置き、左右の矢印が通る真ん中の帯（--band）をあけておく */
+        /* ==== スマホの出題画面: カードは正方形に近く、左右に少しだけ余白。答えを出すと十字の矢印がカードの端に少し重なる ====
+           矢印の文字（わかった など）は記号なしで矢印の中に重ね、矢印と一緒に動く。矢印のまわりにうっすら光 */
         @media (max-width: 640px) {
             .play-bar, .play-bar > span { gap: .35rem; }
             .play-back { padding: .5rem .55rem; font-size: .72rem; }
-            .swipe-stage { --up: 2.5rem; --down: 0rem; --band: 6.4rem; grid-template-columns: minmax(0, 1fr); grid-template-rows: var(--up) minmax(0, 1fr) var(--down); gap: 0; }
-            #sortStage { --down: 2.5rem; }
-            .swipe-stage .swipe-card { grid-column: 1; grid-row: 2; padding: 1.9rem .8rem 1rem; }
-            #sortStage .swipe-card { padding-bottom: 1.9rem; }
-            .swipe-stage .swipe-card.editing { grid-row: 1 / -1; padding: .8rem; }
+            .swipe-stage {
+                --m: 1.6rem;            /* カードの左右の余白（矢印の外側の部分が入る） */
+                --in: 1.15rem;          /* 上下の矢印がカードに重なる深さ */
+                --ch: 3.8rem;           /* 矢印の長さ */
+                --cw: 2.3rem;           /* 矢印の太さ */
+                container-type: inline-size;
+                grid-template-columns: var(--m) minmax(0, 1fr) var(--m);
+                grid-template-rows: auto auto auto;
+                align-content: center; gap: 0;
+            }
+            .swipe-stage .swipe-card {
+                grid-column: 2; grid-row: 2; align-self: center;
+                /* 大きさは問題文の長さで変えない。70字の問題と解答が収まる高さに固定し、それより長いときはカードの中でスクロール */
+                height: min(23rem, calc(var(--sh, 100vh) - 2 * (var(--ch) - var(--in))));
+                padding: calc(var(--in) + .5rem) 1.15rem 1.1rem;
+            }
+            #sortStage .swipe-card { padding-bottom: calc(var(--in) + .5rem); }
+            .swipe-stage .swipe-card.editing { grid-column: 1 / -1; grid-row: 1 / -1; min-height: 0; max-height: var(--sh, 100vh); padding: .8rem; }
             .swipe-stage:has(.swipe-card.editing) .swipe-btn { display: none; }
+            /* 問題文は真ん中、ANSWER はカードの下に。文字は少し小さめにして1行に入る字数を増やす */
             .swipe-card:not(.editing)::before, .swipe-card:not(.editing)::after { display: none; }
-            /* 1段目 = 問題文、2段目 = 帯（問題文が長いときは、その分だけ縮む） */
-            .swipe-card .q-text-wrap { --half: calc((var(--sh, 100vh) - var(--up) - var(--down) - var(--band)) / 2 - 6.1rem); display: grid; align-items: center; grid-template-rows: minmax(var(--half), auto) minmax(0, 1fr); min-height: calc(var(--half) + var(--band)); }
-            .swipe-card .q-text { width: 100%; }
-            .swipe-card .answer-box { margin-top: .4rem; }
+            .swipe-card .q-text-wrap { margin: auto 0; }
+            .swipe-card .q-text { width: 100%; font-size: 1rem; line-height: 1.7; }
+            .swipe-card .reveal-panel { margin-top: 1rem; }
+            .swipe-card .answer-box { margin-top: .6rem; padding-top: .7rem; margin-bottom: auto; }
             .swipe-card #studyBuzzInfo { margin-top: 0; }
-            .swipe-card .reveal-panel { margin-top: auto; margin-bottom: auto; }
             .card-top { order: -1; flex-wrap: wrap; row-gap: .4rem; margin-bottom: .6rem; }
             .card-top .card-src { flex: 1 0 100%; text-align: center; }
             .card-top .qe-btns { margin: 0 auto; }
-            .swipe-stage .swipe-btn { grid-column: 1; z-index: 6; padding: 0; gap: .2rem; font-size: .85rem; white-space: nowrap; touch-action: none; }
-            .swipe-stage .swipe-btn small { display: none; }
-            .swipe-stage .swipe-left { grid-row: 2; justify-self: start; align-self: center; }
-            .swipe-stage .swipe-right { grid-row: 2; justify-self: end; align-self: center; }
-            .swipe-stage .swipe-left, .swipe-stage .swipe-right { flex-flow: row wrap; width: 7.6rem; gap: .1rem .35rem; }
-            /* 上下: 矢印を真ん中に、文字はその右に */
-            .swipe-stage .swipe-up { grid-row: 1; justify-self: center; align-self: start; }
-            .swipe-stage .swipe-down { grid-row: 3; justify-self: center; align-self: end; }
-            .swipe-stage .swipe-up, .swipe-stage .swipe-down { display: grid; grid-template-columns: 4.6rem auto 4.6rem; justify-items: start; gap: .4rem; }
-            .swipe-stage .swipe-up .chev:not(.ghost), .swipe-stage .swipe-down .chev:not(.ghost) { grid-column: 2; width: 2.4rem; height: 4.3rem; }
+            /* 矢印: 光・矢印・文字を同じ場所に重ねる（文字がいちばん前） */
+            .swipe-stage .swipe-btn { z-index: 6; display: grid; place-items: center; padding: 0; gap: 0; white-space: nowrap; touch-action: none; }
+            .swipe-stage .swipe-btn > * { grid-area: 1 / 1; }
+            .swipe-stage .swipe-btn small, .swipe-stage .swipe-btn .key-hint, .swipe-stage .swipe-btn .mk { display: none; }
+            .swipe-stage .swipe-left, .swipe-stage .swipe-right { width: var(--ch); height: var(--cw); }
+            .swipe-stage .swipe-up, .swipe-stage .swipe-down { width: var(--cw); height: var(--ch); }
+            .swipe-stage .swipe-btn .chev:not(.ghost) { width: 100%; height: 100%; }
+            .swipe-stage .swipe-btn .chev:not(.ghost) svg {
+                filter: drop-shadow(0 0 5px color-mix(in srgb, var(--c) 80%, transparent));
+            }
+            .swipe-stage .swipe-btn:not([aria-hidden])::before {
+                content: ''; grid-area: 1 / 1; width: 110%; height: 115%; pointer-events: none;
+                background: radial-gradient(closest-side, color-mix(in srgb, var(--c) 26%, transparent), transparent);
+            }
+            .swipe-stage .swipe-btn .lb {
+                position: relative; z-index: 1; line-height: 1.1;
+                color: #fff; font-size: .66rem; font-weight: 900; letter-spacing: .02em;
+                text-shadow: 0 0 2px #000, 0 0 3px #000, 0 0 6px #000;
+            }
+            .swipe-stage .swipe-left .lb br { display: none; }
+            .swipe-stage .swipe-up .lb, .swipe-stage .swipe-down .lb { writing-mode: vertical-rl; text-orientation: upright; letter-spacing: .08em; }
+            /* 矢印がふわっと動くのに、文字も一緒に動く */
+            .swipe-stage .swipe-left { --nx: -5px; --ny: 0; } .swipe-stage .swipe-right { --nx: 5px; --ny: 0; }
+            .swipe-stage .swipe-up { --nx: 0; --ny: -4px; } .swipe-stage .swipe-down { --nx: 0; --ny: 4px; }
+            .swipe-stage .swipe-btn .lb { animation: chev-nudge 1.6s ease-in-out infinite; }
+            .swipe-stage.locked .swipe-btn .lb, .swipe-stage .swipe-btn.flash .lb { animation: none; }
+            @media (prefers-reduced-motion: reduce) { .swipe-stage .swipe-btn .lb { animation: none; } }
+            /* 左右: カードの外の余白から、カードの端に少し重なる */
+            .swipe-stage .swipe-left { grid-column: 1 / 3; grid-row: 2; justify-self: start; align-self: center; }
+            .swipe-stage .swipe-right { grid-column: 2 / 4; grid-row: 2; justify-self: end; align-self: center; }
+            /* 上下: カードの上の辺・下の辺に少し重なる */
+            .swipe-stage .swipe-up { grid-column: 2; grid-row: 1; justify-self: center; align-self: end; margin-bottom: calc(-1 * var(--in)); }
+            .swipe-stage .swipe-down { grid-column: 2; grid-row: 3; justify-self: center; align-self: start; margin-top: calc(-1 * var(--in)); }
             .swipe-stage .swipe-down[aria-hidden] { display: none; }
-            .swipe-left br { display: none; }
-            .swipe-stage .swipe-left .chev:not(.ghost), .swipe-stage .swipe-right .chev:not(.ghost) { width: 7.6rem; height: 4.2rem; }
+            .swipe-stage .swipe-btn .chev.ghost { top: 50%; }
         }
     </style>
 </head>
@@ -1312,8 +1347,8 @@
                     <span class="flex items-center gap-2"><button id="gymUndoBtn" onclick="gymUndo()" disabled class="play-back disabled:opacity-30 disabled:cursor-default" title="1つ戻す">↶ 1つ戻す<kbd class="kk" data-hk="undo">Z</kbd></button><span class="play-remain">残り <b id="gymRemain" class="font-game">0</b></span></span>
                 </div>
                 <div id="studyStage" class="swipe-stage locked">
-                    <button onclick="judgeChoose('maybe')" class="swipe-btn swipe-up" style="--c:#94a3b8"><span class="chev" data-dir="up"></span><span class="key-hint" data-hk="g.maybe"></span>△ 微妙<small id="judgeMaybeSub">ステイ</small></button>
-                    <button onclick="judgeChoose(false)" class="swipe-btn swipe-left" style="--c:#c2626b"><span class="chev" data-dir="left"></span><span class="key-hint" data-hk="g.ng"></span>✕<span>わから<br>ない</span><small id="judgeNgSub">2回×で降格</small></button>
+                    <button onclick="judgeChoose('maybe')" class="swipe-btn swipe-up" style="--c:#94a3b8"><span class="chev" data-dir="up"></span><span class="key-hint" data-hk="g.maybe"></span><span class="lb"><span class="mk">△ </span>微妙</span><small id="judgeMaybeSub">ステイ</small></button>
+                    <button onclick="judgeChoose(false)" class="swipe-btn swipe-left" style="--c:#c2626b"><span class="chev" data-dir="left"></span><span class="key-hint" data-hk="g.ng"></span><span class="mk">✕</span><span class="lb">わから<br>ない</span><small id="judgeNgSub">2回×で降格</small></button>
                     <div id="studyCardBody" onclick="studyCardTap()" class="swipe-card">
                         <div class="card-top"><p id="studySourceBadge" class="card-src text-slate-500 font-mono truncate"></p><span class="qe-btns"><button id="rubyAllStudy" class="qe-btn" onclick="event.stopPropagation(); rubyAll('study')" title="問題文と解答の（よみ）を、左の漢字の上にまとめてのせる。もう一度押すと元に戻る">ふりがな全乗せ<kbd class="kk" data-hk="ruby">A</kbd></button><button class="qe-btn" onclick="event.stopPropagation(); quickEdit('study', 'deco')" title="ふりがな・太字・下線・黄色を付ける（文字は書きかわりません）">🎨 装飾<kbd class="kk" data-hk="deco">D</kbd></button><button class="qe-btn" onclick="event.stopPropagation(); quickEdit('study')" title="問題文と解答を書きかえる">✎ 編集<kbd class="kk" data-hk="edit">E</kbd></button></span></div>
                         <div class="q-text-wrap"><div id="studyQuestionText" class="q-text" onclick="if (qTextTap('study', event.clientX, event.clientY)) event.stopPropagation()"></div></div>
@@ -1326,7 +1361,7 @@
                             <div id="studyMemoText" class="text-xs text-slate-400 leading-relaxed"></div>
                         </div>
                     </div>
-                    <button onclick="judgeChoose(true)" class="swipe-btn swipe-right" style="--c:#4e9e7f"><span class="chev" data-dir="right"></span><span class="key-hint" data-hk="g.ok"></span>○<span>わかった</span><small id="judgeOkSub">等級 +1</small></button>
+                    <button onclick="judgeChoose(true)" class="swipe-btn swipe-right" style="--c:#4e9e7f"><span class="chev" data-dir="right"></span><span class="key-hint" data-hk="g.ok"></span><span class="mk">○</span><span class="lb">わかった</span><small id="judgeOkSub">等級 +1</small></button>
                     <div class="swipe-btn swipe-down" style="visibility:hidden" aria-hidden="true"><span class="chev" data-dir="down"></span>−<small>&nbsp;</small></div>
                 </div>
             </div>
@@ -1520,8 +1555,8 @@
                 <span class="flex items-center gap-2"><button id="draftUndoBtn" onclick="draftUndo()" disabled class="play-back disabled:opacity-30 disabled:cursor-default" title="1つ戻す">↶ 1つ戻す<kbd class="kk" data-hk="undo">Z</kbd></button><span class="play-remain">残り <b id="draftRemain" class="font-game">0</b></span></span>
             </div>
             <div id="sortStage" class="swipe-stage locked">
-                <button data-choice="maybe" onclick="draftChoose('maybe')" class="swipe-btn swipe-up" style="--c:#94a3b8"><span class="chev" data-dir="up"></span><span class="key-hint" data-hk="s.maybe"></span>△ 微妙<small>SILVER</small></button>
-                <button data-choice="unknown" onclick="draftChoose('unknown')" class="swipe-btn swipe-left" style="--c:#d0875c"><span class="chev" data-dir="left"></span><span class="key-hint" data-hk="s.unknown"></span>✕<span>わから<br>ない</span><small>BRONZE</small></button>
+                <button data-choice="maybe" onclick="draftChoose('maybe')" class="swipe-btn swipe-up" style="--c:#94a3b8"><span class="chev" data-dir="up"></span><span class="key-hint" data-hk="s.maybe"></span><span class="lb"><span class="mk">△ </span>微妙</span><small>SILVER</small></button>
+                <button data-choice="unknown" onclick="draftChoose('unknown')" class="swipe-btn swipe-left" style="--c:#d0875c"><span class="chev" data-dir="left"></span><span class="key-hint" data-hk="s.unknown"></span><span class="mk">✕</span><span class="lb">わから<br>ない</span><small>BRONZE</small></button>
                 <div id="sortCard" onclick="revealSortAnswer()" class="swipe-card">
                     <div class="card-top"><p id="sortSource" class="card-src text-slate-500 font-mono truncate"></p><span class="qe-btns"><button id="rubyAllSort" class="qe-btn" onclick="event.stopPropagation(); rubyAll('sort')" title="問題文と解答の（よみ）を、左の漢字の上にまとめてのせる。もう一度押すと元に戻る">ふりがな全乗せ<kbd class="kk" data-hk="ruby">A</kbd></button><button class="qe-btn" onclick="event.stopPropagation(); quickEdit('sort', 'deco')" title="ふりがな・太字・下線・黄色を付ける（文字は書きかわりません）">🎨 装飾<kbd class="kk" data-hk="deco">D</kbd></button><button class="qe-btn" onclick="event.stopPropagation(); quickEdit('sort')" title="問題文と解答を書きかえる">✎ 編集<kbd class="kk" data-hk="edit">E</kbd></button></span></div>
                     <div class="q-text-wrap"><p id="sortQuestion" class="q-text" onclick="if (qTextTap('sort', event.clientX, event.clientY)) event.stopPropagation()"></p></div>
@@ -1532,8 +1567,8 @@
                         <p id="sortMemo" class="text-xs text-slate-400 mt-2 whitespace-pre-wrap"></p>
                     </div>
                 </div>
-                <button data-choice="known" onclick="draftChoose('known')" class="swipe-btn swipe-right" style="--c:#5fb3ad"><span class="chev" data-dir="right"></span><span class="key-hint" data-hk="s.known"></span>✓<span>わかる</span><small>PLATINA</small></button>
-                <button data-choice="skip" onclick="draftChoose('skip')" class="swipe-btn swipe-down" style="--c:#525252"><span class="chev" data-dir="down"></span><span class="key-hint" data-hk="s.skip"></span>− 入れない<small>LIBRARY</small></button>
+                <button data-choice="known" onclick="draftChoose('known')" class="swipe-btn swipe-right" style="--c:#5fb3ad"><span class="chev" data-dir="right"></span><span class="key-hint" data-hk="s.known"></span><span class="mk">✓</span><span class="lb">わかる</span><small>PLATINA</small></button>
+                <button data-choice="skip" onclick="draftChoose('skip')" class="swipe-btn swipe-down" style="--c:#525252"><span class="chev" data-dir="down"></span><span class="key-hint" data-hk="s.skip"></span><span class="lb"><span class="mk">− </span>入れない</span><small>LIBRARY</small></button>
             </div>
         </div>
 
