@@ -3022,11 +3022,22 @@ $('openImportModalBtn').addEventListener('click', () => {
             card.addEventListener('click', e => { if (moved || Date.now() - tappedAt < 700) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
         }
         // 真ん中に出る大きな矢印を、カードの中心に合わせる（スマホ）
+        // 矢印が実際に出ている位置を測って、カードの中心とのずれの分だけ動かす（矢印の位置の基準になる箱に左右されない）
         function ghostAtCard(stage) {
-            const c = stage && stage.querySelector('.swipe-card');
-            if (!c || !c.offsetParent) return;
-            stage.style.setProperty('--gx', (c.offsetLeft + c.offsetWidth / 2) + 'px');
-            stage.style.setProperty('--gy', (c.offsetTop + c.offsetHeight / 2) + 'px');
+            const c = stage && stage.querySelector('.swipe-card'), op = c && c.offsetParent;
+            if (!op) return;
+            // カードは動いている途中かもしれないので、動かない offsetParent の位置 ＋ カードの offsetTop で中心を出す
+            const o = op.getBoundingClientRect();
+            const cx = o.left + op.clientLeft + c.offsetLeft + c.offsetWidth / 2;
+            const cy = o.top + op.clientTop + c.offsetTop + c.offsetHeight / 2;
+            stage.querySelectorAll('.chev.ghost').forEach(g => {
+                const r = g.getBoundingClientRect();
+                if (!r.width) return;
+                const cs = getComputedStyle(g), t = parseFloat(cs.top), l = parseFloat(cs.left);
+                if (!Number.isFinite(t) || !Number.isFinite(l)) return;
+                g.style.top = (t + cy - (r.top + r.height / 2)) + 'px';
+                g.style.left = (l + cx - (r.left + r.width / 2)) + 'px';
+            });
         }
         function swipeDir(dx, dy, dirs, min) {
             const d = Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
