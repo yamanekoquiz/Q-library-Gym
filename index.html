@@ -1070,7 +1070,8 @@
             .swipe-stage .swipe-up { grid-column: 2; grid-row: 1; justify-self: center; align-self: end; margin-bottom: calc(-1 * var(--in)); }
             .swipe-stage .swipe-down { grid-column: 2; grid-row: 3; justify-self: center; align-self: start; margin-top: calc(-1 * var(--in)); }
             .swipe-stage .swipe-down[aria-hidden] { display: none; }
-            .swipe-stage .swipe-btn .chev.ghost { top: 50%; }
+            /* 真ん中に出る大きな矢印は、カードの中心に（位置はスクリプトが入れる） */
+            .swipe-stage .swipe-btn .chev.ghost { top: var(--gy, 50%); left: var(--gx, 50%); }
         }
     </style>
 </head>
@@ -2910,7 +2911,8 @@ $('openImportModalBtn').addEventListener('click', () => {
             // 飛んでいった位置から「戻ってくる」動きが出ないように、動きを止めてから元の位置に戻す（Safari で目立つ）
             card.style.transition = 'none'; card.style.transform = ''; card.style.opacity = '';
             card.scrollTop = 0;
-            const qw = card.querySelector('.q-text-wrap'); if (qw) qw.scrollTop = 0; // スマホは問題文の欄だけスクロールするので、そこも先頭に戻す
+            const qw = card.querySelector('.q-text-wrap'); if (qw) qw.scrollTop = 0;
+            ghostAtCard(card.closest('.swipe-stage')); // スマホは問題文の欄だけスクロールするので、そこも先頭に戻す
             void card.offsetWidth;
             card.style.transition = '';
             card.classList.add('card-in');
@@ -2960,6 +2962,7 @@ $('openImportModalBtn').addEventListener('click', () => {
                 const inWrap = wrap && wrap.contains(e.target) && wrap.scrollHeight - wrap.clientHeight > 2;
                 const sc = inWrap ? wrap : card.scrollHeight - card.clientHeight > 2 ? card : null;
                 s = { x: e.clientX, y: e.clientY, id: e.pointerId, swipe: !stage.classList.contains('locked'), sc, top: sc ? sc.scrollTop : 0, btn: e.currentTarget !== card };
+                ghostAtCard(stage);
                 moved = false;
             });
             on('pointermove', e => {
@@ -2976,8 +2979,8 @@ $('openImportModalBtn').addEventListener('click', () => {
                     return;
                 }
                 if (!dirs.includes('up') && !dirs.includes('down')) dy = 0;
-                // 選べない向き（TRAINING・REVIEW の下など）には、カードを動かさない
-                if (dy > 0 && !dirs.includes('down')) dy = 0; else if (dy < 0 && !dirs.includes('up')) dy = 0;
+                // 選べない向き（TRAINING・REVIEW の下など）に引いたときは、横にも動かさず何もしない
+                if (Math.abs(dy) > Math.abs(dx) && (dy > 0 ? !dirs.includes('down') : !dirs.includes('up'))) { dx = 0; dy = 0; }
                 if (!s.swipe) { moved = true; return; }
                 if (!moved) { moved = true; try { card.setPointerCapture(e.pointerId); } catch {} card.classList.remove('card-in', 'snap-back'); card.classList.add('dragging'); }
                 if (Math.abs(dx) >= Math.abs(dy)) dy = 0; else dx = 0; // 十字の向きにだけ動く
@@ -2990,7 +2993,7 @@ $('openImportModalBtn').addEventListener('click', () => {
                 if (!s || e.pointerId !== s.id) return;
                 let dx = e.clientX - s.x, dy = e.clientY - s.y;
                 if (!dirs.includes('up') && !dirs.includes('down')) dy = 0;
-                if (dy > 0 && !dirs.includes('down')) dy = 0; else if (dy < 0 && !dirs.includes('up')) dy = 0;
+                if (Math.abs(dy) > Math.abs(dx) && (dy > 0 ? !dirs.includes('down') : !dirs.includes('up'))) { dx = 0; dy = 0; }
                 const swipe = s.swipe, onBtn = s.btn;
                 s = null;
                 card.classList.remove('dragging');
@@ -3017,6 +3020,13 @@ $('openImportModalBtn').addEventListener('click', () => {
             // スワイプした指を離したときに「答えを見る」などのタップが起きないように
             // タップは上で処理済みなので、あとから来る click では二重に動かさない
             card.addEventListener('click', e => { if (moved || Date.now() - tappedAt < 700) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
+        }
+        // 真ん中に出る大きな矢印を、カードの中心に合わせる（スマホ）
+        function ghostAtCard(stage) {
+            const c = stage && stage.querySelector('.swipe-card');
+            if (!c || !c.offsetParent) return;
+            stage.style.setProperty('--gx', (c.offsetLeft + c.offsetWidth / 2) + 'px');
+            stage.style.setProperty('--gy', (c.offsetTop + c.offsetHeight / 2) + 'px');
         }
         function swipeDir(dx, dy, dirs, min) {
             const d = Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
@@ -3046,6 +3056,7 @@ $('openImportModalBtn').addEventListener('click', () => {
                 const over = document.documentElement.scrollHeight - innerHeight;
                 if (over > 0) st.style.height = Math.max(320, Math.floor(h) - over) + 'px';
                 st.style.setProperty('--sh', st.style.height);
+                ghostAtCard(st);
             });
         }
         window.addEventListener('resize', () => fitStage());
