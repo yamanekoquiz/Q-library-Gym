@@ -990,17 +990,17 @@
         .swipe-stage.locked .swipe-btn { opacity: 0; }
         .swipe-stage:has(.swipe-card.editing) .swipe-btn { opacity: 0; pointer-events: none; }
         .play-back, .play-remain { white-space: nowrap; }
-        /* ==== スマホの出題画面: カードは正方形に近く、左右に少しだけ余白。答えを出すと十字の矢印がカードの端に少し重なる ====
-           矢印の文字（わかった など）は記号なしで矢印の中に重ね、矢印と一緒に動く。矢印のまわりにうっすら光 */
+        /* ==== スマホの出題画面: カードは固定の大きさ。答えを出すと十字の矢印がカードのすぐ外に出る（カードには重ねない） ====
+           矢印の文字（わかった など）は記号なしで矢印の中に重ねる。左右の矢印は一部を画面の外に出す。矢印のまわりにうっすら光 */
         @media (max-width: 640px) {
             .play-bar, .play-bar > span { gap: .35rem; }
             .play-back { padding: .5rem .55rem; font-size: .72rem; }
             .swipe-stage {
-                --m: 1.6rem;            /* カードの左右の余白（矢印の外側の部分が入る） */
-                --in: 1.15rem;          /* 上下の矢印がカードに重なる深さ */
+                --m: 2.4rem;            /* カードの左右の余白（ここに左右の矢印が入る） */
+                --in: 0rem;             /* 上下の矢印はカードに重ねない */
                 --ch: 3.4rem;           /* 矢印の長さ */
                 --cw: 2.3rem;           /* 矢印の太さ（上下左右とも同じ大きさ） */
-                --out: .6rem;           /* 左右の矢印を画面の外へ出す分 */
+                --out: calc(var(--ch) - var(--m) + .1rem); /* 左右の矢印を画面の外へ出す分（カードに重ならない分だけ） */
                 container-type: inline-size;
                 grid-template-columns: var(--m) minmax(0, 1fr) var(--m);
                 grid-template-rows: auto auto auto;
@@ -1008,19 +1008,22 @@
             }
             .swipe-stage .swipe-card {
                 grid-column: 2; grid-row: 2; align-self: center;
-                /* 大きさは問題文の長さで変えない。70字の問題に1行ぶんゆとりを足した高さに固定（長い問題文は問題文の部分だけスクロール） */
-                height: min(24.75rem, calc(var(--sh, 100vh) - 2 * (var(--ch) - var(--in))));
-                padding: calc(var(--in) + .5rem) 1.15rem 1.1rem;
+                /* 大きさは問題文の長さで変えない。70字の問題に少しゆとりを足した高さに固定（長い問題文は問題文の部分だけスクロール） */
+                height: min(24.1rem, calc(var(--sh, 100vh) - 2 * (var(--ch) - var(--in))));
+                padding: 1rem .9rem 1.1rem;
             }
-            #sortStage .swipe-card { padding-bottom: calc(var(--in) + .5rem); }
+            #sortStage .swipe-card { padding-bottom: 1rem; }
             .swipe-stage .swipe-card.editing { grid-column: 1 / -1; grid-row: 1 / -1; min-height: 0; max-height: var(--sh, 100vh); padding: .8rem; }
             .swipe-stage:has(.swipe-card.editing) .swipe-btn { display: none; }
             /* 問題文は真ん中、ANSWER はカードの下に。文字は少し小さめにして1行に入る字数を増やす */
             .swipe-card:not(.editing)::before, .swipe-card:not(.editing)::after { display: none; }
-            /* 問題文の欄: 残りの高さを使い、はみ出す分はここだけスクロール。左右は矢印がかからない分だけあける */
+            /* 問題文の欄: 残りの高さを使い、はみ出す分はここだけスクロール */
             .swipe-card .q-text-wrap {
                 flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column;
-                margin: 0; padding: 0 max(0rem, calc(var(--ch) - var(--m) - var(--out) - 1.15rem + .25rem));
+                margin: 0; padding: 0;
+                /* この欄は自分でスクロールする箱なので、ブラウザに指の動きを取られないようにする（取られるとスワイプが途中で切れる）。
+                   スクロールはスワイプの処理の中で動かしている */
+                touch-action: none;
             }
             .swipe-stage .swipe-card.editing .q-text-wrap { display: none; }
             .swipe-card .q-text { width: 100%; margin: auto; font-size: .95rem; line-height: 1.7; }
@@ -1049,18 +1052,15 @@
                 color: #fff; font-size: .62rem; font-weight: 900; letter-spacing: 0;
                 text-shadow: 0 0 2px #000, 0 0 3px #000, 0 0 6px #000;
             }
-            .swipe-stage .swipe-left .lb br { display: none; }
+            /* 左右の文字は画面に見えている側へ少し寄せる（わからない は2行に） */
+            .swipe-stage .swipe-left .lb { transform: translateX(.35rem); } .swipe-stage .swipe-right .lb { transform: translateX(-.35rem); }
             .swipe-stage .swipe-up .lb, .swipe-stage .swipe-down .lb { writing-mode: vertical-rl; text-orientation: upright; letter-spacing: .08em; }
-            /* 矢印がふわっと動くのに、文字も一緒に動く */
-            .swipe-stage .swipe-left { --nx: -5px; --ny: 0; } .swipe-stage .swipe-right { --nx: 5px; --ny: 0; }
-            .swipe-stage .swipe-up { --nx: 0; --ny: -4px; } .swipe-stage .swipe-down { --nx: 0; --ny: 4px; }
-            .swipe-stage .swipe-btn .lb { animation: chev-nudge 1.6s ease-in-out infinite; }
-            .swipe-stage.locked .swipe-btn .lb, .swipe-stage .swipe-btn.flash .lb { animation: none; }
-            @media (prefers-reduced-motion: reduce) { .swipe-stage .swipe-btn .lb { animation: none; } }
-            /* 左右: 一部は画面の外に出して、カードの端にだけ少し重なる */
+            /* 矢印は揺らさない */
+            .swipe-stage .swipe-btn .chev:not(.ghost) { animation: none; }
+            /* 左右: 一部は画面の外に出して、カードのすぐ外に置く */
             .swipe-stage .swipe-left { grid-column: 1 / 3; grid-row: 2; justify-self: start; align-self: center; margin-left: calc(-1 * var(--out)); }
             .swipe-stage .swipe-right { grid-column: 2 / 4; grid-row: 2; justify-self: end; align-self: center; margin-right: calc(-1 * var(--out)); }
-            /* 上下: カードの上の辺・下の辺に少し重なる */
+            /* 上下: カードのすぐ上・すぐ下 */
             .swipe-stage .swipe-up { grid-column: 2; grid-row: 1; justify-self: center; align-self: end; margin-bottom: calc(-1 * var(--in)); }
             .swipe-stage .swipe-down { grid-column: 2; grid-row: 3; justify-self: center; align-self: start; margin-top: calc(-1 * var(--in)); }
             .swipe-stage .swipe-down[aria-hidden] { display: none; }
