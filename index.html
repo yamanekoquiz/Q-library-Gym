@@ -1004,7 +1004,8 @@
                 --out: .3rem;           /* 左右の矢印をページの端の余白へ寄せる分（画面の外には出ない） */
                 container-type: inline-size;
                 grid-template-columns: var(--m) minmax(0, 1fr) var(--m);
-                grid-template-rows: auto auto auto;
+                /* 上と下の段を同じ高さにして、カードの中心を画面（真ん中に出る大きな矢印）の中心にそろえる */
+                grid-template-rows: calc(var(--ch) - var(--in)) auto calc(var(--ch) - var(--in));
                 align-content: center; gap: 0;
             }
             .swipe-stage .swipe-card {
@@ -1033,7 +1034,9 @@
             .swipe-card #studyBuzzInfo { margin-top: 0; }
             .card-top { order: -1; flex-wrap: wrap; row-gap: .4rem; margin-bottom: .6rem; }
             .card-top .card-src { flex: 1 0 100%; text-align: center; }
-            .card-top .qe-btns { margin: 0 auto; flex-wrap: wrap; justify-content: center; max-width: 100%; }
+            /* 上のボタン（ふりがな全乗せ・装飾・編集）は1列に収める */
+            .card-top .qe-btns { margin: 0 auto; flex-wrap: nowrap; justify-content: center; max-width: 100%; gap: .25rem; }
+            .card-top .qe-btn { flex-shrink: 1; min-width: 0; padding: .25rem .4rem; font-size: 10px; }
             .swipe-stage .swipe-card:not(.editing) { overflow-x: hidden; }
             /* 矢印: 光・矢印・文字を同じ場所に重ねる（文字がいちばん前） */
             .swipe-stage .swipe-btn { z-index: 6; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; padding: 0; gap: 0; white-space: nowrap; touch-action: none; }
@@ -2973,6 +2976,8 @@ $('openImportModalBtn').addEventListener('click', () => {
                     return;
                 }
                 if (!dirs.includes('up') && !dirs.includes('down')) dy = 0;
+                // 選べない向き（TRAINING・REVIEW の下など）には、カードを動かさない
+                if (dy > 0 && !dirs.includes('down')) dy = 0; else if (dy < 0 && !dirs.includes('up')) dy = 0;
                 if (!s.swipe) { moved = true; return; }
                 if (!moved) { moved = true; try { card.setPointerCapture(e.pointerId); } catch {} card.classList.remove('card-in', 'snap-back'); card.classList.add('dragging'); }
                 if (Math.abs(dx) >= Math.abs(dy)) dy = 0; else dx = 0; // 十字の向きにだけ動く
@@ -2985,6 +2990,7 @@ $('openImportModalBtn').addEventListener('click', () => {
                 if (!s || e.pointerId !== s.id) return;
                 let dx = e.clientX - s.x, dy = e.clientY - s.y;
                 if (!dirs.includes('up') && !dirs.includes('down')) dy = 0;
+                if (dy > 0 && !dirs.includes('down')) dy = 0; else if (dy < 0 && !dirs.includes('up')) dy = 0;
                 const swipe = s.swipe, onBtn = s.btn;
                 s = null;
                 card.classList.remove('dragging');
