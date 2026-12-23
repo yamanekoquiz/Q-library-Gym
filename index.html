@@ -955,6 +955,7 @@
         .tag-sug button { padding: .2rem .5rem; border: 1px solid #2a2a2a; color: #8f8f8f; font-size: 11px; cursor: pointer; }
         .tag-sug button:hover { color: #e5e5e5; border-color: #4b5563; }
         @media (max-width: 480px) { .scr-slots { gap: .15rem; } .scr-slot { min-width: 1.6rem; height: 2.2rem; font-size: 1.1rem; padding: 0; } .scr-tile { min-width: 2.6rem; height: 2.6rem; } }
+        body.is-phone .pc-only { display: none; }
         .scr-quote { align-self: center; color: #8a8a8a; font-size: 1.2rem; font-weight: 800; }
         .scr-tiles { display: flex; flex-wrap: wrap; justify-content: center; gap: .45rem; }
         .scr-tile { min-width: 2.8rem; height: 2.8rem; padding: 0 .55rem; background: #151515; border: 1px solid #3a3326; color: #f5f5f5; font-size: 1.2rem; font-weight: 800; cursor: pointer; transition: transform .1s ease, opacity .15s ease; }
@@ -1169,7 +1170,7 @@
                     </button>
                     <button onclick="openStudySettings()" class="home-tile home-tile-sm home-tile-settings">
                         <span class="home-tile-icon">⚙️</span>
-                        <span class="min-w-0 text-left"><span class="home-tile-title font-game">SETTINGS</span><span class="home-tile-sub">設定：キー操作・効果音・BGM など</span></span>
+                        <span class="min-w-0 text-left"><span class="home-tile-title font-game">SETTINGS</span><span class="home-tile-sub">設定：キー操作<span class="pc-only">・効果音・BGM</span> など</span></span>
                     </button>
                 </div>
             </section>
@@ -1344,8 +1345,6 @@
                 <div class="count-row">
                     <button id="practiceBtn" onclick="togglePractice()" class="opt-toggle" title="等級・復習の間隔・記録を動かさずに回す。△✕の問題は○になるまでまた出る"><span class="sw"></span>練習（等級そのまま）</button>
                     <button id="buzzModeBtn" onclick="toggleBuzzMode(!settings.buzzMode)" class="opt-toggle"><span class="sw"></span>早押し表示</button>
-                    <button onclick="toggleSfx()" class="opt-toggle sfx-toggle" title="判定のたびに音が鳴る（種類は ⚙️ 設定で選べる）"><span class="sw"></span>効果音</button>
-                    <button onclick="toggleBgm()" class="opt-toggle bgm-toggle" title="曲は ⚙️ 設定の「音ごとにカスタム」で選べる"><span class="sw"></span>BGM</button>
                     <button id="gradBtn" onclick="toggleGrad()" class="opt-toggle" title="全問 DIAMOND（ALL DIAMOND）になった問題集は D-MENU に出さない。等級はそのまま"><span class="sw"></span>AD は卒業</button>
                 </div>
                 <p id="gymGradNote" class="hidden text-[11px] text-slate-400 -mt-2"></p>
@@ -1562,7 +1561,6 @@
             <p><span id="draftReadyCount" class="font-game text-5xl font-black text-white tabular-nums">0</span><span class="text-sm font-bold text-slate-400 ml-1">問</span></p>
             <p id="draftReadyNote" class="text-xs text-slate-400"></p>
             <div id="draftCountRow" class="count-row"></div>
-            <div class="count-row"><button onclick="toggleSfx()" class="opt-toggle sfx-toggle" title="判定のたびに音が鳴る（種類は ⚙️ 設定で選べる）"><span class="sw"></span>効果音</button><button onclick="toggleBgm()" class="opt-toggle bgm-toggle" title="曲は ⚙️ 設定の「音ごとにカスタム」で選べる"><span class="sw"></span>BGM</button></div>
             <button id="draftStartBtn" onclick="startDraft()" class="setup-start"><span>仕分けを始める</span><span class="rv-key font-game" data-hk="go">SPACE</span></button>
             <p class="text-[10px] text-slate-500 leading-relaxed">選んだ問題集の仕分け待ちが出ます<br>→わかる PLATINA ・ ↑微妙 SILVER ・ ←わからない BRONZE ・ ↓入れない</p>
         </div>
@@ -1744,7 +1742,7 @@ service cloud.firestore {
             <button class="is-main" onclick="resumePlay()">▶ 再開<span class="rv-key font-game" data-hk="go">SPACE</span></button>
             <button onclick="pauseSettings()">⚙ 設定</button>
             <button id="pauseQuitBtn" onclick="pauseQuit()">■ 終了して結果を見る</button>
-            <p class="text-[10px] text-slate-500">止めているあいだは問題が隠れて、早押しの文字送りや BGM も止まります</p>
+            <p class="text-[10px] text-slate-500">止めているあいだは問題が隠れて、早押しの文字送り<span class="pc-only">や BGM </span>も止まります</p>
         </div>
     </div>
     <div id="soundModal" class="fixed inset-0 bg-black/80 z-[80] flex items-center justify-center p-3 hidden" onclick="if (event.target === this) closeSoundModal()">
@@ -1787,7 +1785,7 @@ service cloud.firestore {
             <p class="set-head">場面ごとの BGM <span class="font-normal text-xs text-slate-500">（音量は共通）</span></p>
             <div id="bgmRows" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
             </div>
-            <p class="text-xs text-slate-500 leading-relaxed">登録したファイルはこの端末にだけ保存されます（端末間の同期・JSON バックアップには入りません）。効果音は 5MB、BGM は 40MB まで。BGM はループし、スタート画面と一時停止中は止まります。効果音と BGM は別々のスイッチでオン・オフできます（設定・GYM・SORTING のスタート画面）。</p>
+            <p class="text-xs text-slate-500 leading-relaxed">登録したファイルはこの端末にだけ保存されます（端末間の同期・JSON バックアップには入りません）。効果音は 5MB、BGM は 40MB まで。BGM はループし、スタート画面と一時停止中は止まります。効果音と BGM は別々のスイッチでオン・オフできます。</p>
             <input id="soundFileInput" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac,.flac,.opus" class="hidden" onchange="onSoundFile(this)">
             <div class="flex justify-end"><button onclick="closeSoundModal()" class="px-5 py-2 bg-gradient-to-b from-amber-200 to-amber-400 text-black font-bold text-sm cursor-pointer">閉じる</button></div>
         </div>
@@ -1795,7 +1793,7 @@ service cloud.firestore {
     <div id="studySettingsModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 flex items-center justify-center p-2 sm:p-4 hidden">
         <div class="set-panel bg-slate-900 border border-indigo-500/30 rounded-3xl max-w-4xl w-full p-5 sm:p-8 shadow-2xl space-y-6 tournament-glow max-h-[96vh] overflow-y-auto">
             <div class="flex items-center justify-between"><h3 class="text-2xl font-black text-white">⚙️ 設定</h3><button onclick="closeStudySettings()" class="text-slate-400 text-xl px-3 py-1 cursor-pointer" title="閉じる">✕</button></div>
-            <section class="set-sec">
+            <section class="set-sec pc-only">
                 <p class="set-head">🔊 サウンド</p>
                 <div class="grid grid-cols-2 gap-3">
                     <button type="button" onclick="toggleSfx()" class="opt-toggle sfx-toggle"><span class="sw"></span>効果音</button>
@@ -4488,10 +4486,16 @@ $('openImportModalBtn').addEventListener('click', () => {
         };
         // ==================== 効果音 ====================
         // ○でも×でも同じ音。1問ごとに音階が1つずつ上がっていく（正誤ではなく「進んでいる」を伝える）
+        // スマホでは効果音・BGM を鳴らさず、設定も出さない（スイッチの設定は PC と同期するので、書きかえない）
+        const phoneMq = matchMedia('(pointer: coarse) and (max-width: 640px), (pointer: coarse) and (max-height: 500px)');
+        function isPhone() { return phoneMq.matches; }
+        function paintPhone() { document.body.classList.toggle('is-phone', isPhone()); }
+        paintPhone();
+        phoneMq.addEventListener?.('change', paintPhone);
         let sfxCtx = null, sfxStep = 0;
         const SFX_SCALE = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];
         function sfxReady() {
-            if (settings.sfx === false) return null;
+            if (settings.sfx === false || isPhone()) return null;
             try {
                 if (sfxCtx?.state === 'closed') sfxCtx = null;
                 sfxCtx ||= new (window.AudioContext || window.webkitAudioContext)();
@@ -4904,7 +4908,7 @@ $('openImportModalBtn').addEventListener('click', () => {
         function bgmSrc(sc) { const v = settings.bgmMap?.[sc]; return BGM_SRC[v] ? v : sc.endsWith('R') ? 'none' : 'common'; }
         // いまの場面で鳴らすファイルの名前（鳴らさないなら null）
         function bgmSlotFor(sc, ignoreSwitch = false) {
-            if (!sc || (!ignoreSwitch && settings.bgmOn === false)) return null;
+            if (!sc || isPhone() || (!ignoreSwitch && settings.bgmOn === false)) return null;
             const src = bgmSrc(sc);
             if (src === 'none') return null;
             if (src === 'file' && sndFiles['bgm_' + sc]) return 'bgm_' + sc;
@@ -5994,7 +5998,33 @@ $('openImportModalBtn').addEventListener('click', () => {
 
         // ==================== PICK UP: 解答の文字を並べ替える ====================
         let scr = null; // { ids, i, chars, tiles:[{c,used}], picked:[tileIndex], done }
-        const SCR_FIXED = /[「」『』（）()]/; // 並べ替えに入れない文字
+        const SCR_FIXED = /[\s「」『』（）()・･＝゠]/; // 並べ替えに入れない文字
+        const SCR_NAME = /[ァ-ヴーA-Za-zＡ-Ｚａ-ｚ.．＝゠=\-]+(?:[・･][ァ-ヴーA-Za-zＡ-Ｚａ-ｚ.．＝゠=\-]+)+/g;
+        // 並べ替えに入れず、最初から見せておく文字の位置。
+        // 西洋の人名（カタカナを・でつないだもの）はファミリーネームだけ並べる: スヴェトラーナ・[アレクシエーヴィッチ]
+        // 『』「」の中は作品名などなので、全部並べる
+        function scrFixed(all) {
+            const s = all.map(c => c.length > 1 ? '□' : c).join(''), fix = new Set();
+            all.forEach((c, i) => { if (SCR_FIXED.test(c)) fix.add(i); });
+            const add = (a, b) => { for (let i = a; i < b; i++) fix.add(i); };
+            const inTitle = i => /[『「][^』」]*$/.test(s.slice(0, i));
+            // （スヴェトラーナ・）アレクシエーヴィッチ のように、かっこで省略できると書いてある部分
+            for (const m of s.matchAll(/[（(][^（）()]*[・･][）)]/g)) if (!inTitle(m.index)) add(m.index, m.index + m[0].length);
+            for (const m of s.matchAll(SCR_NAME)) {
+                const end = m.index + m[0].length;
+                // 漢字・ひらがなが続くものは人名とみなさない（ローマ・カトリック教会 など）
+                if (inTitle(m.index) || !/[ァ-ヴ]/.test(m[0]) || /[\p{Script=Han}\p{Script=Hiragana}0-9０-９]/u.test((s[m.index - 1] || '') + (s[end] || ''))) continue;
+                const p = m[0].split(/[・･]/);
+                if (p.some(x => /^(オブ|ザ|ジ|アンド|イン|オン)$/.test(x))) continue; // サウンド・オブ・ミュージック など
+                let k = p.length - 1;
+                if (k > 1 && /^(ジュニア|シニア|ジュニオール|[JjSs]r\.?)$/.test(p[k])) k--; // 〜・キング・ジュニア → キング
+                const a = m.index + p.slice(0, k).join('・').length + 1;
+                add(m.index, a);
+                add(a + p[k].length, end);
+                if (s.slice(0, m.index).includes(p[k])) add(m.index, end); // モーツァルト（〜・モーツァルト）で2回並べさせない
+            }
+            return fix.size < all.length ? fix : new Set();
+        }
         function shuffleTiles(chars) {
             const idx = chars.map((_, i) => i);
             for (let k = 0; k < 6; k++) {
@@ -6029,10 +6059,11 @@ $('openImportModalBtn').addEventListener('click', () => {
             }
             const q = questionById(scr.ids[scr.i]);
             if (!q) { scr.i++; loadScramble(); return; }
-            // 空白とかっこはタイルにせず、最初から埋めておく
+            // 空白・かっこ・人名の前半はタイルにせず、最初から埋めておく
             const all = [...plainText(q.answer)];
             scr.chars = all;
-            scr.need = all.map((c, i) => /\s/.test(c) || SCR_FIXED.test(c) ? -1 : i).filter(i => i >= 0);
+            scr.fixed = scrFixed(all);
+            scr.need = all.map((c, i) => scr.fixed.has(i) ? -1 : i).filter(i => i >= 0);
             scr.tiles = shuffleTiles(scr.need.map(i => all[i]));
             scr.picked = [];
             scr.done = !scr.need.length;
@@ -6049,8 +6080,7 @@ $('openImportModalBtn').addEventListener('click', () => {
             const filled = scr.picked.length;
             let k = 0;
             $('scrSlots').innerHTML = scr.chars.map((c, i) => {
-                if (/\s/.test(c)) return '<span class="scr-gap"></span>';
-                if (SCR_FIXED.test(c)) return `<span class="scr-quote">${c}</span>`;
+                if (scr.fixed.has(i)) return /\s/.test(c) ? '<span class="scr-gap"></span>' : `<span class="scr-quote">${escapeHtml(c)}</span>`;
                 const n = k++;
                 const on = n < filled || scr.done;
                 return `<span class="scr-slot ${on ? 'is-on' : ''} ${n === filled && !scr.done ? 'is-next' : ''}">${on ? escapeHtml(c) : ''}</span>`;
