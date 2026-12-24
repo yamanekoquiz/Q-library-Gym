@@ -1693,7 +1693,7 @@ service cloud.firestore {
                 <p class="mt-1 text-slate-400">起動したとき（6時間おき）と、同期でデータが書き換わる前に、この端末の中へ自動で保存しています（新しい順に最大12個。問題がとても多いときは少なめ）。消えてしまったときは、消える前の時点に戻せます。</p>
             </div>
             <div class="p-3 border border-emerald-500/40 bg-emerald-950/30 space-y-2">
-                <p><b class="text-emerald-200">仕分け・等級だけ取り戻す</b><br>仕分けたはずの問題が仕分け待ちや除外に戻ったとき用。下のバックアップを全部調べて、戻ってしまった問題だけを直します。今日進めた分や目標はそのままです。</p>
+                <p><b class="text-emerald-200">仕分け・等級だけ取り戻す</b><br>仕分けが戻ったり、等級が勝手に下がったりしたとき用。下のバックアップを全部調べて、問題ごとに<b>いちばん高かった等級</b>に合わせます。今の方が高い問題や、目標・記録はそのままです（✕で下がった問題も、前の高い等級に戻ります）。</p>
                 <button onclick="recoverTiers()" class="w-full px-4 py-2.5 border border-emerald-500/50 bg-emerald-900/40 text-emerald-100 font-bold cursor-pointer">調べる</button>
                 <p id="recoverNote" class="text-amber-200"></p>
             </div>
@@ -8851,10 +8851,22 @@ $('openImportModalBtn').addEventListener('click', () => {
             for (const old of list.splice(keep)) await idbSet('snap:' + old.at, undefined);
             await idbSet('snaps', list);
         };
-        // バックアップの方が進んでいる問題（仕分け済み → 仕分け待ち・除外に戻った / あとから解いた記録がある）だけを戻す
+        // バックアップの方が高い問題だけを戻す: 仕分け済み > 等級 > DIAMOND+n の n。同じ高さなら、あとから解いた記録がある方
         function tierAhead(a, b) {
             if (tierRank(a) !== tierRank(b)) return tierRank(a) > tierRank(b);
-            return tierRank(a) === 3 && tierStamp(a) > tierStamp(b);
+            if (tierRank(a) !== 3) return false;
+            if (a.t !== b.t) return a.t > b.t;
+            if ((a.dp || 0) !== (b.dp || 0)) return (a.dp || 0) > (b.dp || 0);
+            return tierStamp(a) > tierStamp(b);
+        }
+        // 等級は高い方、最後に解いた時刻と復習の間隔は新しい方
+        function raiseTier(e, cur) {
+            const o = { ...e };
+            if (cur?.seen > (e.seen || 0)) { o.seen = cur.seen; if (cur.iv) o.iv = cur.iv; if (cur.lp) o.lp = cur.lp; }
+            if (cur?.w) o.w = cur.w; else delete o.w;
+            o.m = 0;
+            delete o.c;
+            return o;
         }
         async function findLostTiers() {
             const best = new Map();
@@ -8875,14 +8887,15 @@ $('openImportModalBtn').addEventListener('click', () => {
             const note = $('recoverNote');
             note.textContent = '調べています…';
             const lost = await findLostTiers();
-            if (!lost.size) { note.textContent = 'この端末のバックアップには、今より進んでいる記録はありませんでした。ほかの端末でも試してみてください。'; return; }
+            if (!lost.size) { note.textContent = 'この端末のバックアップには、今より高い等級の記録はありませんでした。ほかの端末でも試してみてください。'; return; }
             const by = new Map();
             lost.forEach((e, id) => { const n = questionById(id).source || '未分類'; by.set(n, (by.get(n) || 0) + 1); });
-            const rows = [...by].sort((a, b) => b[1] - a[1]), sorted = [...lost].filter(([id, e]) => tierRank(e) === 3 && tierRank(questionTiers[id]) < 3).length;
+            const rows = [...by].sort((a, b) => b[1] - a[1]), all = [...lost], sorted = all.filter(([id, e]) => tierRank(e) === 3 && tierRank(questionTiers[id]) < 3).length,
+                up = all.filter(([id, e]) => tierRank(questionTiers[id]) === 3 && (e.t > questionTiers[id].t || (e.t === questionTiers[id].t && (e.dp || 0) > (questionTiers[id].dp || 0)))).length;
             note.textContent = '';
-            if (!confirm(`${lost.size}問を取り戻せます（仕分け済みに戻る ${sorted}問）。\n\n${rows.slice(0, 8).map(([n, c]) => `・${n}：${c}問`).join('\n')}${rows.length > 8 ? `\nほか ${rows.length - 8}冊` : ''}\n\n戻しますか？（今の状態も自動バックアップに残します）`)) return;
+            if (!confirm(`${lost.size}問を取り戻せます。\n・仕分け済みに戻る ${sorted}問\n・等級が上がる ${up}問\n・復習の記録だけ戻る ${lost.size - sorted - up}問\n\n${rows.slice(0, 8).map(([n, c]) => `・${n}：${c}問`).join('\n')}${rows.length > 8 ? `\nほか ${rows.length - 8}冊` : ''}\n\n戻しますか？（今の状態も自動バックアップに残します）`)) return;
             await takeSnapshot('仕分けを取り戻す前');
-            lost.forEach((e, id) => { if (!tierAhead(e, questionTiers[id])) return; touchTier(id); questionTiers[id] = { ...e }; });
+            lost.forEach((e, id) => { if (!tierAhead(e, questionTiers[id])) return; touchTier(id); questionTiers[id] = raiseTier(e, questionTiers[id]); });
             syncKnowledgeSet();
             commitTierChanges();
             renderQuestions();
@@ -9018,6 +9031,16 @@ $('openImportModalBtn').addEventListener('click', () => {
                     questionTiers = tiers;
                 } else {
                     legacy = true;
+                    // v81 までの予備は、そのあと保存が復活していても残っていた → 保存場所の方が新しいかもしれないので、問題ごとに新しい等級を使う
+                    if (Array.isArray(idx) && Number(loadJSON('quiz_tiers_v', 1)) < 2) {
+                        const have = new Set(questions.map(q => q.id));
+                        for (const t of await idbRead(idx.map(b => 'b:' + b))) {
+                            let o = null;
+                            try { o = JSON.parse(t); } catch {}
+                            (o?.q || []).forEach(q => { if (!have.has(q.id)) { have.add(q.id); questions.push(q); } });
+                            Object.entries(o?.t || {}).forEach(([id, e]) => { questionTiers[id] = questionTiers[id] ? pickTier(e, questionTiers[id], x => x) : e; });
+                        }
+                    }
                     const rec = await idbGet('questions');
                     const lsRev = Number(localStorage.getItem('quiz_q_rev')) || 0;
                     if (rec?.text && !localStorage.getItem('quiz_ls_fallback') && (rec.rev > lsRev || !localStorage.getItem('quiz_questions'))) {
