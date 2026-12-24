@@ -944,6 +944,7 @@
         .scr-slot.is-on { border-bottom-color: #6b5a33; animation: slot-pop .18s ease-out; }
         .scr-card.is-done .scr-slot { color: #b7f0c4; border-bottom-color: #3d6b47; }
         .scr-gap { width: .8rem; }
+        .scr-br { flex-basis: 100%; height: 0; }
         .dia-plus { margin-left: .1em; font-weight: 900; }
         /* タグ入力 */
         .tag-box { padding: .5rem; background: #0b0b0b; border: 1px solid #262626; cursor: text; font-size: .75rem; }
@@ -1382,9 +1383,9 @@
                         <button id="showAnswerBtn" onclick="event.stopPropagation(); revealStudyAnswer()" class="hidden reveal-panel"><span class="rv-en font-game">ANSWER</span><span class="rv-jp">解答を見る</span><span class="rv-key font-game" data-hk="go" data-all>SPACE / CTRL</span></button>
                         <button id="buzzBtn" onclick="event.stopPropagation(); buzzIn()" class="hidden reveal-panel is-buzz"><span class="rv-en font-game">BUZZ</span><span class="rv-jp">押す！</span><span class="rv-key font-game" data-hk="go" data-all>SPACE / CTRL</span></button>
                         <div id="studyAnswerBox" class="hidden answer-box space-y-2">
-                            <div id="studyAnswerText" class="a-text text-lg sm:text-xl font-bold text-indigo-200"></div>
+                            <div id="studyAnswerText" class="a-text text-lg sm:text-xl font-bold text-indigo-200 whitespace-pre-wrap"></div>
                             <div class="g-row"><button class="g-search" onclick="event.stopPropagation(); googleAnswer('study')" title="解答を Google で検索"><span class="g-logo">G</span> 検索<kbd class="kk" data-hk="google">G</kbd></button><button class="g-search" onclick="event.stopPropagation(); googleAnswer('study', 'yomi')" title="「（答え） 読み方」で Google 検索"><span class="g-logo">G</span> 読み方<kbd class="kk" data-hk="yomi">Y</kbd></button></div>
-                            <div id="studyMemoText" class="text-xs text-slate-400 leading-relaxed"></div>
+                            <div id="studyMemoText" class="text-xs text-slate-400 leading-relaxed whitespace-pre-wrap"></div>
                         </div>
                     </div>
                     <button onclick="judgeChoose(true)" class="swipe-btn swipe-right" style="--c:#4e9e7f"><span class="chev" data-dir="right"></span><span class="key-hint" data-hk="g.ok"></span><span class="mk">○</span><span class="lb">わかった</span><small id="judgeOkSub">等級 +1</small></button>
@@ -1939,7 +1940,7 @@ service cloud.firestore {
                 </div>
                 <div>
                     <label class="block text-[11px] font-bold text-slate-300 mb-1.5">🎯 解答</label>
-                    <input type="text" id="manualAnswer" placeholder="解答を入力..." class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/50">
+                    <textarea id="manualAnswer" rows="2" placeholder="解答を入力..." class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/50"></textarea>
                 </div>
                 <div>
                     <label class="block text-[11px] font-bold text-slate-300 mb-1.5">📝 メモ / 解説 (別枠)</label>
@@ -2028,7 +2029,7 @@ service cloud.firestore {
                 </div>
                 <div>
                     <label class="block font-bold text-slate-300 mb-1.5">🎯 解答</label>
-                    <input type="text" id="editAnswer" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/50">
+                    <textarea id="editAnswer" rows="2" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/50"></textarea>
                 </div>
                 <div>
                     <label class="block font-bold text-slate-300 mb-1.5">📝 メモ / 解説 (別枠)</label>
@@ -6170,6 +6171,7 @@ $('openImportModalBtn').addEventListener('click', () => {
             const filled = scr.picked.length;
             let k = 0;
             $('scrSlots').innerHTML = scr.chars.map((c, i) => {
+                if (c === '\n') return '<span class="scr-br"></span>'; // 解答の改行
                 if (scr.fixed.has(i)) return /\s/.test(c) ? '<span class="scr-gap"></span>' : `<span class="scr-quote">${escapeHtml(c)}</span>`;
                 const n = k++;
                 const on = n < filled || scr.done;
