@@ -953,7 +953,8 @@
         .tag-input { flex: 1; min-width: 8rem; background: transparent; border: 0; outline: none; color: #f5f5f5; padding: .25rem; }
         .tag-sug { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .5rem; padding-top: .45rem; border-top: 1px dashed #222; }
         .tag-sug button { padding: .2rem .5rem; border: 1px solid #2a2a2a; color: #8f8f8f; font-size: 11px; cursor: pointer; }
-        .tag-sug button:hover { color: #e5e5e5; border-color: #4b5563; }
+        .tag-sug:empty { display: none; }
+        .tag-sug button:hover, .tag-sug button.is-on { color: #fff; border-color: #6b83bd; background: #172033; }
         @media (max-width: 480px) { .scr-slots { gap: .15rem; } .scr-slot { min-width: 1.6rem; height: 2.2rem; font-size: 1.1rem; padding: 0; } .scr-tile { min-width: 2.6rem; height: 2.6rem; } }
         body.is-phone .pc-only { display: none; }
         @media (max-width: 640px) {
@@ -2363,7 +2364,8 @@ $('openImportModalBtn').addEventListener('click', () => {
             $('defaultSourceInput').value = '';
             setYearValue($('defaultYearInput'), '');
             setTags('defaultAuthorInput', []);
-            // 前に開いたときの読み込みかけは残さない
+            // 前に開いたときのタグや読み込みかけは残さない
+            ['batchGenreCheckboxes', 'manualGenreCheckboxes'].forEach(id => setTags(id, []));
             $('defaultSourceInput').dataset.auto = '';
             $('pasteArea').value = '';
             ['importFileName', 'previewArea', 'skipDupRow', 'commitImportBtn'].forEach(id => hideEl(id));
@@ -2520,12 +2522,21 @@ $('openImportModalBtn').addEventListener('click', () => {
         function drawTagBox(box, focus = false) {
             const kind = box.dataset.tagKind || 'genre';
             const tags = box._tags || [];
-            const sug = tagSuggestions(kind).filter(x => !tags.includes(x)).slice(0, 40);
             box.innerHTML = `<div class="tag-row">${tags.map((x, i) => `<span class="tag-chip">${kind === 'author' ? '✍️' : '#'}${escapeHtml(x)}<button type="button" data-rm="${i}" title="外す">×</button></span>`).join('')}` +
-                `<input class="tag-input" enterkeyhint="done" placeholder="${kind === 'author' ? '作問者を入力して Enter' : 'タグを入力して Enter'}"></div>` +
-                (sug.length ? `<div class="tag-sug">${sug.map(x => `<button type="button" data-add="${escapeAttr(x)}">＋ ${escapeHtml(x)}</button>`).join('')}</div>` : '');
+                `<input class="tag-input" enterkeyhint="done" autocomplete="off" placeholder="${kind === 'author' ? '作問者を入力して Enter' : 'タグを入力して Enter'}"></div><div class="tag-sug"></div>`;
             if (focus) box.querySelector('.tag-input').focus();
         }
+        // 候補は、入力した文字に合う「もう使っているタグ」だけを出す（いつも全部並べると増え続けるので）
+        const tagKey = s => s.normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 96)).replace(/\s+/g, '');
+        function drawTagSug(box) {
+            const k = tagKey(box.querySelector('.tag-input').value), tags = box._tags || [];
+            const hit = !k ? [] : tagSuggestions(box.dataset.tagKind || 'genre').filter(x => !tags.includes(x) && tagKey(x).includes(k))
+                .sort((a, b) => tagKey(b).startsWith(k) - tagKey(a).startsWith(k)).slice(0, 8);
+            box.querySelector('.tag-sug').innerHTML = hit.map(x => `<button type="button" data-add="${escapeAttr(x)}">${escapeHtml(x)}</button>`).join('');
+        }
+        document.addEventListener('input', e => { if (e.target.classList?.contains('tag-input')) drawTagSug(e.target.closest('.tag-box')); });
+        // 候補を押している間に入力欄が閉じて、打ちかけの文字がタグにならないように
+        document.addEventListener('mousedown', e => { if (e.target.closest?.('.tag-sug')) e.preventDefault(); });
         function commitTagInput(box, redraw = true) {
             const inp = box.querySelector('.tag-input');
             if (!inp || !inp.value.trim()) return;
@@ -2538,13 +2549,21 @@ $('openImportModalBtn').addEventListener('click', () => {
             if (!box) return;
             const rm = e.target.closest('[data-rm]'), add = e.target.closest('[data-add]');
             if (rm) { box._tags.splice(Number(rm.dataset.rm), 1); drawTagBox(box); }
-            else if (add) { box._tags = [...(box._tags || []), add.dataset.add]; drawTagBox(box); }
+            else if (add) { box._tags = [...(box._tags || []), add.dataset.add]; drawTagBox(box, true); }
             else if (!e.target.closest('.tag-input')) box.querySelector('.tag-input')?.focus();
         });
         document.addEventListener('keydown', e => {
             if (!e.target.classList?.contains('tag-input') || e.isComposing) return;
-            const box = e.target.closest('.tag-box');
-            if (e.key === 'Enter' || e.key === ',' || e.key === '、') { e.preventDefault(); commitTagInput(box); }
+            const box = e.target.closest('.tag-box'), on = box.querySelector('.tag-sug .is-on');
+            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { // 候補を選ぶ → Enter
+                const bs = [...box.querySelectorAll('.tag-sug button')];
+                if (!bs.length) return;
+                e.preventDefault();
+                const i = bs.indexOf(on) + (e.key === 'ArrowDown' ? 1 : -1);
+                on?.classList.remove('is-on');
+                bs[i < -1 ? bs.length - 1 : i]?.classList.add('is-on');
+            } else if (e.key === 'Enter' && on) { e.preventDefault(); on.click(); }
+            else if (e.key === 'Enter' || e.key === ',' || e.key === '、') { e.preventDefault(); commitTagInput(box); }
             else if (e.key === 'Backspace' && !e.target.value && box._tags?.length) { box._tags.pop(); drawTagBox(box, true); }
         });
         document.addEventListener('focusout', e => {
@@ -6056,7 +6075,7 @@ $('openImportModalBtn').addEventListener('click', () => {
             const allUps = [...round.ups, ...(round.plus || [])]; // 昇格した問題と、DIAMOND+n が伸びた問題
             $('roundRankUps').textContent = allUps.length;
             $('roundRankUpList').innerHTML = (allUps.length
-                ? allUps.map(u => { const q = questionById(u.id); return `<span class="rank-pill">${tierChip(u.to, '', u.plus)} ${escapeHtml(q ? q.answer : '')}</span>`; }).join('')
+                ? allUps.map(u => { const q = questionById(u.id); return `<span class="rank-pill">${tierChip(u.to, '', u.plus)} ${escapeHtml(q ? plainText(parenAnswer(q.answer)) : '')}</span>`; }).join('')
                 : `<p class="text-xs text-slate-400">${prac ? '練習なので、等級・記録はそのままです。' : 'ランクアップは次のラウンドで。'}</p>`) +
                 (round.downs ? `<p class="w-full text-[11px] text-rose-300 mt-1">▼ 降格 ${round.downs}問</p>` : '') +
                 (round.missed?.length ? `<p class="w-full text-[11px] text-amber-300 mt-1">⚠ 2回連続×で PICK UP に ${round.missed.length}問（${settings.scrOn === false ? '' : '並べ替え済み・'}次に回したとき○なら卒業）<button onclick="openReading('__weak')" class="ml-2 px-2 py-0.5 border border-amber-500/50 font-bold cursor-pointer">一覧を見る</button></p>` : '') +
