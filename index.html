@@ -956,6 +956,11 @@
         .tag-sug button:hover { color: #e5e5e5; border-color: #4b5563; }
         @media (max-width: 480px) { .scr-slots { gap: .15rem; } .scr-slot { min-width: 1.6rem; height: 2.2rem; font-size: 1.1rem; padding: 0; } .scr-tile { min-width: 2.6rem; height: 2.6rem; } }
         body.is-phone .pc-only { display: none; }
+        @media (max-width: 640px) {
+            .count-row.gym-opts { display: grid; grid-template-columns: 1fr 1fr; }
+            .gym-opts .opt-toggle { padding: .5rem .6rem; gap: .5rem; justify-content: flex-start; white-space: nowrap; font-size: .82rem; }
+            .gym-opts .opt-toggle::after { display: none; }
+        }
         .scr-quote { align-self: center; color: #8a8a8a; font-size: 1.2rem; font-weight: 800; }
         .scr-tiles { display: flex; flex-wrap: wrap; justify-content: center; gap: .45rem; }
         .scr-tile { min-width: 2.8rem; height: 2.8rem; padding: 0 .55rem; background: #151515; border: 1px solid #3a3326; color: #f5f5f5; font-size: 1.2rem; font-weight: 800; cursor: pointer; transition: transform .1s ease, opacity .15s ease; }
@@ -1342,9 +1347,10 @@
                 </div>
                 <div class="flex flex-wrap justify-center gap-1.5"><span id="gymTierBtns" class="contents"></span></div>
                 <div id="gymOrderRow" class="count-row"></div>
-                <div class="count-row">
-                    <button id="practiceBtn" onclick="togglePractice()" class="opt-toggle" title="等級・復習の間隔・記録を動かさずに回す。△✕の問題は○になるまでまた出る"><span class="sw"></span>練習（等級そのまま）</button>
-                    <button id="scrOnBtn" onclick="toggleScrOn()" class="opt-toggle" title="2回続けて✕の問題で、解答の文字の並べ替えをはさむ。オフでも苦手リストには入る"><span class="sw"></span>PICK UP 並べ替え</button>
+                <div class="count-row gym-opts">
+                    <button id="practiceBtn" onclick="togglePractice()" class="opt-toggle" title="等級・復習の間隔・記録を動かさずに回す。△✕の問題は○になるまでまた出る"><span class="sw"></span><span>練習<span class="hidden sm:inline">（等級そのまま）</span></span></button>
+                    <button id="loopBtn" onclick="toggleGymLoop()" class="opt-toggle" title="COUNT で選んだ問題を、終了を押すまで何周でも回す"><span class="sw"></span>エンドレス</button>
+                    <button id="scrOnBtn" onclick="toggleScrOn()" class="opt-toggle" title="2回続けて✕の問題で、解答の文字の並べ替えをはさむ。オフでも苦手リストには入る"><span class="sw"></span><span><span class="hidden sm:inline">PICK UP </span>並べ替え</span></button>
                     <button id="buzzModeBtn" onclick="toggleBuzzMode(!settings.buzzMode)" class="opt-toggle"><span class="sw"></span>早押し表示</button>
                     <button id="gradBtn" onclick="toggleGrad()" class="opt-toggle" title="全問 DIAMOND（ALL DIAMOND）になった問題集は D-MENU に出さない。等級はそのまま"><span class="sw"></span>AD は卒業</button>
                 </div>
@@ -2568,6 +2574,9 @@ $('openImportModalBtn').addEventListener('click', () => {
         var bucketNames = new Map(); // かたまりの id → 問題集名
         // storeFull = 全部の問題集を作り直す / tierTouched = 等級だけ変わった問題（その問題集の等級だけ作り直す）
         var storeFull = true, tierTouched = new Set();
+        var storeRetry = false; // 前の保存に失敗した → 次は全部を書き直す
+        const LS_OLD_KEYS = ['quiz_questions', 'quiz_q_rev', 'quiz_tiers', 'quiz_tiers_v', 'quiz_ls_fallback'];
+        function dropLsCopy() { LS_OLD_KEYS.forEach(k => { try { localStorage.removeItem(k); } catch {} }); }
         function touchTier(id) { tierTouched.add(Number(id)); }
         function saveToStorage() { qVer++; storeFull = true; scheduleStore(); return true; }
         function scheduleStore(ms = 400) { clearTimeout(storeTimer); storeTimer = setTimeout(() => flushStore(), ms); }
@@ -2596,7 +2605,8 @@ $('openImportModalBtn').addEventListener('click', () => {
         function flushStore(force = false) {
             clearTimeout(storeTimer); storeTimer = null;
             if (!storeReady) { storePending = true; return Promise.resolve(); }
-            const full = force || storeFull;
+            const all = storeRetry, full = force || storeFull || all;
+            storeRetry = false;
             // 変えた時刻。両方の端末で変わったときに、新しい方を残すため（苦手から外した・仕分けた、も時刻が残る）
             const at = Date.now();
             tierTouched.forEach(id => { const e = questionTiers[id]; if (e) e.u = at; });
@@ -2613,7 +2623,7 @@ $('openImportModalBtn').addEventListener('click', () => {
             storeFull = false;
             tierTouched.clear();
             const puts = [], dels = [];
-            b.forEach((v, bid) => { bucketNames.set(bid, v.name); if (bucketCache.get(bid) !== v.text) puts.push(['b:' + bid, v.text]); });
+            b.forEach((v, bid) => { bucketNames.set(bid, v.name); if (all || bucketCache.get(bid) !== v.text) puts.push(['b:' + bid, v.text]); });
             if (full) bucketCache.forEach((_, bid) => { if (!b.has(bid)) { dels.push('b:' + bid); bucketNames.delete(bid); } });
             if (!puts.length && !dels.length && !force) return storeFlushing || Promise.resolve();
             puts.forEach(([k, text]) => bucketCache.set(k.slice(2), text));
@@ -2621,6 +2631,8 @@ $('openImportModalBtn').addEventListener('click', () => {
             if (puts.length || dels.length) markDirty();
             if (full) puts.push(['bidx', [...b.keys()]]);
             const p = idbWrite(puts, dels).then(ok => {
+                if (ok !== true) { storeRetry = true; setTimeout(() => { if (storeRetry) flushStore(); }, 60000); }
+                else if (all && !storeRetry && !tabStale) dropLsCopy(); // 全部書けた → 予備はもう要らない（残すと、次に開いたとき古い方を読んでしまう）
                 if (!ok && !window.__idbWarned) { window.__idbWarned = true; alert('この端末に変更を保存できませんでした（保存容量がいっぱいの可能性があります）。\nこのまま閉じると最近の変更が消えるので、メニューの「💾 JSONバックアップ」で書き出しておいてください。'); }
                 return ok;
             });
@@ -3080,12 +3092,12 @@ $('openImportModalBtn').addEventListener('click', () => {
         // ==================== ショートカットキー（設定で変えられる） ====================
         // g. = P-UP / D-MENU の判定、s. = SORTING の判定、e. = 最後の問題のあと、それ以外は共通
         const KEY_GROUPS = [
-            ['共通', [['go', '答えを見る・早押し・次へ'], ['undo', '1つ戻す'], ['ruby', 'ふりがな全乗せ'], ['deco', '🎨 装飾'], ['edit', '✎ 編集'], ['google', '解答を検索'], ['yomi', '読み方を検索'], ['pause', '一時停止'], ['quit', '終了・戻る']]],
+            ['共通', [['go', '答えを見る・早押し・次へ'], ['undo', '1つ戻す'], ['ruby', 'ふりがな全乗せ'], ['deco', '🎨 装飾'], ['mark', '選んだ文字を黄色に'], ['edit', '✎ 編集'], ['google', '解答を検索'], ['yomi', '読み方を検索'], ['pause', '一時停止'], ['quit', '終了・戻る']]],
             ['P-UP / D-MENU の判定', [['g.ok', '○ わかる'], ['g.maybe', '△ 微妙'], ['g.ng', '✕ わからない']]],
             ['SORTING の判定', [['s.known', '○ わかる'], ['s.maybe', '△ 微妙'], ['s.unknown', '✕ わからない'], ['s.skip', '入れない']]],
             ['最後の問題のあと', [['e.more', 'まだ続ける'], ['e.skip', 'PICK UP をとばす']]]
         ];
-        const KEY_DEF = { go: [' ', 'Control'], undo: ['z', 'b'], ruby: ['Shift'], deco: ['d'], edit: ['e'], google: ['g'], yomi: ['y'], pause: ['p'], quit: ['Escape'], 'e.more': ['c'], 'e.skip': ['s'] };
+        const KEY_DEF = { go: [' ', 'Control'], undo: ['z', 'b'], ruby: ['Shift'], deco: ['d'], mark: ['k'], edit: ['e'], google: ['g'], yomi: ['y'], pause: ['p'], quit: ['Escape'], 'e.more': ['c'], 'e.skip': ['s'] };
         const KEY_ARROW = { 'g.ok': 'ArrowRight', 'g.maybe': 'ArrowUp', 'g.ng': 'ArrowLeft', 's.known': 'ArrowRight', 's.maybe': 'ArrowUp', 's.unknown': 'ArrowLeft', 's.skip': 'ArrowDown' };
         const KEY_NUM = { 'g.ok': '1', 'g.ng': '2', 'g.maybe': '3', 's.known': '1', 's.maybe': '2', 's.unknown': '3', 's.skip': '4' };
         const KEY_ACTS = Object.fromEntries(KEY_GROUPS.flatMap(g => g[1]));
@@ -3382,6 +3394,8 @@ $('openImportModalBtn').addEventListener('click', () => {
             return map;
         }
         function migrateTiersV2(old) {
+            // 今の形式の等級なら、そのまま使う（保存に失敗したときの予備を古い形式と取り違えると、BRONZE・+n・復習の記録が消える）
+            if (localStorage.getItem('quiz_ls_fallback') || Object.values(old || {}).some(e => e && ['u', 'seen', 'g', 'gd', 'iv', 'd', 'x'].some(k => k in e))) return old;
             // v4.x では取り込んだだけの問題も BRONZE だった → Library（等級なし）に戻す
             const map = {};
             Object.entries(old || {}).forEach(([id, e]) => {
@@ -3976,7 +3990,7 @@ $('openImportModalBtn').addEventListener('click', () => {
                 `<div><span class="truncate">${up ? '🎉 ' : ''}${escapeHtml(s)}</span><span class="flex items-center gap-2 shrink-0"><span class="font-game text-[10px] text-slate-500">${masteryNext(m)}</span>${masteryBadge(m.lv, up)}</span></div>`).join('');
         }
         // ==================== 何問回すか（0 = 全部） ====================
-        const COUNT_OPTS = [10, 20, 30, 50];
+        const COUNT_OPTS = [10, 20, 30, 50, 100];
         function runCount(kind) { const v = settings[kind + 'Count']; return v === 0 ? 0 : (Number(v) || 20); }
         function effCount(kind, avail) { const n = runCount(kind); return n && n < avail ? n : avail; }
         function takeCount(ids, kind) { return ids.slice(0, effCount(kind, ids.length)); }
@@ -3984,24 +3998,21 @@ $('openImportModalBtn').addEventListener('click', () => {
             const row = $(rowId);
             row.classList.toggle('hidden', !avail);
             if (!avail) return;
-            const loop = kind === 'gym' && !!settings.gymLoop;
-            const eff = loop ? -1 : effCount(kind, avail), rc = loop ? 0 : runCount(kind);
+            const eff = effCount(kind, avail), rc = runCount(kind);
             const custom = rc && !COUNT_OPTS.includes(rc); // 自分で入れた数
             row.innerHTML = '<span class="setup-label font-game mr-1">COUNT</span>' +
                 COUNT_OPTS.filter(n => n < avail).map(n => `<button class="count-chip ${n === eff && !custom ? 'is-on' : ''}" onclick="setRunCount('${kind}', ${n})">${n}</button>`).join('') +
                 `<button class="count-chip ${eff === avail && !(custom && rc < avail) ? 'is-on' : ''}" onclick="setRunCount('${kind}', 0)"><span class="jp">全部</span> ${avail}</button>` +
-                (kind === 'gym' ? `<button class="count-chip ${loop ? 'is-on' : ''}" onclick="setGymLoop()" title="範囲の問題を全部、終了を押すまで何周でも回す"><span class="jp">エンドレス</span></button>` : '') +
                 `<input type="number" min="1" max="9999" inputmode="numeric" class="count-in ${custom && rc < avail ? 'is-on' : ''}" placeholder="自由" value="${custom ? rc : ''}" title="好きな数を入れて Enter" onchange="setRunCount('${kind}', Number(this.value) > 0 ? this.value : 20)" onkeydown="if (event.key === 'Enter') this.blur()">`;
         }
         window.setRunCount = function(kind, n) {
             n = Math.max(0, Math.min(9999, Math.round(Number(n) || 0)));
             settings[kind + 'Count'] = n;
-            if (kind === 'gym') settings.gymLoop = false;
             saveSettings();
             if (kind === 'draft') updateDraftSetup(); else renderGymIdle();
         };
 
-        window.setGymLoop = function() { settings.gymLoop = true; saveSettings(); renderGymIdle(); };
+        window.toggleGymLoop = function() { settings.gymLoop = !settings.gymLoop; saveSettings(); drawGymOptions(); renderGymIdle(); };
 
         // ==================== 問題集ごとの状況 ====================
         function sourceProgress(sourceName) {
@@ -5575,6 +5586,7 @@ $('openImportModalBtn').addEventListener('click', () => {
                 `<button class="count-chip ${k === o ? 'is-on' : ''}" onclick="setGymOrder('${k}')"><span class="jp">${ORDER_OPTS[k]}</span></button>`).join('');
             const set = (id, on) => { const b = $(id); b.classList.toggle('is-on', !!on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); };
             set('practiceBtn', settings.practice);
+            set('loopBtn', settings.gymLoop);
             set('scrOnBtn', settings.scrOn !== false);
             set('buzzModeBtn', settings.buzzMode);
             set('gradBtn', settings.gradOn);
@@ -5626,7 +5638,7 @@ $('openImportModalBtn').addEventListener('click', () => {
         // ==== 練習: 等級・復習の間隔・記録には何も残さず、同じ問題を繰り返す ====
         window.togglePractice = function() { settings.practice = !settings.practice; saveSettings(); drawGymOptions(); renderGymIdle(); };
         window.toggleScrOn = function() { settings.scrOn = settings.scrOn === false; saveSettings(); drawGymOptions(); renderGymIdle(); };
-        // エンドレス: 範囲の全問を、終了を押すまで何周でも。等級と記録が動くのは1周目だけで、2周目からは練習と同じ
+        // エンドレス: COUNT で選んだ問題（例: 100問）を、終了を押すまで何周でも。等級と記録が動くのは1周目だけで、2周目からは練習と同じ
         function nextLap(run) {
             const ids = shuffle(run.base.filter(isRanked));
             if (!ids.length) return false;
@@ -5664,7 +5676,7 @@ $('openImportModalBtn').addEventListener('click', () => {
         // preset: トレーナーのメニューで決めた問題（なければ今の設定で組む）
         window.startGym = function(preset, practice = !Array.isArray(preset) && !!settings.practice) {
             const loop = !Array.isArray(preset) && !!settings.gymLoop;
-            const ids = Array.isArray(preset) ? preset : loop ? buildRound() : takeCount(buildRound(), 'gym');
+            const ids = Array.isArray(preset) ? preset : takeCount(buildRound(), 'gym');
             if (!Array.isArray(preset) || practice) leaveMenu();
             sfxResetStep();
             if (!ids.length) { showToast('この範囲に問題がありません', 1800); renderStudyCard(); return; }
@@ -5963,11 +5975,11 @@ $('openImportModalBtn').addEventListener('click', () => {
             $('gymIdleScope').textContent = isPickup() ? '⚠ 苦手リスト（○で外れる）' : gymGroup().label + ` ・ 復習どき ${dueN}問`;
             if (!isPickup() && gymOrder() === 'due') $('gymIdleRule').innerHTML += '<br>忘れそうな順（間隔反復）: ×の問題は10分後から先頭に戻る ・ ○は次まで約2.5倍ずつ間をあける（×が多い問題ほどゆっくり）';
             if (settings.practice) $('gymIdleRule').innerHTML = '練習: 等級・復習の間隔・記録は動きません<br>△✕の問題は○になるまでまた出る ・ 終わったら同じ問題をもう一周できる';
-            if (settings.gymLoop) $('gymIdleRule').innerHTML += '<br>エンドレス: ■ 終了を押すまで何周でも回る' + (settings.practice ? '' : ' ・ 等級と記録が動くのは1周目だけ');
+            if (settings.gymLoop) $('gymIdleRule').innerHTML += '<br>エンドレス: 同じ' + effCount('gym', n) + '問を、■ 終了を押すまで何周でも回る' + (settings.practice ? '' : ' ・ 等級と記録が動くのは1周目だけ');
             $('gymIdleCount').textContent = n.toLocaleString('ja-JP');
             $('gymStartBtn').classList.toggle('hidden', n === 0);
             drawCountRow('gymCountRow', 'gym', n);
-            $('gymStartLabel').textContent = `${settings.gymLoop ? 'エンドレス' : effCount('gym', n) + '問'} ${settings.practice ? '練習' : label}`;
+            $('gymStartLabel').textContent = `${effCount('gym', n)}問${settings.gymLoop ? ' エンドレス' : ''} ${settings.practice ? '練習' : label}`;
             $('gymIdleEmpty').classList.toggle('hidden', n > 0);
             $('gymIdleEmpty').textContent = {
                 review: 'PLATINA・DIAMOND の問題はまだありません。P-UP で GOLD から上げるか、仕分けで「わかる」にした問題がここに来ます。',
@@ -6003,7 +6015,7 @@ $('openImportModalBtn').addEventListener('click', () => {
             $('roundBooks').innerHTML = isPickup() || prac ? '' : booksResultHtml(round.before);
             const nextN = prac ? sameN : effCount('gym', gymScopeIds().length);
             $('roundAgainBtn').classList.toggle('hidden', !nextN);
-            $('roundAgainLabel').textContent = loop && settings.gymLoop ? 'もう一度 エンドレス' : prac ? `もう一周 同じ${nextN}問` : `もう一度 ${nextN}問`;
+            $('roundAgainLabel').textContent = loop && settings.gymLoop ? `もう一度 ${effCount('gym', gymScopeIds().length)}問 エンドレス` : prac ? `もう一周 同じ${nextN}問` : `もう一度 ${nextN}問`;
             $('roundPracBtn').textContent = `🔁 同じ${sameN}問を練習`;
             $('roundRankUps').parentElement.classList.toggle('hidden', prac);
             $('roundRankUps').parentElement.parentElement.style.gridTemplateColumns = prac ? 'repeat(2, minmax(0, 1fr))' : '';
@@ -6334,8 +6346,20 @@ $('openImportModalBtn').addEventListener('click', () => {
         // 装飾: <b>太字</b> <u>下線</u> <y>黄色</y>（文字数には数えない）。前に付けた <r>赤</r> <c>水色</c> も黄色で出す
         var FMT_TAG_RE = /<(\/?)([buryc])>/g;
         function stripFmt(text) { return String(text ?? '').replace(FMT_TAG_RE, ''); }
-        function rubyTokens(text) {
+        // ふりがなの記号の途中に入ってしまった装飾のタグを、そのふりがなの外側に出す（前の版で付けたもの）: ｜漢<y>字《かん</y>じ》 → <y>｜漢字《かんじ》</y>
+        var BROKEN_RUBY_RE = /[｜|]([^｜|《》\n]+?)《([^《》\n]+?)》|([\p{Script=Han}々〆ヶ]+(?:<\/?[buryc]>)*)《([^《》\n]+?)》/gu;
+        function healFmt(text) {
             const s = String(text ?? '');
+            if (!s.includes('<') || !s.includes('《')) return s;
+            return s.replace(BROKEN_RUBY_RE, (m, b1, y1, b2, y2) => {
+                const base = b1 ?? b2, yomi = y1 ?? y2;
+                const tags = [...(base + yomi).matchAll(FMT_TAG_RE)];
+                if (!tags.length || !stripFmt(base) || !stripFmt(yomi)) return m;
+                return tags.filter(t => !t[1]).map(t => t[0]).join('') + `｜${stripFmt(base)}《${stripFmt(yomi)}》` + tags.filter(t => t[1]).map(t => t[0]).join('');
+            });
+        }
+        function rubyTokens(text) {
+            const s = healFmt(text);
             if (!s.includes('<')) return rubyTokensRaw(s);
             const out = [], st = { b: 0, u: 0, col: [] };
             let last = 0;
@@ -6359,7 +6383,7 @@ $('openImportModalBtn').addEventListener('click', () => {
             let last = 0;
             for (const m of s.matchAll(RUBY_RE)) {
                 for (const c of s.slice(last, m.index)) out.push({ s: c });
-                out.push({ s: m[1] ?? m[3], rt: m[2] ?? m[4] });
+                out.push({ s: m[1] ?? m[3], rt: m[2] ?? m[4], n: m[0].length }); // n = 元の文での長さ
                 last = m.index + m[0].length;
             }
             for (const c of s.slice(last)) out.push({ s: c });
@@ -6407,7 +6431,7 @@ $('openImportModalBtn').addEventListener('click', () => {
             const shown = answerShown(kind);
             const buzz = kind === 'study' && settings.buzzMode && shown && gymRun?.buzzAt != null ? gymRun.buzzAt : null;
             $(CARD_EL[kind].q).innerHTML = qHtml(q.question, { slash: shown ? (q.sl ?? null) : null, buzz });
-            $(CARD_EL[kind].a).innerHTML = rubyHtml(q.answer);
+            $(CARD_EL[kind].a).innerHTML = qHtml(q.answer);
             const memo = $(kind === 'sort' ? 'sortMemo' : 'studyMemoText');
             if (memo) {
                 memo.textContent = q.memo ? (kind === 'sort' ? `メモ：${q.memo}` : `解説/メモ: ${q.memo}`) : '';
@@ -6479,8 +6503,8 @@ $('openImportModalBtn').addEventListener('click', () => {
             card.style.touchAction = '';
             $(CARD_EL[kind].stage).classList.add('locked');
             const tq = box.querySelector('.qe-q'), ta = box.querySelector('.qe-a');
-            tq.value = q.question;
-            ta.value = q.answer;
+            tq.value = healFmt(q.question);
+            ta.value = healFmt(q.answer);
             const tm = box.querySelector('.qe-m');
             tm.value = q.memo || '';
             box.querySelector('.qe-msg').textContent = '';
@@ -6558,7 +6582,8 @@ $('openImportModalBtn').addEventListener('click', () => {
             box.querySelector('.qe-msg').textContent = '';
             const row = box.querySelector('.qe-ruby');
             row.classList.remove('hidden');
-            row.querySelector('.qe-base').textContent = plainText(ta.value.slice(s, e));
+            const tk = rubyTokens(ta.value);
+            row.querySelector('.qe-base').textContent = fmtPick(ta.value, tk, s, e).map(i => tk[i].s).join('');
             const inp = row.querySelector('.qe-yomi');
             inp.value = '';
             inp.focus();
@@ -6568,37 +6593,109 @@ $('openImportModalBtn').addEventListener('click', () => {
             const box = qeBox(qe.kind), [s, e, ta] = qe.sel;
             const yomi = box.querySelector('.qe-yomi').value.trim().replace(/[《》｜|]/g, '');
             if (!yomi) return false;
-            const base = plainText(ta.value.slice(s, e)).replace(/[｜|《》]/g, '');
-            const ins = putRuby(base, yomi);
+            const tk = rubyTokens(ta.value), pick = fmtPick(ta.value, tk, s, e);
+            const base = pick.map(i => tk[i].s).join('').replace(/[｜|《》]/g, '');
+            if (!base) return false;
+            const f = pick.map(i => tk[i].f).find(Boolean), ins = rubyTokensRaw(putRuby(base, yomi)).map(t => f ? { ...t, f } : t); // 付いていた装飾は残す
             qe.hist.push(qeSnapVal(box)); qeUndoSync(box);
-            ta.value = ta.value.slice(0, s) + ins + ta.value.slice(e);
+            tk.splice(pick[0], pick.length, ...ins);
+            const o = fmtText(tk), end = o.at[pick[0] + ins.length - 1][1];
+            ta.value = o.text;
             box.querySelector('.qe-ruby').classList.add('hidden');
             qe.sel = null;
             ta.focus();
-            ta.setSelectionRange(s + ins.length, s + ins.length);
+            ta.setSelectionRange(end, end);
             autoGrow(ta); qePreview(box);
             return true;
         };
         window.qeApplyRubySave = function() { if (qeApplyRuby()) qeSave(); };
-        // 装飾（太字・下線・黄色）: 選んだ文字をタグで囲む。'x' = 選んだところ（選ばなければ全部）の装飾を消す
-        function fmtApply(ta, tag) {
-            let s = ta.selectionStart, e = ta.selectionEnd;
-            const v = ta.value;
-            if (tag === 'x') {
-                if (s === e) { s = 0; e = v.length; }
-                const mid = stripFmt(v.slice(s, e));
-                ta.value = v.slice(0, s) + mid + v.slice(e);
-                ta.setSelectionRange(s, s + mid.length);
-                return true;
+        // ---- 装飾（太字・下線・黄色） ----
+        // 文を「1文字」か「ふりがな付きの言葉」のかたまりに分けて付ける。どこを選んでも、ふりがなは壊れない
+        // 入力欄で選んだ範囲 [s, e) に入っているかたまりの番号（タグの文字は数えない。ふりがなの一部だけでも、その言葉全体）
+        function fmtPick(v, tk, s, e) {
+            const tags = [...v.matchAll(FMT_TAG_RE)];
+            const off = p => p - tags.reduce((a, m) => a + Math.min(Math.max(p - m.index, 0), m[0].length), 0);
+            const S = off(s), E = off(e), out = [];
+            let n = 0;
+            tk.forEach((t, i) => {
+                const a = n;
+                n += t.n ?? t.s.length;
+                const edge = t.rt ? 1 : 0, bar = t.rt && t.n === t.s.length + t.rt.length + 3 ? 1 : 0; // 端の ｜ や 》 だけに触れたときは入れない
+                if (E > a + bar && S < n - edge) out.push(i);
+            });
+            return out;
+        }
+        // かたまり → 文。at[i] = i 番目のかたまりの位置
+        function fmtText(tk) {
+            let text = '', cur = '';
+            const at = [], ks = f => ['b', 'u', 'y'].filter(k => (' ' + f + ' ').includes(' f' + k + ' '));
+            const close = () => { text += ks(cur).reverse().map(k => `</${k}>`).join(''); };
+            for (const t of tk) {
+                const f = t.f || '';
+                if (f !== cur) { close(); cur = f; text += ks(f).map(k => `<${k}>`).join(''); }
+                const a = text.length;
+                text += t.rt ? `｜${t.s}《${t.rt}》` : t.s;
+                at.push([a, text.length]);
             }
-            if (s === e) return false;
-            let mid = v.slice(s, e);
-            if (/[ryc]/.test(tag)) mid = mid.replace(/<\/?[ryc]>/g, ''); // 色は1つだけ
-            const ins = `<${tag}>${mid}</${tag}>`;
-            ta.value = v.slice(0, s) + ins + v.slice(e);
-            ta.setSelectionRange(s, s + ins.length);
+            close();
+            return { text, at };
+        }
+        // 選んだかたまりに付ける（全部に付いていれば外す）。'x' = 装飾を全部消す
+        function fmtMark(tk, pick, tag) {
+            const c = 'f' + (/[rc]/.test(tag) ? 'y' : tag), has = t => (t.f || '').split(' ').includes(c);
+            const off = pick.every(i => has(tk[i]));
+            for (const i of pick) {
+                const now = (tk[i].f || '').split(' ').filter(x => x && x !== c);
+                if (tag === 'x') { delete tk[i].f; continue; }
+                if (!off) now.push(c);
+                tk[i].f = ['fb', 'fu', 'fy'].filter(x => now.includes(x)).join(' ');
+            }
+        }
+        function fmtApply(ta, tag) {
+            const v = ta.value, tk = rubyTokens(v);
+            let s = ta.selectionStart, e = ta.selectionEnd;
+            if (tag === 'x' && s === e) { s = 0; e = v.length; }
+            const pick = s === e ? [] : fmtPick(v, tk, s, e);
+            if (!pick.length) return false;
+            fmtMark(tk, pick, tag);
+            const o = fmtText(tk);
+            ta.value = o.text;
+            ta.setSelectionRange(o.at[pick[0]][0], o.at[pick[pick.length - 1]][1]);
             return true;
         }
+        // カードの上で選んでいる文字: { f: 'question' | 'answer', pick: かたまりの番号 }
+        function cardSel(kind) {
+            const sel = window.getSelection();
+            if (!sel || sel.isCollapsed || !sel.rangeCount) return null;
+            const r = sel.getRangeAt(0);
+            const hit = n => r.intersectsNode(n) && (n === r.endContainer ? r.endOffset : n.length) > (n === r.startContainer ? r.startOffset : 0);
+            for (const [f, k] of [['question', 'q'], ['answer', 'a']]) {
+                const pick = [];
+                $(CARD_EL[kind][k]).querySelectorAll('[data-k]').forEach(el => {
+                    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+                    while (w.nextNode()) if (hit(w.currentNode)) { pick.push(Number(el.dataset.k)); break; }
+                });
+                if (pick.length) return { f, pick };
+            }
+            return null;
+        }
+        // 装飾の画面を開かずに、選んだ文字を黄色に（もう一度で外す）。すぐ保存する
+        window.markSel = function(kind) {
+            if (cardFlying || qe || paused) return;
+            const q = cardQ(kind), c = cardSel(kind);
+            if (!q || !c) return;
+            if (kind === 'study' && settings.buzzMode && !answerShown(kind)) { showToast('解答のあとで付けられます', 1600); return; }
+            const tk = rubyTokens(q[c.f]);
+            fmtMark(tk, c.pick.filter(i => tk[i]), 'y');
+            q[c.f] = fmtText(tk).text;
+            window.getSelection().removeAllRanges(); // 選んだ色が残ると黄色が見えないので
+            saveToStorage();
+            paintQ(kind);
+        };
+        // 文字を選んだときのクリックで、答えが開いたりスラッシュが入ったりしないように
+        document.addEventListener('DOMContentLoaded', () => ['study', 'sort'].forEach(kind => $(CARD_EL[kind].card).addEventListener('click', e => {
+            if (!qe && !e.target.closest('button') && cardSel(kind)) e.stopPropagation();
+        }, true)));
         window.qeFmt = function(tag) {
             if (!qe) return;
             const box = qeBox(qe.kind), ta = qe.last?.classList.contains('qe-a') || qe.last?.classList.contains('qe-m') ? qe.last : box.querySelector('.qe-q');
@@ -6607,6 +6704,8 @@ $('openImportModalBtn').addEventListener('click', () => {
             if (!fmtApply(ta, tag)) { box.querySelector('.qe-msg').textContent = '装飾する文字を選んでから押してください'; return; }
             qe.hist.push(snap); qeUndoSync(box);
             box.querySelector('.qe-msg').textContent = '';
+            box.querySelector('.qe-ruby').classList.add('hidden');
+            qe.sel = null;
             ta.focus(); autoGrow(ta); qePreview(box);
         };
         window.editFmt = function(tag) {
@@ -6967,6 +7066,7 @@ $('openImportModalBtn').addEventListener('click', () => {
                     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (qe?.sel) { box.querySelector('.qe-ruby').classList.add('hidden'); qe.sel = null; } else qeCancel(); }
                     else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); e.stopPropagation(); if (qe?.sel && e.target.classList.contains('qe-yomi')) qeApplyRubySave(); else qeSave(); }
                     else if (e.key === 'Enter' && e.target.classList.contains('qe-yomi')) { e.preventDefault(); qeApplyRuby(); }
+                    else if (qe?.deco && !e.ctrlKey && !e.metaKey && !e.altKey && e.target.tagName === 'TEXTAREA' && keysOf('mark').includes(keyOf(e))) { e.preventDefault(); qeFmt('y'); }
                     else if (qe?.deco && e.key.toLowerCase() === 'z' && (e.ctrlKey || e.metaKey) && !e.target.classList.contains('qe-yomi')) { e.preventDefault(); qeUndo(); }
                 });
             });
@@ -7076,6 +7176,7 @@ $('openImportModalBtn').addEventListener('click', () => {
             if (on('pause') && pauseKind() && pauseKind() !== 'scr') { event.stopImmediatePropagation(); did(pausePlay); return; }
             if (card) {
                 if (on('ruby')) { did(() => { if (!event.repeat) rubyAll(card); }); return; }
+                if (on('mark') && cardSel(card)) { did(() => { if (!event.repeat) markSel(card); }); return; }
                 if (on('deco')) { did(() => quickEdit(card, 'deco')); return; }
                 if (on('edit')) { did(() => quickEdit(card, 'edit')); return; }
                 if ((on('google') || on('yomi')) && answerShown(card)) { did(() => googleAnswer(card, on('yomi') ? 'yomi' : '')); return; }
@@ -8667,42 +8768,54 @@ $('openImportModalBtn').addEventListener('click', () => {
             _idb = new Promise((ok, ng) => {
                 const req = indexedDB.open('qlib-safe', 1);
                 req.onupgradeneeded = () => req.result.createObjectStore('kv');
-                req.onsuccess = () => ok(req.result);
+                req.onsuccess = () => { req.result.onclose = () => { _idb = null; }; ok(req.result); };
                 req.onerror = () => ng(req.error);
             });
             return _idb;
         }
+        // スマホで別のアプリに切り替えたあとなどに、保存場所とのつながりが切れることがある → つなぎ直してもう一度
+        async function idbTry(fn, tries = 3) {
+            for (let n = 1; ; n++) {
+                try { return await fn(await idb()); }
+                catch (e) {
+                    _idb = null;
+                    if (n >= tries) throw e;
+                    await new Promise(r => setTimeout(r, 150 * n));
+                }
+            }
+        }
         async function idbGet(key) {
-            try { const db = await idb(); return await new Promise((ok, ng) => { const r = db.transaction('kv').objectStore('kv').get(key); r.onsuccess = () => ok(r.result); r.onerror = () => ng(r.error); }); }
+            try { return await idbTry(db => new Promise((ok, ng) => { const r = db.transaction('kv').objectStore('kv').get(key); r.onsuccess = () => ok(r.result); r.onerror = () => ng(r.error); })); }
             catch (e) { console.warn('IndexedDB', e); return undefined; }
         }
         async function idbSet(key, val) {
             if (tabIsStale()) return;
-            try { const db = await idb(); await new Promise((ok, ng) => { const tx = db.transaction('kv', 'readwrite'); val === undefined ? tx.objectStore('kv').delete(key) : tx.objectStore('kv').put(val, key); tx.oncomplete = ok; tx.onerror = () => ng(tx.error); }); }
+            try { await idbTry(db => new Promise((ok, ng) => { const tx = db.transaction('kv', 'readwrite'); val === undefined ? tx.objectStore('kv').delete(key) : tx.objectStore('kv').put(val, key); tx.oncomplete = ok; tx.onerror = () => ng(tx.error); tx.onabort = () => ng(tx.error); })); }
             catch (e) { console.warn('IndexedDB', e); }
         }
         async function idbGetMany(keys) {
-            if (!keys.length) return [];
-            try {
-                const db = await idb();
-                return await new Promise((ok, ng) => {
-                    const st = db.transaction('kv').objectStore('kv'), out = new Array(keys.length);
-                    let n = 0;
-                    keys.forEach((k, i) => { const r = st.get(k); r.onsuccess = () => { out[i] = r.result; if (++n === keys.length) ok(out); }; r.onerror = () => ng(r.error); });
-                });
-            } catch (e) { console.warn('IndexedDB', e); return keys.map(() => undefined); }
+            try { return await idbRead(keys); }
+            catch (e) { console.warn('IndexedDB', e); return keys.map(() => undefined); }
         }
-        // まとめて書く（全部書けるか、何も書かないか）。成功したら true
+        // 読めなかったら「ない」とは答えずに失敗させる（起動時用）
+        async function idbRead(keys) {
+            if (!keys.length) return [];
+            return idbTry(db => new Promise((ok, ng) => {
+                const st = db.transaction('kv').objectStore('kv'), out = new Array(keys.length);
+                let n = 0;
+                keys.forEach((k, i) => { const r = st.get(k); r.onsuccess = () => { out[i] = r.result; if (++n === keys.length) ok(out); }; r.onerror = () => ng(r.error); });
+            }));
+        }
+        // まとめて書く（全部書けるか、何も書かないか）。成功したら true、予備の場所に書いたら 'ls'
         async function idbWrite(puts, dels = []) {
             if (tabIsStale()) return true;
             try {
-                const db = await idb();
-                await new Promise((ok, ng) => {
+                await idbTry(db => new Promise((ok, ng) => {
                     const tx = db.transaction('kv', 'readwrite'), st = tx.objectStore('kv');
                     puts.forEach(([k, v]) => v === undefined ? st.delete(k) : st.put(v, k));
                     dels.forEach(k => st.delete(k));
                     tx.oncomplete = ok; tx.onerror = () => ng(tx.error); tx.onabort = () => ng(tx.error);
-                });
+                }));
                 return true;
             } catch (e) {
                 console.warn('IndexedDB', e);
@@ -8710,8 +8823,9 @@ $('openImportModalBtn').addEventListener('click', () => {
                 try {
                     localStorage.setItem('quiz_questions', JSON.stringify(questions));
                     localStorage.setItem('quiz_tiers', JSON.stringify(questionTiers));
+                    localStorage.setItem('quiz_tiers_v', '2');
                     localStorage.setItem('quiz_ls_fallback', '1');
-                    return true;
+                    return 'ls';
                 } catch { return false; }
             }
         }
@@ -8883,21 +8997,22 @@ $('openImportModalBtn').addEventListener('click', () => {
         var qReadyPromise = (async () => {
             let legacy = false;
             try {
-                syncBaseMem = await idbGet('sbase'); // 問題より先に読む
-                const idx = await idbGet('bidx');
+                const [sbase, idx] = await idbRead(['sbase', 'bidx']); // 問題と一緒に読む
+                syncBaseMem = sbase;
                 if (Array.isArray(idx) && !localStorage.getItem('quiz_ls_fallback')) {
-                    const texts = await idbGetMany(idx.map(b => 'b:' + b));
+                    const texts = await idbRead(idx.map(b => 'b:' + b));
                     const qs = [], tiers = {};
                     idx.forEach((bid, i) => {
                         const t = texts[i];
-                        if (typeof t !== 'string') return;
+                        // 欠けているかたまりがある → 「この端末で消した」と間違えてクラウドからも消さないように、前回の同期の記録を使わない
+                        if (typeof t !== 'string') { syncBaseMem = undefined; return; }
                         try {
                             const o = JSON.parse(t);
                             bucketCache.set(bid, t);
                             bucketNames.set(bid, o.name ?? '');
                             if (o.q) for (const q of o.q) qs.push(q);
                             if (o.t) Object.assign(tiers, o.t);
-                        } catch (e) { console.warn('読めないかたまり', bid, e); }
+                        } catch (e) { syncBaseMem = undefined; console.warn('読めないかたまり', bid, e); }
                     });
                     questions = qs;
                     questionTiers = tiers;
@@ -8910,15 +9025,28 @@ $('openImportModalBtn').addEventListener('click', () => {
                         if (loaded.length || !questions.length) questions = loaded;
                     }
                 }
-            } catch (e) { console.warn('読み込み（IndexedDB）', e); }
+            } catch (e) {
+                console.warn('読み込み（IndexedDB）', e);
+                legacy = true;
+                // 前に使っていた端末なのに読めない → 空のデータで上書きしないように、保存も同期もせずに止める
+                if (!localStorage.getItem('quiz_questions') && localStorage.getItem('quiz_same_merged')) {
+                    tabStale = true;
+                    const d = document.createElement('div');
+                    d.className = 'fixed inset-0';
+                    d.style.cssText = 'z-index:500;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;padding:1rem';
+                    d.innerHTML = '<div class="pause-box"><p class="text-xl font-black text-white">データを読み込めませんでした</p><p class="text-sm text-slate-400">データは消えていません。上書きしないように止めました。直らないときは、ブラウザを一度閉じて開き直してください</p><button class="is-main" onclick="location.reload()">読み込み直す</button></div>';
+                    document.body.appendChild(d);
+                    return new Promise(() => {}); // 起動を進めない
+                }
+            }
             qVer++;
             storeReady = true;
             if (legacy) {
                 if (questions.length) await takeSnapshot('新しい保存形式に移す前');
                 migrateModel();
                 const ok = await flushStore(true);
-                if (ok) {
-                    ['quiz_questions', 'quiz_q_rev', 'quiz_tiers', 'quiz_tiers_v', 'quiz_ls_fallback'].forEach(k => { try { localStorage.removeItem(k); } catch {} });
+                if (ok === true) { // 予備の場所にしか書けなかったときは、予備を消さない
+                    dropLsCopy();
                     idbSet('questions', undefined);
                 }
             } else {
