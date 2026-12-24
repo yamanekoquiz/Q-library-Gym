@@ -2228,7 +2228,7 @@ service cloud.firestore {
             fillYearSelects();
         }
 
-        // 学習ログ: { 'YYYY-MM-DD': { reviews, correct, gained, drafted } }
+        // 学習ログ: { 'YYYY-MM-DD': { reviews, correct, gained, drafted, pr } }（pr = 練習で解いた数。今日の分だけ残す）
         function saveStudyLog() { saveJSON('quiz_study_log', studyLog); }
         // ==================== 使えるタブは1つだけ ====================
         // 古いタブは古いデータをメモリに持ったまま。そのまま保存・同期すると新しい仕分けを巻き戻してしまうので、
@@ -2278,6 +2278,7 @@ service cloud.firestore {
                 if (l?.d0 == null && prevDScore(key) == null) { todayEntry().d0 = typeof l?.d === 'number' ? l.d : dNow; changed = true; }
                 if (!l || l.pd !== pd || l.d !== dNow) { const t = todayEntry(); t.pd = pd; t.d = dNow; changed = true; }
                 if (recordGenres()) changed = true;
+                for (const k in studyLog) if (k < key && studyLog[k]?.pr != null) { delete studyLog[k].pr; changed = true; }
                 // 今日の目標（PD・D）を達成したら1回だけ知らせる
                 const eg = effGoal(), tg = todayGains({ pd, d: dNow });
                 if (dayHit(tg, eg.day) && !studyLog[key]?.gh) {
@@ -3867,14 +3868,18 @@ $('openImportModalBtn').addEventListener('click', () => {
             return best;
         }
 
-        // 今日解いた問題数（目安）。今日の分だけをこの端末に置き、日付が変わったら消す。同期・バックアップ・目標には使わない
-        function solvedToday(add = 0) {
-            let s = loadJSON('quiz_solved_today', null);
-            if (s && s.k !== dateKey()) { s = null; localStorage.removeItem('quiz_solved_today'); }
-            const n = Math.max(0, (s?.n || 0) + add);
-            if (add) saveJSON('quiz_solved_today', { k: dateKey(), n });
-            return n;
+        // 今日解いた問題数 = 今日の学習ログの P-UP・D-MENU + SORTING + 練習。ログは同期で足し合わされるので、全部の端末の合計になる
+        function solvedToday() {
+            const l = todayLog();
+            return (l.reviews || 0) + (l.drafted || 0) + (l.pr || 0);
         }
+        // 練習（エンドレスの2周目からも）は等級も記録も動かさないので、数だけログに残す
+        function countPractice(add) {
+            const l = todayEntry();
+            l.pr = Math.max(0, (l.pr || 0) + add);
+            saveStudyLog();
+        }
+        try { localStorage.removeItem('quiz_solved_today'); } catch {} // v85 まで: 端末ごとに数えていた
 
         // ==================== ANALYZE の上の部分 ====================
         function renderTrainerCard() {
@@ -4279,7 +4284,6 @@ $('openImportModalBtn').addEventListener('click', () => {
             else excludeQuestion(id);
             st.c[choice]++;
             todayEntry().drafted = (todayEntry().drafted || 0) + 1;
-            solvedToday(1);
             commitTierChanges();
             // 操作のたびのポップアップは出さない（矢印のエフェクトで知らせる）
             st.i++;
@@ -4296,7 +4300,6 @@ $('openImportModalBtn').addEventListener('click', () => {
             const log = todayEntry();
             log.gained = h.gained;
             log.drafted = Math.max(0, (log.drafted || 0) - 1);
-            solvedToday(-1);
             st.c[h.choice] = Math.max(0, st.c[h.choice] - 1);
             st.i = Math.max(0, st.ids.lastIndexOf(h.id) >= 0 ? st.ids.lastIndexOf(h.id) : st.i - 1);
             st.quit = false;
@@ -5692,6 +5695,7 @@ $('openImportModalBtn').addEventListener('click', () => {
         function practiceCard(id, ok) {
             const run = gymRun, h = { id, i: run.i, practice: true, lap: run.starts?.length, round: JSON.parse(JSON.stringify(round)) };
             (run.history ||= []).push(h);
+            countPractice(1);
             if (ok === true) round.ok = (round.ok || 0) + 1;
             else {
                 if (ok === 'maybe') round.maybe = (round.maybe || 0) + 1;
@@ -5910,12 +5914,11 @@ $('openImportModalBtn').addEventListener('click', () => {
             const h = gymRun.history?.pop();
             if (!h) return;
             playSlot('undo');
-            solvedToday(-1);
             round = h.round;
             gymRun.i = h.i;
             // 周の変わり目をまたいで戻したら、次の周の分を取り消す
             if (gymRun.loop && gymRun.starts.length > (h.lap || 0)) { gymRun.ids.length = gymRun.starts.pop(); gymRun.practice = !!h.practice; }
-            if (h.practice) { if (h.at != null) gymRun.ids.splice(h.at, 1); }
+            if (h.practice) { countPractice(-1); if (h.at != null) gymRun.ids.splice(h.at, 1); }
             else {
                 touchTier(h.id);
                 restoreTier(h);
@@ -7111,7 +7114,6 @@ $('openImportModalBtn').addEventListener('click', () => {
             const id = currentGymId();
             if (id == null) return;
             studyAnswered = true;
-            solvedToday(1);
             if (gymRun.practice) { practiceCard(id, ok); return; }
             // 1つ戻す用に、変える前の状態を覚えておく
             (gymRun.history ||= []).push({
@@ -8754,7 +8756,7 @@ $('openImportModalBtn').addEventListener('click', () => {
             const questionTiers = merge3(base?.questionTiers, tL, remote.questionTiers, (l, r) => pickTier(l, r, pickNewer));
             // 学習ログ: 同じ日を両方で変えたら、数の大きい方を項目ごとに
             // 回数（解いた数・PD の増え方など）は、前回の同期から増えた分を両方足す。PD・D そのものや達成の印は大きい方
-            const ADD = new Set(['reviews', 'correct', 'gained', 'drafted', 'menus', 'tr', 'rv']);
+            const ADD = new Set(['reviews', 'correct', 'gained', 'drafted', 'menus', 'tr', 'rv', 'pr']);
             const studyLog = merge3(base?.studyLog, local.studyLog, remote.studyLog, (l, r, day) => {
                 const o = { ...r, ...l }, b = base?.studyLog ? (base.studyLog[day] || {}) : null;
                 const num = v => Number(v) || 0;
