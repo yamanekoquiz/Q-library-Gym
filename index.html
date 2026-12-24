@@ -852,11 +852,11 @@
         .search-big button { position: absolute; right: .5rem; top: 50%; transform: translateY(-50%); width: 2.6rem; height: 2.6rem; font-size: 1.3rem; color: #94a3b8; cursor: pointer; } .search-big button:hover { color: #fff; }
         .search-big input:placeholder-shown ~ button { display: none; }
         /* ANALYZE */
-        .an-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem; position: sticky; top: 0; z-index: 20; padding: .35rem 0; background: #000; }
-        .an-tabs button { padding: .6rem .2rem .5rem; font-family: 'Orbitron', sans-serif; font-size: clamp(.66rem, 2.9vw, .85rem); font-weight: 900; letter-spacing: .06em; color: #94a3b8; background: #111; border: 1px solid #262626; cursor: pointer; }
-        .an-tabs button small { display: block; margin-top: .2rem; font-family: 'Noto Sans JP', system-ui, sans-serif; font-size: .66rem; font-weight: 600; letter-spacing: 0; color: #7c8798; white-space: nowrap; }
-        .an-tabs button:hover { color: #e2e8f0; border-color: #555; }
-        .an-tabs button.is-on { color: #fff; background: linear-gradient(135deg, #0e7490, #5b21b6); border-color: transparent; } .an-tabs button.is-on small { color: #dbeafe; }
+        .an-today { display: inline-flex; align-items: baseline; gap: .5rem; margin-top: .6rem; padding: .3rem .9rem .35rem; font-size: .75rem; font-weight: 700; color: #cbd5e1; border: 1px solid; }
+        .an-today b { font-family: 'Orbitron', sans-serif; font-size: clamp(1.6rem, 7vw, 2.3rem); font-weight: 900; line-height: 1.1; font-variant-numeric: tabular-nums; }
+        .an-today.t-pd { border-color: rgba(52,211,153,.45); background: rgba(16,185,129,.12); } .an-today.t-pd b { color: #6ee7b7; }
+        .an-today.t-d { border-color: rgba(167,139,250,.5); background: rgba(139,92,246,.14); } .an-today.t-d b { color: #c4b5fd; }
+        .an-today.is-zero { border-color: #262626; background: none; } .an-today.is-zero b { color: #64748b; }
         #masteryDashboard .knowledge-num { font-size: clamp(2.8rem, 12vw, 5rem); }
         .d-num { text-shadow: 0 0 30px rgba(196,181,253,.45); }
         .goal-ring { position: relative; width: 4.6rem; height: 4.6rem; flex: none; }
@@ -1495,24 +1495,20 @@
 
         <!-- ==================== 記録 ==================== -->
         <div id="recordsView" class="hidden space-y-4">
-            <nav id="anTabs" class="an-tabs">
-                <button data-an="score" onclick="setAnTab('score')">SCORE<small>目標・連続</small></button>
-                <button data-an="growth" onclick="setAnTab('growth')">GROWTH<small>成長の記録</small></button>
-                <button data-an="medals" onclick="setAnTab('medals')">MEDALS<small>問題集</small></button>
-            </nav>
-            <section id="masteryDashboard" data-an-page="score" class="home-hero hud rounded-3xl border border-cyan-400/25 bg-slate-900/90 p-5 sm:p-6">
+            <section id="masteryDashboard" class="home-hero hud rounded-3xl border border-cyan-400/25 bg-slate-900/90 p-5 sm:p-6">
                 <div class="grid grid-cols-2 gap-3 text-center">
                     <div>
                         <p class="font-game text-[11px] tracking-[.35em] text-cyan-300">PD-SCORE</p>
                         <p class="mt-1"><span id="masteredQuestionCount" class="knowledge-num font-game font-black text-white tabular-nums">0</span></p>
-                        <p class="text-xs mt-1 font-bold text-emerald-300">今日 +<span id="trainerTodayGain">0</span></p>
+                        <p class="an-today t-pd">今日 <b id="trainerTodayGain">+0</b></p>
                     </div>
                     <div>
                         <p class="font-game text-[11px] tracking-[.35em] text-violet-300">D-SCORE</p>
                         <p class="mt-1"><span id="dScoreCount" class="knowledge-num d-num font-game font-black text-white tabular-nums">0</span></p>
-                        <p id="dTodayDelta" class="text-xs mt-1 font-bold text-violet-300">今日 +0</p>
+                        <p class="an-today t-d">今日 <b id="dTodayDelta">+0</b></p>
                     </div>
                 </div>
+                <p class="mt-3 text-center text-[11px] text-slate-500">今日解いた問題 <span id="solvedToday">0</span>問</p>
                 <!-- 目標（今日・今週・中長期） -->
                 <div class="mt-5">
                     <div class="flex items-center justify-between gap-2">
@@ -1528,7 +1524,7 @@
                 </div>
             </section>
 
-            <section data-an-page="growth" class="an-page hud border border-violet-400/25 bg-slate-950/80 p-4 sm:p-5 space-y-6">
+            <section class="hud border border-violet-400/25 bg-slate-950/80 p-4 sm:p-5 space-y-6">
                 <div>
                     <p class="font-game text-[11px] tracking-[.3em] text-emerald-300 mb-1">PD-SCORE GROWTH <span class="font-sans tracking-normal text-slate-500 whitespace-nowrap">（下の数字 ＝ 何日前）</span></p>
                     <p class="gr-legend"><span><i class="gr-pd"></i>その日に増えた分</span><span><i class="gr-pd-base"></i>それまでに増えた分</span></p>
@@ -1540,7 +1536,7 @@
                     <div id="dHistoryChart" class="gr-chart"></div>
                 </div>
             </section>
-            <section data-an-page="medals" class="an-page hud border border-violet-400/25 bg-slate-950/80 p-4 sm:p-5 space-y-6">
+            <section class="hud border border-violet-400/25 bg-slate-950/80 p-4 sm:p-5 space-y-6">
                 <div>
                     <p class="font-game text-[11px] tracking-[.3em] text-amber-300 mb-2">MEDALS <span class="font-sans tracking-normal text-slate-500">（次のメダルに近い順）</span></p>
                     <div id="medalSummary" class="flex flex-wrap gap-1.5 mb-3"></div>
@@ -1610,7 +1606,7 @@
             <div id="draftBooks" class="result-books"></div>
             <div class="flex flex-wrap justify-center gap-3 pt-2">
                 <button id="draftAgainBtn" onclick="startDraft()" class="setup-start" style="width:auto"><span id="draftAgainLabel">続けて仕分け</span><span class="rv-key font-game" data-hk="go">SPACE</span></button>
-                <button onclick="openGym(null, 'learn')" class="px-5 py-3 border border-orange-400/30 bg-orange-950/30 text-orange-200 font-bold text-sm cursor-pointer">🔥 この問題集で P-UP</button>
+                <button onclick="openGym(selSets('sort'), 'learn')" class="px-5 py-3 border border-orange-400/30 bg-orange-950/30 text-orange-200 font-bold text-sm cursor-pointer">🔥 この問題集で P-UP</button>
                 <button id="draftReviewBtn" onclick="openDraft('review')" class="hidden px-5 py-3 border border-cyan-400/30 bg-cyan-950/40 text-cyan-200 font-bold text-sm cursor-pointer">🔁 総ざらい</button>
                 <button onclick="draftBack()" class="px-5 py-3 border border-slate-700 bg-slate-900 text-slate-300 font-bold text-sm cursor-pointer">最初の画面に戻る<kbd class="kk" data-hk="quit">ESC</kbd></button>
             </div>
@@ -2814,7 +2810,7 @@ $('openImportModalBtn').addEventListener('click', () => {
             sourceMetaMap[to] = m2 ? { ...m, ...m2, genres: [...new Set([...(m2.genres || []), ...(m.genres || [])])] } : m;
             delete sourceMetaMap[from];
             saveSourceMetaToStorage();
-            settings.sets = (settings.sets || []).map(s => s === from ? to : s);
+            ['sets', ...Object.values(SEL_KEYS)].forEach(k => { if (settings[k]) settings[k] = [...new Set(settings[k].map(s => s === from ? to : s))]; });
             saveSettings();
             if (readState.source === from) { readState.source = to; readState.ids = null; }
             saveToStorage();
@@ -2854,6 +2850,7 @@ $('openImportModalBtn').addEventListener('click', () => {
             if (mode === 'study' && !GYM_SCREENS.includes(settings.gymMode)) settings.gymMode = 'training';
             if (mode === 'study' && coachView !== coachNext) { coachView = coachNext; gymRun = null; showingRoundResult = false; }
             coachNext = false;
+            if (mode === 'home' || mode === 'study' || mode === 'sort') tidySel(mode === 'sort');
             const tab = currentTab(mode);
             const views = {
                 home: $('homeView'),
@@ -3303,14 +3300,36 @@ $('openImportModalBtn').addEventListener('click', () => {
             }
         }
 
-        // ==================== 回す問題集（SORTING・P-UP・D-MENU で共通） ====================
-        // settings.sets = 選んだ問題集の名前。空ならすべての問題集
-        function selSets() { const idx = setIndex(); return (settings.sets || []).filter(n => idx.has(n)); }
-        function selSetFilter() { const s = selSets(); return s.length ? new Set(s) : null; }
+        // ==================== 回す問題集（SORTING・P-UP・D-MENU で別々に覚える） ====================
+        // 選んだ問題集の名前。空ならすべての問題集。まだ選んでいないメニューは、共通だったころの選択（settings.sets）を引きつぐ
+        const SEL_KEYS = { sort: 'sortSets', training: 'trainSets', review: 'reviewSets' };
+        function gymSel() { return settings.gymMode === 'review' ? 'review' : 'training'; }
+        function selSets(m = gymSel()) { const idx = setIndex(); return (settings[SEL_KEYS[m]] || settings.sets || []).filter(n => idx.has(n)); }
+        function selSetFilter(m) { const s = selSets(m); return s.length ? new Set(s) : null; }
+        // 選んだ問題集に、そのメニューの問題がもう1問もなければ「すべて」に戻す（「問題がありません」で止まらないように）
+        function tidySel(inSort = document.body.dataset.screen === 'sort') {
+            if (!questions.length) return false;
+            const idx = setIndex(), grad = settings.reviewOrder === 'all' ? new Set() : gradSources();
+            const has = {
+                sort: id => isDraftable(id),
+                training: id => { const t = getTier(id); return t >= 0 && t < T_PLATINA; },
+                review: id => getTier(id) >= T_PLATINA
+            };
+            let changed = false;
+            Object.keys(SEL_KEYS).forEach(m => {
+                if (m === 'sort' && inSort && $('draftModeSelect').value === 'review') return; // 「入れなかった問題」を見直している間
+                const s = selSets(m);
+                if (!s.length || s.some(n => !(m === 'review' && grad.has(n)) && idx.get(n).some(has[m]))) return;
+                settings[SEL_KEYS[m]] = [];
+                changed = true;
+            });
+            if (changed) saveSettings();
+            return changed;
+        }
         // SETS の表示は、そのモードで今回す問題がある冊だけ数える（選んでいても回す問題がない冊は出さない）
-        // ctx: 'draft' = SORTING / 'gym' = P-UP・D-MENU・PICK UP / 'any' = どれか
-        function scopeLabel(ctx = 'any') {
-            const s = selSets(), idx = setIndex();
+        // ctx: 'draft' = SORTING / 'gym' = P-UP・D-MENU・PICK UP
+        function scopeLabel(ctx) {
+            const s = selSets(ctx === 'draft' ? 'sort' : gymSel()), idx = setIndex();
             if (!s.length) {
                 let n = 0;
                 idx.forEach((ids, name) => { if (pickCount(ctx, ids, name)) n++; });
@@ -3320,7 +3339,7 @@ $('openImportModalBtn').addEventListener('click', () => {
             if (!e.length) return '選んだ問題集には今回す問題がありません';
             return e.length === 1 ? `「${e[0]}」` : `「${e[0]}」ほか ${e.length - 1}冊`;
         }
-        function setSel(list) { settings.sets = [...new Set(list || [])]; saveSettings(); gymRun = null; }
+        function setSel(list, m = gymSel()) { settings[SEL_KEYS[m]] = [...new Set(list || [])]; saveSettings(); gymRun = null; }
         // 選んだ問題集が変わったら、開いている画面を描き直す
         function refreshSetUi() {
             if (isShown('sortView')) renderSortCard();
@@ -3330,7 +3349,6 @@ $('openImportModalBtn').addEventListener('click', () => {
         var pick = null; // { ctx, sel:Set, q, genre }
         function pickCount(ctx, ids, name) {
             ids = ids || [];
-            if (ctx === 'any') return ids.filter(id => isRanked(id) || isDraftable(id)).length;
             if (ctx === 'draft') { const m = $('draftModeSelect').value; return ids.filter(id => m === 'review' ? isExcluded(id) : isDraftable(id)).length; }
             if (isPickup()) return ids.filter(isWeak).length;
             if (name != null && gymOrder() !== 'all' && gradSources().has(name)) return 0; // 卒業中の問題集は出ない
@@ -3338,7 +3356,7 @@ $('openImportModalBtn').addEventListener('click', () => {
             return ids.filter(id => { const t = getTier(id); return t >= 0 && tiers.includes(t); }).length;
         }
         window.openSetPicker = function(ctx) {
-            pick = { ctx, sel: new Set(selSets()), q: '', genre: '' };
+            pick = { ctx, sel: new Set(selSets(ctx === 'draft' ? 'sort' : gymSel())), q: '', genre: '' };
             $('setPickSearch').value = '';
             showEl('setPickModal');
             drawSetPicker();
@@ -3374,8 +3392,8 @@ $('openImportModalBtn').addEventListener('click', () => {
         window.pickAllShown = function(on) { if (!pick) return; pickRows().forEach(r => on ? pick.sel.add(r.name) : pick.sel.delete(r.name)); drawSetPicker(); };
         window.confirmSetPicker = function() {
             if (!pick) return;
-            // このモードで回す冊を1冊も選んでいなければ「すべて」（ほかのモード用に選んでいた冊も外す）
-            setSel(pickRowsAll().some(r => pick.sel.has(r.name)) ? [...pick.sel] : []);
+            // 今回す問題がある冊を1冊も選んでいなければ「すべて」
+            setSel(pickRowsAll().some(r => pick.sel.has(r.name)) ? [...pick.sel] : [], pick.ctx === 'draft' ? 'sort' : gymSel());
             closeSetPicker();
             refreshSetUi();
         };
@@ -3849,15 +3867,27 @@ $('openImportModalBtn').addEventListener('click', () => {
             return best;
         }
 
+        // 今日解いた問題数（目安）。今日の分だけをこの端末に置き、日付が変わったら消す。同期・バックアップ・目標には使わない
+        function solvedToday(add = 0) {
+            let s = loadJSON('quiz_solved_today', null);
+            if (s && s.k !== dateKey()) { s = null; localStorage.removeItem('quiz_solved_today'); }
+            const n = Math.max(0, (s?.n || 0) + add);
+            if (add) saveJSON('quiz_solved_today', { k: dateKey(), n });
+            return n;
+        }
+
         // ==================== ANALYZE の上の部分 ====================
         function renderTrainerCard() {
             const counts = tierCounts();
             const pd = counts[3] + counts[4], d = counts[4];
             const today = todayLog();
-            setText('trainerTodayGain', today.gained || 0);
             const pdv = prevDScore(dateKey());
             const dd = pdv == null ? 0 : d - pdv;
-            setText('dTodayDelta', `今日 ${dd < 0 ? '−' + (-dd) : '+' + dd}`);
+            [['trainerTodayGain', today.gained || 0], ['dTodayDelta', dd]].forEach(([id, v]) => {
+                setText(id, v < 0 ? '−' + (-v) : '+' + v);
+                $(id).parentElement.classList.toggle('is-zero', !v);
+            });
+            setText('solvedToday', solvedToday().toLocaleString('ja-JP'));
             // 目標（今日・今週・中長期）
             const now = { pd, d }, eg = effGoal(), tg = todayGains(now), done = dayHit(tg, eg.day);
             const gp = $('goalPanel');
@@ -4052,8 +4082,8 @@ $('openImportModalBtn').addEventListener('click', () => {
         }
         // sets: 回す問題集（配列）。null なら今の選択のまま
         window.openGym = function(sets, tierKey) {
-            if (Array.isArray(sets)) settings.sets = sets;
             applyGymTierKey(tierKey || 'learn');
+            if (Array.isArray(sets)) settings[SEL_KEYS[gymSel()]] = sets;
             saveSettings();
             gymRun = null;
             showingRoundResult = false;
@@ -4065,7 +4095,7 @@ $('openImportModalBtn').addEventListener('click', () => {
         };
         window.draftSource = function(event, sourceName, mode = 'new') {
             event?.stopPropagation();
-            setSel([sourceName]);
+            setSel([sourceName], 'sort');
             openDraft(mode);
         };
         // その問題の問題集（重ならないように）
@@ -4090,7 +4120,7 @@ $('openImportModalBtn').addEventListener('click', () => {
             const ids = sourceIds(sourceName).filter(isUnsent);
             const n = queueForDraft(ids);
             if (n) showToast(`🎯 ${n}問を仕分けに送りました`, 1600);
-            setSel([sourceName]);
+            setSel([sourceName], 'sort');
             openDraft();
         };
         window.sendSelectedToDraft = function() {
@@ -4101,7 +4131,7 @@ $('openImportModalBtn').addEventListener('click', () => {
             selectedIds.clear();
             updateSelectedCount();
             showToast(`🎯 ${n}問を仕分けに送りました`, 1600);
-            setSel(setsOf(ids));
+            setSel(setsOf(ids), 'sort');
             openDraft();
         };
 
@@ -4111,7 +4141,7 @@ $('openImportModalBtn').addEventListener('click', () => {
 
         // 選んだ問題集の、仕分け待ち（mode='review' なら「入れない」にした問題）
         function draftCandidates(mode) {
-            const sel = selSetFilter(), out = [];
+            const sel = selSetFilter('sort'), out = [];
             setIndex().forEach((ids, name) => {
                 if (sel && !sel.has(name)) return;
                 for (const id of ids) if (mode === 'review' ? isExcluded(id) : isDraftable(id)) out.push(id);
@@ -4123,6 +4153,7 @@ $('openImportModalBtn').addEventListener('click', () => {
         }
         // スタート画面の問題数を更新
         window.updateDraftSetup = function() {
+            tidySel();
             populateDraftSelects();
             const review = $('draftModeSelect').value === 'review';
             const n = draftCandidates(review ? 'review' : 'new').length;
@@ -4248,6 +4279,7 @@ $('openImportModalBtn').addEventListener('click', () => {
             else excludeQuestion(id);
             st.c[choice]++;
             todayEntry().drafted = (todayEntry().drafted || 0) + 1;
+            solvedToday(1);
             commitTierChanges();
             // 操作のたびのポップアップは出さない（矢印のエフェクトで知らせる）
             st.i++;
@@ -4264,6 +4296,7 @@ $('openImportModalBtn').addEventListener('click', () => {
             const log = todayEntry();
             log.gained = h.gained;
             log.drafted = Math.max(0, (log.drafted || 0) - 1);
+            solvedToday(-1);
             st.c[h.choice] = Math.max(0, st.c[h.choice] - 1);
             st.i = Math.max(0, st.ids.lastIndexOf(h.id) >= 0 ? st.ids.lastIndexOf(h.id) : st.i - 1);
             st.quit = false;
@@ -5164,7 +5197,7 @@ $('openImportModalBtn').addEventListener('click', () => {
         // onlyAd: D-plus で true = AD の問題集だけ / false = AD 以外だけ
         function menuPool(kind, onlyAd = false) {
             if (kind === 'sort') return draftCandidates('new');
-            const sel = selSetFilter(), ad = kind === 'dplus' ? adSources() : null, out = [];
+            const sel = selSetFilter(kind === 'train' ? 'training' : 'review'), ad = kind === 'dplus' ? adSources() : null, out = [];
             setIndex().forEach((ids, name) => {
                 if (sel && !sel.has(name)) return;
                 if (ad && ad.has(name) !== onlyAd) return;
@@ -5336,7 +5369,7 @@ $('openImportModalBtn').addEventListener('click', () => {
             const goalLine = `<div class="trainer-goal"><span class="font-game text-amber-300">TODAY</span><span><span class="font-game text-cyan-300">PD</span> +${p.tg.pd} / ${p.eg.day.pd}</span><span><span class="font-game text-violet-300">D</span> ${p.tg.d < 0 ? '−' + (-p.tg.d) : '+' + p.tg.d} / ${p.eg.day.d}</span><button onclick="openGoalModal()" class="trainer-goal-btn">🎯 目標</button></div>`;
             el.innerHTML = `<div class="trainer-head">${trainerFace(p.easy ? 'happy' : 'normal')}<div class="trainer-bubble">${trainerTalk(p).map(escapeHtml).join('<br>')}</div></div>
                 ${goalLine}
-                ${p.steps.length ? `<p class="trainer-kicker font-game">TODAY'S MENU <span class="text-slate-500">・ ${scopeLabel()}</span></p>
+                ${p.steps.length ? `<p class="trainer-kicker font-game">TODAY'S MENU <span class="text-slate-500">・ ${Object.keys(SEL_KEYS).some(m => selSets(m).length) ? '各メニューで選んだ問題集' : 'すべての問題集'}</span></p>
                 <ol class="menu-steps">${menuStepsHtml(p.steps)}</ol>
                 <button class="trainer-go" onclick="startMenu()">▶ メニューを始める <span class="font-game text-[11px] opacity-70">${total}問</span><span class="rv-key font-game" data-hk="go">${keyLabel('go')}</span></button>` : ''}
                 ${self}`;
@@ -5806,15 +5839,8 @@ $('openImportModalBtn').addEventListener('click', () => {
                 (rows.length > 20 ? `<button onclick="toggleCollAll()" class="w-full py-2 text-[11px] text-slate-400 border border-slate-800 cursor-pointer">${collAll ? '20冊だけ表示' : `すべて表示（${rows.length}冊）`}</button>` : '');
         }
 
-        // ANALYZE のタブ（開いている間は、選んだタブを覚えておく）
-        var anTab = 'score';
-        function drawAnTab() {
-            document.querySelectorAll('#anTabs [data-an]').forEach(b => b.classList.toggle('is-on', b.dataset.an === anTab));
-            document.querySelectorAll('#recordsView [data-an-page]').forEach(p => p.classList.toggle('hidden', p.dataset.anPage !== anTab));
-        }
-        window.setAnTab = function(t) { anTab = t; drawAnTab(); window.scrollTo({ top: 0, behavior: 'instant' }); };
         function renderStatsPanel() {
-            drawAnTab();
+            setText('solvedToday', solvedToday().toLocaleString('ja-JP'));
             const sgEl = $('streakGrid');
             if (sgEl) sgEl.innerHTML = streaksHtml();
 
@@ -5884,6 +5910,7 @@ $('openImportModalBtn').addEventListener('click', () => {
             const h = gymRun.history?.pop();
             if (!h) return;
             playSlot('undo');
+            solvedToday(-1);
             round = h.round;
             gymRun.i = h.i;
             // 周の変わり目をまたいで戻したら、次の周の分を取り消す
@@ -5964,6 +5991,7 @@ $('openImportModalBtn').addEventListener('click', () => {
 
         function renderGymIdle() {
             showOnly('studyCompleteBox');
+            if (tidySel()) $('gymSetsLabel').textContent = scopeLabel('gym');
             const n = gymScopeIds().length;
             const label = { training: 'P-UP', review: 'D-MENU', pickup: 'PICK UP' }[settings.gymMode] || 'P-UP';
             $('gymSetupKicker').textContent = { training: 'P-UP', review: 'D-MENU', pickup: 'PICK UP' }[settings.gymMode] || 'P-UP';
@@ -7083,6 +7111,7 @@ $('openImportModalBtn').addEventListener('click', () => {
             const id = currentGymId();
             if (id == null) return;
             studyAnswered = true;
+            solvedToday(1);
             if (gymRun.practice) { practiceCard(id, ok); return; }
             // 1つ戻す用に、変える前の状態を覚えておく
             (gymRun.history ||= []).push({
