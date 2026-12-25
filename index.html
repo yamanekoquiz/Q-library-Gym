@@ -791,6 +791,8 @@
         .qe-box.qe-deco .qe-tools .fmt-bar { margin-right: 0; width: 100%; display: flex; justify-content: center; flex-wrap: nowrap; }
         .qe-box.qe-deco .qe-tools .fmt-bar button { white-space: nowrap; flex-shrink: 0; }
         .qe-btns { display: flex; gap: .3rem; flex-shrink: 0; } .qe-btn { white-space: nowrap; } .qe-btn.is-flash { color: #a5f3d0; border-color: #34d399; }
+        .qe-btn.mark-btn { color: #fde047; border-color: rgba(253,224,71,.55); } .qe-btn.mark-btn.hidden { display: none; }
+        @media (pointer: coarse) { .qe-btn.mark-btn { display: none; } }
         /* 一時停止 */
         #pauseModal, #endModal { background: rgba(3, 4, 10, .86); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
         .pause-box { display: flex; flex-direction: column; align-items: center; gap: 1rem; width: min(22rem, 90vw); text-align: center; }
@@ -1385,7 +1387,7 @@
                     <button onclick="judgeChoose('maybe')" class="swipe-btn swipe-up" style="--c:#94a3b8"><span class="chev" data-dir="up"></span><span class="key-hint" data-hk="g.maybe"></span><span class="lb"><span class="mk">△ </span>微妙</span><small id="judgeMaybeSub">ステイ</small></button>
                     <button onclick="judgeChoose(false)" class="swipe-btn swipe-left" style="--c:#c2626b"><span class="chev" data-dir="left"></span><span class="key-hint" data-hk="g.ng"></span><span class="mk">✕</span><span class="lb">わから<br>ない</span><small id="judgeNgSub">2回×で降格</small></button>
                     <div id="studyCardBody" onclick="studyCardTap()" class="swipe-card">
-                        <div class="card-top"><p id="studySourceBadge" class="card-src text-slate-500 font-mono truncate"></p><span class="qe-btns"><button id="rubyAllStudy" class="qe-btn" onclick="event.stopPropagation(); rubyAll('study')" title="問題文と解答の（よみ）を、左の漢字の上にまとめてのせる。もう一度押すと元に戻る">ふりがな全乗せ<kbd class="kk" data-hk="ruby">A</kbd></button><button class="qe-btn" onclick="event.stopPropagation(); quickEdit('study', 'deco')" title="ふりがな・太字・下線・黄色を付ける（文字は書きかわりません）">🎨 装飾<kbd class="kk" data-hk="deco">D</kbd></button><button class="qe-btn" onclick="event.stopPropagation(); quickEdit('study')" title="問題文と解答を書きかえる">✎ 編集<kbd class="kk" data-hk="edit">E</kbd></button></span></div>
+                        <div class="card-top"><p id="studySourceBadge" class="card-src text-slate-500 font-mono truncate"></p><span class="qe-btns"><button id="rubyAllStudy" class="qe-btn" onclick="event.stopPropagation(); rubyAll('study')" title="問題文と解答の（よみ）を、左の漢字の上にまとめてのせる。もう一度押すと元に戻る">ふりがな全乗せ<kbd class="kk" data-hk="ruby">A</kbd></button><button id="markStudy" class="qe-btn mark-btn hidden" onmousedown="event.preventDefault()" onclick="event.stopPropagation(); markSel('study')" title="選んだ文字を黄色にする。もう一度で外す">黄色<kbd class="kk" data-hk="mark">K</kbd></button><button id="decoStudy" class="qe-btn" onclick="event.stopPropagation(); quickEdit('study', 'deco')" title="ふりがな・太字・下線・黄色を付ける（文字は書きかわりません）">🎨 装飾<kbd class="kk" data-hk="deco">D</kbd></button><button class="qe-btn" onclick="event.stopPropagation(); quickEdit('study')" title="問題文と解答を書きかえる">✎ 編集<kbd class="kk" data-hk="edit">E</kbd></button></span></div>
                         <div class="q-text-wrap"><div id="studyQuestionText" class="q-text" onclick="if (qTextTap('study', event.clientX, event.clientY)) event.stopPropagation()"></div></div>
                         <p id="studyBuzzInfo" class="hidden mt-3 text-center text-xs text-amber-300/80 font-mono"></p>
                         <button id="showAnswerBtn" onclick="event.stopPropagation(); revealStudyAnswer()" class="hidden reveal-panel"><span class="rv-en font-game">ANSWER</span><span class="rv-jp">解答を見る</span><span class="rv-key font-game" data-hk="go" data-all>SPACE / CTRL</span></button>
@@ -1588,7 +1590,7 @@
                 <button data-choice="maybe" onclick="draftChoose('maybe')" class="swipe-btn swipe-up" style="--c:#94a3b8"><span class="chev" data-dir="up"></span><span class="key-hint" data-hk="s.maybe"></span><span class="lb"><span class="mk">△ </span>微妙</span><small>SILVER</small></button>
                 <button data-choice="unknown" onclick="draftChoose('unknown')" class="swipe-btn swipe-left" style="--c:#d0875c"><span class="chev" data-dir="left"></span><span class="key-hint" data-hk="s.unknown"></span><span class="mk">✕</span><span class="lb">わから<br>ない</span><small>BRONZE</small></button>
                 <div id="sortCard" onclick="revealSortAnswer()" class="swipe-card">
-                    <div class="card-top"><p id="sortSource" class="card-src text-slate-500 font-mono truncate"></p><span class="qe-btns"><button id="rubyAllSort" class="qe-btn" onclick="event.stopPropagation(); rubyAll('sort')" title="問題文と解答の（よみ）を、左の漢字の上にまとめてのせる。もう一度押すと元に戻る">ふりがな全乗せ<kbd class="kk" data-hk="ruby">A</kbd></button><button class="qe-btn" onclick="event.stopPropagation(); quickEdit('sort', 'deco')" title="ふりがな・太字・下線・黄色を付ける（文字は書きかわりません）">🎨 装飾<kbd class="kk" data-hk="deco">D</kbd></button><button class="qe-btn" onclick="event.stopPropagation(); quickEdit('sort')" title="問題文と解答を書きかえる">✎ 編集<kbd class="kk" data-hk="edit">E</kbd></button></span></div>
+                    <div class="card-top"><p id="sortSource" class="card-src text-slate-500 font-mono truncate"></p><span class="qe-btns"><button id="rubyAllSort" class="qe-btn" onclick="event.stopPropagation(); rubyAll('sort')" title="問題文と解答の（よみ）を、左の漢字の上にまとめてのせる。もう一度押すと元に戻る">ふりがな全乗せ<kbd class="kk" data-hk="ruby">A</kbd></button><button id="markSort" class="qe-btn mark-btn hidden" onmousedown="event.preventDefault()" onclick="event.stopPropagation(); markSel('sort')" title="選んだ文字を黄色にする。もう一度で外す">黄色<kbd class="kk" data-hk="mark">K</kbd></button><button id="decoSort" class="qe-btn" onclick="event.stopPropagation(); quickEdit('sort', 'deco')" title="ふりがな・太字・下線・黄色を付ける（文字は書きかわりません）">🎨 装飾<kbd class="kk" data-hk="deco">D</kbd></button><button class="qe-btn" onclick="event.stopPropagation(); quickEdit('sort')" title="問題文と解答を書きかえる">✎ 編集<kbd class="kk" data-hk="edit">E</kbd></button></span></div>
                     <div class="q-text-wrap"><p id="sortQuestion" class="q-text" onclick="if (qTextTap('sort', event.clientX, event.clientY)) event.stopPropagation()"></p></div>
                     <button id="sortRevealBtn" onclick="event.stopPropagation(); revealSortAnswer()" class="reveal-panel"><span class="rv-en font-game">ANSWER</span><span class="rv-jp">解答を見る</span><span class="rv-key font-game" data-hk="go" data-all>SPACE / CTRL</span></button>
                     <div id="sortAnswerBox" class="hidden answer-box">
@@ -3129,7 +3131,8 @@ $('openImportModalBtn').addEventListener('click', () => {
         const KEY_NUM = { 'g.ok': '1', 'g.ng': '2', 'g.maybe': '3', 's.known': '1', 's.maybe': '2', 's.unknown': '3', 's.skip': '4' };
         const KEY_ACTS = Object.fromEntries(KEY_GROUPS.flatMap(g => g[1]));
         const isModKey = k => k === 'Control' || k === 'Shift'; // この2つは「単独で押して離す」で使う
-        const keyOf = e => e.key.length === 1 ? e.key.toLowerCase() : e.key;
+        // 日本語入力がオンのままだと key が 'Process' になることがあるので、キーの位置から文字を決める
+        const keyOf = e => e.key === 'Process' && /^Key[A-Z]$/.test(e.code) ? e.code[3].toLowerCase() : e.key.length === 1 ? e.key.toLowerCase() : e.key;
         function keysOf(a) {
             const v = settings.keys?.[a];
             if (Array.isArray(v)) return v;
@@ -3146,7 +3149,7 @@ $('openImportModalBtn').addEventListener('click', () => {
             return ks.length ? keyText(ks[0]) : '';
         }
         function renderKeyHints() {
-            ['rubyAllStudy', 'rubyAllSort'].forEach(id => { const b = $(id); if (b?._label) { clearTimeout(b._t); b.innerHTML = b._label; b.classList.remove('is-flash'); b._label = null; } });
+            ['rubyAllStudy', 'rubyAllSort', 'decoStudy', 'decoSort'].forEach(id => { const b = $(id); if (b?._label) { clearTimeout(b._t); b.innerHTML = b._label; b.classList.remove('is-flash'); b._label = null; } });
             document.querySelectorAll('[data-hk]').forEach(el => {
                 const a = el.dataset.hk, arrow = el.classList.contains('key-hint');
                 // 判定のボタンは矢印の絵があるので、その向きの矢印キーなら何も出さない
@@ -6761,14 +6764,19 @@ $('openImportModalBtn').addEventListener('click', () => {
             if (cardFlying || qe || paused) return;
             const q = cardQ(kind), c = cardSel(kind);
             if (!q || !c) return;
-            if (kind === 'study' && settings.buzzMode && !answerShown(kind)) { showToast('解答のあとで付けられます', 1600); return; }
+            const btn = $(kind === 'sort' ? 'decoSort' : 'decoStudy');
+            if (kind === 'study' && buzzTimer) { btnFlash(btn, '読み終わってから'); return; } // 問題文が流れている間は選んだ文字がずれるので
             const tk = rubyTokens(q[c.f]);
             fmtMark(tk, c.pick.filter(i => tk[i]), 'y');
             q[c.f] = fmtText(tk).text;
             window.getSelection().removeAllRanges(); // 選んだ色が残ると黄色が見えないので
             saveToStorage();
             paintQ(kind);
+            if (fmtAfter().y && !answerShown(kind)) btnFlash(btn, c.pick.some(i => / fy /.test(` ${tk[i]?.f || ''} `)) ? '✓ 解答後に黄色' : '黄色を外しました', true); // まだ見えないので知らせる
         };
+        // 文字を選んでいる間だけ「黄色 K」を出す
+        document.addEventListener('selectionchange', () => ['study', 'sort'].forEach(kind =>
+            $(kind === 'sort' ? 'markSort' : 'markStudy').classList.toggle('hidden', !!qe || !isShown(CARD_EL[kind].card) || !cardSel(kind))));
         // 文字を選んだときのクリックで、答えが開いたりスラッシュが入ったりしないように
         document.addEventListener('DOMContentLoaded', () => ['study', 'sort'].forEach(kind => $(CARD_EL[kind].card).addEventListener('click', e => {
             if (!qe && !e.target.closest('button') && cardSel(kind)) e.stopPropagation();
@@ -7080,17 +7088,19 @@ $('openImportModalBtn').addEventListener('click', () => {
         window.rubyToParen = function(f, i) { putSpot(f, i, x => x.pre.join('') + x.base.join('') + `（${x.yomi}）` + x.post.join('')); };
         // カードの「ふりがな全乗せ」: すぐ保存する。直後にもう一度押すと元に戻る
         var rubyLast = null;
+        // ボタンの文字を少しの間だけ知らせに変える（出題中はポップアップを出さないので）
+        function btnFlash(btn, t, ok) {
+            clearTimeout(btn._t);
+            btn._label ??= btn.innerHTML;
+            btn.textContent = t;
+            btn.classList.toggle('is-flash', !!ok);
+            btn._t = setTimeout(() => { btn.innerHTML = btn._label; btn.classList.remove('is-flash'); }, 1300);
+        }
         window.rubyAll = function(kind) {
             if (cardFlying || qe || paused) return;
             const q = cardQ(kind), btn = $(kind === 'sort' ? 'rubyAllSort' : 'rubyAllStudy');
             if (!q) return;
-            const flash = (t, ok) => {
-                clearTimeout(btn._t);
-                btn._label ??= btn.innerHTML;
-                btn.textContent = t;
-                btn.classList.toggle('is-flash', !!ok);
-                btn._t = setTimeout(() => { btn.innerHTML = btn._label; btn.classList.remove('is-flash'); }, 1300);
-            };
+            const flash = (t, ok) => btnFlash(btn, t, ok);
             if (kind === 'study' && settings.buzzMode && !answerShown(kind)) { flash('解答のあとで'); return; } // 読み上げ中は文字がずれるので
             const run = kind === 'study' ? gymRun : null;
             const put = v => {
