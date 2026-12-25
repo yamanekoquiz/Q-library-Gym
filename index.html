@@ -542,8 +542,8 @@
         /* 設定で「解答のあと」にした装飾は、答えを出すまで消しておく（場所はそのまま） */
         body.fa-b :is(#studyCardBody:has(#studyAnswerBox.hidden), #sortCard:has(#sortAnswerBox.hidden)) .fm.fb { font-weight: inherit; -webkit-text-stroke: 0; }
         body.fa-u :is(#studyCardBody:has(#studyAnswerBox.hidden), #sortCard:has(#sortAnswerBox.hidden)) .fm.fu { text-decoration: none; }
-        body.fa-y :is(#studyCardBody:has(#studyAnswerBox.hidden), #sortCard:has(#sortAnswerBox.hidden)) .fm.fy { color: inherit; }
-        body.fa-y :is(#studyCardBody:has(#studyAnswerBox.hidden), #sortCard:has(#sortAnswerBox.hidden)) :is(.fm.fy, .fm.fy *) { text-shadow: none !important; }
+        body.fa-y :is(#studyCardBody:has(#studyAnswerBox.hidden), #sortCard:has(#sortAnswerBox.hidden)) [data-k]:not(.peek) .fm.fy { color: inherit; } /* .peek = いま K で付けたところ。答えの前でも見せる */
+        body.fa-y :is(#studyCardBody:has(#studyAnswerBox.hidden), #sortCard:has(#sortAnswerBox.hidden)) [data-k]:not(.peek) :is(.fm.fy, .fm.fy *) { text-shadow: none !important; }
         body.fa-ruby :is(#studyCardBody:has(#studyAnswerBox.hidden), #sortCard:has(#sortAnswerBox.hidden)) rt { visibility: hidden; }
         body.fa-ruby :is(#studyCardBody:has(#studyAnswerBox.hidden), #sortCard:has(#sortAnswerBox.hidden)) rt :is(.buzz-mark, .u-slash) { visibility: visible; }
         .fmt-when { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem .75rem; margin-top: .35rem; }
@@ -6766,13 +6766,19 @@ $('openImportModalBtn').addEventListener('click', () => {
             if (!q || !c) return;
             const btn = $(kind === 'sort' ? 'decoSort' : 'decoStudy');
             if (kind === 'study' && buzzTimer) { btnFlash(btn, '読み終わってから'); return; } // 問題文が流れている間は選んだ文字がずれるので
-            const tk = rubyTokens(q[c.f]);
-            fmtMark(tk, c.pick.filter(i => tk[i]), 'y');
-            q[c.f] = fmtText(tk).text;
+            const tk = rubyTokens(q[c.f]), pick = c.pick.filter(i => tk[i]);
+            const box = $(CARD_EL[kind][c.f === 'question' ? 'q' : 'a']), peek = new Set([...box.querySelectorAll('.peek')].map(el => Number(el.dataset.k)));
+            // 「解答のあと」の設定でまだ見えていない黄色を選んだときは、外さずに見せるだけ
+            const unseen = fmtAfter().y && !answerShown(kind) && pick.some(i => !peek.has(i)) && pick.every(i => /\bfy\b/.test(tk[i].f || ''));
+            if (!unseen) {
+                fmtMark(tk, pick, 'y');
+                q[c.f] = fmtText(tk).text;
+                saveToStorage();
+            }
             window.getSelection().removeAllRanges(); // 選んだ色が残ると黄色が見えないので
-            saveToStorage();
             paintQ(kind);
-            if (fmtAfter().y && !answerShown(kind)) btnFlash(btn, c.pick.some(i => / fy /.test(` ${tk[i]?.f || ''} `)) ? '✓ 解答後に黄色' : '黄色を外しました', true); // まだ見えないので知らせる
+            pick.forEach(i => peek.add(i));
+            box.querySelectorAll('[data-k]').forEach(el => el.classList.toggle('peek', peek.has(Number(el.dataset.k))));
         };
         // 文字を選んでいる間だけ「黄色 K」を出す
         document.addEventListener('selectionchange', () => ['study', 'sort'].forEach(kind =>
@@ -7295,6 +7301,7 @@ $('openImportModalBtn').addEventListener('click', () => {
             if (card) {
                 if (on('ruby')) { did(() => { if (!event.repeat) rubyAll(card); }); return; }
                 if (on('mark') && cardSel(card)) { did(() => { if (!event.repeat) markSel(card); }); return; }
+                if (on('mark')) { did(() => btnFlash($(card === 'sort' ? 'decoSort' : 'decoStudy'), '文字を選んでから')); return; }
                 if (on('deco')) { did(() => quickEdit(card, 'deco')); return; }
                 if (on('edit')) { did(() => quickEdit(card, 'edit')); return; }
                 if ((on('google') || on('yomi')) && answerShown(card)) { did(() => googleAnswer(card, on('yomi') ? 'yomi' : '')); return; }
