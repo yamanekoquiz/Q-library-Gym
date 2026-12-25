@@ -6780,6 +6780,23 @@ $('openImportModalBtn').addEventListener('click', () => {
             pick.forEach(i => peek.add(i));
             box.querySelectorAll('[data-k]').forEach(el => el.classList.toggle('peek', peek.has(Number(el.dataset.k))));
         };
+        // カードの文字を選んでいる間の K は、割り当て・フォーカス・日本語入力に関係なく、ほかの処理より先に受け取って黄色にする
+        // 押した信号が拡張機能などで消されて届かなかったときは、離した信号で付ける
+        var kSeen = false;
+        function markKey(e) {
+            const isK = e.code === 'KeyK' || e.keyCode === 75 || String(e.key).normalize('NFKC').toLowerCase() === 'k';
+            const down = e.type === 'keydown', missed = !down && isK && !kSeen;
+            if (isK) kSeen = down;
+            if (keyWait || qe || paused || endAsk || e.ctrlKey || e.metaKey || e.altKey || !(down || missed)) return;
+            if (!isK && !(down && keysOf('mark').includes(keyOf(e)))) return;
+            const kind = ['study', 'sort'].find(k => isShown(CARD_EL[k].card) && cardSel(k));
+            if (!kind) return;
+            e.preventDefault(); e.stopImmediatePropagation();
+            if (!e.repeat) markSel(kind);
+        }
+        window.addEventListener('keydown', markKey, true);
+        window.addEventListener('keyup', markKey, true);
+        window.addEventListener('blur', () => { kSeen = false; });
         // 文字を選んでいる間だけ「黄色 K」を出す
         document.addEventListener('selectionchange', () => ['study', 'sort'].forEach(kind =>
             $(kind === 'sort' ? 'markSort' : 'markStudy').classList.toggle('hidden', !!qe || !isShown(CARD_EL[kind].card) || !cardSel(kind))));
@@ -7300,7 +7317,6 @@ $('openImportModalBtn').addEventListener('click', () => {
             if (on('pause') && pauseKind() && pauseKind() !== 'scr') { event.stopImmediatePropagation(); did(pausePlay); return; }
             if (card) {
                 if (on('ruby')) { did(() => { if (!event.repeat) rubyAll(card); }); return; }
-                if (on('mark') && cardSel(card)) { did(() => { if (!event.repeat) markSel(card); }); return; }
                 if (on('mark')) { did(() => btnFlash($(card === 'sort' ? 'decoSort' : 'decoStudy'), '文字を選んでから')); return; }
                 if (on('deco')) { did(() => quickEdit(card, 'deco')); return; }
                 if (on('edit')) { did(() => quickEdit(card, 'edit')); return; }
