@@ -631,6 +631,9 @@
         .read-icon:hover { color: #e5e5e5; } .read-icon.is-weak { color: #e0b66a; border-color: #6b5427; }
         .read-act { padding: .35rem .6rem; font-size: 11px; font-weight: 700; background: #111; border: 1px solid #2a2a2a; color: #cfcfcf; cursor: pointer; }
         .read-act.is-main { border-color: #2f6f70; color: #9fd8d4; }
+        .read-range { display: inline-flex; align-items: center; gap: .3rem; font-size: 11px; color: #9ca3af; }
+        .read-range input { width: 3.6rem; padding: .3rem .35rem; text-align: right; font-size: 13px; background: #0a0a0a; border: 1px solid #2a2a2a; color: #f1f5f9; outline: none; }
+        .read-range input:focus { border-color: #5b63a8; }
         .swipe-stage.locked .swipe-btn { opacity: .22; pointer-events: none; }
         .swipe-card {
             display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow-y: auto; padding: 1.4rem 1.2rem;
@@ -857,7 +860,12 @@
         .an-today.t-pd { border-color: rgba(52,211,153,.45); background: rgba(16,185,129,.12); } .an-today.t-pd b { color: #6ee7b7; }
         .an-today.t-d { border-color: rgba(167,139,250,.5); background: rgba(139,92,246,.14); } .an-today.t-d b { color: #c4b5fd; }
         .an-today.is-zero { border-color: #262626; background: none; } .an-today.is-zero b { color: #64748b; }
-        #masteryDashboard .knowledge-num { font-size: clamp(2.8rem, 12vw, 5rem); }
+        #masteryDashboard .knowledge-num { font-size: clamp(2.8rem, 12vw, 5rem); white-space: nowrap; }
+        /* 桁が増えても隣と重ならないように、列の幅と文字数（--n）に合わせて小さくする。PD と D は同じ大きさ */
+        #masteryDashboard .score-col { container-type: inline-size; min-width: 0; }
+        #masteryDashboard .score-col .knowledge-num { font-size: min(clamp(2.8rem, 12vw, 5rem), calc(100cqw / (var(--n, 3) * .92))); }
+        .score-col .an-today { white-space: nowrap; max-width: 100%; }
+        @media (max-width: 480px) { .score-col .an-today { gap: .35rem; padding-inline: .55rem; } .score-col .an-today b { font-size: min(7vw, calc(62cqw / (var(--t, 3) * .84))); } }
         .d-num { text-shadow: 0 0 30px rgba(196,181,253,.45); }
         .goal-ring { position: relative; width: 4.6rem; height: 4.6rem; flex: none; }
         .goal-ring svg { width: 100%; height: 100%; display: block; }
@@ -1499,12 +1507,12 @@
         <div id="recordsView" class="hidden space-y-4">
             <section id="masteryDashboard" class="home-hero hud rounded-3xl border border-cyan-400/25 bg-slate-900/90 p-5 sm:p-6">
                 <div class="grid grid-cols-2 gap-3 text-center">
-                    <div>
+                    <div class="score-col">
                         <p class="font-game text-[11px] tracking-[.35em] text-cyan-300">PD-SCORE</p>
                         <p class="mt-1"><span id="masteredQuestionCount" class="knowledge-num font-game font-black text-white tabular-nums">0</span></p>
                         <p class="an-today t-pd">今日 <b id="trainerTodayGain">+0</b></p>
                     </div>
-                    <div>
+                    <div class="score-col">
                         <p class="font-game text-[11px] tracking-[.35em] text-violet-300">D-SCORE</p>
                         <p class="mt-1"><span id="dScoreCount" class="knowledge-num d-num font-game font-black text-white tabular-nums">0</span></p>
                         <p class="an-today t-d">今日 <b id="dTodayDelta">+0</b></p>
@@ -2270,6 +2278,7 @@ service cloud.firestore {
             const dScore = $('dScoreCount');
             const dNow = typeof getTier === 'function' ? [...masteredQuestionIds].filter(id => getTier(id) === 4).length : 0;
             if (dScore) dScore.textContent = dNow.toLocaleString('ja-JP');
+            $('masteryDashboard')?.style.setProperty('--n', (d => Math.max(3, d + Math.floor((d - 1) / 3) * .4))(String(masteredQuestionIds.size).length)); // 「,」は数字の4割くらいの幅
             // その日の PD・D を記録しておく（成長グラフ用）。読み込みが終わる前は記録しない
             if (typeof storeReady !== 'undefined' && storeReady && !syncApplying) {
                 const pd = masteredQuestionIds.size, key = dateKey(), l = studyLog[key];
@@ -3912,6 +3921,7 @@ $('openImportModalBtn').addEventListener('click', () => {
                 setText(id, v < 0 ? '−' + (-v) : '+' + v);
                 $(id).parentElement.classList.toggle('is-zero', !v);
             });
+            $('masteryDashboard').style.setProperty('--t', Math.max(3, $('trainerTodayGain').textContent.length, $('dTodayDelta').textContent.length));
             setText('solvedToday', solvedToday().toLocaleString('ja-JP'));
             // 目標（今日・今週・中長期）
             const now = { pd, d }, eg = effGoal(), tg = todayGains(now), done = dayHit(tg, eg.day);
@@ -4441,13 +4451,14 @@ $('openImportModalBtn').addEventListener('click', () => {
             $('readCount').textContent = `${qs.length.toLocaleString('ja-JP')} 問`;
             $('readFootNote').textContent = weakMode
                 ? '苦手リスト（読むだけ）。P-UP で○になると卒業、または ⚠ ボタンで外す'
-                : '読むだけなので等級は変わりません ・ 「☑ 選択」かマウスでドラッグして囲むと、まとめて操作できます';
+                : '読むだけなので等級は変わりません ・ 「☑ 選択」を押すと、番号の範囲（例: 51〜100番）でも選べます。マウスならドラッグで囲んでもOK';
             const act = (on, label, cls = '') => `<button onclick="${on}" class="read-act ${cls}">${label}</button>`;
             const esc = isBook ? escapeAttr(st.source) : '';
             const prog = isBook ? sourceProgress(st.source) : null;
             $('readActions').innerHTML = [
                 qs.length && !st.selecting ? act('setReadSelecting(true)', '☑ 選択') : '',
                 st.selecting ? act('selectAllVisible()', '☑ 全て選択') : '',
+                st.selecting && qs.length ? `<form class="read-range" novalidate onsubmit="event.preventDefault(); readPickRange(this)"><input type="number" inputmode="numeric" min="1" max="${qs.length}" placeholder="1" aria-label="最初の番号">〜<input type="number" inputmode="numeric" min="1" max="${qs.length}" placeholder="${qs.length}" aria-label="最後の番号">番<button class="read-act">選ぶ</button></form>` : '',
                 st.selecting ? act('setReadSelecting(false)', '✕ 選択をやめる') : '',
                 isBook ? act(`openAddTo(event, '${esc}')`, '＋ 問題を追加') : '',
                 isBook ? act(`openSourceMetaModal(event, '${esc}')`, '⚙ 属性') : '',
@@ -4485,6 +4496,20 @@ $('openImportModalBtn').addEventListener('click', () => {
         window.readPick = function(id) {
             if (selectedIds.has(id)) selectedIds.delete(id); else selectedIds.add(id);
             paintReadSelection();
+        };
+        // 番号の範囲で選ぶ（一覧の左の番号）。続けて押すと足される。片方が空なら、最初から / 最後まで
+        window.readPickRange = function(form) {
+            const [a, b] = form.querySelectorAll('input'), ids = readState.ids || [];
+            if (!a.value && !b.value) { a.focus(); return; }
+            let from = Math.floor(Number(a.value)) || 1, to = Math.floor(Number(b.value)) || ids.length;
+            if (from > to && a.value && b.value) [from, to] = [to, from];
+            from = Math.max(1, from); to = Math.min(ids.length, to);
+            if (from > to) { showToast(`番号は 1〜${ids.length} です`, 1800); return; }
+            ids.slice(from - 1, to).forEach(id => selectedIds.add(id));
+            paintReadSelection();
+            a.value = b.value = '';
+            document.activeElement?.blur();
+            showToast(`☑ ${from}〜${to}番の ${to - from + 1}問を選びました`, 1600);
         };
         // マウスでドラッグ → 四角で囲んだ行を選ぶ（選んである行から始めると、囲んだ行を外す）
         (function() {
@@ -6807,10 +6832,20 @@ $('openImportModalBtn').addEventListener('click', () => {
         function unquoteRuby(v) {
             return String(v || '').replace(/[｜|]([^｜|《》<>\n]+)《([^《》]+)》/g, (m, b, y) => { const r = putRuby(b, y); return r[0] === '｜' && r.endsWith('》') ? m : r; });
         }
+        // 前の版で助詞を送りがなと取り違えて分けたふりがなを直す: ｜1937年《はん》に｜盤若友治《ゃともじ》 → 1937年に｜盤若友治《はんにゃともじ》
+        //   ありえない分かれ方（ゃ・っ・ん から始まる、よみの長さが漢字の数の半分以下、1950年に1文字）だけ。文字は変えない
+        function refitRuby(v) {
+            return String(v || '').replace(/｜([^｜|《》<>\n]+)《([ぁ-ゖァ-ヺー]+)》(\p{Script=Hiragana}{1,6})｜([^｜|《》<>\n]+)《([ぁ-ゖァ-ヺー]+)》/gu, (m, x, r1, k, w, r2) => {
+                if (!/^[ぁぃぅぇぉっゃゅょゎんァィゥェォッャュョヮンー]/.test(r2) && !(r1.length * 2 <= (x.match(/\p{Script=Han}/gu)?.length || 0)) && !(r1.length === 1 && /[0-9０-９]{2}/.test(x))) return m;
+                const all = x + k + w, y = r1 + k + r2, b = rubyBase(all, y, true);
+                return b && b.length < all.length ? all.slice(0, -b.length) + (rubyParts(b, y) || `｜${b}《${y}》`) : m;
+            });
+        }
         function fixQuotedRuby() {
             let n = 0;
+            const fix = v => refitRuby(unquoteRuby(v));
             for (const q of questions) {
-                const nq = unquoteRuby(q.question), na = unquoteRuby(q.answer);
+                const nq = fix(q.question), na = fix(q.answer);
                 if (nq === q.question && na === q.answer) continue;
                 if (q.sl != null && nq !== q.question) { const p = movePos(q.question, nq, q.sl); if (p > 0 && p < rubyTokens(nq).length) q.sl = p; else delete q.sl; }
                 q.question = nq; q.answer = na; n++;
@@ -6825,6 +6860,12 @@ $('openImportModalBtn').addEventListener('click', () => {
             if (/[年月日世紀前後時分秒代約頃第回号]/.test(t) && !/[0-9０-９]/.test(t)) return false;
             return /[\p{Script=Latin}0-9０-９]/u.test(t) && !/^\s*(?:[0-9０-９]{1,2}|\p{Script=Latin})\s*$/u.test(t); // （1）（a）のような番号はそのまま
         }
+        // かなをはさむ言葉の、漢字1かたまり分のよみ。ゃ・っ・ん・ー からは始まらず、漢字・数字の数より短くもならない
+        //   1937年に盤若友治（はんにゃともじ）の「に」を送りがなと取り違えて「1937年＝はん」「盤若友治＝ゃともじ」にしないため
+        function readRe(w, many) {
+            return many ? `(?![ぁぃぅぇぉっゃゅょゎんー]).{${Math.max(1, w.match(/[\p{Script=Han}1-9１-９]/gu)?.length || 0)},}` : '.+';
+        }
+        function moraOf(y) { return y.replace(/[ぁぃぅぇぉゃゅょァィゥェォャュョ・゠\s]/g, '').length; }
         function rubyBase(tail, yomi, atHead) {
             if (!KANA_ONLY_RE.test(yomi)) return tail.match(/[^\p{Script=Hiragana}]+$/u)?.[0].replace(/^[ー・.&'’\-\s]+/, '') || '';
             const latin = tail.match(/[\p{Script=Latin}0-9０-９.&'’\-\s]*\p{Script=Latin}[0-9０-９]*$/u)?.[0];
@@ -6832,12 +6873,26 @@ $('openImportModalBtn').addEventListener('click', () => {
             const c = [...tail], y = toHira(yomi).replace(/[・゠]/g, '');
             const kana = x => /[\p{Script=Hiragana}\p{Script=Katakana}ー・]/u.test(x) && !/[ヶヵ]/.test(x);
             const word = x => x != null && !kana(x), kata = x => x != null && kana(x) && /[ァ-ヴー]/.test(x);
+            // よみに合うか。合えば、漢字1つあたりの音の数が 2 からどれだけ離れているか
+            const fit = part => {
+                const segs = [];
+                part.forEach((x, j) => { if (word(x) && word(part[j - 1])) segs[segs.length - 1] += x; else segs.push(x); });
+                const many = segs.filter(x => word(x[0])).length > 1;
+                if (!new RegExp('^' + segs.map(x => word(x[0]) ? readRe(x, many) : x === '・' ? '' : toHira(x)).join('') + '$', 'u').test(y)) return null;
+                const w = part.filter(word).length;
+                return Math.abs((moraOf(y) - moraOf(part.filter(x => !word(x)).join(''))) / w - 2);
+            };
             for (let i = 0; i < c.length; i++) {
                 if (word(c[i]) ? word(c[i - 1]) : !(i === 0 && atHead || /[おごオゴ]/.test(c[i]) && !kata(c[i - 1]) || kata(c[i]) && !kata(c[i - 1]))) continue;
                 const part = c.slice(i);
                 if (!part.some(word)) return '';
-                const re = part.map((x, j) => word(x) ? (word(part[j - 1]) ? '' : '.+') : x === '・' ? '' : toHira(x)).join('');
-                if (new RegExp('^' + re + '$', 'u').test(y)) return part.join('');
+                const far = fit(part);
+                if (far == null) continue;
+                // 彼に国谷（くにたに）: 「に」などの助詞で切った後ろだけの方がずっと自然なら、そちらにのせる
+                const p = part.findIndex((x, j) => j && /[にはがをでとのもへや]/.test(x) && word(part[j - 1]) && word(part[j + 1]));
+                const near = p > 0 ? fit(part.slice(p + 1)) : null;
+                if (near != null && near + .5 < far) continue;
+                return part.join('');
             }
             return '';
         }
@@ -6847,8 +6902,9 @@ $('openImportModalBtn').addEventListener('click', () => {
             const sep = x => /^[・゠\s]/.test(x), word = x => /[ヶヵ]|[^\p{Script=Hiragana}\p{Script=Katakana}ー・゠\s]/u.test(x);
             if (!segs.some(word)) return null;
             const y = yomi.replace(/[・゠\s]/g, '');
-            const fit = w => toHira(y).match(new RegExp('^' + segs.map(x => sep(x) ? '' : word(x) ? w : toHira(x)).join('') + '$', 'u'));
-            const a = fit('(.+)'), b = fit('(.+?)');
+            const many = segs.filter(word).length > 1;
+            const fit = lazy => toHira(y).match(new RegExp('^' + segs.map(x => sep(x) ? '' : word(x) ? `(${readRe(x, many)}${lazy})` : toHira(x)).join('') + '$', 'u'));
+            const a = fit(''), b = fit('?');
             if (!a) return null;
             const put = (x, r) => `｜${x}《${r}》`;
             if (a.slice(1).every((x, i) => x === b[i + 1])) {
@@ -7906,7 +7962,11 @@ $('openImportModalBtn').addEventListener('click', () => {
 
             saveToStorage();
             initGenres();
+            // 終わったら選択を外す（次の範囲を選んだときに、前の分までもう一度変えないように）
+            selectedIds.clear();
+            if (newSource || overrideGenre) readState.ids = null; // 別の問題集に移った問題などを一覧からも外す
             renderQuestions();
+            updateSelectedCount();
             closeModal('bulkEdit');
             alert(`${updatedCount}件の選択された問題を一括編集しました！`);
         };
@@ -9140,10 +9200,10 @@ $('openImportModalBtn').addEventListener('click', () => {
                 }
                 localStorage.setItem('quiz_same_merged', '1');
             }
-            // v58 で1回だけ: 「 」『 』ごと付いていたふりがなを中の言葉だけに直す
-            if (!localStorage.getItem('quiz_unquoted') && !tabIsStale()) {
+            // v58・v89 で1回だけ: 「 」『 』ごと付いていたふりがなや、助詞で分かれてしまったふりがなを直す
+            if (localStorage.getItem('quiz_unquoted') !== '2' && !tabIsStale()) {
                 if (fixQuotedRuby()) await flushStore(true);
-                localStorage.setItem('quiz_unquoted', '1');
+                localStorage.setItem('quiz_unquoted', '2');
             }
             syncKnowledgeSet();
             readState.ids = null;
