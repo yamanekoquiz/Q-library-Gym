@@ -651,6 +651,7 @@
         .swipe-stage .swipe-card { padding: 1.6rem 2.2rem; }
         .q-text { font-size: clamp(1.15rem, 1rem + .9vw, 1.6rem); line-height: 1.75; font-weight: 700; color: #f1f5f9; text-align: center; white-space: pre-wrap; overflow-wrap: anywhere; }
         .q-text-wrap { width: 100%; }
+        div.q-text, p.q-text { word-break: keep-all; } /* 改行は wordBreaks が入れた <wbr> のところで。1行に入らない長い言葉だけ途中で折る */
         .q-text { max-width: 24em; margin: 0 auto; } /* 1行が長くなりすぎないように（PCで24文字くらい） */
         .swipe-card .answer-box .a-text { font-size: clamp(1.1rem, 1rem + .6vw, 1.4rem); }
         /* 矢印: 枠なし・大きく・光る */
@@ -791,6 +792,13 @@
         .qe-box.qe-deco .qe-tools .fmt-bar { margin-right: 0; width: 100%; display: flex; justify-content: center; flex-wrap: nowrap; }
         .qe-box.qe-deco .qe-tools .fmt-bar button { white-space: nowrap; flex-shrink: 0; }
         .qe-btns { display: flex; gap: .3rem; flex-shrink: 0; } .qe-btn { white-space: nowrap; } .qe-btn.is-flash { color: #a5f3d0; border-color: #34d399; }
+        /* マウスで選ぶときは、ブラウザの選択を使わずに .picked で塗る（ブラウザの「コピー・検索」のメニューが出て、キーを取られるため） */
+        @media (hover: hover) and (pointer: fine) {
+            #studyCardBody, #sortCard { -webkit-user-select: none; user-select: none; }
+            #studyCardBody .qe-box, #sortCard .qe-box, #studyMemoText, #sortMemo { -webkit-user-select: text; user-select: text; }
+            :is(#studyCardBody, #sortCard) :is(.q-text, #studyAnswerText, #sortAnswer) [data-k] { cursor: text; }
+        }
+        [data-k].picked { background: rgba(34, 211, 238, .38); }
         .qe-btn.mark-btn { color: #fde047; border-color: rgba(253,224,71,.55); } .qe-btn.mark-btn.hidden { display: none; }
         @media (pointer: coarse) { .qe-btn.mark-btn { display: none; } }
         /* 一時停止 */
@@ -6472,9 +6480,43 @@ $('openImportModalBtn').addEventListener('click', () => {
         function plainText(text) { return rubyTokens(text).map(t => t.s).join(''); }
         function tokenHtml(t) { const h = t.rt ? `<ruby>${escapeHtml(t.s)}<rt>${escapeHtml(t.rt)}</rt></ruby>` : escapeHtml(t.s); return t.f ? `<span class="fm ${t.f}">${h}</span>` : h; }
         function rubyHtml(text) { return rubyTokens(text).map(tokenHtml).join(''); }
+        // 改行してよいところ（かたまりの番号）。言葉の途中と、助詞・「。」などの前では改行しない
+        var NO_HEAD_RE = /^[、。，．,.・：；:;！？!?」』）)\]］】〕》〉”’ー〜～…‥%％々ゝゞヽヾぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶ]/;
+        var STICKY = new Set('から まで より など ので のに です でし でしょ でしょう しょ しょう ます まし ませ ない なかっ なく たい たち さん くん ちゃん れる られ られる せる させ させる され される いる いた おり ある する した して しか だけ ほど くらい ぐらい でも とも とか には では とは へは にも にて こそ さえ って たり だっ だろ だろう ながら という として による により によって において における について に対して に関する にとって'.split(' '));
+        var breakMemo = { text: null, set: null };
+        function wordBreaks(text, tk) {
+            if (breakMemo.text === text) return breakMemo.set;
+            const s = tk.map(t => t.s).join(''), ok = new Set(), segs = new Map();
+            if (window.Intl?.Segmenter) {
+                let prev = '';
+                for (const g of new Intl.Segmenter('ja', { granularity: 'word' }).segment(s)) { segs.set(g.index, [prev, g.segment]); prev = g.segment; }
+            }
+            // その位置をまたいで続く、同じ種類の文字の長さ
+            const run = (at, re) => { let a = at, b = at; while (a > 0 && re.test(s[a - 1])) a--; while (b < s.length && re.test(s[b])) b++; return b - a; };
+            const HAN = /[\p{Script=Han}々〆ヶ\d０-９]/u, KATA = /[\p{Script=Katakana}ー・]/u, HIRA = /\p{Script=Hiragana}/u, LATIN = /[A-Za-zＡ-Ｚａ-ｚ\d０-９]/;
+            let at = 0;
+            tk.forEach((t, i) => {
+                const p = at, a = s[p - 1], b = s[p];
+                at += t.s.length;
+                if (!i || /\s/.test(a + b) || NO_HEAD_RE.test(b) || /[「『（(［\[【〔《〈“‘]/.test(a)) return;
+                const g = segs.get(p);
+                if (segs.size && !g) return;
+                const [before, word] = g || ['', ''];
+                if (LATIN.test(a) && LATIN.test(b)) return;
+                if (HAN.test(a) && HAN.test(b) && (run(p, HAN) <= 8 || word.length < 2)) return;
+                if (KATA.test(a) && KATA.test(b) && run(p, KATA) <= 12) return;
+                if (KATA.test(a) && HAN.test(b) && !HAN.test(s[p + 1] || '')) return; // ノーベル賞
+                if (HIRA.test(b) && (word.length < 2 || STICKY.has(word))) return;
+                if (before === 'お' || before === 'ご') return;
+                ok.add(i);
+            });
+            breakMemo = { text, set: ok };
+            return ok;
+        }
         // 問題文: 1文字ずつ data-k を付ける（スラッシュの位置を決めるため）
         function qHtml(text, { slash = null, buzz = null, upto = null } = {}) {
             const tk = rubyTokens(text), SL = '<span class="u-slash">/</span>', BZ = '<span class="buzz-mark">/</span>';
+            const brk = wordBreaks(text, tk);
             let off = 0, h = '';
             for (let i = 0; i < tk.length; i++) {
                 const t = tk[i], len = charLen(t.s), rn = t.rt ? charLen(t.rt) : 0;
@@ -6482,7 +6524,8 @@ $('openImportModalBtn').addEventListener('click', () => {
                 if (upto != null) {
                     const f = Math.min(1, (upto - off) / len + 1e-3 / len);
                     b = Math.floor(f * len); r = Math.floor(f * rn);
-                    if (b <= 0 && r <= 0) break;
+                    // 流れている途中の言葉は、残りも見えない文字で置いておく（流れきる前に次の行へ飛ばないように）
+                    if (b <= 0 && r <= 0) { if (!i || brk.has(i) || /\s/.test(t.s + tk[i - 1].s)) break; b = r = 0; }
                 }
                 off += len;
                 const sr = slash != null ? rtAt(t, slash, i) : 0, br = buzz != null ? rtAt(t, buzz, i) : 0;
@@ -6492,7 +6535,8 @@ $('openImportModalBtn').addEventListener('click', () => {
                 const body = [...t.s].map(part).join('');
                 const inner = !t.rt ? body : `<ruby>${body}<rt>${[...t.rt].map((c, j) =>
                     (j && sr === j ? SL : '') + (j && br === j ? BZ : '') + `<span data-r="${j}" class="${j >= r ? 'flow-off' : br && j >= br ? 'rt-dim' : ''}">${escapeHtml(c)}</span>`).join('')}</rt></ruby>`;
-                h += (i > 0 && lead(slash) ? SL : '') + (lead(buzz) ? BZ : '') +
+                const cut = (i > 0 && lead(slash) ? SL : '') + (lead(buzz) ? BZ : '');
+                h += (brk.has(i) ? '<wbr>' : '') + (cut && !brk.has(i) ? cut + '&#8288;' : cut) +
                     `<span data-k="${i}"${buzz != null && i >= buzz ? ' class="text-slate-500"' : ''}>${t.f ? `<span class="fm ${t.f}">${inner}</span>` : inner}</span>`;
             }
             if (buzz != null && buzz >= tk.length) h += '<span class="buzz-mark">/</span>';
@@ -6745,7 +6789,11 @@ $('openImportModalBtn').addEventListener('click', () => {
         }
         // カードの上で選んでいる文字: { f: 'question' | 'answer', pick: かたまりの番号 }
         function cardSel(kind) {
-            const sel = window.getSelection();
+            for (const [f, k] of [['question', 'q'], ['answer', 'a']]) { // マウスで選んだところ
+                const p = [...$(CARD_EL[kind][k]).querySelectorAll('.picked')];
+                if (p.length) return { f, pick: p.map(el => Number(el.dataset.k)) };
+            }
+            const sel = window.getSelection(); // 指で選んだところ（スマホ・タブレット）
             if (!sel || sel.isCollapsed || !sel.rangeCount) return null;
             const r = sel.getRangeAt(0);
             const hit = n => r.intersectsNode(n) && (n === r.endContainer ? r.endOffset : n.length) > (n === r.startContainer ? r.startOffset : 0);
@@ -6776,6 +6824,7 @@ $('openImportModalBtn').addEventListener('click', () => {
                 saveToStorage();
             }
             window.getSelection().removeAllRanges(); // 選んだ色が残ると黄色が見えないので
+            dragPick = null;
             paintQ(kind);
             pick.forEach(i => peek.add(i));
             box.querySelectorAll('[data-k]').forEach(el => el.classList.toggle('peek', peek.has(Number(el.dataset.k))));
@@ -6798,8 +6847,82 @@ $('openImportModalBtn').addEventListener('click', () => {
         window.addEventListener('keyup', markKey, true);
         window.addEventListener('blur', () => { kSeen = false; });
         // 文字を選んでいる間だけ「黄色 K」を出す
-        document.addEventListener('selectionchange', () => ['study', 'sort'].forEach(kind =>
-            $(kind === 'sort' ? 'markSort' : 'markStudy').classList.toggle('hidden', !!qe || !isShown(CARD_EL[kind].card) || !cardSel(kind))));
+        function syncMarkBtn() {
+            ['study', 'sort'].forEach(kind => $(kind === 'sort' ? 'markSort' : 'markStudy').classList.toggle('hidden', !!qe || !isShown(CARD_EL[kind].card) || !cardSel(kind)));
+        }
+        document.addEventListener('selectionchange', syncMarkBtn);
+        // ---- マウスで文字を選ぶ（ドラッグ / ダブルクリックで言葉） ----
+        var dragPick = null; // { box, x, y, from: 始めの位置, on: 動かし始めたか }
+        function clearPick() {
+            const p = document.querySelectorAll('[data-k].picked');
+            p.forEach(el => el.classList.remove('picked'));
+            if (p.length) syncMarkBtn();
+        }
+        // マウスの位置にいちばん近い文字 { k, x, mid, w: ふりがな付きの言葉か }
+        function pickAt(box, x, y) {
+            let best = null, bd = Infinity;
+            box.querySelectorAll('[data-k]').forEach(el => {
+                for (const r of el.getClientRects()) {
+                    if (!r.width) continue;
+                    const dy = Math.max(r.top - y, y - r.bottom, 0), dx = Math.max(r.left - x, x - r.right, 0), d = dy * 1000 + dx;
+                    if (d < bd) { bd = d; best = { k: Number(el.dataset.k), x, mid: r.left + r.width / 2, w: !!el.querySelector('rt') }; }
+                }
+            });
+            return best;
+        }
+        function setPick(box, lo, hi) { // lo 番目から hi 番目の手前まで
+            box.querySelectorAll('[data-k]').forEach(el => { const k = Number(el.dataset.k); el.classList.toggle('picked', k >= lo && k < hi); });
+            syncMarkBtn();
+        }
+        document.addEventListener('mousedown', e => {
+            if (e.target instanceof Element && e.target.closest('.mark-btn')) return;
+            dragPick = null;
+            if (e.button !== 0) return; // 右クリックでは選んだところを残す
+            clearPick();
+            if (qe || paused || !matchMedia('(hover: hover) and (pointer: fine)').matches || !(e.target instanceof Element) || e.target.closest('button, a, input, textarea, .qe-box, #studyMemoText, #sortMemo')) return;
+            const kind = ['study', 'sort'].find(k => $(CARD_EL[k].card).contains(e.target));
+            if (!kind) return;
+            window.getSelection().removeAllRanges();
+            // 解答の欄の中から始めたら解答、それ以外は問題文
+            const box = $(CARD_EL[kind][$(CARD_EL[kind].box).contains(e.target) ? 'a' : 'q']), from = pickAt(box, e.clientX, e.clientY);
+            if (!from) return;
+            if (e.detail === 2 && e.target.closest('[data-k]') && window.Intl?.Segmenter) { // ダブルクリック → その言葉
+                const ts = [...box.querySelectorAll('[data-k]')].map(el => { const c = el.cloneNode(true); c.querySelectorAll('rt, .u-slash, .buzz-mark').forEach(n => n.remove()); return { k: Number(el.dataset.k), s: c.textContent }; });
+                let at = 0;
+                ts.forEach(t => { t.a = at; at += t.s.length; });
+                const t = ts.find(t => t.k === from.k), g = t && new Intl.Segmenter('ja', { granularity: 'word' }).segment(ts.map(t => t.s).join('')).containing(t.a);
+                const w = g ? ts.filter(t => t.a < g.index + g.segment.length && t.a + t.s.length > g.index) : [];
+                if (w.length) setPick(box, w[0].k, w[w.length - 1].k + 1);
+                return;
+            }
+            dragPick = { box, x: e.clientX, y: e.clientY, from, on: false };
+        }, true);
+        document.addEventListener('mousemove', e => {
+            const d = dragPick;
+            if (!d) return;
+            if (!(e.buttons & 1)) { dragPick = null; return; }
+            if (!d.on && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 4) return;
+            d.on = true;
+            const to = pickAt(d.box, e.clientX, e.clientY);
+            if (!to) return;
+            const [a, b] = d.from.k < to.k || (d.from.k === to.k && d.from.x <= to.x) ? [d.from, to] : [to, d.from];
+            setPick(d.box, a.w || a.x <= a.mid ? a.k : a.k + 1, b.w || b.x > b.mid ? b.k + 1 : b.k);
+        });
+        document.addEventListener('mouseup', () => { dragPick = null; });
+        // Ctrl+C: 選んだ文字をコピー（ふりがなは入れない）
+        document.addEventListener('copy', e => {
+            if (!window.getSelection().isCollapsed || (e.target instanceof Element && e.target.closest('input, textarea'))) return;
+            const kind = ['study', 'sort'].find(k => cardSel(k)), c = kind && cardSel(kind), q = kind && cardQ(kind);
+            if (!q) return;
+            const tk = rubyTokens(q[c.f]);
+            e.clipboardData.setData('text/plain', c.pick.map(i => tk[i]?.s || '').join(''));
+            e.preventDefault();
+        });
+        // 描き直して選んだところが消えたら、「黄色 K」も消す
+        document.addEventListener('DOMContentLoaded', () => {
+            const mo = new MutationObserver(syncMarkBtn);
+            ['study', 'sort'].forEach(kind => ['q', 'a'].forEach(k => mo.observe($(CARD_EL[kind][k]), { childList: true })));
+        });
         // 文字を選んだときのクリックで、答えが開いたりスラッシュが入ったりしないように
         document.addEventListener('DOMContentLoaded', () => ['study', 'sort'].forEach(kind => $(CARD_EL[kind].card).addEventListener('click', e => {
             if (!qe && !e.target.closest('button') && cardSel(kind)) e.stopPropagation();
@@ -7317,7 +7440,7 @@ $('openImportModalBtn').addEventListener('click', () => {
             if (on('pause') && pauseKind() && pauseKind() !== 'scr') { event.stopImmediatePropagation(); did(pausePlay); return; }
             if (card) {
                 if (on('ruby')) { did(() => { if (!event.repeat) rubyAll(card); }); return; }
-                if (on('mark')) { did(() => btnFlash($(card === 'sort' ? 'decoSort' : 'decoStudy'), '文字を選んでから')); return; }
+                if (on('mark')) { did(() => event.repeat || btnFlash($(card === 'sort' ? 'decoSort' : 'decoStudy'), '文字を選んでから')); return; }
                 if (on('deco')) { did(() => quickEdit(card, 'deco')); return; }
                 if (on('edit')) { did(() => quickEdit(card, 'edit')); return; }
                 if ((on('google') || on('yomi')) && answerShown(card)) { did(() => googleAnswer(card, on('yomi') ? 'yomi' : '')); return; }
