@@ -792,6 +792,11 @@
             :is(#studyCardBody, #sortCard) :is(.q-text, #studyAnswerText, #sortAnswer) [data-k] { cursor: text; }
         }
         [data-k].picked { background: rgba(34, 211, 238, .38); }
+        /* 指で選んだときの、両端のつまみ */
+        .touch-pick .pick-lo, .touch-pick .pick-hi { position: relative; }
+        .touch-pick .pick-lo::before, .touch-pick .pick-hi::after { content: ''; position: absolute; z-index: 5; top: calc(100% - 1px); width: 15px; height: 15px; background: #22d3ee; box-shadow: 0 1px 4px rgba(0,0,0,.6); pointer-events: none; }
+        .touch-pick .pick-lo::before { left: -8px; border-radius: 50% 0 50% 50%; }
+        .touch-pick .pick-hi::after { right: -8px; border-radius: 0 50% 50% 50%; }
         /* 文字を選んでいる間は、ふりがな全乗せ・編集の代わりに 黄色・太字・下線 を出す */
         .qe-btns:not(.has-sel) .mark-btn, .qe-btns.has-sel .qe-btn:not(.mark-btn) { display: none; }
         .qe-btn.mark-btn { color: #f1f5f9; border-color: rgba(148,163,184,.6); } .qe-btn.mark-y { color: #fde047; border-color: rgba(253,224,71,.55); } .mark-b > span { font-weight: 900; } .mark-u > span { text-decoration: underline; text-underline-offset: .2em; }
@@ -3015,17 +3020,30 @@ $('openImportModalBtn').addEventListener('click', () => {
                 const wrap = card.querySelector('.q-text-wrap');
                 const inWrap = wrap && wrap.contains(e.target) && wrap.scrollHeight - wrap.clientHeight > 2;
                 const sc = inWrap ? wrap : card.scrollHeight - card.clientHeight > 2 ? card : null;
-                s = { x: e.clientX, y: e.clientY, id: e.pointerId, swipe: !stage.classList.contains('locked'), sc, top: sc ? sc.scrollTop : 0, btn: e.currentTarget !== card };
+                // 文字を選んでいる間は、つまみをつかみ損ねても判定にならないように、スワイプは受けない
+                s = { x: e.clientX, y: e.clientY, id: e.pointerId, swipe: !stage.classList.contains('locked') && !card.querySelector('[data-k].picked'), sc, top: sc ? sc.scrollTop : 0, btn: e.currentTarget !== card };
                 ghostAtCard(stage);
                 moved = false; tappedAt = 0;
                 // 文字の上で長押し → その言葉を選ぶ。そのまま指を動かすと範囲を変えられる
                 const me = s, at = e.target;
+                // 選んである範囲の近くから動かす → 近いほうの端を動かす
+                s.grab = grabPick(card, at, e.clientX, e.clientY);
+                if (s.grab) { s.at = Date.now(); return; }
                 s.hold = setTimeout(() => { if (s === me && !moved && !cardFlying) me.pick = touchPick(card, at, me.x, me.y); }, 380);
             });
             on('pointermove', e => {
                 if (!s || e.pointerId !== s.id) return;
                 let dx = e.clientX - s.x, dy = e.clientY - s.y;
-                if (s.pick) { if (s.pick.on || Math.hypot(dx, dy) > 14) { s.pick.on = true; pickTo(s.pick, e.clientX, e.clientY); } return; }
+                if (s.grab && Math.hypot(dx, dy) > 5) { s.pick = s.grab; s.pick.on = true; s.grab = null; try { card.setPointerCapture(e.pointerId); } catch {} }
+                if (s.grab) return;
+                if (s.pick) {
+                    if (!s.pick.on && Math.hypot(dx, dy) <= 14) return;
+                    s.pick.on = true;
+                    const x = e.clientX + (s.pick.dx || 0), y = e.clientY + (s.pick.dy || 0);
+                    if (s.sc) { const r = s.sc.getBoundingClientRect(); s.sc.scrollTop += Math.max(y + 12, e.clientY) > r.bottom - 10 ? 6 : y < r.top + 14 ? -6 : 0; } // 端まで来たら続きを出す
+                    pickTo(s.pick, x, y);
+                    return;
+                }
                 if (s.scroll) { s.sc.scrollTop = s.top - dy; return; }
                 if (!moved && Math.hypot(dx, dy) < 10) return;
                 clearTimeout(s.hold);
@@ -3053,7 +3071,7 @@ $('openImportModalBtn').addEventListener('click', () => {
                 let dx = e.clientX - s.x, dy = e.clientY - s.y;
                 if (!dirs.includes('up') && !dirs.includes('down')) dy = 0;
                 if (Math.abs(dy) > Math.abs(dx) && (dy > 0 ? !dirs.includes('down') : !dirs.includes('up'))) { dx = 0; dy = 0; }
-                const swipe = s.swipe, onBtn = s.btn, picked = s.pick;
+                const swipe = s.swipe, onBtn = s.btn, picked = s.pick || (s.grab && Date.now() - s.at > 380); // つまみを押さえただけなら、選んだまま
                 clearTimeout(s.hold);
                 s = null;
                 if (picked) { tappedAt = Date.now(); return; } // 選び終わっただけ。答えは開かない
@@ -6855,7 +6873,7 @@ $('openImportModalBtn').addEventListener('click', () => {
         document.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') touchAt = Date.now(); }, true);
         function clearPick() {
             const p = document.querySelectorAll('[data-k].picked');
-            p.forEach(el => el.classList.remove('picked'));
+            p.forEach(el => el.classList.remove('picked', 'pick-lo', 'pick-hi'));
             if (p.length) syncMarkBtn();
             return p.length > 0;
         }
@@ -6874,6 +6892,7 @@ $('openImportModalBtn').addEventListener('click', () => {
             const to = pickAt(d.box, x, y);
             if (!to) return;
             if (d.touch) to.w = true;
+            if (d.word) { setPick(d.box, Math.min(d.word[0], to.k), Math.max(d.word[1], to.k) + 1); return; }
             const [a, b] = d.from.k < to.k || (d.from.k === to.k && d.from.x <= to.x) ? [d.from, to] : [to, d.from];
             setPick(d.box, a.w || a.x <= a.mid ? a.k : a.k + 1, b.w || b.x > b.mid ? b.k + 1 : b.k);
         }
@@ -6884,10 +6903,23 @@ $('openImportModalBtn').addEventListener('click', () => {
             const box = ['q', 'a'].map(k => $(CARD_EL[kind][k])).find(b => b.contains(target)), from = box && pickAt(box, x, y);
             if (!from) return null;
             clearPick();
+            document.body.classList.add('touch-pick');
             pickWord(box, from.k);
             navigator.vibrate?.(12);
-            // 指では文字の右半分・左半分を狙えないので、触った文字は必ず入れる
-            return { box, from: { ...from, w: true }, on: false, touch: true };
+            // 指では文字の右半分・左半分を狙えないので、触った文字と、はじめに選んだ言葉は必ず入れる
+            const p = [...box.querySelectorAll('.picked')].map(el => Number(el.dataset.k));
+            return p.length ? { box, word: [p[0], p[p.length - 1]], on: false, touch: true } : null;
+        }
+        // 選んである範囲（とつまみ）の近くを触ったら、近いほうの端をつかむ。反対の端は動かない
+        function grabPick(card, target, x, y) {
+            const p = [...card.querySelectorAll('[data-k].picked')], bar = target instanceof Element && target.closest('.qe-btns');
+            if (!p.length || qe || paused || bar) return null;
+            const near = p.some(el => [...el.getClientRects()].some(r => Math.hypot(Math.max(r.left - x, x - r.right, 0), Math.max(r.top - y, y - r.bottom, 0)) < 32));
+            if (!near) return null;
+            const a = p[0], b = p[p.length - 1], ra = a.getClientRects()[0], rs = b.getClientRects(), rb = rs[rs.length - 1];
+            const lo = Math.hypot(ra.left - x, ra.bottom - y) < Math.hypot(rb.right - x, rb.bottom - y), r = lo ? ra : rb;
+            // つかんだ所と文字とのずれを保つ（指で文字が隠れず、つかんだ瞬間に範囲が飛ばない）
+            return { box: ['study', 'sort'].flatMap(k => [$(CARD_EL[k].q), $(CARD_EL[k].a)]).find(b => b.contains(a)), from: { k: Number((lo ? b : a).dataset.k), x: 0, mid: 0, w: true }, dx: (r.left + r.right) / 2 - x, dy: (r.top + r.bottom) / 2 - y, on: false, touch: true };
         }
         // マウスの位置にいちばん近い文字 { k, x, mid, w: ふりがな付きの言葉か }
         function pickAt(box, x, y) {
@@ -6902,13 +6934,18 @@ $('openImportModalBtn').addEventListener('click', () => {
             return best;
         }
         function setPick(box, lo, hi) { // lo 番目から hi 番目の手前まで
-            box.querySelectorAll('[data-k]').forEach(el => { const k = Number(el.dataset.k); el.classList.toggle('picked', k >= lo && k < hi); });
+            box.querySelectorAll('[data-k]').forEach(el => {
+                const k = Number(el.dataset.k);
+                el.classList.toggle('picked', k >= lo && k < hi);
+                el.classList.toggle('pick-lo', k === lo); el.classList.toggle('pick-hi', k === hi - 1);
+            });
             syncMarkBtn();
         }
         document.addEventListener('mousedown', e => {
             if (Date.now() - touchAt < 900 || (e.target instanceof Element && e.target.closest('.mark-btn'))) return;
             dragPick = null;
             if (e.button !== 0) return; // 右クリックでは選んだところを残す
+            document.body.classList.remove('touch-pick');
             clearPick();
             if (qe || paused || !matchMedia('(hover: hover) and (pointer: fine)').matches || !(e.target instanceof Element) || e.target.closest('button, a, input, textarea, .qe-box, #studyMemoText, #sortMemo')) return;
             const kind = ['study', 'sort'].find(k => $(CARD_EL[k].card).contains(e.target));
