@@ -1136,7 +1136,6 @@
             <div class="flex items-center gap-2 shrink-0">
 
                 <button id="syncIndicator" onclick="openSyncModal()" class="hidden" title="同期"></button>
-                <button id="headerGear" onclick="openStudySettings()" class="w-10 h-10 grid place-items-center bg-slate-900/80 text-slate-300 rounded-xl border border-slate-800 cursor-pointer select-none" title="設定">⚙️</button>
                 <input type="file" id="backupFileInput" accept=".json,application/json" class="hidden">
             </div>
         </header>
@@ -2104,6 +2103,10 @@ service cloud.firestore {
                     </select>
                     <p class="text-[10px] text-slate-500 mt-1">問題集のジャンル（短文基本など）は SHELF の「属性」で問題集ごとに決めます。</p>
                 </div>
+                <label id="bulkMemoRow" class="flex items-center gap-2.5 px-3.5 py-2.5 bg-slate-950 border border-slate-800 text-slate-300 cursor-pointer">
+                    <input type="checkbox" id="bulkMemoClear" class="w-4 h-4 shrink-0">
+                    <span class="min-w-0"><b>📝 メモを消す</b>（<span id="bulkMemoCount">0</span>問）<span id="bulkMemoEx" class="block truncate text-[10px] text-slate-500"></span></span>
+                </label>
             </div>
             <div class="mt-6 flex justify-end gap-2.5">
                 <button onclick="closeModal('bulkEdit')" class="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold rounded-xl transition-all cursor-pointer border border-slate-700">キャンセル</button>
@@ -8212,20 +8215,31 @@ $('openImportModalBtn').addEventListener('click', () => {
             setYearValue($('bulkYearInput'), '');
             setTags('bulkAuthorInput', []);
             $('bulkType').value = '__keep';
+            // メモのある問題が選ばれているときだけ「メモを消す」を出す（中身の例つき）
+            const memos = questions.filter(q => selectedIds.has(q.id) && q.memo).map(q => q.memo);
+            $('bulkMemoClear').checked = false;
+            $('bulkMemoRow').classList.toggle('hidden', !memos.length);
+            setText('bulkMemoCount', memos.length);
+            setText('bulkMemoEx', '例: ' + [...new Set(memos)].slice(0, 3).join(' ／ '));
         ['defaultAuthorInput', 'manualAuthor', 'metaEditAuthor', 'bulkAuthorInput'].forEach(id => setTags(id, []));
             showEl('bulkEditModal');
         };
 
-        window.commitBulkEdit = function() {
+        window.commitBulkEdit = async function() {
             const newSource = $('bulkSourceInput').value.trim();
             const newYear = $('bulkYearInput').value.trim();
             const newAuthor = getTags('bulkAuthorInput').join('、');
             const newType = $('bulkType').value;
             const overrideGenre = newType !== '__keep';
+            const clearMemo = $('bulkMemoClear').checked;
 
-            if (!newSource && !newYear && !newAuthor && !overrideGenre) {
+            if (!newSource && !newYear && !newAuthor && !overrideGenre && !clearMemo) {
                 alert('変更する項目が入力（または選択）されていません。');
                 return;
+            }
+            if (clearMemo) {
+                if (!confirm(`${$('bulkMemoCount').textContent}問のメモを消します。よろしいですか？（今の状態は自動バックアップに残します）`)) return;
+                await takeSnapshot('メモを消す前');
             }
 
             let updatedCount = 0;
@@ -8235,6 +8249,7 @@ $('openImportModalBtn').addEventListener('click', () => {
                 if (selectedIds.has(q.id)) {
                     if (newSource) q.source = newSource;
                     if (overrideGenre) { if (Q_TYPES[newType]) q.type = newType; else delete q.type; }
+                    if (clearMemo) q.memo = '';
                     targetSources.add(q.source);
                     updatedCount++;
                 }
