@@ -249,11 +249,15 @@
         .book-card { transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
         .book-card::before {
             content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 8px;
-            background: var(--spine); box-shadow: 2px 0 0 rgba(255, 255, 255, .08) inset;
+            background: var(--spine-bg, var(--spine)); box-shadow: 2px 0 0 rgba(255, 255, 255, .08) inset;
         }
         .book-card:hover { transform: translateY(-3px); border-color: var(--spine) !important; box-shadow: 0 12px 30px rgba(0, 0, 0, .25); }
-        .book-hue-0 { --spine: #6366f1; } .book-hue-1 { --spine: #06b6d4; } .book-hue-2 { --spine: #f97316; }
-        .book-hue-3 { --spine: #10b981; } .book-hue-4 { --spine: #e11d48; } .book-hue-5 { --spine: #a855f7; }
+        /* タグはなるべく1段に。入りきらないときだけ折り返す */
+        .book-tags { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem; margin-top: .45rem; font-size: 11px; color: #94a3b8; }
+        .book-tags:empty { display: none; }
+        .book-tags > span { max-width: 100%; padding: .1rem .4rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: #020617; border: 1px solid #1e293b; }
+        .book-tags > .set-genre { font-size: 11px; font-weight: 700; color: var(--g); color: color-mix(in srgb, var(--g) 60%, #fff); border-color: var(--g); background: rgba(15, 23, 42, .9); }
+        .genre-dot { display: inline-block; width: .55rem; height: .55rem; margin-right: .35rem; border-radius: 50%; background: var(--g); }
 
         /* Gym 画面はオレンジ系のアクセントで「鍛える」場所に */
         header details[open] > summary { border-color: rgba(103, 232, 249, .5) !important; }
@@ -775,8 +779,6 @@
         .seg-unsent { background: #2a3142; }
         .seg-x { background: repeating-linear-gradient(45deg, #1e2433 0 3px, #11151f 3px 6px); }
         .medal-mark { position: absolute; top: -3px; bottom: -3px; width: 2px; background: #fde68a; box-shadow: 0 0 4px rgba(253, 230, 138, .8); pointer-events: auto; }
-        .resume-card { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .8rem 1rem; background: linear-gradient(90deg, rgba(20, 60, 64, .55), rgba(15, 23, 42, .9)); border: 1px solid #2f6f70; cursor: pointer; }
-        .resume-btn { padding: .5rem .9rem; font-size: .78rem; font-weight: 900; color: #e6fffb; background: #134e4a; border: 1px solid #2dd4bf; cursor: pointer; }
         .dup-group { background: rgba(15, 23, 42, .85); border: 1px solid #1e293b; padding: .75rem; margin-bottom: .75rem; }
         .dup-tag { font-size: 10px; font-weight: 800; padding: .1rem .45rem; border: 1px solid #475569; color: #cbd5e1; white-space: nowrap; }
         .dup-tag.dup-same { border-color: #f59e0b; color: #fcd34d; }
@@ -2715,6 +2717,15 @@ $('openImportModalBtn').addEventListener('click', () => {
             }
         };
 
+        // ジャンルの色（自分で作ったジャンルは、名前から決まる色。いつ見ても同じ）
+        const GENRE_COLORS = { '短文基本': '#22c55e', '短文': '#06b6d4', '長文難問': '#ef4444', '学生系': '#f59e0b', 'ユニーク': '#ec4899', 'カルト': '#a855f7', 'その他': '#94a3b8' };
+        const GENRE_MORE = ['#3b82f6', '#a3e635', '#f97316', '#2dd4bf', '#e879f9', '#fde047'];
+        function genreColor(g) { return GENRE_COLORS[g] || GENRE_MORE[[...g].reduce((n, c) => (n * 31 + c.codePointAt(0)) >>> 0, 7) % GENRE_MORE.length]; }
+        // 背表紙の色。ジャンルが2つ以上なら、その数だけ塗り分ける
+        function spineStyle(gs) {
+            const c = gs.length ? gs.map(genreColor) : ['#475569'], n = c.length;
+            return `--spine:${c[0]}` + (n > 1 ? `;--spine-bg:linear-gradient(${c.map((x, i) => `${x} ${i / n * 100}% ${(i + 1) / n * 100}%`).join(',')})` : '');
+        }
         // 問題集のジャンル（使われているものだけ、決まった順に）
         function usedSetGenres() {
             const used = new Set();
@@ -7771,7 +7782,8 @@ $('openImportModalBtn').addEventListener('click', () => {
         };
 
         // 問題集の本（SHELF の1冊）。押すと READING で一覧
-        function bookCard(sourceName, i) {
+        function bookCard(sourceName) {
+            const genres = sourceGenres(sourceName);
             const meta = getSourceMeta(sourceName);
             const prog = sourceProgress(sourceName);
             const mInfo = masteryInfo(sourceIds(sourceName));
@@ -7786,20 +7798,12 @@ $('openImportModalBtn').addEventListener('click', () => {
             // 全問を仕分けた（等級がついたか「入れない」にした）問題集
             const allSorted = prog.total > 0 && !prog.unsent && !prog.draftable;
             return `
-                <div onclick="openReading('${esc}')" class="book-card book-hue-${i % 6} bg-slate-900/90 border border-slate-800 p-4 pl-6 cursor-pointer relative overflow-hidden" title="押すと READING で一覧">
+                <div onclick="openReading('${esc}')" class="book-card bg-slate-900/90 border border-slate-800 p-4 pl-6 cursor-pointer relative overflow-hidden" style="${spineStyle(genres)}" title="押すと READING で一覧">
                     <div class="flex items-start justify-between gap-3">
-                        <div class="space-y-1.5 min-w-0">
                             <h3 class="text-base font-black text-slate-100 flex items-center gap-2 min-w-0"><span class="truncate">${escapeHtml(sourceName)}</span>${masteryBadge(mInfo.lv)}${allSorted ? '<span class="sorted-badge font-game" title="全問の仕分けが終わった">ALL SORTED</span>' : ''}</h3>
-                            ${sourceGenres(sourceName).length ? `<div class="flex flex-wrap gap-1">${sourceGenres(sourceName).map(x => `<span class="set-genre">${escapeHtml(x)}</span>`).join('')}</div>` : ''}
-                            <div class="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-400 font-mono">
-                                <span class="px-2 py-0.5 bg-slate-950 border border-slate-800">${prog.total}問</span>
-
-                                ${meta.year ? `<span class="px-2 py-0.5 bg-slate-950 border border-slate-800">📅 ${escapeHtml(meta.year)}</span>` : ''}
-                                ${splitTags(meta.author).map(a => `<span class="px-2 py-0.5 bg-slate-950 border border-slate-800">✍️ ${escapeHtml(a)}</span>`).join('')}
-                            </div>
-                        </div>
                         <div class="flex gap-1.5 shrink-0"><button onclick="openAddTo(event, '${esc}')" title="この問題集に問題を追加" class="px-2.5 py-1 bg-slate-950 text-slate-300 text-[11px] font-bold border border-slate-800 cursor-pointer whitespace-nowrap">＋ 追加</button><button onclick="openSourceMetaModal(event, '${esc}')" class="px-2.5 py-1 bg-slate-950 text-slate-400 text-[11px] border border-slate-800 cursor-pointer whitespace-nowrap">属性</button></div>
                     </div>
+                    <div class="book-tags">${genres.map(x => `<span class="set-genre" style="--g:${genreColor(x)}">${escapeHtml(x)}</span>`).join('')}${meta.year ? `<span>📅 ${escapeHtml(meta.year)}</span>` : ''}${splitTags(meta.author).map(a => `<span>✍️ ${escapeHtml(a)}</span>`).join('')}</div>
                     <div class="mt-3">
                         <div class="flex justify-between items-baseline text-[10px] text-slate-400 mb-1">
                             <span><span class="font-game">PD</span> <span class="font-game text-xs font-black text-slate-100">${prog.knowledge}</span> / ${prog.total}問</span>
@@ -7834,59 +7838,6 @@ $('openImportModalBtn').addEventListener('click', () => {
                 </div>
                 <div class="mt-1 flex flex-wrap justify-between gap-x-2 gap-y-0.5 text-[10px] text-slate-400"><span class="flex flex-wrap gap-x-1.5">${info}</span><span class="text-amber-200/80 font-bold">${masteryNext(m)}</span></div>`;
         }
-        // 問題集ごとに読んだ位置（いちばん上に見えている問題）を覚える。並び順が「順番」のときだけ
-        function readPosSrc() { const st = readState; return st.source && !st.source.startsWith('__') && st.order === 'seq' ? st.source : null; }
-        let readPosTimer = 0;
-        window.addEventListener('scroll', () => {
-            if (document.body.dataset.screen !== 'reading' || !readPosSrc()) return;
-            clearTimeout(readPosTimer);
-            readPosTimer = setTimeout(saveReadPos, 400);
-        }, { passive: true });
-        function saveReadPos() {
-            const src = readPosSrc();
-            if (!src || document.body.dataset.screen !== 'reading') return;
-            const rows = document.querySelectorAll('#readList .read-row');
-            let lo = 0, hi = rows.length - 1, at = -1;
-            while (lo <= hi) { const mid = (lo + hi) >> 1; const r = rows[mid].getBoundingClientRect(); if ((r.top + r.bottom) / 2 > 90) { at = mid; hi = mid - 1; } else lo = mid + 1; }
-            if (at < 0) return;
-            const rp = loadJSON('quiz_read_pos', {}), pos = rp.pos || {};
-            delete pos[src];
-            pos[src] = Number(rows[at].dataset.id); // 後ろほど最近
-            const keys = Object.keys(pos);
-            keys.slice(0, Math.max(0, keys.length - 60)).forEach(k => delete pos[k]);
-            saveJSON('quiz_read_pos', { ...rp, pos });
-        }
-        // 「続きから読む」: 覚えた問題のところまで開いてスクロール
-        window.resumeReading = function(src) {
-            Object.assign(readState, { source: src, type: '', filter: 'all', order: 'seq', ids: null });
-            switchMainMode('reading');
-            const id = loadJSON('quiz_read_pos', {}).pos?.[src];
-            const i = id != null && readState.ids ? readState.ids.indexOf(id) : -1;
-            if (i < 0) return;
-            if (i >= readState.shown - 5) { readState.shown = Math.ceil((i + 20) / READ_CHUNK) * READ_CHUNK; drawReadList(); }
-            requestAnimationFrame(() => {
-                const row = document.querySelector(`#readList .read-row[data-id="${id}"]`);
-                if (row) window.scrollTo({ top: row.getBoundingClientRect().top + window.scrollY - 80, behavior: 'instant' });
-            });
-        };
-        // SHELF のいちばん上: 最近読んだ問題集
-        function shelfResumeHtml() {
-            const rp = loadJSON('quiz_read_pos', {}), pos = rp.pos || {}, idx = setIndex();
-            const recent = Object.keys(pos).reverse().filter(s => idx.has(s));
-            if (rp.lastSrc && idx.has(rp.lastSrc) && !recent.includes(rp.lastSrc)) recent.unshift(rp.lastSrc);
-            if (!recent.length) return '';
-            const at = s => { const ids = [...idx.get(s)].sort((a, b) => a - b); return { k: ids.indexOf(pos[s]), n: ids.length }; };
-            const where = s => { const { k, n } = at(s); return k > 0 ? `${k + 1} / ${n}問目から` : `${n}問 ・ はじめから`; };
-            const short = s => { const { k, n } = at(s); return k > 0 ? `${k + 1}/${n}` : `${n}問`; };
-            const [top, ...rest] = recent;
-            const esc = escapeAttr(top);
-            return `<div class="resume-card" onclick="resumeReading('${esc}')">
-                    <div class="min-w-0"><div class="font-game text-[10px] text-teal-300/80 tracking-widest">CONTINUE READING</div>
-                    <div class="text-sm font-black text-slate-100 truncate">📖 ${escapeHtml(top)}</div>
-                    <div class="text-[11px] text-slate-400">${where(top)}</div></div>
-                    <button class="resume-btn shrink-0" onclick="event.stopPropagation(); resumeReading('${esc}')">▶ 続きから読む</button>
-                </div>${rest.length ? `<div class="flex flex-wrap items-center gap-1.5 mt-2 mb-1 text-[11px]"><span class="text-slate-500">最近読んだ:</span>${rest.slice(0, 4).map(s => `<button class="view-btn" onclick="resumeReading('${escapeAttr(s)}')">${escapeHtml(s)} <span class="font-game text-[10px] opacity-70">${short(s)}</span></button>`).join('')}</div>` : ''}`;
-        }
         // SHELF = 問題集を探す（ジャンル・名前・出版年・作問者・並び順）
         var shelfState = { genre: '', sort: 'name', shown: 40 };
         window.setShelf = function(key, v) { shelfState[key] = v; shelfState.shown = 40; renderShelf(); };
@@ -7918,14 +7869,13 @@ $('openImportModalBtn').addEventListener('click', () => {
             // ジャンルの絞り込み
             const used = usedSetGenres();
             const count = gg => all.filter(s => gg === '__none' ? !sourceGenres(s).length : sourceGenres(s).includes(gg)).length;
-            const chip = (v, label, n) => `<button class="count-chip ${g === v ? 'is-on' : ''}" onclick="setShelf('genre', '${escapeAttr(v)}')"><span class="jp">${escapeHtml(label)}</span>${n != null ? ` <span class="opacity-60">${n}</span>` : ''}</button>`;
+            const chip = (v, label, n) => `<button class="count-chip ${g === v ? 'is-on' : ''}" onclick="setShelf('genre', '${escapeAttr(v)}')">${v ? `<span class="genre-dot" style="--g:${v === '__none' ? '#475569' : genreColor(v)}"></span>` : ''}<span class="jp">${escapeHtml(label)}</span>${n != null ? ` <span class="opacity-60">${n}</span>` : ''}</button>`;
             $('shelfGenres').innerHTML = used.length ? chip('', 'すべて', all.length) + used.map(x => chip(x, x, count(x))).join('') + chip('__none', 'ジャンルなし', count('__none')) : '';
             $('shelfSort').value = shelfState.sort;
             $('shelfCount').textContent = names.length !== all.length ? `${names.length} / ${all.length}冊` : `${all.length}冊`;
             paginationArea.innerHTML = names.length > shelfState.shown ? `<button onclick="shelfMore()" class="read-act">もっと見る（残り ${names.length - shelfState.shown}冊）</button>` : '';
             emptyState.classList.toggle('hidden', names.length > 0);
-            const resume = !qWord && !g ? shelfResumeHtml() : '';
-            mainDisplayArea.innerHTML = resume + (names.length ? `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 ${resume ? 'mt-3' : ''}">${names.slice(0, shelfState.shown).map(bookCard).join('')}</div>` : '');
+            mainDisplayArea.innerHTML = names.length ? `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${names.slice(0, shelfState.shown).map(bookCard).join('')}</div>` : '';
         }
 
         function renderQuestions() {
