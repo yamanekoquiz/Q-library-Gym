@@ -170,7 +170,6 @@
 
         #studyQuestionText {
             text-shadow: 0 0 30px rgba(103, 232, 249, .12);
-            letter-spacing: .025em;
         }
         #studyAnswerBox {
             background: linear-gradient(145deg, rgba(8, 47, 73, .35), rgba(30, 27, 75, .42)) !important;
@@ -695,7 +694,6 @@
         .g-row { display: flex; justify-content: center; flex-wrap: wrap; gap: .4rem; }
         .g-row .g-search { margin: .6rem 0 0; }
         .sorted-badge { display: inline-flex; align-items: center; padding: .1rem .4rem; font-size: 9px; font-weight: 900; letter-spacing: .12em; color: #a5f3fc; border: 1px solid rgba(34,211,238,.45); background: rgba(8,51,68,.5); white-space: nowrap; flex-shrink: 0; }
-        .g-logo { font-family: Arial, sans-serif; font-weight: 900; font-size: 13px; background: linear-gradient(90deg, #4285f4 0 30%, #ea4335 30% 55%, #fbbc05 55% 75%, #34a853 75%); -webkit-background-clip: text; background-clip: text; color: transparent; }
         .swipe-card.editing .g-search { display: none; }
         /* 本棚アイコン */
         .shelf-icon { display: inline-block; width: 1em; height: 1em; vertical-align: -.14em; }
@@ -804,7 +802,8 @@
         /* 文字を選んでいる間は、ふりがな全乗せ・編集の代わりに 黄色・太字・下線 を出す */
         .qe-btns:not(.has-sel) .mark-btn, .qe-btns.has-sel .qe-btn:not(.mark-btn) { display: none; }
         .qe-btn.mark-btn { color: #f1f5f9; border-color: rgba(148,163,184,.6); } .qe-btn.mark-y { color: #fde047; border-color: rgba(253,224,71,.55); } .mark-b > span { font-weight: 900; } .mark-u > span { text-decoration: underline; text-underline-offset: .2em; }
-        @media (pointer: coarse) { .card-top .qe-btn.mark-btn { padding: .5rem 1.1rem; margin: -.3rem 0; font-size: 13px; } .card-top .qe-btns.has-sel { gap: .6rem; } }
+        @media (pointer: coarse) { .card-top .qe-btn.mark-btn { padding: .5rem 1rem; margin: -.3rem 0; font-size: 13px; } .card-top .qe-btns.has-sel { gap: .5rem; } }
+        @media (max-width: 640px) { .card-top .qe-btns.has-sel { width: 100%; gap: .25rem; } .card-top .qe-btn.mark-btn { flex: 1 1 auto; padding: .5rem .1rem; font-size: 12px; } }
         /* 一時停止 */
         #pauseModal, #endModal { background: rgba(3, 4, 10, .86); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
         .pause-box { display: flex; flex-direction: column; align-items: center; gap: 1rem; width: min(22rem, 90vw); text-align: center; }
@@ -1030,6 +1029,19 @@
         .swipe-stage.locked .swipe-btn { opacity: 0; }
         .swipe-stage:has(.swipe-card.editing) .swipe-btn { opacity: 0; pointer-events: none; }
         .play-back, .play-remain { white-space: nowrap; }
+        /* ==== PC・タブレットで画面が低いとき: 余白をつめて、問題文5行＋解答がスクロールなしで入るように ==== */
+        @media (min-width: 641px) { #studyStage .swipe-down { display: none; } }
+        @media (min-width: 641px) and (max-height: 760px) {
+            .swipe-stage { row-gap: .2rem; }
+            .swipe-up, .swipe-down { padding: .1rem; }
+            .swipe-up .chev, .swipe-down .chev { width: 1.25rem; height: 2.2rem; }
+            .swipe-stage .swipe-card { padding-top: .9rem; padding-bottom: .9rem; }
+            .card-top { margin-bottom: .4rem; }
+            .q-text { font-size: min(clamp(1.15rem, 1rem + .9vw, 1.6rem), 4.7vh); line-height: 1.65; }
+            .swipe-card .reveal-panel { margin-top: .9rem; }
+            .swipe-card .answer-box { margin-top: .7rem; padding-top: .55rem; }
+            .g-row .g-search { margin-top: .3rem; }
+        }
         /* ==== スマホの出題画面: カードは固定の大きさ。答えを出すと十字の矢印がカードのまわりに出る ====
            矢印はカードの余白（文字のないところ）にだけ重なり、画面の外にははみ出さない。4方向とも同じ矢印を向きだけ変えて使い、大きさもそろえる。
            矢印の文字（わかった など）は記号なしで矢印の中に重ねる。矢印のまわりにうっすら光 */
@@ -1406,14 +1418,14 @@
                     <button onclick="judgeChoose('maybe')" class="swipe-btn swipe-up" style="--c:#94a3b8"><span class="chev" data-dir="up"></span><span class="key-hint" data-hk="g.maybe"></span><span class="lb"><span class="mk">△ </span>微妙</span><small id="judgeMaybeSub">ステイ</small></button>
                     <button onclick="judgeChoose(false)" class="swipe-btn swipe-left" style="--c:#c2626b"><span class="chev" data-dir="left"></span><span class="key-hint" data-hk="g.ng"></span><span class="mk">✕</span><span class="lb">わから<br>ない</span><small id="judgeNgSub">2回×で降格</small></button>
                     <div id="studyCardBody" onclick="studyCardTap()" class="swipe-card">
-                        <div class="card-top"><p id="studySourceBadge" class="card-src text-slate-500 font-mono truncate"></p><span class="qe-btns"><button id="rubyAllStudy" class="qe-btn" onclick="event.stopPropagation(); rubyAll('study')" title="問題文と解答の（よみ）を、左の漢字の上にまとめてのせる。もう一度押すと元に戻る">ふりがな全乗せ<kbd class="kk" data-hk="ruby">A</kbd></button><button class="qe-btn mark-btn mark-y" onmousedown="event.preventDefault()" onclick="event.stopPropagation(); markSel('study', 'y')" title="選んだ文字を黄色にする。もう一度で外す"><span>黄色</span><kbd class="kk" data-hk="mark">K</kbd></button><button class="qe-btn mark-btn mark-b" onmousedown="event.preventDefault()" onclick="event.stopPropagation(); markSel('study', 'b')" title="選んだ文字を太字にする。もう一度で外す"><span>太字</span><kbd class="kk" data-hk="bold">H</kbd></button><button class="qe-btn mark-btn mark-u" onmousedown="event.preventDefault()" onclick="event.stopPropagation(); markSel('study', 'u')" title="選んだ文字に下線を引く。もう一度で外す"><span>下線</span><kbd class="kk" data-hk="under">U</kbd></button><button id="editStudy" class="qe-btn" onclick="event.stopPropagation(); quickEdit('study')" title="問題文・解答・メモを書きかえる。ふりがなの範囲も動かせます">✎ 編集<kbd class="kk" data-hk="edit">E</kbd></button></span></div>
+                        <div class="card-top"><p id="studySourceBadge" class="card-src text-slate-500 font-mono truncate"></p><span class="qe-btns"><button id="rubyAllStudy" class="qe-btn" onclick="event.stopPropagation(); rubyAll('study')" title="問題文と解答の（よみ）を、左の漢字の上にまとめてのせる。もう一度押すと元に戻る">ふりがな全乗せ<kbd class="kk" data-hk="ruby">A</kbd></button><button class="qe-btn mark-btn mark-y" onmousedown="event.preventDefault()" onclick="event.stopPropagation(); markSel('study', 'y')" title="選んだ文字を黄色にする。もう一度で外す"><span>黄色</span><kbd class="kk" data-hk="mark">K</kbd></button><button class="qe-btn mark-btn mark-b" onmousedown="event.preventDefault()" onclick="event.stopPropagation(); markSel('study', 'b')" title="選んだ文字を太字にする。もう一度で外す"><span>太字</span><kbd class="kk" data-hk="bold">H</kbd></button><button class="qe-btn mark-btn mark-u" onmousedown="event.preventDefault()" onclick="event.stopPropagation(); markSel('study', 'u')" title="選んだ文字に下線を引く。もう一度で外す"><span>下線</span><kbd class="kk" data-hk="under">U</kbd></button><button class="qe-btn mark-btn mark-g" onmousedown="event.preventDefault()" onclick="event.stopPropagation(); searchSel('study')" title="選んだ文字を Google で検索"><span>検索</span><kbd class="kk" data-hk="google">G</kbd></button><button class="qe-btn mark-btn mark-r" onmousedown="event.preventDefault()" onclick="event.stopPropagation(); searchSel('study', 'yomi')" title="「（選んだ文字） 読み方」で Google 検索"><span>読み方</span><kbd class="kk" data-hk="yomi">Y</kbd></button><button id="editStudy" class="qe-btn" onclick="event.stopPropagation(); quickEdit('study')" title="問題文・解答・メモを書きかえる。ふりがなの範囲も動かせます">✎ 編集<kbd class="kk" data-hk="edit">E</kbd></button></span></div>
                         <div class="q-text-wrap"><div id="studyQuestionText" class="q-text" onclick="if (qTextTap('study', event.clientX, event.clientY)) event.stopPropagation()"></div></div>
                         <p id="studyBuzzInfo" class="hidden mt-3 text-center text-xs text-amber-300/80 font-mono"></p>
                         <button id="showAnswerBtn" onclick="event.stopPropagation(); revealStudyAnswer()" class="hidden reveal-panel"><span class="rv-en font-game">ANSWER</span><span class="rv-jp">解答を見る</span><span class="rv-key font-game" data-hk="go" data-all>SPACE / CTRL</span></button>
                         <button id="buzzBtn" onclick="event.stopPropagation(); buzzIn()" class="hidden reveal-panel is-buzz"><span class="rv-en font-game">BUZZ</span><span class="rv-jp">押す！</span><span class="rv-key font-game" data-hk="go" data-all>SPACE / CTRL</span></button>
                         <div id="studyAnswerBox" class="hidden answer-box space-y-2">
                             <div id="studyAnswerText" class="a-text text-lg sm:text-xl font-bold text-indigo-200 whitespace-pre-wrap"></div>
-                            <div class="g-row"><button class="g-search" onclick="event.stopPropagation(); googleAnswer('study')" title="解答を Google で検索"><span class="g-logo">G</span> 検索<kbd class="kk" data-hk="google">G</kbd></button><button class="g-search" onclick="event.stopPropagation(); googleAnswer('study', 'yomi')" title="「（答え） 読み方」で Google 検索"><span class="g-logo">G</span> 読み方<kbd class="kk" data-hk="yomi">Y</kbd></button></div>
+                            <div class="g-row"><button class="g-search" onclick="event.stopPropagation(); googleAnswer('study')" title="解答を Google で検索">検索<kbd class="kk" data-hk="google">G</kbd></button><button class="g-search" onclick="event.stopPropagation(); googleAnswer('study', 'yomi')" title="「（答え） 読み方」で Google 検索">読み方<kbd class="kk" data-hk="yomi">Y</kbd></button></div>
                             <div id="studyMemoText" class="text-xs text-slate-400 leading-relaxed whitespace-pre-wrap"></div>
                         </div>
                     </div>
@@ -1609,12 +1621,12 @@
                 <button data-choice="maybe" onclick="draftChoose('maybe')" class="swipe-btn swipe-up" style="--c:#94a3b8"><span class="chev" data-dir="up"></span><span class="key-hint" data-hk="s.maybe"></span><span class="lb"><span class="mk">△ </span>微妙</span><small>SILVER</small></button>
                 <button data-choice="unknown" onclick="draftChoose('unknown')" class="swipe-btn swipe-left" style="--c:#d0875c"><span class="chev" data-dir="left"></span><span class="key-hint" data-hk="s.unknown"></span><span class="mk">✕</span><span class="lb">わから<br>ない</span><small>BRONZE</small></button>
                 <div id="sortCard" onclick="revealSortAnswer()" class="swipe-card">
-                    <div class="card-top"><p id="sortSource" class="card-src text-slate-500 font-mono truncate"></p><span class="qe-btns"><button id="rubyAllSort" class="qe-btn" onclick="event.stopPropagation(); rubyAll('sort')" title="問題文と解答の（よみ）を、左の漢字の上にまとめてのせる。もう一度押すと元に戻る">ふりがな全乗せ<kbd class="kk" data-hk="ruby">A</kbd></button><button class="qe-btn mark-btn mark-y" onmousedown="event.preventDefault()" onclick="event.stopPropagation(); markSel('sort', 'y')" title="選んだ文字を黄色にする。もう一度で外す"><span>黄色</span><kbd class="kk" data-hk="mark">K</kbd></button><button class="qe-btn mark-btn mark-b" onmousedown="event.preventDefault()" onclick="event.stopPropagation(); markSel('sort', 'b')" title="選んだ文字を太字にする。もう一度で外す"><span>太字</span><kbd class="kk" data-hk="bold">H</kbd></button><button class="qe-btn mark-btn mark-u" onmousedown="event.preventDefault()" onclick="event.stopPropagation(); markSel('sort', 'u')" title="選んだ文字に下線を引く。もう一度で外す"><span>下線</span><kbd class="kk" data-hk="under">U</kbd></button><button id="editSort" class="qe-btn" onclick="event.stopPropagation(); quickEdit('sort')" title="問題文・解答・メモを書きかえる。ふりがなの範囲も動かせます">✎ 編集<kbd class="kk" data-hk="edit">E</kbd></button></span></div>
+                    <div class="card-top"><p id="sortSource" class="card-src text-slate-500 font-mono truncate"></p><span class="qe-btns"><button id="rubyAllSort" class="qe-btn" onclick="event.stopPropagation(); rubyAll('sort')" title="問題文と解答の（よみ）を、左の漢字の上にまとめてのせる。もう一度押すと元に戻る">ふりがな全乗せ<kbd class="kk" data-hk="ruby">A</kbd></button><button class="qe-btn mark-btn mark-y" onmousedown="event.preventDefault()" onclick="event.stopPropagation(); markSel('sort', 'y')" title="選んだ文字を黄色にする。もう一度で外す"><span>黄色</span><kbd class="kk" data-hk="mark">K</kbd></button><button class="qe-btn mark-btn mark-b" onmousedown="event.preventDefault()" onclick="event.stopPropagation(); markSel('sort', 'b')" title="選んだ文字を太字にする。もう一度で外す"><span>太字</span><kbd class="kk" data-hk="bold">H</kbd></button><button class="qe-btn mark-btn mark-u" onmousedown="event.preventDefault()" onclick="event.stopPropagation(); markSel('sort', 'u')" title="選んだ文字に下線を引く。もう一度で外す"><span>下線</span><kbd class="kk" data-hk="under">U</kbd></button><button class="qe-btn mark-btn mark-g" onmousedown="event.preventDefault()" onclick="event.stopPropagation(); searchSel('sort')" title="選んだ文字を Google で検索"><span>検索</span><kbd class="kk" data-hk="google">G</kbd></button><button class="qe-btn mark-btn mark-r" onmousedown="event.preventDefault()" onclick="event.stopPropagation(); searchSel('sort', 'yomi')" title="「（選んだ文字） 読み方」で Google 検索"><span>読み方</span><kbd class="kk" data-hk="yomi">Y</kbd></button><button id="editSort" class="qe-btn" onclick="event.stopPropagation(); quickEdit('sort')" title="問題文・解答・メモを書きかえる。ふりがなの範囲も動かせます">✎ 編集<kbd class="kk" data-hk="edit">E</kbd></button></span></div>
                     <div class="q-text-wrap"><p id="sortQuestion" class="q-text" onclick="if (qTextTap('sort', event.clientX, event.clientY)) event.stopPropagation()"></p></div>
                     <button id="sortRevealBtn" onclick="event.stopPropagation(); revealSortAnswer()" class="reveal-panel"><span class="rv-en font-game">ANSWER</span><span class="rv-jp">解答を見る</span><span class="rv-key font-game" data-hk="go" data-all>SPACE / CTRL</span></button>
                     <div id="sortAnswerBox" class="hidden answer-box">
                         <p id="sortAnswer" class="a-text text-lg sm:text-xl font-bold text-cyan-100 whitespace-pre-wrap"></p>
-                        <div class="g-row"><button class="g-search" onclick="event.stopPropagation(); googleAnswer('sort')" title="解答を Google で検索"><span class="g-logo">G</span> 検索<kbd class="kk" data-hk="google">G</kbd></button><button class="g-search" onclick="event.stopPropagation(); googleAnswer('sort', 'yomi')" title="「（答え） 読み方」で Google 検索"><span class="g-logo">G</span> 読み方<kbd class="kk" data-hk="yomi">Y</kbd></button></div>
+                        <div class="g-row"><button class="g-search" onclick="event.stopPropagation(); googleAnswer('sort')" title="解答を Google で検索">検索<kbd class="kk" data-hk="google">G</kbd></button><button class="g-search" onclick="event.stopPropagation(); googleAnswer('sort', 'yomi')" title="「（答え） 読み方」で Google 検索">読み方<kbd class="kk" data-hk="yomi">Y</kbd></button></div>
                         <p id="sortMemo" class="text-xs text-slate-400 mt-2 whitespace-pre-wrap"></p>
                     </div>
                 </div>
@@ -3175,7 +3187,7 @@ $('openImportModalBtn').addEventListener('click', () => {
         // ==================== ショートカットキー（設定で変えられる） ====================
         // g. = P-UP / D-MENU の判定、s. = SORTING の判定、e. = 最後の問題のあと、それ以外は共通
         const KEY_GROUPS = [
-            ['共通', [['go', '答えを見る・早押し・次へ'], ['undo', '1つ戻す'], ['ruby', 'ふりがな全乗せ'], ['mark', '選んだ文字を黄色に'], ['bold', '選んだ文字を太字に'], ['under', '選んだ文字に下線'], ['edit', '✎ 編集'], ['google', '解答を検索'], ['yomi', '読み方を検索'], ['pause', '一時停止'], ['quit', '終了・戻る']]],
+            ['共通', [['go', '答えを見る・早押し・次へ'], ['undo', '1つ戻す'], ['ruby', 'ふりがな全乗せ'], ['mark', '選んだ文字を黄色に'], ['bold', '選んだ文字を太字に'], ['under', '選んだ文字に下線'], ['edit', '✎ 編集'], ['google', '解答・選んだ文字を検索'], ['yomi', '解答・選んだ文字の読み方'], ['pause', '一時停止'], ['quit', '終了・戻る']]],
             ['P-UP / D-MENU の判定', [['g.ok', '○ わかる'], ['g.maybe', '△ 微妙'], ['g.ng', '✕ わからない']]],
             ['SORTING の判定', [['s.known', '○ わかる'], ['s.maybe', '△ 微妙'], ['s.unknown', '✕ わからない'], ['s.skip', '入れない']]],
             ['最後の問題のあと', [['e.more', 'まだ続ける'], ['e.skip', 'PICK UP をとばす']]]
@@ -6429,7 +6441,7 @@ $('openImportModalBtn').addEventListener('click', () => {
         var searchedId = null;
         document.addEventListener('visibilitychange', () => {
             const kind = document.hidden && !qe && !paused && pauseKind();
-            if (!kind || (kind !== 'scr' && searchedId != null && answerShown(kind) && cardQ(kind)?.id === searchedId)) return;
+            if (!kind || (kind !== 'scr' && searchedId != null && (answerShown(kind) || !buzzTimer) && cardQ(kind)?.id === searchedId)) return;
             pausePlay();
         });
         // キーボードで文字を打っても選べる（英数字やかななど）
@@ -6608,7 +6620,7 @@ $('openImportModalBtn').addEventListener('click', () => {
             const W = el.clientWidth;
             if (!W) return null; // 隠れているときは測れない
             const tk = rubyTokens(text).map(({ s, rt }) => ({ s, rt })), cs = getComputedStyle(el), em = cs.fontSize, bz = settings.buzzMode ? 1 : 0;
-            const key = `${W}/${em}/${bz}/${tk.map(t => t.s + (t.rt ? `|${t.rt}|` : '')).join('')}`;
+            const key = `${W}/${em}/${cs.letterSpacing}/${bz}/${tk.map(t => t.s + (t.rt ? `|${t.rt}|` : '')).join('')}`;
             if (lineMemo.key === key) return lineMemo.set;
             const n = tk.length, set = new Set();
             const probe = document.createElement(el.tagName);
@@ -6754,9 +6766,23 @@ $('openImportModalBtn').addEventListener('click', () => {
             const q = cardQ(kind);
             if (!q) return;
             const full = plainText(q.answer).trim();
-            const word = full.replace(/[（(［\[【〔].*?[）)］\]】〕]/g, ' ').replace(/\s+/g, ' ').trim() || full;
+            googleWord(q, full.replace(/[（(［\[【〔].*?[）)］\]】〕]/g, ' ').replace(/\s+/g, ' ').trim() || full, mode);
+        };
+        function googleWord(q, word, mode) {
             searchedId = q.id;
             window.open('https://www.google.com/search?q=' + encodeURIComponent(mode === 'yomi' ? word + ' 読み方' : word), '_blank', 'noopener');
+        }
+        // カードの上で選んでいる文字（ふりがなは入れない）
+        function selText(kind) {
+            const c = cardSel(kind), q = c && cardQ(kind);
+            if (!q) return '';
+            const tk = rubyTokens(q[c.f]);
+            return c.pick.map(i => tk[i]?.s || '').join('');
+        }
+        window.searchSel = function(kind, mode) {
+            if (cardFlying || qe || paused || (kind === 'study' && buzzTimer)) return;
+            const word = selText(kind).replace(/\s+/g, ' ').trim();
+            if (word) googleWord(cardQ(kind), word, mode);
         };
         window.qTextTap = function(kind, x, y) {
             if (!answerShown(kind) || qe) return false;
@@ -6991,7 +7017,7 @@ $('openImportModalBtn').addEventListener('click', () => {
         };
         // カードの文字を選んでいる間の K・H・U は、割り当て・フォーカス・日本語入力に関係なく、ほかの処理より先に受け取る
         // 押した信号が拡張機能などで消されて届かなかったときは、離した信号で付ける
-        var MARK_ACTS = [['y', 'mark', 'k'], ['b', 'bold', 'h'], ['u', 'under', 'u']];
+        var MARK_ACTS = [['y', 'mark', 'k'], ['b', 'bold', 'h'], ['u', 'under', 'u'], ['g', 'google', 'g'], ['r', 'yomi', 'y']]; // g・r は選んだ文字の検索・読み方
         var markSeen = '';
         function markKey(e) {
             const is = c => e.code === 'Key' + c.toUpperCase() || e.keyCode === c.toUpperCase().charCodeAt(0) || String(e.key).normalize('NFKC').toLowerCase() === c;
@@ -7003,12 +7029,14 @@ $('openImportModalBtn').addEventListener('click', () => {
             const kind = ['study', 'sort'].find(k => isOnScreen(CARD_EL[k].card) && cardSel(k));
             if (!kind) return;
             e.preventDefault(); e.stopImmediatePropagation();
-            if (!e.repeat) markSel(kind, act[0]);
+            if (e.repeat) return;
+            if (act[0] === 'g' || act[0] === 'r') searchSel(kind, act[0] === 'r' ? 'yomi' : '');
+            else markSel(kind, act[0]);
         }
         window.addEventListener('keydown', markKey, true);
         window.addEventListener('keyup', markKey, true);
         window.addEventListener('blur', () => { markSeen = ''; });
-        // 文字を選んでいる間だけ「黄色・太字・下線」を出す
+        // 文字を選んでいる間だけ「黄色・太字・下線・検索・読み方」を出す
         function syncMarkBtn() {
             ['study', 'sort'].forEach(kind => $(CARD_EL[kind].card).querySelector('.qe-btns').classList.toggle('has-sel', !qe && !!cardSel(kind)));
         }
@@ -7122,10 +7150,9 @@ $('openImportModalBtn').addEventListener('click', () => {
         // Ctrl+C: 選んだ文字をコピー（ふりがなは入れない）
         document.addEventListener('copy', e => {
             if (!window.getSelection().isCollapsed || (e.target instanceof Element && e.target.closest('input, textarea'))) return;
-            const kind = ['study', 'sort'].find(k => cardSel(k)), c = kind && cardSel(kind), q = kind && cardQ(kind);
-            if (!q) return;
-            const tk = rubyTokens(q[c.f]);
-            e.clipboardData.setData('text/plain', c.pick.map(i => tk[i]?.s || '').join(''));
+            const kind = ['study', 'sort'].find(k => cardSel(k));
+            if (!kind || !cardQ(kind)) return;
+            e.clipboardData.setData('text/plain', selText(kind));
             e.preventDefault();
         });
         // 描き直して選んだところが消えたら、ボタンも元に戻す
