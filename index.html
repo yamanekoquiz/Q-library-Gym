@@ -650,7 +650,9 @@
         .swipe-stage .swipe-card { padding: 1.6rem 2.2rem; }
         .q-text { font-size: clamp(1.15rem, 1rem + .9vw, 1.6rem); line-height: 1.75; font-weight: 700; color: #f1f5f9; text-align: center; white-space: pre-wrap; overflow-wrap: anywhere; }
         .q-text-wrap { width: 100%; }
-        div.q-text, p.q-text { word-break: keep-all; } /* 改行は wordBreaks が入れた <wbr> のところで。1行に入らない長い言葉だけ途中で折る */
+        div.q-text, p.q-text { word-break: keep-all; text-spacing-trim: space-all; } /* 改行は qLines が決めたところ（<br>）で */
+        .q-text .rb-keep { white-space: nowrap; }
+        .q-probe { position: absolute !important; left: 0; top: 0; width: max-content !important; max-width: none !important; margin: 0 !important; white-space: pre !important; visibility: hidden; pointer-events: none; }
         .q-text { max-width: 24em; margin: 0 auto; } /* 1行が長くなりすぎないように（PCで24文字くらい） */
         .swipe-card .answer-box .a-text { font-size: clamp(1.1rem, 1rem + .6vw, 1.4rem); }
         /* 矢印: 枠なし・大きく・光る */
@@ -1063,6 +1065,10 @@
                    スクロールはスワイプの処理の中で動かしている */
                 touch-action: none;
             }
+            /* バーが出ると幅が変わって改行がずれるので出さない。続きがあるときは下をぼかす */
+            .swipe-card .q-text-wrap { scrollbar-width: none; }
+            .swipe-card .q-text-wrap::-webkit-scrollbar { display: none; }
+            .swipe-card .q-text-wrap.has-more { -webkit-mask-image: linear-gradient(#000 calc(100% - 1.8rem), transparent); mask-image: linear-gradient(#000 calc(100% - 1.8rem), transparent); }
             .swipe-stage .swipe-card.editing .q-text-wrap { display: none; }
             .swipe-card .q-text { width: 100%; margin: auto; font-size: .95rem; line-height: 1.7; }
             .swipe-card .reveal-panel { margin-top: 1rem; }
@@ -4314,7 +4320,7 @@ $('openImportModalBtn').addEventListener('click', () => {
             $('draftRemain').textContent = (total - st.i).toLocaleString('ja-JP');
             $('draftUndoBtn').disabled = !st.history.length;
             $('sortSource').textContent = q.source || '未分類';
-            $('sortQuestion').innerHTML = qHtml(q.question);
+            setQ($('sortQuestion'), q.question);
             $('sortAnswer').innerHTML = rubyHtml(q.answer);
             $('sortMemo').textContent = q.memo ? `メモ：${q.memo}` : '';
             hideEl('sortAnswerBox');
@@ -5961,13 +5967,12 @@ $('openImportModalBtn').addEventListener('click', () => {
             // 下の文字の数で進む。ふりがなは、その言葉が流れるのと同じ時間でちょうど流れきる（中林 2文字 = なかばやし 5文字）
             const n = flowLen(q.question);
             stopBuzzTimer();
-            let t = performance.now(), prev = null;
+            let t = performance.now();
             buzzTimer = setInterval(() => {
                 const now = performance.now();
                 buzzPos = Math.min(n, buzzPos + Math.min(now - t, 400) / 1000 * settings.buzzSpeed);
                 t = now;
-                const h = qHtml(q.question, { upto: buzzPos });
-                if (h !== prev) { prev = h; qBox.innerHTML = h; }
+                setQ(qBox, q.question, { upto: buzzPos });
                 if (buzzPos >= n) stopBuzzTimer();
             }, 30);
         }
@@ -6070,7 +6075,7 @@ $('openImportModalBtn').addEventListener('click', () => {
                 showEl('buzzBtn');
                 startBuzzReveal(q);
             } else {
-                qBox.innerHTML = qHtml(q.question);
+                setQ(qBox, q.question);
                 showEl('showAnswerBtn');
             }
             fitStage();
@@ -6508,47 +6513,178 @@ $('openImportModalBtn').addEventListener('click', () => {
         function plainText(text) { return rubyTokens(text).map(t => t.s).join(''); }
         function tokenHtml(t) { const h = t.rt ? `<ruby>${escapeHtml(t.s)}<rt>${escapeHtml(t.rt)}</rt></ruby>` : escapeHtml(t.s); return t.f ? `<span class="fm ${t.f}">${h}</span>` : h; }
         function rubyHtml(text) { return rubyTokens(text).map(tokenHtml).join(''); }
-        // 改行してよいところ（かたまりの番号）。言葉の途中と、助詞・「。」などの前では改行しない
-        var NO_HEAD_RE = /^[、。，．,.・：；:;！？!?」』）)\]］】〕》〉”’ー〜～…‥%％々ゝゞヽヾぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶ]/;
+        // 改行してよいところ（かたまりの番号 → 切りにくさ。0 がいちばん切りやすい）。言葉の途中と、助詞・「。」などの前では改行しない
+        var NO_HEAD_RE = /^[＝゠、。，．,.・：；:;！？!?」』）)\]］】〕》〉”’ー〜～…‥%％々ゝゞヽヾぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶ]/;
         // 文節で区切る。ひらがなの言葉は前にくっつける（置く・知られ・受賞した）のが基本で、
         // PHRASE_HEAD の言葉と、助詞のあとの言葉（〜と｜なった）だけ、その前で改行してよい
-        var STICKY = new Set('から まで より など ので のに です でし でしょ でしょう しょ しょう ます まし ませ ない なかっ なく なけれ たい たち さん くん ちゃん れる られ られる せる させ させる され される いる いた おり おく おい ある あっ あり する した して すれ しか だけ ほど くらい ぐらい でも とも とか には では とは へは にも にて こそ さえ って たり だっ だろ だろう ながら いう いっ いえ いわ という といった として とって よる より よっ よれ による により によって おけ において における つい つき について に対して に関する にとって'.split(' '));
+        var STICKY = new Set('から まで より など ので のに です でし でしょ でしょう しょ しょう ます まし ませ ない なかっ なく なけれ たい たち さん くん ちゃん れる られ られる せる させ させる され される いる いた おり おく おい ある あっ あり する した して すれ しか だけ ほど くらい ぐらい でも とも とか には では とは へは にも にて こそ さえ って たり だっ だろ だろう ながら いう いっ いえ いわ という といった として とって よる より よっ よれ による により によって おけ において における つい つき について に対して に関する にとって けた ける けて すく すい やすく やすい にくい けり'.split(' '));
         var PHRASE_HEAD = new Set('この その あの どの これ それ あれ どれ ここ そこ どこ こと もの ため とき ところ うち ほか また および あるいは または もっとも いわゆる さらに なお しかし そして それぞれ すべて どんな とても かつて おもに のち'.split(' '));
         var PARTICLE = new Set('は が を に で と も の へ や から まで より には では とは にも でも'.split(' '));
-        var OKURI_RE = /[\p{Script=Han}々][いきしちびみりぎじえけせてねべめれげぜ]$/u, VERB2_RE = /[出込上下続始終合付切取組立入直返越抜過替換掛残尽得]/; // 取り組む・描き続ける
+        var OKURI_RE = /[\p{Script=Han}々][いきしちびみりぎじえけせてねべめれげぜ]$/u, VERB2_RE = /[出込上下続始終合付切取組立入直返越抜過替換掛残尽得枠]/; // 取り組む・描き続ける
+        var FORM_NOUN_RE = /^[時際後中間前頃内点上下人者物様地](に|で|は|の|が|を|、|から|まで|も)/; // 苦しんでいた時に
+        var TAIL_RE = /^(など|という|といった|として|における|において|によって|による|について|に対して|に関する|にとって|にわたって)/;
+        var NOUN_TAIL_RE = /(^|[^っいんしきちりみえけせてねべめれげ])(は|が|を|に|で|と|も|の|や|へ)$|(から|まで|より|など|による|によって|における|として|という|といった|のような|のように|な)$/;
         var breakMemo = { text: null, set: null };
         function wordBreaks(text, tk) {
             if (breakMemo.text === text) return breakMemo.set;
-            const s = tk.map(t => t.s).join(''), ok = new Set(), segs = new Map();
+            const s = tk.map(t => t.s).join(''), ok = new Map(), segs = new Map();
             if (window.Intl?.Segmenter) {
                 let prev = '';
                 for (const g of new Intl.Segmenter('ja', { granularity: 'word' }).segment(s)) { segs.set(g.index, [prev, g.segment]); prev = g.segment; }
             }
             // その位置をまたいで続く、同じ種類の文字の長さ
             const run = (at, re) => { let a = at, b = at; while (a > 0 && re.test(s[a - 1])) a--; while (b < s.length && re.test(s[b])) b++; return b - a; };
-            const HAN = /[\p{Script=Han}々〆ヶ\d０-９]/u, KATA = /[\p{Script=Katakana}ー・]/u, HIRA = /\p{Script=Hiragana}/u, LATIN = /[A-Za-zＡ-Ｚａ-ｚ\d０-９]/;
+            const HAN = /[\p{Script=Han}々〆ヶ\d０-９]/u, KATA = /[\p{Script=Katakana}ー・＝゠]/u, HIRA = /\p{Script=Hiragana}/u, LATIN = /[A-Za-zＡ-Ｚａ-ｚ\d０-９]/;
+            const pos = [], soft = ok.soft = new Map(); // soft: ふつうは折らないが、長すぎて折るしかないときに、ましなところ
             let at = 0;
             tk.forEach((t, i) => {
-                const p = at, a = s[p - 1], b = s[p];
+                const p = pos[i] = at, a = s[p - 1], b = s[p];
                 at += t.s.length;
                 if (!i || /\s/.test(a + b) || NO_HEAD_RE.test(b) || /[「『（(［\[【〔《〈“‘]/.test(a)) return;
+                if (/^とな[っりるら]/.test(s.slice(p)) && !HIRA.test(a)) { ok.set(i, 1); return; } // 18歳以上何歳以下｜となっている
+                if (!HIRA.test(a) && !/[、。，．！？!?]/.test(a) && TAIL_RE.test(s.slice(p))) { ok.set(i, /[」』]/.test(a) ? 2 : 3); return; } // 『…』｜などの（題名の途中で折るよりよい）
+                const head = s.slice(0, p), rest = s.slice(p);
+                if (/[A-Za-z\d][-'’&.!＆！‐]$/.test(head) && LATIN.test(b)) return; // M!LK
+                if (/[A-Za-z]$/.test(head) && /^[-'’&.!][A-Za-z]/.test(rest)) return; // KAT-TUN
                 const g = segs.get(p);
                 if (segs.size && !g) return;
                 const [before, word] = g || ['', ''];
+                if (/[\d０-９一二三四五六七八九十数]か$/.test(head) && HAN.test(b)) return; // 十四か条
+                if (HIRA.test(a) && /^(方(?!法|向|角|面|針|言|程|眼)|子(?![供ど孫]))/.test(rest) && !PARTICLE.has(before)) return; // 滑り方・ませ子
+                soft.set(i, HIRA.test(a) && HIRA.test(b) ? (/[てではば]$/.test(before) && !STICKY.has(word) ? 4 : 11) : 9);
                 if (LATIN.test(a) && LATIN.test(b)) return;
+                if (/[\d０-９]/.test(a) && HAN.test(b)) return; // 18歳
                 if (HAN.test(a) && HAN.test(b) && (run(p, HAN) <= 8 || word.length < 2)) return;
                 if (KATA.test(a) && KATA.test(b) && run(p, KATA) <= 12) return;
                 if (KATA.test(a) && HAN.test(b) && !HAN.test(s[p + 1] || '')) return; // ノーベル賞
                 if (HIRA.test(b) && !PHRASE_HEAD.has(word) && (word.length < 2 || STICKY.has(word) || !(PARTICLE.has(before) || /[、。，．！？!?]/.test(a)))) return;
-                if (VERB2_RE.test(b) && OKURI_RE.test(s.slice(0, p))) return;
+                if (VERB2_RE.test(b) && OKURI_RE.test(head)) return;
+                if (HAN.test(b) && (/はみ$/.test(head) || (/[\p{Script=Han}][きちびみりぎじえけせねべめれげぜ]$/u.test(head) && !/及び$/.test(head)))) return; // 振れ幅・預け先・はみ出す
                 if (before === 'お' || before === 'ご') return;
-                ok.add(i);
+                ok.set(i, /[、。，．！？!?]/.test(a) ? (/[A-Za-z]、$/.test(head) && /[A-Za-z]/.test(b) ? 2 : 0) // L、M、S
+                    : /[（(［\[〔]/.test(b) ? 4 // 十和田八幡平（とわだ…）
+                    : /[「『【《〈“‘]/.test(b) ? (HIRA.test(a) ? .4 : 2.2) // 小説｜『デミアン』
+                    : LATIN.test(a) && KATA.test(b) ? 4
+                    : !HIRA.test(a) ? (HAN.test(a) && HAN.test(b) ? 4 : KATA.test(a) && KATA.test(b) ? (/[・＝゠]/.test(a) ? 1.5 : 8) : /[」』）)]/.test(a) ? (KATA.test(b) ? 2 : 1.2) : 2.5) // 日本骨髄｜バンク・ドナー｜登録
+                    : before === 'と' && /^な[っりるら]/.test(s.slice(p)) ? 2.5
+                    : /^(こと|もの|とき|ため|ところ|うち)/.test(rest) ? (before === 'の' || /^ため/.test(rest) ? 3 : 2)
+                    : FORM_NOUN_RE.test(rest) || /^(この|その|あの|どの|もう)$/.test(before) || /(^|、)ある$/.test(head) || a === 'ん' ? 3 // ある｜スポーツ
+                    : before === 'あらゆる' || before === '同じ' ? 2.2
+                    : /お[\p{Script=Han}]+[いり]$/u.test(head) ? 2.5 // お笑い｜コンビ
+                    : /^(でき|知られ|呼ばれ)/.test(rest) ? 1.4
+                    : before === 'の' ? 1.1 : PARTICLE.has(before) ? .6
+                    : /[\p{Script=Han}しきさな]い$/u.test(head) || /[なく]$/.test(before) ? 1.2 : .7); // 強い｜注意・長く｜伸びた
+            });
+            // 「姿を｜変えた、」: 目的語などと、すぐあとの動詞は離しにくくする
+            const ks = [...ok.keys()];
+            ks.forEach((i, n) => {
+                if (ok.get(i) !== .6) return;
+                const c = s.slice(pos[i], n + 1 < ks.length ? pos[ks[n + 1]] : s.length), m = /^\p{Script=Han}{1,2}(\p{Script=Hiragana}+)([、。]?)$/u.exec(c);
+                if (m && !NOUN_TAIL_RE.test(m[1])) ok.set(i, m[2] ? 2 : 1.4);
+                else if (/^\p{Script=Hiragana}{3,}[、。]?$/u.test(c)) ok.set(i, 1.2); // 名が｜つけられた
             });
             breakMemo = { text, set: ok };
             return ok;
         }
-        // 問題文: 1文字ずつ data-k を付ける（スラッシュの位置を決めるため）
-        function qHtml(text, { slash = null, buzz = null, upto = null } = {}) {
+        // 問題文をどこで折るかを、文全体を見て決める → 行の頭になるかたまりの番号
+        // 行の長さをそろえることと、切りやすいところ（、のあと・文節・かっこの前）で折ることの両方で、いちばん良い折り方を選ぶ
+        // スラッシュの分の幅は、入っていなくても空けておく（入れても折り方が変わらない）
+        var lineMemo = { key: '', set: null };
+        function qLines(el, text) {
+            const W = el.clientWidth;
+            if (!W) return null; // 隠れているときは測れない
+            const tk = rubyTokens(text).map(({ s, rt }) => ({ s, rt })), cs = getComputedStyle(el), em = cs.fontSize, bz = settings.buzzMode ? 1 : 0;
+            const key = `${W}/${em}/${bz}/${tk.map(t => t.s + (t.rt ? `|${t.rt}|` : '')).join('')}`;
+            if (lineMemo.key === key) return lineMemo.set;
+            const n = tk.length, set = new Set();
+            const probe = document.createElement(el.tagName);
+            probe.className = 'q-text q-probe';
+            ['fontFamily', 'fontSize', 'fontWeight', 'letterSpacing'].forEach(k => { probe.style[k] = cs[k]; });
+            probe.innerHTML = tk.map(t => `<span>${t.s === '\n' ? ' ' : tokenHtml(t)}</span>`).join('') + `<span></span><span class="u-slash">/</span><span></span>${bz ? '<span class="buzz-mark">/</span>' : ''}`;
+            el.parentElement.appendChild(probe);
+            const x = [...probe.children].slice(0, n + 1).map(c => c.offsetLeft);
+            const room = W - (probe.offsetWidth - x[n]) - parseFloat(em) * .2;
+            probe.remove();
+            const ok = wordBreaks(text, tk), cost = tk.map((t, i) => {
+                const a = tk[i - 1]?.s.slice(-1);
+                if (!i || t.s === '\n') return Infinity;
+                if (/\s/.test(t.s)) return Infinity;
+                if (/\s/.test(a)) return .3;
+                // 1行に入らない長い言葉だけ、しかたなく途中で折る
+                return ok.get(i) ?? (NO_HEAD_RE.test(t.s) || /[「『（(［\[【〔《〈“‘]/.test(a) ? 60 : ok.soft.get(i) ?? 15);
+            });
+            // かっこの中は、1行に入るなら折らない（「知の巨人」）
+            const open = [];
+            tk.forEach((t, i) => {
+                const o = '「『（(［[【〔《〈'.indexOf(t.s), c = '」』）)］]】〕》〉'.indexOf(t.s);
+                if (o >= 0) open.push([o, i]);
+                else if (c >= 0 && open.length && open[open.length - 1][0] === c) {
+                    const from = open.pop()[1], add = x[i + 1] - x[from] <= room ? 5 : .5;
+                    for (let k = from + 1; k <= i; k++) cost[k] += add;
+                }
+            });
+            const para = (from, to) => {
+                const total = x[to] - x[from];
+                if (total <= room) return;
+                const at = [from];
+                for (let i = from + 1; i < to; i++) if (cost[i] < Infinity) at.push(i);
+                at.push(to);
+                const m = at.length, commas = [0];
+                for (let i = 0; i < n; i++) commas.push(commas[i] + (/[、。，]/.test(tk[i].s) ? 1 : 0));
+                let best = null, first = 0;
+                for (let k = Math.ceil(total / room); k <= n && (!first || k <= first + (first < 12 ? 3 : 1)); k++) {
+                    const goal = total / k;
+                    let f = new Array(m).fill(Infinity); f[0] = 0;
+                    const back = [];
+                    for (let l = 1; l <= k; l++) {
+                        const g = new Array(m).fill(Infinity), bk = new Array(m).fill(-1);
+                        for (let j = 1; j < m; j++) for (let i = j - 1; i >= 0; i--) {
+                            const w = x[at[j]] - x[at[i]];
+                            if (w > room && at[j] - at[i] > 1) break;
+                            if (f[i] === Infinity) continue;
+                            const v = f[i] + 12 * ((w - goal) / room) ** 2 + 1 * (commas[at[j] - 1] - commas[at[i]]) + (j < m - 1 ? cost[at[j]] : 0);
+                            if (v < g[j]) { g[j] = v; bk[j] = i; }
+                        }
+                        back.push(bk); f = g;
+                    }
+                    if (f[m - 1] === Infinity) continue;
+                    if (!first) first = k;
+                    const v = f[m - 1] + .35 * k + .6 * Math.max(0, k - 7); // スマホの欄に入るのは7行くらい
+                    if (!best || v < best.v) {
+                        const cut = [];
+                        for (let l = k - 1, j = m - 1; l > 0; l--) { j = back[l][j]; cut.push(at[j]); }
+                        best = { v, cut };
+                    }
+                }
+                best?.cut.forEach(i => set.add(i));
+            };
+            let from = 0;
+            tk.forEach((t, i) => { if (t.s === '\n') { para(from, i); from = i + 1; } });
+            para(from, n);
+            lineMemo = { key, set };
+            return set;
+        }
+        // 問題文を出す。幅が変わったとき（画面の向きなど）は同じ内容で折り直す
+        function setQ(el, text, opt = {}) {
+            const h = qHtml(text, { ...opt, lines: qLines(el, text) });
+            if (opt.upto != null && el.qShown?.h === h && el.firstChild) return; // 流れている間、変わらないときは描き直さない
+            el.innerHTML = h;
+            el.qShown = { text, opt, h, w: el.clientWidth };
+            moreQ(el.parentElement);
+        }
+        function moreQ(wrap) { wrap.classList.toggle('has-more', wrap.scrollHeight - wrap.clientHeight - wrap.scrollTop > 4); }
+        document.addEventListener('DOMContentLoaded', () => {
+            if (!window.ResizeObserver) return;
+            const ro = new ResizeObserver(es => es.forEach(({ target: el }) => { const s = el.qShown; if (s && el.firstChild && el.clientWidth && el.clientWidth !== s.w) setQ(el, s.text, s.opt); }));
+            const rw = new ResizeObserver(es => es.forEach(e => moreQ(e.target)));
+            ['study', 'sort'].forEach(k => {
+                const el = $(CARD_EL[k].q), wrap = el.parentElement;
+                ro.observe(el); rw.observe(wrap);
+                wrap.addEventListener('scroll', () => moreQ(wrap), { passive: true });
+            });
+        });
+        // 問題文: 1文字ずつ data-k を付ける（スラッシュの位置を決めるため）。lines = 行の頭になる番号（なければブラウザに任せる）
+        function qHtml(text, { slash = null, buzz = null, upto = null, lines = null } = {}) {
             const tk = rubyTokens(text), SL = '<span class="u-slash">/</span>', BZ = '<span class="buzz-mark">/</span>';
             const brk = wordBreaks(text, tk);
             let off = 0, h = '';
@@ -6559,7 +6695,7 @@ $('openImportModalBtn').addEventListener('click', () => {
                     const f = Math.min(1, (upto - off) / len + 1e-3 / len);
                     b = Math.floor(f * len); r = Math.floor(f * rn);
                     // 流れている途中の言葉は、残りも見えない文字で置いておく（流れきる前に次の行へ飛ばないように）
-                    if (b <= 0 && r <= 0) { if (!i || brk.has(i) || /\s/.test(t.s + tk[i - 1].s)) break; b = r = 0; }
+                    if (b <= 0 && r <= 0) { if (!i || brk.has(i) || lines?.has(i) || /\s/.test(t.s + tk[i - 1].s)) break; b = r = 0; }
                 }
                 off += len;
                 const sr = slash != null ? rtAt(t, slash, i) : 0, br = buzz != null ? rtAt(t, buzz, i) : 0;
@@ -6567,11 +6703,11 @@ $('openImportModalBtn').addEventListener('click', () => {
                 const dim = br ? Math.floor(br / rn * len) : len; // 押したあとに流れるはずだった文字は暗く
                 const part = (c, j) => j >= b ? `<span class="flow-off">${escapeHtml(c)}</span>` : j >= dim ? `<span class="text-slate-500">${escapeHtml(c)}</span>` : escapeHtml(c);
                 const body = [...t.s].map(part).join('');
-                const inner = !t.rt ? body : `<ruby>${body}<rt>${[...t.rt].map((c, j) =>
+                const inner = !t.rt ? body : `<ruby${len <= 10 ? ' class="rb-keep"' : ''}>${body}<rt>${[...t.rt].map((c, j) =>
                     (j && sr === j ? SL : '') + (j && br === j ? BZ : '') + `<span data-r="${j}" class="${j >= r ? 'flow-off' : br && j >= br ? 'rt-dim' : ''}">${escapeHtml(c)}</span>`).join('')}</rt></ruby>`;
                 const cut = (i > 0 && lead(slash) ? SL : '') + (lead(buzz) ? BZ : '');
                 // 』など・」という: かっこの後ろは放っておくと改行できてしまうので止める
-                h += (brk.has(i) ? '<wbr>' : i && /[」』）)〉》】”]$/.test(tk[i - 1].s) && /^\p{Script=Hiragana}/u.test(t.s) ? '&#8288;' : '') + (cut && !brk.has(i) ? cut + '&#8288;' : cut) +
+                h += (lines ? (lines.has(i) ? '<br>' : '') : brk.has(i) ? '<wbr>' : i && /[」』）)〉》】”]$/.test(tk[i - 1].s) && /^\p{Script=Hiragana}/u.test(t.s) ? '&#8288;' : '') + (cut && !lines && !brk.has(i) ? cut + '&#8288;' : cut) +
                     `<span data-k="${i}"${buzz != null && i >= buzz ? ' class="text-slate-500"' : ''}>${t.f ? `<span class="fm ${t.f}">${inner}</span>` : inner}</span>`;
             }
             if (buzz != null && buzz >= tk.length) h += '<span class="buzz-mark">/</span>';
@@ -6589,7 +6725,7 @@ $('openImportModalBtn').addEventListener('click', () => {
             if (!q) return;
             const shown = answerShown(kind);
             const buzz = kind === 'study' && settings.buzzMode && shown && gymRun?.buzzAt != null ? gymRun.buzzAt : null;
-            $(CARD_EL[kind].q).innerHTML = qHtml(q.question, { slash: shown ? (q.sl ?? null) : null, buzz });
+            setQ($(CARD_EL[kind].q), q.question, { slash: shown ? (q.sl ?? null) : null, buzz });
             $(CARD_EL[kind].a).innerHTML = qHtml(q.answer);
             const memo = $(kind === 'sort' ? 'sortMemo' : 'studyMemoText');
             if (memo) {
