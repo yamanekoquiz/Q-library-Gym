@@ -1029,29 +1029,35 @@
         .swipe-stage.locked .swipe-btn { opacity: 0; }
         .swipe-stage:has(.swipe-card.editing) .swipe-btn { opacity: 0; pointer-events: none; }
         .play-back, .play-remain { white-space: nowrap; }
-        /* ==== PC・タブレットで画面が低いとき: 余白をつめて、問題文5行＋解答がスクロールなしで入るように ==== */
+        /* ==== PC・タブレットの出題画面: カードは低めの固定の大きさ。ボタンの行・問題文・解答の場所は、問題文の長さや答えを出す前後で動かない ==== */
         @media (min-width: 641px) {
             #studyStage .swipe-down { display: none; }
-            /* 余った高さは、まず問題文の上と下のすき間に使う（ボタンは上へ、解答は下へ）。空きすぎないよう 4.5rem まで。残りはカードの上下に */
-            .swipe-card:not(.editing) { justify-content: safe center; }
-            .swipe-card:not(.editing)::before, .swipe-card:not(.editing)::after { flex: 1 1 0; max-height: 4.5rem; margin: 0; }
-            .swipe-card:not(.editing) > * { order: 4; }
-            .swipe-card:not(.editing) > .card-top { order: 0; }
-            .swipe-card:not(.editing)::before { order: 1; }
-            .swipe-card:not(.editing) > .q-text-wrap { order: 2; }
-            .swipe-card:not(.editing)::after { order: 3; }
-        }
-        @media (min-width: 641px) and (max-height: 760px) {
-            .swipe-stage { row-gap: .2rem; }
+            .swipe-stage { grid-template-rows: auto minmax(0, 26rem) auto; align-content: center; row-gap: .3rem; }
             .swipe-up, .swipe-down { padding: .1rem; }
             .swipe-up .chev, .swipe-down .chev { width: 1.25rem; height: 2.2rem; }
-            .swipe-stage .swipe-card { padding-top: .9rem; padding-bottom: .9rem; }
-            .card-top { margin-bottom: .4rem; }
-            .q-text { font-size: min(clamp(1.15rem, 1rem + .9vw, 1.6rem), 4.7vh); line-height: 1.65; }
-            .swipe-card .reveal-panel { margin-top: .9rem; }
-            .swipe-card .answer-box { margin-top: .7rem; padding-top: .55rem; }
+            .swipe-stage .swipe-card:not(.editing) { padding: .9rem 2rem; overflow: hidden; }
+            .swipe-card:not(.editing)::before, .swipe-card:not(.editing)::after { display: none; }
+            .swipe-stage .swipe-card.editing { grid-row: 1 / -1; align-self: center; min-height: min(26rem, 100%); max-height: var(--sh, 100vh); }
+            .card-top { margin-bottom: .3rem; }
+            .q-text { max-width: 27em; font-size: min(clamp(1.15rem, 1rem + .9vw, 1.6rem), 4.4vh); line-height: 1.65; }
             .g-row .g-search { margin-top: .3rem; }
         }
+        /* 問題文の欄: 残りの高さを使い、はみ出す分はここだけスクロール（PC・スマホ共通）。
+           バーが出ると幅が変わって改行がずれるので出さない。続きがあるときは下をぼかす。
+           touch-action: ブラウザに指の動きを取られるとスワイプが途中で切れるので、スクロールはスワイプの処理の中で動かしている */
+        .swipe-card:not(.editing) .q-text-wrap {
+            flex: 1 1 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column;
+            margin: 0; padding: 0; touch-action: none; scrollbar-width: none;
+        }
+        .swipe-card .q-text-wrap::-webkit-scrollbar { display: none; }
+        .swipe-card .q-text-wrap.has-more { -webkit-mask-image: linear-gradient(#000 calc(100% - 1.8rem), transparent); mask-image: linear-gradient(#000 calc(100% - 1.8rem), transparent); }
+        .swipe-card .q-text { width: 100%; margin: auto; }
+        /* 解答の場所: 「解答を見る」と解答の欄で同じ高さを使う。長い解答やメモは、半分くらいまで広がって、その先はここだけスクロール */
+        .swipe-card { --slot: 6.4rem; }
+        .swipe-card .answer-box { min-height: var(--slot); max-height: 45%; overflow-y: auto; margin-top: .5rem; padding-top: .6rem; scrollbar-width: thin; }
+        #studyAnswerBox > * { margin-top: 0 !important; }
+        #studyAnswerBox > #studyMemoText, #sortAnswerBox > #sortMemo { margin-top: .3rem !important; }
+        .swipe-card .reveal-panel { height: 3.8rem; padding-block: 0; margin-block: calc((var(--slot) - 3.8rem) / 2 + .5rem) calc((var(--slot) - 3.8rem) / 2); }
         /* ==== スマホの出題画面: カードは固定の大きさ。答えを出すと十字の矢印がカードのまわりに出る ====
            矢印はカードの余白（文字のないところ）にだけ重なり、画面の外にははみ出さない。4方向とも同じ矢印を向きだけ変えて使い、大きさもそろえる。
            矢印の文字（わかった など）は記号なしで矢印の中に重ねる。矢印のまわりにうっすら光 */
@@ -1081,22 +1087,8 @@
             .swipe-stage:has(.swipe-card.editing) .swipe-btn { display: none; }
             /* 問題文は真ん中、ANSWER はカードの下に。文字は少し小さめにして1行に入る字数を増やす */
             .swipe-card:not(.editing)::before, .swipe-card:not(.editing)::after { display: none; }
-            /* 問題文の欄: 残りの高さを使い、はみ出す分はここだけスクロール */
-            .swipe-card .q-text-wrap {
-                flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column;
-                margin: 0; padding: 0;
-                /* この欄は自分でスクロールする箱なので、ブラウザに指の動きを取られないようにする（取られるとスワイプが途中で切れる）。
-                   スクロールはスワイプの処理の中で動かしている */
-                touch-action: none;
-            }
-            /* バーが出ると幅が変わって改行がずれるので出さない。続きがあるときは下をぼかす */
-            .swipe-card .q-text-wrap { scrollbar-width: none; }
-            .swipe-card .q-text-wrap::-webkit-scrollbar { display: none; }
-            .swipe-card .q-text-wrap.has-more { -webkit-mask-image: linear-gradient(#000 calc(100% - 1.8rem), transparent); mask-image: linear-gradient(#000 calc(100% - 1.8rem), transparent); }
             .swipe-stage .swipe-card.editing .q-text-wrap { display: none; }
-            .swipe-card .q-text { width: 100%; margin: auto; font-size: .95rem; line-height: 1.7; }
-            .swipe-card .reveal-panel { margin-top: 1rem; }
-            .swipe-card .answer-box { margin-top: .6rem; padding-top: .7rem; }
+            .swipe-card .q-text { font-size: .95rem; line-height: 1.7; }
             .swipe-card #studyBuzzInfo { margin-top: 0; }
             .card-top { order: -1; flex-wrap: wrap; row-gap: .4rem; margin-bottom: .6rem; }
             .card-top .card-src { flex: 1 0 100%; text-align: center; }
@@ -6663,6 +6655,31 @@ $('openImportModalBtn').addEventListener('click', () => {
             breakMemo = { text, set: ok };
             return ok;
         }
+        // 列挙（a、b、c など。3つ以上）を探す → [最初の言葉がある区切りの始め, 終わり, 「、」の番号の列]
+        function listRuns(tk) {
+            const s = tk.map(t => t.s), cm = [], runs = [];
+            let depth = 0;
+            s.forEach((c, i) => {
+                if (/^[「『（(［\[【〔《〈]$/.test(c)) depth++;
+                else if (/^[」』）)］\]】〕》〉]$/.test(c)) depth = Math.max(0, depth - 1);
+                else if (!depth && /^[、，]$/.test(c)) cm.push(i);
+            });
+            const noun = i => !/\p{Script=Hiragana}$/u.test(s[i - 1] || ''); // 言葉で終わっている（〜で、〜し、 などではない）
+            const span = (a, b) => s.slice(a, b).join('');
+            for (let a = 0; a < cm.length - 1;) {
+                let b = a;
+                while (b + 1 < cm.length && noun(cm[b]) && noun(cm[b + 1]) && cm[b + 1] - cm[b] <= 15) b++;
+                // ひらがなの言葉が混じる列挙は、短い言葉が続いて「など」で終わるときだけ
+                let e = a;
+                while (e + 1 < cm.length && cm[e + 1] - cm[e] <= 9 && !/など|といった|のうち/.test(span(cm[e], cm[e + 1]))) e++;
+                if (e > b && /^[^、。]{1,12}?(など|といった|のうち)/.test(span(cm[e] + 1, cm[e] + 18))) b = e;
+                if (b === a) { a++; continue; }
+                const rest = span(cm[b] + 1, cm[b] + 20).match(/^[^、。]{1,14}?(など|といった|のうち|の\p{Script=Han}|[はがをにでとも])/u);
+                runs.push([a ? cm[a - 1] + 1 : 0, Math.min(tk.length - 1, cm[b] + (rest ? [...rest[0]].length - 1 : 3)), cm.slice(a, b + 1)]);
+                a = b + 1;
+            }
+            return runs;
+        }
         // 問題文をどこで折るかを、文全体を見て決める → 行の頭になるかたまりの番号
         // 行の長さをそろえることと、切りやすいところ（、のあと・文節・かっこの前）で折ることの両方で、いちばん良い折り方を選ぶ
         // スラッシュの分の幅は、入っていなくても空けておく（入れても折り方が変わらない）
@@ -6700,37 +6717,57 @@ $('openImportModalBtn').addEventListener('click', () => {
                     for (let k = from + 1; k <= i; k++) cost[k] += add;
                 }
             });
+            // 列挙（a、b、c、d など）は1〜2行に収める: 中の「、」では折りにくく、最初の言葉の前では折りやすく
+            const inList = new Set();
+            listRuns(tk).forEach(([a, b, cs]) => {
+                let from = a;
+                for (let i = a; i <= cs[0]; i++) if (i && cost[i] < 2) from = i;
+                for (let i = from + 1; i <= b; i++) cost[i] += 4;
+                cs.forEach(c => { inList.add(c); if (cost[c + 1] < Infinity) cost[c + 1] = 2.5; });
+                if (from && cost[from] < 2) cost[from] = Math.min(cost[from], .2);
+            });
+            const wide = room >= parseFloat(em) * 17; // PC・タブレット
             const para = (from, to) => {
                 const total = x[to] - x[from];
                 if (total <= room) return;
+                // 行数の重み: 80字までは4行、それより長ければ5行を目安に。スマホの欄に入るのは7行くらい
+                const chars = tk.slice(from, to).reduce((a, t) => a + charLen(t.s), 0), most = chars <= 80 ? 4 : 5;
+                const lineCost = k => wide ? .9 * k + 8 * Math.max(0, k - most) : .35 * k + .6 * Math.max(0, k - 7);
                 const at = [from];
                 for (let i = from + 1; i < to; i++) if (cost[i] < Infinity) at.push(i);
                 at.push(to);
                 const m = at.length, commas = [0];
-                for (let i = 0; i < n; i++) commas.push(commas[i] + (/[、。，]/.test(tk[i].s) ? 1 : 0));
+                for (let i = 0; i < n; i++) commas.push(commas[i] + (/[、。，]/.test(tk[i].s) && !inList.has(i) ? 1 : 0));
                 let best = null, first = 0;
                 for (let k = Math.ceil(total / room); k <= n && (!first || k <= first + (first < 12 ? 3 : 1)); k++) {
                     const goal = total / k;
-                    let f = new Array(m).fill(Infinity); f[0] = 0;
-                    const back = [];
-                    for (let l = 1; l <= k; l++) {
-                        const g = new Array(m).fill(Infinity), bk = new Array(m).fill(-1);
-                        for (let j = 1; j < m; j++) for (let i = j - 1; i >= 0; i--) {
-                            const w = x[at[j]] - x[at[i]];
-                            if (w > room && at[j] - at[i] > 1) break;
-                            if (f[i] === Infinity) continue;
-                            const v = f[i] + 12 * ((w - goal) / room) ** 2 + 1 * (commas[at[j] - 1] - commas[at[i]]) + (j < m - 1 ? cost[at[j]] : 0);
-                            if (v < g[j]) { g[j] = v; bk[j] = i; }
+                    // 読点のあとに短い言葉だけが行の終わりに残る折り方（〜ている、パンパの｜）は避ける → その読点の次の番号
+                    const tail = at.map(b => { let c = b - 1; while (c > from && commas[c] === commas[b]) c--; return b < to && c > from && c < b - 1 && x[b] - x[c + 1] < parseFloat(em) * 6.5 ? c + 1 : -1; });
+                    // いちばん長い行の上限を少しずつ下げて試し、いちばん短い行がその6割を切らない折り方を探す
+                    for (const hi of [1, .92, .84, .76, .68, .6].map(c => room * c)) {
+                        if (hi < goal && hi < room) break;
+                        const lo = hi * .6;
+                        let f = new Array(m).fill(Infinity); f[0] = 0;
+                        const back = [];
+                        for (let l = 1; l <= k; l++) {
+                            const g = new Array(m).fill(Infinity), bk = new Array(m).fill(-1);
+                            for (let j = 1; j < m; j++) for (let i = j - 1; i >= 0; i--) {
+                                const w = x[at[j]] - x[at[i]];
+                                if (w > hi && at[j] - at[i] > 1) break;
+                                if (f[i] === Infinity) continue;
+                                const v = f[i] + 8 * ((w - goal) / room) ** 2 + (w < lo ? 3 + 25 * (lo - w) / hi : 0) + 1 * (commas[at[j] - 1] - commas[at[i]]) + (tail[j] > at[i] ? 1.2 : 0) + (j < m - 1 ? cost[at[j]] : 0);
+                                if (v < g[j]) { g[j] = v; bk[j] = i; }
+                            }
+                            back.push(bk); f = g;
                         }
-                        back.push(bk); f = g;
-                    }
-                    if (f[m - 1] === Infinity) continue;
-                    if (!first) first = k;
-                    const v = f[m - 1] + .35 * k + .6 * Math.max(0, k - 7); // スマホの欄に入るのは7行くらい
-                    if (!best || v < best.v) {
-                        const cut = [];
-                        for (let l = k - 1, j = m - 1; l > 0; l--) { j = back[l][j]; cut.push(at[j]); }
-                        best = { v, cut };
+                        if (f[m - 1] === Infinity) break;
+                        if (!first) first = k;
+                        const v = f[m - 1] + lineCost(k);
+                        if (!best || v < best.v) {
+                            const cut = [];
+                            for (let l = k - 1, j = m - 1; l > 0; l--) { j = back[l][j]; cut.push(at[j]); }
+                            best = { v, cut };
+                        }
                     }
                 }
                 best?.cut.forEach(i => set.add(i));
