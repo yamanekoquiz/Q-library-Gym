@@ -171,12 +171,6 @@
         #studyQuestionText {
             text-shadow: 0 0 30px rgba(103, 232, 249, .12);
         }
-        #studyAnswerBox {
-            background: linear-gradient(145deg, rgba(8, 47, 73, .35), rgba(30, 27, 75, .42)) !important;
-            border-color: rgba(103, 232, 249, .42) !important;
-            box-shadow: inset 0 0 24px rgba(34, 211, 238, .055), 0 0 28px rgba(34, 211, 238, .08) !important;
-        }
-
         #viewModeList, #viewModeGroupGenre {
             letter-spacing: .025em;
         }
@@ -387,7 +381,7 @@
 
         /* ==================== angular-ui ==================== */
         /* ---- 角ばったボタン ---- */
-        button, select, .stat-tile, .tier-tile, .home-start, #studyAnswerBox, .hud, .rank-pill { border-radius: 2px !important; }
+        button, select, .stat-tile, .tier-tile, .home-start, .hud, .rank-pill { border-radius: 2px !important; }
         .btn-game, .home-tile {
             clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
         }
@@ -421,12 +415,12 @@
         body { color: #d4d4d4 !important; }
         body::before, body::after, .hud::before, .hud::after, #masteryDashboard::after, .home-tile::after { display: none !important; }
         *, *::before, *::after { text-shadow: none !important; }
-        .tournament-glow, .hud, .stat-tile, .home-tile, .book-card, .book-card:hover, .brand-mark, .gym-tier-btn.is-on, #studyMainCard, #studyAnswerBox, #sortCard { box-shadow: none !important; }
+        .tournament-glow, .hud, .stat-tile, .home-tile, .book-card, .book-card:hover, .brand-mark, .gym-tier-btn.is-on, #studyMainCard, #sortCard { box-shadow: none !important; }
         /* 彩度を少し落とす（モーダルやトーストは除く） */
         body > .max-w-4xl, #sortView, footer, .fixed.inset-0 > div { filter: saturate(.7) brightness(.95); }
 
         /* パネル: 青み → ニュートラルな黒〜グレー */
-        [class*="bg-slate-950"], .home-hero, #studyAnswerBox, #libraryView > div:first-child { background: #0a0a0a !important; }
+        [class*="bg-slate-950"], .home-hero, #libraryView > div:first-child { background: #0a0a0a !important; }
         [class*="bg-slate-900"], .stat-tile, .gym-tier-btn { background-color: #111 !important; }
         [class*="bg-slate-800"] { background-color: #1b1b1b !important; }
         [class*="from-slate-9"] { background-image: none !important; background-color: #0b0b0b !important; }
@@ -1032,17 +1026,19 @@
         /* ==== PC・タブレットの出題画面: カードは低めの固定の大きさ。ボタンの行・問題文・解答の場所は、問題文の長さや答えを出す前後で動かない ==== */
         @media (min-width: 641px) {
             #studyStage .swipe-down { display: none; }
-            .swipe-stage { grid-template-rows: auto minmax(0, 22rem) auto; align-content: center; row-gap: .3rem; }
+            /* 矢印は4方向とも同じ大きさ（--cl: 長さ）。低い画面では4つとも同じだけ小さくする */
+            .swipe-stage { --cl: min(4.6rem, 11.5vh); grid-template-rows: auto minmax(0, 23rem) auto; align-content: center; row-gap: .3rem; }
             .swipe-up, .swipe-down { padding: .1rem; }
-            .swipe-up .chev, .swipe-down .chev { width: 1.25rem; height: 2.2rem; }
-            .swipe-stage .swipe-card:not(.editing) { padding: .75rem 2rem; overflow: hidden; }
+            .swipe-stage .swipe-btn .chev:not(.ghost) { width: var(--cl); height: calc(var(--cl) * .565); }
+            .swipe-stage :is(.swipe-up, .swipe-down) .chev:not(.ghost) { width: calc(var(--cl) * .565); height: var(--cl); }
+            .swipe-stage .swipe-card:not(.editing) { padding: .75rem calc(2rem - 1px) .4rem; overflow: hidden; }
             .swipe-card:not(.editing)::before, .swipe-card:not(.editing)::after { display: none; }
-            .swipe-stage .swipe-card.editing { grid-row: 1 / -1; align-self: center; min-height: min(22rem, 100%); max-height: var(--sh, 100vh); }
+            .swipe-stage .swipe-card.editing { grid-row: 1 / -1; align-self: center; min-height: min(23rem, 100%); max-height: var(--sh, 100vh); }
             .card-top { margin-bottom: .2rem; }
             .q-text { max-width: 27em; font-size: min(clamp(1.15rem, 1rem + .9vw, 1.6rem), 4.4vh); line-height: 1.55; }
-            .g-row .g-search { margin-top: .2rem; }
-            .swipe-stage .swipe-card { --slot: 5.7rem; --rv: 2.6rem; }
-            .swipe-card .answer-box { margin-top: .4rem; padding-top: .45rem; }
+            .g-row .g-search { margin-top: .75rem; }
+            .swipe-stage .swipe-card { --slot: 6.9rem; --rv: 2.6rem; }
+            .swipe-card .answer-box { margin-top: .4rem; padding-top: .85rem; }
             .swipe-card .answer-box .a-text { line-height: 1.3; }
             .swipe-card .reveal-panel { width: min(100%, 24rem); margin-inline: auto; }
         }
@@ -1061,6 +1057,10 @@
         /* 解答の場所: 「解答を見る」と解答の欄で同じ高さを使う。長い解答やメモは、半分くらいまで広がって、その先はここだけスクロール */
         .swipe-card { --slot: 6.4rem; --rv: 3rem; }
         .swipe-card .answer-box { min-height: var(--slot); max-height: 45%; overflow-y: auto; scrollbar-width: thin; }
+        /* 解答の上の線はメニューの色（ホームのタイルと同じ）。カードの輪郭は少し太く */
+        .swipe-card { border-width: 2px; border-color: #333; }
+        #sortStage { --menu: #6fb1ad; } #studyStage { --menu: #d98a62; } body[data-gym-mode="review"] #studyStage { --menu: #a798d4; }
+        .swipe-card .answer-box { border-top: 3px solid var(--menu); }
         #studyAnswerBox > * { margin-top: 0 !important; }
         #studyAnswerBox > #studyMemoText, #sortAnswerBox > #sortMemo { margin-top: .3rem !important; }
         .swipe-card .reveal-panel { height: var(--rv); padding-block: 0; margin-block: calc((var(--slot) - var(--rv)) / 2 + .4rem) calc((var(--slot) - var(--rv)) / 2); }
@@ -1085,8 +1085,8 @@
             .swipe-stage .swipe-card {
                 grid-column: 2; grid-row: 2; align-self: center;
                 /* 大きさは問題文の長さで変えない。70字の問題に少しゆとりを足した高さに固定（長い問題文は問題文の部分だけスクロール） */
-                height: min(24.1rem, calc(var(--sh, 100vh) - 2 * (var(--ch) - var(--in))));
-                padding: calc(var(--in) + .3rem) .9rem 1.1rem;
+                height: min(24.8rem, calc(var(--sh, 100vh) - 2 * (var(--ch) - var(--in))));
+                padding: calc(var(--in) + .3rem) calc(.9rem - 1px) 1.1rem;
             }
             #sortStage .swipe-card { padding-bottom: calc(var(--in) + .3rem); }
             .swipe-stage .swipe-card.editing { grid-column: 1 / -1; grid-row: 1 / -1; height: auto; min-height: 0; max-height: var(--sh, 100vh); padding: .8rem; }
@@ -1095,7 +1095,7 @@
             .swipe-card:not(.editing)::before, .swipe-card:not(.editing)::after { display: none; }
             .swipe-stage .swipe-card.editing .q-text-wrap { display: none; }
             .swipe-card .q-text { font-size: .95rem; line-height: 1.67; }
-            .swipe-card .answer-box { margin-top: .4rem; padding-top: .6rem; }
+            .swipe-card .answer-box { margin-top: .4rem; padding-top: .8rem; }
             .swipe-card .reveal-panel { --rv: 2.7rem; flex-flow: row nowrap; gap: .7rem; }
             .swipe-card #studyBuzzInfo { margin-top: 0; }
             .card-top { order: -1; flex-wrap: wrap; row-gap: .4rem; margin-bottom: .6rem; }
@@ -6606,8 +6606,14 @@ $('openImportModalBtn').addEventListener('click', () => {
             if (breakMemo.text === text) return breakMemo.set;
             const s = tk.map(t => t.s).join(''), ok = new Map(), segs = new Map();
             if (window.Intl?.Segmenter) {
-                let prev = '';
-                for (const g of new Intl.Segmenter('ja', { granularity: 'word' }).segment(s)) { segs.set(g.index, [prev, g.segment]); prev = g.segment; }
+                // 「を｜も｜たら｜した」のように細かく切られた動詞は、頭の3文字までを1つの言葉に戻す（をも｜たらした と折らない）
+                const parts = [], kana = /^\p{Script=Hiragana}+$/u;
+                for (const g of new Intl.Segmenter('ja', { granularity: 'word' }).segment(s)) {
+                    const l = parts[parts.length - 1], b = parts[parts.length - 2];
+                    if (l && l[1].length < 3 && kana.test(l[1]) && kana.test(g.segment) && (/^[をが]$/.test(b?.[1]) || /^も(たら|らっ|らい|らう)/.test(s.slice(l[0])))) l[1] += g.segment;
+                    else parts.push([g.index, g.segment]);
+                }
+                parts.forEach(([i, t], n) => segs.set(i, [n ? parts[n - 1][1] : '', t]));
             }
             // その位置をまたいで続く、同じ種類の文字の長さ
             const run = (at, re) => { let a = at, b = at; while (a > 0 && re.test(s[a - 1])) a--; while (b < s.length && re.test(s[b])) b++; return b - a; };
