@@ -1030,7 +1030,17 @@
         .swipe-stage:has(.swipe-card.editing) .swipe-btn { opacity: 0; pointer-events: none; }
         .play-back, .play-remain { white-space: nowrap; }
         /* ==== PC・タブレットで画面が低いとき: 余白をつめて、問題文5行＋解答がスクロールなしで入るように ==== */
-        @media (min-width: 641px) { #studyStage .swipe-down { display: none; } }
+        @media (min-width: 641px) {
+            #studyStage .swipe-down { display: none; }
+            /* 余った高さは、まず問題文の上と下のすき間に使う（ボタンは上へ、解答は下へ）。空きすぎないよう 4.5rem まで。残りはカードの上下に */
+            .swipe-card:not(.editing) { justify-content: safe center; }
+            .swipe-card:not(.editing)::before, .swipe-card:not(.editing)::after { flex: 1 1 0; max-height: 4.5rem; margin: 0; }
+            .swipe-card:not(.editing) > * { order: 4; }
+            .swipe-card:not(.editing) > .card-top { order: 0; }
+            .swipe-card:not(.editing)::before { order: 1; }
+            .swipe-card:not(.editing) > .q-text-wrap { order: 2; }
+            .swipe-card:not(.editing)::after { order: 3; }
+        }
         @media (min-width: 641px) and (max-height: 760px) {
             .swipe-stage { row-gap: .2rem; }
             .swipe-up, .swipe-down { padding: .1rem; }
@@ -2003,6 +2013,7 @@ service cloud.firestore {
                     <div id="previewList" class="space-y-2 text-slate-300"></div>
                 </div>
 
+                <label id="importSlashRow" class="hidden flex items-center gap-2 text-xs font-bold text-slate-300 cursor-pointer select-none"><input type="checkbox" id="importSlashToggle" checked class="shrink-0 cursor-pointer"> <span class="min-w-0">問題文に入っている / を消して入れる（<span id="importSlashCount">0</span>問）<span id="importSlashEx" class="block truncate text-[10px] font-normal text-slate-500"></span></span></label>
                 <label id="skipDupRow" class="hidden flex items-center gap-2 text-xs font-bold text-slate-300 cursor-pointer select-none"><input type="checkbox" id="skipDupToggle" checked onchange="previewParsedText()" class="cursor-pointer"> その問題集にすでにある同じ問題は入れない</label>
 
                 <button id="commitImportBtn" onclick="commitBatchImport()" class="hidden disabled:opacity-40 w-full py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl text-xs transition-all cursor-pointer shadow-lg shadow-emerald-600/20 active:scale-95 border border-emerald-400/30">プレビューした問題群を登録する</button>
@@ -2115,6 +2126,10 @@ service cloud.firestore {
                     </select>
                     <p class="text-[10px] text-slate-500 mt-1">問題集のジャンル（短文基本など）は SHELF の「属性」で問題集ごとに決めます。</p>
                 </div>
+                <label id="bulkSlashRow" class="flex items-center gap-2.5 px-3.5 py-2.5 bg-slate-950 border border-slate-800 text-slate-300 cursor-pointer">
+                    <input type="checkbox" id="bulkSlashClear" class="w-4 h-4 shrink-0">
+                    <span class="min-w-0"><b>🧹 問題文の / を消す</b>（<span id="bulkSlashCount">0</span>問）<span id="bulkSlashEx" class="block truncate text-[10px] text-slate-500"></span></span>
+                </label>
                 <label id="bulkMemoRow" class="flex items-center gap-2.5 px-3.5 py-2.5 bg-slate-950 border border-slate-800 text-slate-300 cursor-pointer">
                     <input type="checkbox" id="bulkMemoClear" class="w-4 h-4 shrink-0">
                     <span class="min-w-0"><b>📝 メモを消す</b>（<span id="bulkMemoCount">0</span>問）<span id="bulkMemoEx" class="block truncate text-[10px] text-slate-500"></span></span>
@@ -2415,8 +2430,8 @@ $('openImportModalBtn').addEventListener('click', () => {
             ['batchGenreCheckboxes', 'manualGenreCheckboxes'].forEach(id => setTags(id, []));
             $('defaultSourceInput').dataset.auto = '';
             $('pasteArea').value = '';
-            ['importFileName', 'previewArea', 'skipDupRow', 'commitImportBtn'].forEach(id => hideEl(id));
-            $('skipDupToggle').checked = true;
+            ['importFileName', 'previewArea', 'skipDupRow', 'importSlashRow', 'commitImportBtn'].forEach(id => hideEl(id));
+            $('skipDupToggle').checked = $('importSlashToggle').checked = true;
             pendingParsedQuestions = [];
             importTo = '';
             $('importTitle').textContent = '問題の追加';
@@ -6537,6 +6552,42 @@ $('openImportModalBtn').addEventListener('click', () => {
             return out;
         }
         function plainText(text) { return rubyTokens(text).map(t => t.s).join(''); }
+        // ---- 問題文に入っている当日の /（押された位置） ----
+        // 英数字にはさまれた /（1/2・AC/DC・km/h）と URL は、もとからある記号なので数えない → 消す範囲 [始め, 終わり)
+        function slashCuts(s) {
+            const an = c => /[A-Za-z0-9Ａ-Ｚａ-ｚ０-９]/.test(c || '');
+            return [...s.matchAll(/https?:\/\/[\x21-\x7e]+|[ \u3000]*[/／]+[ \u3000]*/g)].map(m => [m.index, m.index + m[0].length])
+                .filter(([a, b]) => !/^h/.test(s.slice(a, b)) && !(an(s[a - 1]) && an(s[b])));
+        }
+        // / を消した問題文。装飾とふりがなはそのまま。消すものがなければ元の文を返す
+        function dropSlash(text) {
+            if (!/[/／]/.test(stripFmt(text))) return text;
+            const tk = rubyTokens(text), cuts = slashCuts(tk.map(t => t.s).join(''));
+            let at = 0, hit = cuts.length > 0;
+            const out = tk.map(t => {
+                const from = at;
+                at += t.s.length;
+                const o = { ...t, s: t.s.split('').filter((_, i) => !cuts.some(([a, b]) => from + i >= a && from + i < b)).join('') };
+                if (t.rt) {
+                    const rc = slashCuts(t.rt);
+                    if (rc.length) { hit = true; o.rt = t.rt.split('').filter((_, i) => !rc.some(([a, b]) => i >= a && i < b)).join(''); }
+                }
+                return o;
+            }).filter(t => t.s);
+            return hit ? fmtText(out).text : text;
+        }
+        // / を消したあとの、かたまりの位置（前で消えた文字の分だけ戻す）
+        function dropSlashPos(from, to, p) {
+            const tk = rubyTokens(from), s = tk.map(t => t.s).join(''), g = posToOff(tk, p), len = i => charLen(s.slice(0, i));
+            return offToPos(rubyTokens(to), g - slashCuts(s).reduce((n, [a, b]) => n + Math.max(0, Math.min(g, len(b)) - len(a)), 0));
+        }
+        // 例: …高い/山は…（3つまで）
+        function slashExamples(list) {
+            return '例: ' + list.slice(0, 3).map(q => {
+                const s = rubyTokens(q.question).map(t => t.rt && slashCuts(t.rt).length ? t.rt : t.s).join(''), c = slashCuts(s)[0];
+                return c ? (c[0] > 6 ? '…' : '') + s.slice(Math.max(0, c[0] - 6), c[1] + 6) + (c[1] + 6 < s.length ? '…' : '') : '';
+            }).join('　');
+        }
         function tokenHtml(t) { const h = t.rt ? `<ruby>${escapeHtml(t.s)}<rt>${escapeHtml(t.rt)}</rt></ruby>` : escapeHtml(t.s); return t.f ? `<span class="fm ${t.f}">${h}</span>` : h; }
         function rubyHtml(text) { return rubyTokens(text).map(tokenHtml).join(''); }
         // 改行してよいところ（かたまりの番号 → 切りにくさ。0 がいちばん切りやすい）。言葉の途中と、助詞・「。」などの前では改行しない
@@ -8248,6 +8299,12 @@ $('openImportModalBtn').addEventListener('click', () => {
             $('bulkMemoRow').classList.toggle('hidden', !memos.length);
             setText('bulkMemoCount', memos.length);
             setText('bulkMemoEx', '例: ' + [...new Set(memos)].slice(0, 3).join(' ／ '));
+            // 問題文に当日の / が入っているときだけ「/ を消す」を出す
+            const sls = questions.filter(q => selectedIds.has(q.id) && dropSlash(q.question) !== q.question);
+            $('bulkSlashClear').checked = false;
+            $('bulkSlashRow').classList.toggle('hidden', !sls.length);
+            setText('bulkSlashCount', sls.length);
+            setText('bulkSlashEx', slashExamples(sls));
         ['defaultAuthorInput', 'manualAuthor', 'metaEditAuthor', 'bulkAuthorInput'].forEach(id => setTags(id, []));
             showEl('bulkEditModal');
         };
@@ -8260,13 +8317,16 @@ $('openImportModalBtn').addEventListener('click', () => {
             const overrideGenre = newType !== '__keep';
             const clearMemo = $('bulkMemoClear').checked;
 
-            if (!newSource && !newYear && !newAuthor && !overrideGenre && !clearMemo) {
+            const clearSlash = $('bulkSlashClear').checked;
+
+            if (!newSource && !newYear && !newAuthor && !overrideGenre && !clearMemo && !clearSlash) {
                 alert('変更する項目が入力（または選択）されていません。');
                 return;
             }
-            if (clearMemo) {
-                if (!confirm(`${$('bulkMemoCount').textContent}問のメモを消します。よろしいですか？（今の状態は自動バックアップに残します）`)) return;
-                await takeSnapshot('メモを消す前');
+            if (clearMemo || clearSlash) {
+                const what = [clearSlash ? `${$('bulkSlashCount').textContent}問の問題文に入っている「/」` : '', clearMemo ? `${$('bulkMemoCount').textContent}問のメモ` : ''].filter(Boolean).join('と、');
+                if (!confirm(`${what}を消します。よろしいですか？（今の状態は自動バックアップに残します）`)) return;
+                await takeSnapshot(clearMemo ? 'メモを消す前' : '/ を消す前');
             }
 
             let updatedCount = 0;
@@ -8277,6 +8337,14 @@ $('openImportModalBtn').addEventListener('click', () => {
                     if (newSource) q.source = newSource;
                     if (overrideGenre) { if (Q_TYPES[newType]) q.type = newType; else delete q.type; }
                     if (clearMemo) q.memo = '';
+                    if (clearSlash) {
+                        const nq = dropSlash(q.question);
+                        if (nq && nq !== q.question) {
+                            // 自分で入れたスラッシュは、同じ文字のところに残す
+                            if (q.sl != null) { const p = dropSlashPos(q.question, nq, q.sl); if (p > 0 && p < rubyTokens(nq).length) q.sl = p; else delete q.sl; }
+                            q.question = nq;
+                        }
+                    }
                     targetSources.add(q.source);
                     updatedCount++;
                 }
@@ -8442,6 +8510,12 @@ $('openImportModalBtn').addEventListener('click', () => {
             pendingParsedQuestions = parseTextToQuestions(pasteText);
             if (!pendingParsedQuestions) return;
             applyFormatTags(pendingParsedQuestions);
+            // 当日の / が入っていれば、消してから入れる（チェックを外せばそのまま）
+            const sls = pendingParsedQuestions.filter(p => dropSlash(p.question) !== p.question);
+            $('importSlashRow').classList.toggle('hidden', !sls.length);
+            setText('importSlashCount', sls.length);
+            setText('importSlashEx', slashExamples(sls));
+            if ($('importSlashToggle').checked) sls.forEach(p => { p.question = dropSlash(p.question) || p.question; });
             markPending(pendingParsedQuestions);
 
             const previewArea = $('previewArea');
@@ -8521,12 +8595,13 @@ $('openImportModalBtn').addEventListener('click', () => {
             hideEl('previewArea');
             hideEl('commitImportBtn');
             hideEl('skipDupRow');
+            hideEl('importSlashRow');
             pendingParsedQuestions = [];
             closeModal('import');
         };
 
         // 読み込んだあとに問題集名や種類の設定を変えたら、プレビューにも反映する
-        ['defaultSourceInput', 'formatTagToggle', 'formatPaperN', 'formatRevivalN'].forEach(id => $(id).addEventListener('change', () => {
+        ['defaultSourceInput', 'formatTagToggle', 'formatPaperN', 'formatRevivalN', 'importSlashToggle'].forEach(id => $(id).addEventListener('change', () => {
             if (id === 'defaultSourceInput') $(id).dataset.auto = '';
             if (pendingParsedQuestions?.length && $('defaultSourceInput').value.trim()) previewParsedText();
         }));
