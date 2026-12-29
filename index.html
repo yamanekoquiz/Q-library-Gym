@@ -620,13 +620,17 @@
         body.drag-selecting, body.drag-selecting * { user-select: none !important; cursor: crosshair !important; }
         .drag-box { position: fixed; z-index: 60; pointer-events: none; border: 1px solid #7c86e0; background: rgba(110, 120, 220, .14); }
         .read-no { width: 2.2rem; flex-shrink: 0; text-align: right; font-size: 10px; color: #5c5c5c; padding-top: .2rem; }
-        .read-ans { margin-top: .25rem; font-size: .875rem; color: #a5b4fc; }
+        .read-q { font-size: .875rem; line-height: 1.7; color: #f1f5f9; white-space: pre-wrap; }
+        .read-ans { margin-top: .15rem; font-size: .875rem; line-height: 1.7; color: #a5b4fc; }
         .read-ans .ans-tap { display: none; font-size: 11px; font-weight: 700; color: #6b7280; cursor: pointer; }
         .read-ans.is-hidden .ans-tap { display: inline; } .read-ans.is-hidden .ans-body { display: none; }
         .read-icon { width: 1.75rem; height: 1.75rem; display: grid; place-items: center; font-size: .75rem; background: #0a0a0a; border: 1px solid #262626; color: #8a8a8a; cursor: pointer; }
         .read-icon:hover { color: #e5e5e5; } .read-icon.is-weak { color: #e0b66a; border-color: #6b5427; }
         .read-act { padding: .35rem .6rem; font-size: 11px; font-weight: 700; background: #111; border: 1px solid #2a2a2a; color: #cfcfcf; cursor: pointer; }
         .read-act.is-main { border-color: #2f6f70; color: #9fd8d4; }
+        .read-act.is-on { border-color: #5b63a8; background: #171a33; color: #fff; }
+        .read-filters { display: flex; flex-wrap: wrap; gap: .5rem; } .read-filters.hidden { display: none; }
+        .read-filters select { flex: 1 1 8rem; }
         .read-range { display: inline-flex; align-items: center; gap: .3rem; font-size: 11px; color: #9ca3af; }
         .read-range input { width: 3.6rem; padding: .3rem .35rem; text-align: right; font-size: 13px; background: #0a0a0a; border: 1px solid #2a2a2a; color: #f1f5f9; outline: none; }
         .read-range input:focus { border-color: #5b63a8; }
@@ -729,7 +733,9 @@
         @media (min-width: 641px) { .card-src { font-size: 13px; } }
         html:has(body.focus-mode) { overscroll-behavior: none; }
         /* ふりがな・スラッシュ */
-        .q-text rt, .a-text rt, .read-row rt, .scr-question rt { font-size: .5em; font-weight: 600; color: #a5b4fc; }
+        /* 高さ 0 で置くので、ふりがながあっても行間は変わらない。文字との近さ（--rt）は fitRuby がフォントに合わせて決める */
+        .q-text rt, .a-text rt, .read-row rt, .scr-question rt { font-size: .5em; font-weight: 600; color: #a5b4fc; line-height: 0; margin-top: -1.5em; position: relative; top: var(--rt, -.1em); }
+        .swipe-card .q-text { padding-top: .22em; } /* 1行目のふりがなが欄の上で切れないように */
         .qe-spots { max-height: 38vh; overflow-y: auto; }
         @media (max-width: 640px) { .qe-spot-btns { gap: .2rem; } .qe-spot { padding: .4rem .2rem; } .qe-spot-btns button { min-width: 1.75rem; padding: .45rem .2rem; } .qe-spot-btns b { margin-left: .1rem; font-size: 9px; } .qe-spot-btns .sp-long { display: none; } }
         .qe-spot-btns > span { display: inline-flex; align-items: center; gap: .2rem; }
@@ -738,7 +744,7 @@
         .year-pick button:hover { color: #fff; border-color: #555; } .year-pick button.is-on { color: #fff; background: #171a33; border-color: #7c86e0; }
         .year-pick input { flex: 1; min-width: 4.5rem; width: 4.5rem; padding: .5rem .6rem; font-size: 12px; color: #f1f5f9; border: 1px solid #2e2e2e; } .year-pick input:focus { outline: none; border-color: #7c86e0; } .year-pick input.is-on { border-color: #7c86e0; }
         @media (pointer: coarse) { .year-pick input { font-size: 16px; } .year-pick input::placeholder { font-size: 11px; } }
-        .flow-off { visibility: hidden; } rt .u-slash, rt .buzz-mark { font-size: 1.35em; line-height: 1; } rt .rt-dim { color: #64748b; }
+        .flow-off { visibility: hidden; } rt .u-slash, rt .buzz-mark { font-size: 1.35em; line-height: 0; } rt .rt-dim { color: #64748b; }
         .qe-spots { display: flex; flex-direction: column; gap: .4rem; text-align: center; } .qe-spots.hidden { display: none; }
         .qe-spot-head { font-size: 11px; font-weight: 800; color: #a5b4fc; } .qe-spot-head small { color: #7c7c7c; font-weight: 500; margin-left: .4rem; }
         /* 文字は必ず1行（長ければ横に流す）、ボタンはその下。範囲を動かしてもボタンの場所が変わらないように */
@@ -1042,7 +1048,7 @@
             .g-row .g-search { margin-top: .75rem; }
             .swipe-stage .swipe-card { --slot: 6.9rem; --rv: 3.6rem; }
             .swipe-card .answer-box { margin-top: .4rem; padding-top: .85rem; }
-            .swipe-card .answer-box .a-text { line-height: 1.3; }
+            .swipe-card .answer-box .a-text { line-height: 1.5; }
             .swipe-card .reveal-panel { width: min(100%, 32rem); margin-inline: auto; }
             .swipe-card .rv-en { font-size: .8rem; } .swipe-card .rv-jp { font-size: 1.1rem; }
         }
@@ -1247,8 +1253,6 @@
                 </div>
                 <div class="flex items-center gap-2 flex-wrap">
                     <button onclick="sendSelectedToDraft()" class="btn-game px-3 py-2 bg-gradient-to-r from-cyan-600 to-teal-500 text-white font-bold cursor-pointer">🎯 仕分けに送る</button>
-                    <button onclick="sendSelectedToStudyPool()" class="btn-game px-3 py-2 bg-gradient-to-r from-orange-500 to-rose-500 text-white font-bold rounded-xl cursor-pointer">＋ P-UPへ（BRONZE）</button>
-                    <!-- （ラインはなくなった） -->
                     <button onclick="markSelectedWeak()" class="btn-game px-3 py-2 bg-amber-950/50 text-amber-200 font-semibold border border-amber-500/40 cursor-pointer">⚠ 苦手リストへ</button>
                     <button onclick="readSelected()" class="btn-game px-3 py-2 bg-slate-800 text-slate-200 font-semibold border border-slate-700 cursor-pointer">📖 読む</button>
                     <button onclick="openBulkEditModal()" class="btn-game px-3 py-2 bg-slate-800 text-slate-200 font-semibold rounded-xl border border-slate-700 cursor-pointer">✏️ 一括編集</button>
@@ -1493,8 +1497,15 @@
         <!-- ==================== READING（読むだけ。等級は変わらない） ==================== -->
         <div id="readingView" class="hidden space-y-4">
             <section class="hud border border-sky-400/30 bg-slate-950/80 px-4 py-3 space-y-2 text-xs">
-                <div class="flex flex-wrap items-center gap-2">
-                    <select id="readSource" onchange="startReading()" class="flex-1 min-w-[10rem] bg-slate-900 border border-slate-700 px-2.5 py-2 text-slate-100 font-bold"></select>
+                <div class="flex items-center gap-1.5">
+                    <select id="readSource" onchange="startReading()" class="flex-1 min-w-0 bg-slate-900 border border-slate-700 px-2.5 py-2 text-slate-100 font-bold"></select>
+                    <span id="readBook" class="flex gap-1.5 shrink-0"></span>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <span id="readCount" class="font-game text-[11px] text-slate-400"></span>
+                    <span id="readActions" class="ml-auto flex flex-wrap justify-end gap-1.5"></span>
+                </div>
+                <div id="readFilters" class="read-filters hidden">
                     <select id="readFilter" onchange="startReading()" class="bg-slate-900 border border-slate-700 px-2.5 py-2 text-slate-200">
                         <option value="all">すべての問題</option>
                         <option value="unsent">まだ仕分けしていない</option>
@@ -1514,16 +1525,9 @@
                         <option value="seq">登録順</option>
                         <option value="random">ランダム</option>
                     </select>
-                    <label class="flex items-center gap-1.5 px-2.5 py-2 border border-slate-700 bg-slate-900 text-slate-300 cursor-pointer select-none">
-                        <input id="readHideAnswer" type="checkbox" onchange="toggleReadHide(this.checked)" class="accent-sky-400"> 答えを隠す（タップで表示）
-                    </label>
-                </div>
-                <div class="flex flex-wrap items-center gap-2 pt-1">
-                    <span id="readCount" class="font-game text-[11px] text-slate-400"></span>
-                    <span id="readActions" class="ml-auto flex flex-wrap gap-1.5"></span>
                 </div>
             </section>
-            <p id="readFootNote" class="text-[10px] text-slate-500 -mt-2"></p>
+            <p id="readFootNote" class="hidden text-[10px] text-slate-500 -mt-2"></p>
             <div id="readList"></div>
             <button id="readMore" onclick="readState.shown += READ_CHUNK; drawReadList()" class="hidden w-full py-3 border border-slate-800 bg-slate-950 text-slate-300 text-xs font-bold cursor-pointer">もっと見る</button>
             <p id="readEmpty" class="hidden text-center text-sm text-slate-400 py-10"></p>
@@ -4213,15 +4217,6 @@ $('openImportModalBtn').addEventListener('click', () => {
             showingRoundResult = false;
             switchMainMode('study');
         };
-        window.trainSource = function(event, sourceName, tierKey) {
-            event?.stopPropagation();
-            openGym([sourceName], tierKey);
-        };
-        window.draftSource = function(event, sourceName, mode = 'new') {
-            event?.stopPropagation();
-            setSel([sourceName], 'sort');
-            openDraft(mode);
-        };
         // その問題の問題集（重ならないように）
         function setsOf(ids) { return [...new Set(ids.map(id => questionById(id)?.source || '未分類'))]; }
 
@@ -4239,13 +4234,12 @@ $('openImportModalBtn').addEventListener('click', () => {
             saveTiers();
             return n;
         }
+        // 問題集をまるごと仕分け待ちに入れる（画面は READING のまま）
         window.sendSourceToDraft = function(event, sourceName) {
             event?.stopPropagation();
-            const ids = sourceIds(sourceName).filter(isUnsent);
-            const n = queueForDraft(ids);
-            if (n) showToast(`🎯 ${n}問を仕分けに送りました`, 1600);
-            setSel([sourceName], 'sort');
-            openDraft();
+            const n = queueForDraft(sourceIds(sourceName).filter(isUnsent));
+            if (n) showToast(`🎯 ${n}問を仕分け待ちに入れました`, 1600);
+            drawReadList();
         };
         window.sendSelectedToDraft = function() {
             if (selectedIds.size === 0) { alert('仕分けに送る問題が選択されていません。'); return; }
@@ -4288,7 +4282,7 @@ $('openImportModalBtn').addEventListener('click', () => {
             document.querySelector('#draftStartBtn span').textContent = `${effCount('draft', n)}問 仕分け`;
             $('draftReadyNote').textContent = n ? '' :
                 review ? 'この問題集で「入れない」にした問題はありません。'
-                : '仕分け待ちはありません。SHELF の問題集で「仕分けに送る」か、SEARCH で問題を選んで送るとここに来ます。';
+                : '仕分け待ちはありません。SHELF で問題集を開いて「仕分けに送る」か、SEARCH で問題を選んで送るとここに来ます。';
         };
         window.openDraft = function(mode = 'new') {
             draftState.started = false;
@@ -4428,16 +4422,6 @@ $('openImportModalBtn').addEventListener('click', () => {
             revealSortAnswer();
         };
 
-        window.sendSelectedToStudyPool = function() {
-            if (selectedIds.size === 0) { alert('P-UP に入れる問題が選択されていません。'); return; }
-            const ids = [...selectedIds].filter(id => !isRanked(id));
-            if (!ids.length) { showToast('選んだ問題はすでに P-UP・D-MENU に入っています'); return; }
-            ids.forEach(id => setTier(id, T_BRONZE));
-            commitTierChanges();
-            renderQuestions();
-            if (confirm(`${ids.length}問を BRONZE として入れました。今すぐ P-UP に移動しますか？`)) openGym(setsOf(ids), 'learn');
-        };
-
         // ==================== READING（読むだけ・等級は変わらない） ====================
         // source: '' = すべて / 問題集名 / '__sel' = Library で選んだ問題
         let readState = { ids: null, source: loadJSON('quiz_read_pos', {}).lastSrc || '', filter: 'all', type: '', order: 'seq', shown: 200, custom: [] };
@@ -4464,8 +4448,13 @@ $('openImportModalBtn').addEventListener('click', () => {
             $('readFilter').value = readState.filter;
             $('readType').value = readState.type || '';
             $('readOrder').value = readState.order;
-            $('readHideAnswer').checked = !!settings.readHide;
         }
+        // 絞り込み（問題・種類・並び順）は閉じておき、効いているものだけボタンに出す
+        function readFilterLabel() {
+            const on = ['readFilter', 'readType', 'readOrder'].map($).filter(s => s.selectedIndex > 0).map(s => s.options[s.selectedIndex].text);
+            return on.length ? `絞り込み: ${on.join('・')}` : '絞り込み';
+        }
+        window.toggleReadFilters = function() { readState.open = !readState.open; drawReadList(); };
         function buildReading() {
             const st = readState;
             const base = st.source === '__sel' ? st.custom.filter(id => questionById(id))
@@ -4521,7 +4510,7 @@ $('openImportModalBtn').addEventListener('click', () => {
                 ${picking ? `<input type="checkbox" ${sel ? 'checked' : ''} onclick="event.stopPropagation()" onchange="readPick(${q.id})" class="mt-0.5 w-4 h-4 shrink-0 cursor-pointer">` : ''}
                 <span class="read-no font-game">${n}</span>
                 <div class="flex-1 min-w-0">
-                    <p class="text-sm text-slate-100 leading-snug whitespace-pre-wrap">${rubyHtml(q.question)}</p>
+                    <p class="read-q">${rubyHtml(q.question)}</p>
                     <p class="read-ans ${hide ? 'is-hidden' : ''}"><span class="ans-tap">▶ タップで答え</span><span class="ans-body"><b>${rubyHtml(q.answer)}</b>${q.memo ? `<span class="block text-[11px] text-slate-500 mt-0.5">${escapeHtml(q.memo)}</span>` : ''}</span></p>
                     ${status || readState.source === '' || readState.source.startsWith('__') ? `<p class="mt-0.5 text-[10px] text-slate-500 flex gap-2">${status}${readState.source === '' || readState.source.startsWith('__') ? `<span>${escapeHtml(q.source || '未分類')}</span>` : ''}</p>` : ''}
                 </div>
@@ -4538,23 +4527,24 @@ $('openImportModalBtn').addEventListener('click', () => {
             const qs = st.ids.map(questionById).filter(Boolean);
             const weakMode = st.source === '__weak', isBook = st.source && !st.source.startsWith('__');
             $('readCount').textContent = `${qs.length.toLocaleString('ja-JP')} 問`;
-            $('readFootNote').textContent = weakMode
-                ? '苦手リスト（読むだけ）。P-UP で○になると卒業、または ⚠ ボタンで外す'
-                : '読むだけなので等級は変わりません ・ 「☑ 選択」を押すと、番号の範囲（例: 51〜100番）でも選べます。マウスならドラッグで囲んでもOK';
+            $('readFootNote').textContent = 'P-UP で○になると卒業、または ⚠ ボタンで外す';
+            $('readFootNote').classList.toggle('hidden', !weakMode);
+            $('readFilters').classList.toggle('hidden', !readState.open);
             const act = (on, label, cls = '') => `<button onclick="${on}" class="read-act ${cls}">${label}</button>`;
             const esc = isBook ? escapeAttr(st.source) : '';
             const prog = isBook ? sourceProgress(st.source) : null;
-            $('readActions').innerHTML = [
-                qs.length && !st.selecting ? act('setReadSelecting(true)', '☑ 選択') : '',
-                st.selecting ? act('selectAllVisible()', '☑ 全て選択') : '',
-                st.selecting && qs.length ? `<form class="read-range" novalidate onsubmit="event.preventDefault(); readPickRange(this)"><input type="number" inputmode="numeric" min="1" max="${qs.length}" placeholder="1" aria-label="最初の番号">〜<input type="number" inputmode="numeric" min="1" max="${qs.length}" placeholder="${qs.length}" aria-label="最後の番号">番<button class="read-act">選ぶ</button></form>` : '',
-                st.selecting ? act('setReadSelecting(false)', '✕ 選択をやめる') : '',
-                isBook ? act(`openAddTo(event, '${esc}')`, '＋ 問題を追加') : '',
-                isBook ? act(`openSourceMetaModal(event, '${esc}')`, '⚙ 属性') : '',
-                prog?.draftable ? act(`draftSource(event, '${esc}')`, '🎯 仕分けの続き', 'is-main')
-                    : prog?.unsent ? act(`sendSourceToDraft(event, '${esc}')`, '🎯 仕分けに送る', 'is-main') : '',
-                prog?.learning ? act(`trainSource(event, '${esc}', 'learn')`, `🔥 P-UP ${prog.learning}`) : ''
-            ].join('');
+            $('readBook').innerHTML = isBook ? act(`openAddTo(event, '${esc}')`, '＋ 追加') + act(`openSourceMetaModal(event, '${esc}')`, '属性') : '';
+            const fl = readFilterLabel();
+            $('readActions').innerHTML = (st.selecting ? [
+                act('selectAllVisible()', '全て'),
+                qs.length ? `<form class="read-range" novalidate onsubmit="event.preventDefault(); readPickRange(this)"><input type="number" inputmode="numeric" min="1" max="${qs.length}" placeholder="1" aria-label="最初の番号">〜<input type="number" inputmode="numeric" min="1" max="${qs.length}" placeholder="${qs.length}" aria-label="最後の番号">番<button class="read-act">選ぶ</button></form>` : '',
+                act('setReadSelecting(false)', 'やめる')
+            ] : [
+                prog?.unsent ? act(`sendSourceToDraft(event, '${esc}')`, `仕分けに送る ${prog.unsent}`, 'is-main') : '',
+                act('toggleReadFilters()', `${fl} ${st.open ? '▴' : '▾'}`, fl !== '絞り込み' ? 'is-on' : ''),
+                act('toggleReadHide(!settings.readHide)', '答えを隠す', settings.readHide ? 'is-on' : ''),
+                qs.length ? act('setReadSelecting(true)', '☑ 選択') : ''
+            ]).join('');
             $('readEmpty').classList.toggle('hidden', qs.length > 0);
             $('readEmpty').textContent = weakMode ? '苦手リストは空です 🎉 P-UP・D-MENU で×になった問題がここに集まります。' : 'この条件の問題はありません。';
             $('readList').innerHTML = qs.slice(0, st.shown).map((q, i) => readRow(q, i + 1)).join('');
@@ -6591,6 +6581,21 @@ $('openImportModalBtn').addEventListener('click', () => {
                 return c ? (c[0] > 6 ? '…' : '') + s.slice(Math.max(0, c[0] - 6), c[1] + 6) + (c[1] + 6 < s.length ? '…' : '') : '';
             }).join('　');
         }
+        // ふりがなと文字の基準線の間を、文字の大きさの 0.94 倍にそろえる（くっつかない範囲でいちばん近い）。
+        // 何もしないときの位置はフォントやブラウザで違うので、一度だけ見えないところで測って決める
+        function fitRuby() {
+            const p = document.createElement('p'), m = '<i style="display:inline-block;width:0;height:0"></i>';
+            p.className = 'q-text q-probe';
+            p.style.fontSize = '100px';
+            p.innerHTML = `<ruby>漢${m}<rt style="top:0">か${m}</rt></ruby>`;
+            document.body.appendChild(p);
+            const [a, b] = [...p.querySelectorAll('i')].map(i => i.getBoundingClientRect().bottom);
+            p.remove();
+            const up = (a - b) / 100;
+            if (up > -1 && up < 3) document.documentElement.style.setProperty('--rt', `${((up - .94) * 2).toFixed(3)}em`);
+        }
+        fitRuby();
+        document.fonts?.ready.then(fitRuby);
         function tokenHtml(t) { const h = t.rt ? `<ruby>${escapeHtml(t.s)}<rt>${escapeHtml(t.rt)}</rt></ruby>` : escapeHtml(t.s); return t.f ? `<span class="fm ${t.f}">${h}</span>` : h; }
         function rubyHtml(text) { return rubyTokens(text).map(tokenHtml).join(''); }
         // 改行してよいところ（かたまりの番号 → 切りにくさ。0 がいちばん切りやすい）。言葉の途中と、助詞・「。」などの前では改行しない
@@ -6899,8 +6904,9 @@ $('openImportModalBtn').addEventListener('click', () => {
             let k = Number(hit.dataset.k) + (x > r.left + r.width / 2 ? 1 : 0);
             // ふりがなのところを触った → ふりがなの文字と文字の間に入れる
             const rt = hit.querySelector('rt');
-            if (rt && y <= rt.getBoundingClientRect().bottom) {
-                const cs = [...rt.querySelectorAll('[data-r]')], mid = c => { const b = c.getBoundingClientRect(); return b.left + b.width / 2; };
+            const cs = rt ? [...rt.querySelectorAll('[data-r]')] : [];
+            if (cs.length && y <= cs[0].getBoundingClientRect().bottom) {
+                const mid = c => { const b = c.getBoundingClientRect(); return b.left + b.width / 2; };
                 const n = cs.filter(c => mid(c) < x).length;
                 k = n === cs.length ? Number(hit.dataset.k) + 1 : +(Number(hit.dataset.k) + n / cs.length).toFixed(4);
             }
