@@ -567,18 +567,6 @@
         .snd-type { display: block; padding: .7rem .8rem; text-align: left; background: #121212; border: 1px solid #2b2b2b; color: #cbd5e1; cursor: pointer; } .snd-type.is-on { border-color: #e0c36a; background: #1f1a0c; color: #fde68a; }
         .snd-type b { display: block; font-size: 15px; } .snd-type small { font-size: 11px; color: #94a3b8; }
         @media (min-width: 640px) { #bgmRows > p { grid-column: 1 / -1; } }
-        /* STREAKS */
-        .st-tile { padding: .6rem .7rem; background: rgba(10, 10, 10, .6); border: 1px solid #262626; border-top: 2px solid #333; }
-        .st-tile.is-done { border-top-color: #34d399; }
-        .st-tile.is-wait { border-top-color: #f59e0b; }
-        .st-dots { display: flex; gap: 2px; margin-top: .35rem; }
-        .st-dot { flex: 1; height: 5px; background: #1f1f1f; }
-        .st-dot.is-on { background: #34d399; }
-        .st-train .st-dot.is-on { background: #fb923c; } .st-review .st-dot.is-on { background: #a78bfa; } .st-sort .st-dot.is-on { background: #22d3ee; } .st-goal .st-dot.is-on { background: #fbbf24; }
-        .st-dot.is-today { outline: 1px solid #666; outline-offset: 1px; }
-        .st-ok { color: #6ee7b7; font-weight: 700; }
-        .st-wait { color: #fcd34d; font-weight: 700; }
-        .st-none { color: #737373; }
         .zone-label { opacity: .75; }
 
         /* タブ・ボタン: 選択中だけ控えめに色を付ける */
@@ -1578,11 +1566,6 @@
                     </div>
                     <div id="goalPanel" class="mt-2 space-y-3"></div>
                 </div>
-                <!-- 連続日数 -->
-                <div class="mt-5">
-                    <p class="font-game text-[11px] tracking-[.3em] text-emerald-300">STREAKS <span class="font-sans tracking-normal text-slate-500">（1日1回で つながる）</span></p>
-                    <div id="streakGrid" class="mt-2 grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
-                </div>
             </section>
 
             <section class="hud border border-violet-400/25 bg-slate-950/80 p-4 sm:p-5 space-y-6">
@@ -2343,8 +2326,6 @@ service cloud.firestore {
             if (typeof storeReady !== 'undefined' && storeReady && !syncApplying) {
                 const pd = masteredQuestionIds.size, key = dateKey(), l = studyLog[key];
                 let changed = false;
-                // ログインした日（連続ログイン用）
-                if (!l?.in) { todayEntry().in = 1; changed = true; }
                 // その日の最初の D（前の日の記録がないときの「今日の D の増え」の基準）
                 if (l?.d0 == null && prevDScore(key) == null) { todayEntry().d0 = typeof l?.d === 'number' ? l.d : dNow; changed = true; }
                 if (!l || l.pd !== pd || l.d !== dNow) { const t = todayEntry(); t.pd = pd; t.d = dNow; changed = true; }
@@ -3000,13 +2981,6 @@ $('openImportModalBtn').addEventListener('click', () => {
         }
         function isActiveDay(entry) {
             return !!entry && ((entry.reviews || 0) + (entry.drafted || 0) + (entry.gained || 0)) > 0;
-        }
-        function getDayStreak() {
-            const d = new Date();
-            if (!isActiveDay(studyLog[dateKey(d)])) d.setDate(d.getDate() - 1);
-            let n = 0;
-            while (isActiveDay(studyLog[dateKey(d)])) { n++; d.setDate(d.getDate() - 1); }
-            return n;
         }
         // 出題中はポップアップを出さない（実績・レベルアップなどは出題が終わってから）
         let toastQueue = [];
@@ -3703,6 +3677,10 @@ $('openImportModalBtn').addEventListener('click', () => {
             let g = settings.goals;
             if (!g || typeof g !== 'object') {
                 g = JSON.parse(JSON.stringify(GOAL_DEF));
+                // まだ決めていない人は、ふだん回す量から（1日60問で PD 10・D 5）
+                const v = dailyVolume();
+                g.day = { pd: Math.max(2, Math.round(v / 6)), d: Math.max(1, Math.round(v / 12)) };
+                g.week = { pd: g.day.pd * 6, d: g.day.d * 6 };
                 if (settings.goalKind === 'pd' && Number(settings.goalN) > 0) g.day.pd = Math.round(Number(settings.goalN)); // 旧: PD 獲得数の目標
                 // ここで settings には入れない（まだ決めていない端末の初期値が、ほかの端末で決めた目標を上書きしてしまうため）
             }
@@ -3810,64 +3788,6 @@ $('openImportModalBtn').addEventListener('click', () => {
             if (!dayHit(gn, goal)) return Math.min(99, Math.floor(dayProgress(gn, goal) * 100));
             const parts = ['pd', 'd'].filter(k => goal[k]).map(k => gn[k] / goal[k]);
             return Math.floor(parts.reduce((a, b) => a + b, 0) / parts.length * 100 + 1e-9);
-        }
-        // 目標を達成した日（gh）の連続
-        function goalStreak() {
-            const d = new Date();
-            if (!studyLog[dateKey(d)]?.gh) d.setDate(d.getDate() - 1);
-            let n = 0;
-            while (studyLog[dateKey(d)]?.gh) { n++; d.setDate(d.getDate() - 1); }
-            return n;
-        }
-        // 直近 n 日の1日あたりの増え方
-        // ==================== 連続日数（ログイン・P-UP・D-MENU・SORTING・目標） ====================
-        const STREAKS = [
-            { key: 'login', icon: '🔑', name: 'ログイン', test: l => !!l && (!!l.in || isActiveDay(l)), hint: 'アプリを開くだけ' },
-            { key: 'sort', icon: '🎯', name: 'SORTING', test: l => (l?.drafted || 0) > 0, hint: '1問でも仕分ければ' },
-            { key: 'train', icon: '🔥', name: 'P-UP', test: l => (l?.tr || 0) > 0, hint: '1問でも回せば' },
-            { key: 'review', icon: '💎', name: 'D-MENU', test: l => (l?.rv || 0) > 0, hint: '1問でも回せば' },
-            { key: 'goal', icon: '🏁', name: '今日の目標', test: l => !!l?.gh, hint: 'PD・D の目標を達成すれば' }
-        ];
-        // 今の連続（今日まだでも、昨日まで続いていれば数える）
-        function streakInfo(s) {
-            const d = new Date();
-            const today = s.test(studyLog[dateKey(d)]);
-            if (!today) d.setDate(d.getDate() - 1);
-            let n = 0;
-            while (s.test(studyLog[dateKey(d)])) { n++; d.setDate(d.getDate() - 1); }
-            // いちばん長かった連続
-            let best = 0, run = 0, prev = null;
-            Object.keys(studyLog).sort().forEach(k => {
-                if (!s.test(studyLog[k])) { run = 0; prev = k; return; }
-                const t = new Date(k + 'T12:00:00');
-                run = prev && s.test(studyLog[prev]) && Math.round((t - new Date(prev + 'T12:00:00')) / DAY_MS) === 1 ? run + 1 : 1;
-                prev = k;
-                if (run > best) best = run;
-            });
-            return { n, today, best: Math.max(best, n) };
-        }
-        function streakDots(s, days = 14) {
-            let h = '';
-            for (let i = days - 1; i >= 0; i--) { const ok = s.test(studyLog[keyDaysAgo(i)]); h += `<i class="st-dot ${ok ? 'is-on' : ''} ${i === 0 ? 'is-today' : ''}"></i>`; }
-            return h;
-        }
-        function streaksHtml() {
-            return STREAKS.map(s => {
-                const st = streakInfo(s);
-                const status = st.today ? '<span class="st-ok">今日 ✓</span>'
-                    : st.n ? `<span class="st-wait">今日やれば ${st.n + 1}日に</span>` : `<span class="st-none">${s.hint}スタート</span>`;
-                return `<div class="st-tile st-${s.key} ${st.today ? 'is-done' : st.n ? 'is-wait' : ''}">
-                    <div class="flex items-center justify-between gap-1"><span class="text-[11px] font-bold text-slate-300 truncate">${s.icon} ${s.name}</span><span class="text-[9px] text-slate-500 font-game shrink-0">BEST ${st.best}</span></div>
-                    <p class="mt-0.5"><span class="font-game text-2xl font-black text-white tabular-nums">${st.n}</span><span class="text-[11px] text-slate-400 ml-0.5">日連続</span></p>
-                    <div class="st-dots">${streakDots(s)}</div>
-                    <p class="text-[10px] mt-1">${status}</p></div>`;
-            }).join('');
-        }
-        // トレーナー用: 今日まだで、続いている連続のうちいちばん長いもの
-        function streakAtRisk() {
-            return STREAKS.filter(s => s.key === 'train' || s.key === 'review' || s.key === 'sort')
-                .map(s => ({ s, st: streakInfo(s) })).filter(x => !x.st.today && x.st.n >= 2)
-                .sort((a, b) => b.st.n - a.st.n)[0] || null;
         }
         // 直近 n 日（今日を入れて）の増え方。使い始めてまだ n 日たっていなければ、その日数で割る
         function recentPace(n = 7, genre = '') {
@@ -4020,8 +3940,6 @@ $('openImportModalBtn').addEventListener('click', () => {
             const now = { pd, d }, eg = effGoal(), tg = todayGains(now), done = dayHit(tg, eg.day);
             const gp = $('goalPanel');
             if (gp) gp.innerHTML = goalPanelHtml(now, eg, tg);
-            const sg = $('streakGrid');
-            if (sg && document.body.dataset.screen === 'records') sg.innerHTML = streaksHtml();
             renderHome({ counts, pd, d, eg, tg, done });
         }
         // 目標のバー1本
@@ -4148,7 +4066,8 @@ $('openImportModalBtn').addEventListener('click', () => {
                 `<div><span class="truncate">${up ? '🎉 ' : ''}${escapeHtml(s)}</span><span class="flex items-center gap-2 shrink-0"><span class="font-game text-[10px] text-slate-500">${masteryNext(m)}</span>${masteryBadge(m.lv, up)}</span></div>`).join('');
         }
         // ==================== 何問回すか（0 = 全部） ====================
-        const COUNT_OPTS = [10, 20, 30, 50, 100];
+        // 選べる数も、ふだんたくさん回す人には大きめを出す
+        function countOpts() { return dailyVolume() >= 200 ? [20, 50, 100, 200, 300] : [10, 20, 30, 50, 100]; }
         function runCount(kind) { const v = settings[kind + 'Count']; return v === 0 ? 0 : (Number(v) || 20); }
         function effCount(kind, avail) { const n = runCount(kind); return n && n < avail ? n : avail; }
         function takeCount(ids, kind) { return ids.slice(0, effCount(kind, ids.length)); }
@@ -4157,9 +4076,9 @@ $('openImportModalBtn').addEventListener('click', () => {
             row.classList.toggle('hidden', !avail);
             if (!avail) return;
             const eff = effCount(kind, avail), rc = runCount(kind);
-            const custom = rc && !COUNT_OPTS.includes(rc); // 自分で入れた数
+            const opts = countOpts(), custom = rc && !opts.includes(rc); // 自分で入れた数
             row.innerHTML = '<span class="setup-label font-game mr-1">COUNT</span>' +
-                COUNT_OPTS.filter(n => n < avail).map(n => `<button class="count-chip ${n === eff && !custom ? 'is-on' : ''}" onclick="setRunCount('${kind}', ${n})">${n}</button>`).join('') +
+                opts.filter(n => n < avail).map(n => `<button class="count-chip ${n === eff && !custom ? 'is-on' : ''}" onclick="setRunCount('${kind}', ${n})">${n}</button>`).join('') +
                 `<button class="count-chip ${eff === avail && !(custom && rc < avail) ? 'is-on' : ''}" onclick="setRunCount('${kind}', 0)"><span class="jp">全部</span> ${avail}</button>` +
                 `<input type="number" min="1" max="9999" inputmode="numeric" class="count-in ${custom && rc < avail ? 'is-on' : ''}" placeholder="自由" value="${custom ? rc : ''}" title="好きな数を入れて Enter" onchange="setRunCount('${kind}', Number(this.value) > 0 ? this.value : 20)" onkeydown="if (event.key === 'Enter') this.blur()">`;
         }
@@ -4397,6 +4316,9 @@ $('openImportModalBtn').addEventListener('click', () => {
             else excludeQuestion(id);
             st.c[choice]++;
             todayEntry().drafted = (todayEntry().drafted || 0) + 1;
+            const lg = todayEntry(); // dk / dn = 「わかる」の数 / 仕分けた数（この人の「わかる」の割合を見る）
+            lg.dn = (lg.dn || 0) + 1;
+            if (choice === 'known') lg.dk = (lg.dk || 0) + 1;
             commitTierChanges();
             // 操作のたびのポップアップは出さない（矢印のエフェクトで知らせる）
             st.i++;
@@ -4413,6 +4335,8 @@ $('openImportModalBtn').addEventListener('click', () => {
             const log = todayEntry();
             log.gained = h.gained;
             log.drafted = Math.max(0, (log.drafted || 0) - 1);
+            log.dn = Math.max(0, (log.dn || 0) - 1);
+            if (h.choice === 'known') log.dk = Math.max(0, (log.dk || 0) - 1);
             st.c[h.choice] = Math.max(0, st.c[h.choice] - 1);
             st.i = Math.max(0, st.ids.lastIndexOf(h.id) >= 0 ? st.ids.lastIndexOf(h.id) : st.i - 1);
             st.quit = false;
@@ -5319,8 +5243,6 @@ $('openImportModalBtn').addEventListener('click', () => {
             setIndex().forEach((ids, s) => { if (masteryInfo(ids).lv === LV_AD) out.add(s); });
             return out;
         }
-        const LOW_MANY = 40; // SILVER・BRONZE がこれ以上あったら「溜まっている」
-        const KNOWN_RATE = .35; // 仕分けで「わかる」になる割合のめやす
         // onlyAd: D-plus で true = AD の問題集だけ / false = AD 以外だけ
         function menuPool(kind, onlyAd = false) {
             if (kind === 'sort') return draftCandidates('new');
@@ -5335,14 +5257,22 @@ $('openImportModalBtn').addEventListener('click', () => {
             });
             return out;
         }
+        // D-plus の選び方: 忘れそうな順だけだと、溜まったときに間隔の短い問題ばかりになる。
+        // 3問に1問は、復習どきの中から「いちばん長く見ていない問題」を入れる
+        function pickDplus(pool, n) {
+            const due = sortByDue(pool);
+            const old = due.filter(id => dueScore(id) >= 1).sort((a, b) => srsLast(a) - srsLast(b)).slice(0, Math.floor(n / 3));
+            const has = new Set(old);
+            return shuffle([...old, ...due.filter(id => !has.has(id)).slice(0, Math.max(0, n - old.length))]);
+        }
         function menuIds(kind, n, mix, adN = 0) {
             const pool = menuPool(kind);
             if (kind === 'sort') return pool.slice(0, n);
             if (kind === 'dup') return sortByDue(pool).slice(0, n);
             if (kind === 'dplus') {
-                const base = sortByDue(pool), ad = sortByDue(menuPool(kind, true));
+                const base = pool, ad = menuPool(kind, true);
                 const k = Math.max(Math.min(adN, n), n - base.length); // AD 以外が足りなければ AD で埋める
-                return [...base.slice(0, n - Math.min(k, ad.length)), ...ad.slice(0, k)];
+                return [...pickDplus(pool, n - Math.min(k, ad.length)), ...pickDplus(ad, k)];
             }
             // P-UP: 決めた割合（mix = [GOLD, SILVER, BRONZE]）で、それぞれ忘れそうな順に取ってから混ぜる。
             // 途中でやめても下の等級だけ残らないように、等級の順には並べない
@@ -5364,47 +5294,73 @@ $('openImportModalBtn').addEventListener('click', () => {
             for (let i = 0; i < 14; i++) { const l = studyLog[keyDaysAgo(i)]; rv += l?.reviews || 0; co += l?.correct || 0; }
             return rv >= 20 ? Math.min(.95, Math.max(.3, co / rv)) : .7;
         }
-        // 今日のメニューを組む
+        // その人がふだん1日に回す量（解いた数＋仕分けた数）。メニューの問題数は、ぜんぶこれを基準に決める。
+        // 回した日だけを新しい順に10日まで見て、真ん中より少し多い日を取る（休んだ日や少しだけの日に引っぱられない）。
+        // 記録が3日分たまるまでは、START_VOL から少しずつ寄せる
+        const START_VOL = 60;
+        function dayVolume(l) { return (l?.reviews || 0) + (l?.drafted || 0); }
+        function dailyVolume() {
+            const days = [];
+            for (let i = 1; i <= 21 && days.length < 10; i++) { const n = dayVolume(studyLog[keyDaysAgo(i)]); if (n) days.push(n); }
+            if (!days.length) return START_VOL;
+            days.sort((a, b) => b - a);
+            const usual = days[Math.floor((days.length - 1) * .35)], k = Math.min(1, days.length / 3);
+            return Math.round(Math.min(1500, Math.max(15, START_VOL * (1 - k) + usual * k)));
+        }
+        // 仕分けで「わかる」になる割合（直近14日の実績。少ないうちは .35 とみなす）
+        function knownRate() {
+            let n = 0, k = 0;
+            for (let i = 0; i < 14; i++) { const l = studyLog[keyDaysAgo(i)]; n += l?.dn || 0; k += l?.dk || 0; }
+            return Math.min(.95, Math.max(.1, (k + .35 * 20) / (n + 20)));
+        }
+        // 今日のメニューを組む。まず今日1日分のほしい量を出し、ふだんの量に収まるように縮めてから、1セット分に分ける
         function planMenu() {
             const now = scoreNow(), eg = effGoal(), tg = todayGains(now);
             const pdLeft = Math.max(0, eg.day.pd - tg.pd), dLeft = Math.max(0, eg.day.d - tg.d);
-            const acc = recentAcc();
-            const plat = menuPool('dup'), dia = menuPool('dplus'), learn = menuPool('train'), draft = menuPool('sort').length, adPool = menuPool('dplus', true);
-            const diaDue = dia.filter(id => dueScore(id) >= 1).length, platDue = plat.filter(id => dueScore(id) >= 1).length;
+            const acc = recentAcc(), known = knownRate(), vol = dailyVolume(), part = r => Math.max(1, Math.round(vol * r));
+            const isDue = id => dueScore(id) >= 1;
+            const plat = menuPool('dup'), learn = menuPool('train'), draft = menuPool('sort').length, adPool = menuPool('dplus', true);
+            const diaDue = menuPool('dplus').filter(isDue).length, platDue = plat.filter(isDue).length, adDue = adPool.filter(isDue).length;
             const gold = learn.filter(id => getTier(id) === T_GOLD).length;
             const bronze = learn.filter(id => getTier(id) === T_BRONZE).length, silver = learn.length - gold - bronze, low = bronze + silver;
             const easy = !pdLeft && !dLeft; // 今日の目標は達成済み → 軽いおかわり
-            const keep = Math.min(diaDue, easy ? 10 : 20);
-            const dup = Math.min(plat.length, dLeft ? Math.ceil(dLeft / acc) + 2 : Math.min(platDue, easy ? 10 : 5), 60);
-            const goldN = Math.min(gold, pdLeft ? Math.ceil(pdLeft / acc) + 2 : 0, 60);
-            const pdFromGold = Math.round(goldN * acc);
-            let sortN = 0;
-            // 仕分けの「わからない」は BRONZE になる → 下の等級が溜まっているときは、新しい問題を増やしすぎない
-            const sortMax = low >= LOW_MANY * 2 ? 5 : low >= LOW_MANY ? 15 : 50;
-            if (pdLeft > pdFromGold && draft) sortN = Math.min(draft, Math.ceil((pdLeft - pdFromGold) / KNOWN_RATE), sortMax);
-            if (low < 20 && draft) sortN = Math.max(sortN, Math.min(draft, easy ? 5 : 10)); // 鍛える問題を切らさない
-            // SILVER・BRONZE も毎日育てて、次の GOLD を切らさない。溜まっている分を1週間くらいで1周するめやす。
-            // GOLD の手持ちが3日分より少ないときは多めに
+            // 忘れかけの DIAMOND: 休んだりして溜まった分は5日くらいに分けて取り返す（ふだんの量の4割まで）
+            let keep = Math.min(diaDue, easy ? part(.12) : Math.min(part(.4), Math.max(part(.2), Math.ceil(diaDue / 5))));
+            // AD の問題集は優先度低め。忘れかけがあれば少し、なければ目標達成後のおまけに
+            let adN = Math.min(adPool.length, Math.max(Math.min(adDue, part(easy ? .15 : .1)), easy ? part(.06) : 0));
+            let dup = Math.min(plat.length, dLeft ? Math.ceil(dLeft / acc) + 2 : Math.min(platDue, part(easy ? .12 : .07)));
+            let gN = Math.min(gold, pdLeft ? Math.ceil(pdLeft / acc) + 2 : easy ? part(.06) : 0);
+            // SILVER・BRONZE も毎日育てて、次の GOLD を切らさない。1週間くらいで1周するめやす。GOLD の手持ちが3日分より少ないときは多めに
             const goldShort = gold < Math.ceil((eg.day.pd || 0) / acc) * 3;
-            const grow = Math.min(low, Math.max(easy ? 10 : goldShort ? 15 : 8, Math.min(Math.ceil(low / 7), easy ? 15 : goldShort ? 40 : 30)));
+            const grow = Math.min(low, Math.min(part(easy ? .2 : goldShort ? .4 : .3), Math.max(part(easy ? .12 : goldShort ? .2 : .12), Math.ceil(low / 7))));
             let bN = Math.min(bronze, Math.round(grow * (low ? bronze / (bronze + silver * 2) : 0))); // GOLD に近い SILVER を少し多めに
-            const sN = Math.min(silver, grow - bN);
+            let sN = Math.min(silver, grow - bN);
             bN = Math.min(bronze, grow - sN);
-            const gN = goldN || Math.min(gold, easy ? 5 : 0);
-            const mix = [gN, sN, bN], train = gN + sN + bN;
-            // AD の問題集は優先度低め。忘れかけがあれば少し、なければ目標達成後のおまけに 5問
-            const adDue = adPool.filter(id => dueScore(id) >= 1).length;
-            const adN = Math.min(adPool.length, Math.max(Math.min(adDue, easy ? 15 : 8), easy ? 5 : 0));
+            // 仕分けの「わからない」は BRONZE になる → 育てきれないほど溜まっているとき（その人の量で何日分か）は、新しい問題を増やしすぎない
+            // 「わかる」が多い人は、仕分けがいちばん PD につながるので、ゆるめる
+            const lowDays = low / part(.25), many = 10 + 20 * Math.max(0, known - .35), sortMax = part(lowDays >= many * 2 ? .1 : lowDays >= many ? .3 : .6);
+            let sortN = 0;
+            if (pdLeft > gN * acc && draft) sortN = Math.min(draft, Math.ceil((pdLeft - gN * acc) / known), sortMax);
+            if (low < part(.3) && draft) sortN = Math.max(sortN, Math.min(draft, part(easy ? .08 : .15))); // 鍛える問題を切らさない
+            // 目標が高いときも、ふだんの3割増しまで。今日もう回した分は引く（ただし、もう少しやりたい人のために2割は出す）
+            const want = keep + adN + dup + gN + sN + bN + sortN;
+            const today = Math.min(want, Math.max(Math.round(vol * 1.3) - dayVolume(todayLog()), part(.2)));
+            const own = keep + adN, ownN = Math.min(own, Math.round(today * .4), today), rest = want - own;
+            const r1 = own ? Math.max(ownN, today - rest) / own : 0, r2 = rest ? (today - own * r1) / rest : 0; // 守る分を先に、残りを同じ割合で縮める
+            // 多い日は、途中で区切れるように何セットかに分ける（1セットは、ふだんの量の3分の1くらい・60〜200問）
+            const size = Math.min(200, Math.max(60, vol / 3)), sets = Math.max(1, Math.round(today / size - .2));
+            const cut = (n, r) => n * r ? Math.max(1, Math.round(n * r / sets)) : 0;
+            keep = cut(keep, r1); adN = cut(adN, r1); dup = cut(dup, r2); gN = cut(gN, r2); sN = cut(sN, r2); bN = cut(bN, r2); sortN = cut(sortN, r2);
             // D-plus は忘れかけを守るために最初。AD のおさらいだけのときは最後
             const dplus = { kind: 'dplus', n: keep + adN, ad: adN, gain: null };
             const steps = [
                 ...(keep ? [dplus] : []),
                 { kind: 'dup', n: dup, gain: { d: Math.round(dup * acc) } },
-                { kind: 'train', n: train, mix, gain: { pd: pdFromGold } },
-                { kind: 'sort', n: sortN, gain: { pd: Math.round(sortN * KNOWN_RATE) } },
+                { kind: 'train', n: gN + sN + bN, mix: [gN, sN, bN], gain: { pd: pdLeft ? Math.round(gN * acc) : 0 } },
+                { kind: 'sort', n: sortN, gain: { pd: Math.round(sortN * known) } },
                 ...(keep ? [] : [dplus])
             ].filter(s => s.n > 0).map(s => ({ ...s, mode: MENU_MODE[s.kind] }));
-            return { low, bronze, grow, held: sortMax < 50 && draft > 0, steps, now, eg, tg, pdLeft, dLeft, easy, acc, diaDue, platDue, gold, adDue, ad: adPool.length, learn: learn.length, draft, plat: plat.length, weak: weakIds().length };
+            return { vol, today, want, sets, lowDays, keep, low, bronze, grow: sN + bN, held: lowDays >= many && draft > 0, steps, now, eg, tg, pdLeft, dLeft, easy, acc, diaDue, platDue, gold, adDue, ad: adPool.length, learn: learn.length, draft, plat: plat.length, weak: weakIds().length };
         }
         function trainerGreeting() {
             const h = new Date().getHours();
@@ -5421,19 +5377,19 @@ $('openImportModalBtn').addEventListener('click', () => {
             if (L) {
                 const lp = longPace(L, p.now, p.tg), rp = recentPace(7, L.genre);
                 const behind = (lp.pd && rp.pd < lp.pd * .9) || (lp.d && rp.d < lp.d * .9);
-                lines.push(`「${L.name}」${L.genre ? `（${L.genre}）` : ''}まであと ${lp.left}日。1日 PD ${lp.pd}・D ${lp.d} のペースが必要。${behind ? '最近は少し足りてないから、今日で取り返そう。' : 'いまのペースなら間に合う、この調子！'}`);
+                lines.push(`「${L.name}」${L.genre ? `（${L.genre}）` : ''}まであと ${lp.left}日。${behind ? '最近は少し足りてないけど、できる日に少しずつ取り返せば大丈夫。' : 'いまのペースなら間に合う、この調子！'}`);
             }
             if (p.easy) lines.push('今日の目標はもう達成！ここからはおまけ。軽くいこう。');
-            else lines.push(`今日は ${[p.pdLeft ? `PD あと ${p.pdLeft}` : '', p.dLeft ? `D あと ${p.dLeft}` : ''].filter(Boolean).join('・')}。${p.dLeft && p.plat ? 'D は PLATINA の復習で、' : ''}${p.pdLeft && p.gold ? 'PD は GOLD を中心に狙う。' : ''}`);
-            if (p.low >= LOW_MANY) lines.push(`BRONZE・SILVER が ${p.low}問 溜まってるね。今日は ${p.grow}問 育てて GOLD を増やそう。${p.held ? '新しい仕分けは少なめにしておくよ。' : ''}`);
-            const risk = streakAtRisk();
-            if (risk) lines.push(`${risk.s.name} ${risk.st.n}日連続中。今日も1問やれば ${risk.st.n + 1}日につながるよ。`);
-            if (p.diaDue >= 5) lines.push(`DIAMOND の忘れかけが ${p.diaDue}問。D を減らさないように先に守っておこう。`);
-            if (p.pdLeft && p.gold < p.pdLeft && !p.draft && p.low < 20) lines.push('GOLD が少ないので PD は伸びにくいかも。SHELF で新しい問題集を仕分けに送っておくと◎');
+            else if (p.sets === 1) lines.push(`今日は ${[p.pdLeft ? `PD あと ${p.pdLeft}` : '', p.dLeft ? `D あと ${p.dLeft}` : ''].filter(Boolean).join('・')}。`);
+            if (p.sets > 1) lines.push(`いつもの量（1日 ${p.vol}問くらい）に合わせて、今日はあと ${p.today}問くらい。${p.sets}セットに分けるね。${!p.easy && !L && p.want > p.today * 1.2 ? '目標には少し足りないけど、できる日に上乗せすれば大丈夫。' : ''}`);
+            if (p.lowDays >= 3) lines.push(`BRONZE・SILVER が ${p.low}問 溜まってるね。${p.sets > 1 ? 'このセットで' : '今日は'} ${p.grow}問 育てて GOLD を増やそう。${p.held ? '新しい仕分けは少なめにしておくよ。' : ''}`);
+            if (p.diaDue > p.keep) lines.push(`DIAMOND の忘れかけが ${p.diaDue}問。${p.sets > 1 ? 'このセット' : '今日'}は ${p.keep}問 だけ守ろう。残りは少しずつ分けて出すよ。`);
+            else if (p.diaDue >= 5) lines.push(`DIAMOND の忘れかけが ${p.diaDue}問。D を減らさないように先に守っておこう。`);
+            if (p.pdLeft && p.gold < p.pdLeft && !p.draft && p.low < p.vol * .3) lines.push('GOLD が少ないので PD は伸びにくいかも。SHELF で新しい問題集を仕分けに送っておくと◎');
             else if (!p.draft && p.learn < 10) lines.push('仕分け待ちがないね。次の問題集を送っておくと、メニューが組みやすいよ。');
             const adStep = p.steps.find(s => s.kind === 'dplus' && s.ad);
             if (adStep) lines.push(`D-plus では、AD になった問題集からも ${adStep.ad}問 おさらいするよ。`);
-            return lines.slice(0, 5);
+            return lines.slice(0, 4);
         }
         function gainTag(g) {
             if (!g) return '';
@@ -5590,9 +5546,10 @@ $('openImportModalBtn').addEventListener('click', () => {
                 const dpd = now.pd - menuRun.start.pd, dd = now.d - menuRun.start.d;
                 const hit = dayHit(tg, eg.day);
                 const left = [eg.day.pd > tg.pd ? `PD あと ${eg.day.pd - tg.pd}` : '', eg.day.d > tg.d ? `D あと ${eg.day.d - tg.d}` : ''].filter(Boolean).join('・');
-                target.innerHTML = `<div class="trainer-head">${trainerFace('happy')}<div class="trainer-bubble">${react ? escapeHtml(react) + '<br>' : ''}<b class="text-amber-200">今日のメニュー完了！おつかれさま。</b><br>メニュー全体で <b class="text-cyan-200">PD ${dpd >= 0 ? '+' : '−'}${Math.abs(dpd)}</b> ・ <b class="text-violet-200">D ${dd >= 0 ? '+' : '−'}${Math.abs(dd)}</b>。${hit ? '今日の目標も達成 ✓' : `今日の目標まで ${left}。`}</div></div>
+                const next = planMenu(), more = !hit && next.steps.length && dayVolume(todayLog()) < next.vol; // まだ今日の分が残っている
+                target.innerHTML = `<div class="trainer-head">${trainerFace('happy')}<div class="trainer-bubble">${react ? escapeHtml(react) + '<br>' : ''}<b class="text-amber-200">${more ? 'このセット完了！ここで休んでも大丈夫。' : '今日のメニュー完了！おつかれさま。'}</b><br>${more ? 'このセット' : 'メニュー全体'}で <b class="text-cyan-200">PD ${dpd >= 0 ? '+' : '−'}${Math.abs(dpd)}</b> ・ <b class="text-violet-200">D ${dd >= 0 ? '+' : '−'}${Math.abs(dd)}</b>。${hit ? '今日の目標も達成 ✓' : `今日の目標まで ${left}。`}</div></div>
                     <ol class="menu-steps">${menuStepsHtml(menuRun.steps, menuRun.steps.length)}</ol>
-                    <div class="flex flex-wrap justify-center gap-2"><button class="trainer-go" onclick="menuEncore()">🍚 おかわり（もう1セット）</button><button class="trainer-sub" onclick="menuRun = null; switchMainMode('records')">📊 ANALYZE で見る</button><button class="trainer-sub" onclick="menuRun = null; switchMainMode('home')">ホームへ</button></div>`;
+                    <div class="flex flex-wrap justify-center gap-2"><button class="trainer-go" onclick="menuEncore()">${more ? '▶ 次のセットへ' : '🍚 おかわり（もう1セット）'}</button><button class="trainer-sub" onclick="menuRun = null; switchMainMode('records')">📊 ANALYZE で見る</button><button class="trainer-sub" onclick="menuRun = null; switchMainMode('home')">ホームへ</button></div>`;
                 return;
             }
             const s = menuRun.steps[menuRun.i];
@@ -5629,9 +5586,9 @@ $('openImportModalBtn').addEventListener('click', () => {
                 return `メニューの途中 ・ 残り ${rest.reduce((a, s) => a + s.n, 0)}問`;
             }
             const p = planMenu();
-            show(p.steps.length ? (todayLog().menus ? 'もう1回 ▶' : 'はじめる ▶') : 'ひらく ▶', p.steps);
+            show(p.steps.length ? (todayLog().menus ? (p.easy || dayVolume(todayLog()) >= p.vol ? 'もう1回 ▶' : '次のセット ▶') : 'はじめる ▶') : 'ひらく ▶', p.steps);
             const today = `今日 PD +${p.tg.pd}/${p.eg.day.pd} ・ D +${Math.max(0, p.tg.d)}/${p.eg.day.d}`;
-            if (todayLog().menus) return `今日のメニュー完了 ✓ ・ ${today}`;
+            if (todayLog().menus) return `${p.easy || dayVolume(todayLog()) >= p.vol || !p.steps.length ? '今日のメニュー完了 ✓' : `${todayLog().menus}セット完了 ✓`} ・ ${today}`;
             if (!p.steps.length) return 'メニューを組む問題がまだありません';
             return `${p.steps.reduce((a, s) => a + s.n, 0)}問 ・ ${today}`;
         }
@@ -5686,10 +5643,10 @@ $('openImportModalBtn').addEventListener('click', () => {
         // iv がまだない問題（前の版のデータ）は、等級と×の残りから間隔を見積もって引き継ぐ
         const SRS_RETRY_DAYS = 10 / 1440; // ×のあと、10分で復習どき
         const SRS_MAYBE_SHORT = 1 / 24;   // ×のすぐあとに△なら1時間後
-        const SRS_MAX_DAYS = 365;
+        const SRS_MAX_DAYS = 120; // どんなに覚えていても、4か月に1回は確かめる（しばらく見ないと忘れるので）
         function srsInterval(e) {
             if (!e || !Number.isInteger(e.t) || e.t < 0) return 0;
-            if (Number.isFinite(e.iv) && e.iv > 0) return e.iv;
+            if (Number.isFinite(e.iv) && e.iv > 0) return Math.min(SRS_MAX_DAYS, e.iv); // 前の版でもっと長くなっていた問題も
             return reviewIntervalDays(e);
         }
         function srsEase(e) { return Math.max(1.3, 2.5 - 0.2 * (e.lp || 0)); }
@@ -5714,6 +5671,7 @@ $('openImportModalBtn').addEventListener('click', () => {
                 next = cur < 1 ? (last ? SRS_MAYBE_SHORT : 1) : Math.max(cur, base * 1.2);
             } else {
                 next = cur < 1 ? 1 : Math.max(cur, base * srsEase(e));
+                if (e.t >= T_DIAMOND && !e.lp) next = Math.max(next, 7); // 一度も×なしで DIAMOND になった問題は、1週間あける（復習が膨らみすぎないように）
             }
             e.iv = Math.round(Math.min(SRS_MAX_DAYS, next) * 1e4) / 1e4;
             e.seen = now;
@@ -5969,9 +5927,6 @@ $('openImportModalBtn').addEventListener('click', () => {
 
         function renderStatsPanel() {
             setText('solvedToday', solvedToday().toLocaleString('ja-JP'));
-            const sgEl = $('streakGrid');
-            if (sgEl) sgEl.innerHTML = streaksHtml();
-
             // 成長（過去14日）: PD-SCORE と D-SCORE
             const days = dayStats(matchMedia('(max-width: 640px)').matches ? 8 : 15), view = days.slice(1); // スマホは7日分にして、数字を大きく
             const diff = key => view.map((x, i) => { const p = days[i][key], v = x[key]; return v != null && p != null ? v - p : null; });
@@ -6127,7 +6082,7 @@ $('openImportModalBtn').addEventListener('click', () => {
             renderCoachCard();
             const dueN = isPickup() ? 0 : settings.gymMode === 'review' ? gymScopeIds().filter(id => dueScore(id) >= 1).length : gymScopeIds().filter(isDueReview).length;
             $('gymIdleScope').textContent = isPickup() ? '⚠ 苦手リスト（○で外れる）' : gymGroup().label + ` ・ 復習どき ${dueN}問`;
-            if (!isPickup() && gymOrder() === 'due') $('gymIdleRule').innerHTML += '<br>忘れそうな順（間隔反復）: ×の問題は10分後から先頭に戻る ・ ○は次まで約2.5倍ずつ間をあける（×が多い問題ほどゆっくり）';
+            if (!isPickup() && gymOrder() === 'due') $('gymIdleRule').innerHTML += '<br>忘れそうな順（間隔反復）: ×の問題は10分後から先頭に戻る ・ ○は次まで約2.5倍ずつ間をあける（×が多い問題ほどゆっくり・最長でも4か月）';
             if (settings.practice) $('gymIdleRule').innerHTML = '練習: 等級・復習の間隔・記録は動きません<br>△✕の問題は○になるまでまた出る ・ 終わったら同じ問題をもう一周できる';
             if (settings.gymLoop) $('gymIdleRule').innerHTML += '<br>エンドレス: 同じ' + effCount('gym', n) + '問を、■ 終了を押すまで何周でも回る' + (settings.practice ? '' : ' ・ 等級と記録が動くのは1周目だけ');
             $('gymIdleCount').textContent = n.toLocaleString('ja-JP');
@@ -7716,7 +7671,6 @@ $('openImportModalBtn').addEventListener('click', () => {
             gymRun.ratio = null;
             const e = todayEntry();
             e.reviews = (e.reviews || 0) + 1;
-            if (settings.gymMode === 'review') e.rv = (e.rv || 0) + 1; else e.tr = (e.tr || 0) + 1; // 連続日数用
             if (ok) e.correct = (e.correct || 0) + 1;
             if (!maybe) bumpCombo(ok); // 微妙はコンボを切らない
             round.count++;
@@ -9300,7 +9254,7 @@ $('openImportModalBtn').addEventListener('click', () => {
             const questionTiers = merge3(base?.questionTiers, tL, remote.questionTiers, (l, r) => pickTier(l, r, pickNewer));
             // 学習ログ: 同じ日を両方で変えたら、数の大きい方を項目ごとに
             // 回数（解いた数・PD の増え方など）は、前回の同期から増えた分を両方足す。PD・D そのものや達成の印は大きい方
-            const ADD = new Set(['reviews', 'correct', 'gained', 'drafted', 'menus', 'tr', 'rv', 'pr']);
+            const ADD = new Set(['reviews', 'correct', 'gained', 'drafted', 'dn', 'dk', 'menus', 'tr', 'rv', 'pr']);
             const studyLog = merge3(base?.studyLog, local.studyLog, remote.studyLog, (l, r, day) => {
                 const o = { ...r, ...l }, b = base?.studyLog ? (base.studyLog[day] || {}) : null;
                 const num = v => Number(v) || 0;
