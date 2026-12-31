@@ -506,6 +506,10 @@
         .menu-hide { display: none !important; }
         .menu-gain { margin-left: .4rem; padding: 0 .3rem; font-size: 10px; color: #fde68a; border: 1px solid #5c4d22; white-space: nowrap; }
         .trainer-goal { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .9rem; padding: .45rem .7rem; font-size: 11px; color: #d4d4d4; background: #0f0f0f; border: 1px solid #2a2a2a; }
+        .dtest-row { display: flex; align-items: center; justify-content: space-between; gap: .7rem; padding: .5rem .5rem .5rem .75rem; background: #0b1318; border: 1px solid #28525f; }
+        .dtest-row b { display: block; font-size: 11px; letter-spacing: .06em; color: #a5ecf8; } .dtest-row small { font-size: 11px; color: #9fb0b6; }
+        .dtest-row button { flex-shrink: 0; padding: .6rem .9rem; font-size: .78rem; font-weight: 800; color: #062029; background: #7adcee; border: 0; cursor: pointer; }
+        .dtest-row.is-ok { border-color: #2a2a2a; background: #0f0f0f; } .dtest-row.is-ok button { color: #a3a3a3; background: #111; border: 1px solid #2e2e2e; }
         .trainer-goal-btn { margin-left: auto; padding: .15rem .5rem; font-size: 10px; color: #fde68a; border: 1px solid #5c4d22; background: transparent; cursor: pointer; }
         /* GOALS */
         .goal-box { padding: .7rem .8rem; background: rgba(10, 10, 10, .6); border: 1px solid #262626; }
@@ -772,6 +776,7 @@
         .qe-tools .is-main, .qe-ruby .is-main { border-color: #7c86e0; background: #171a33; color: #fff; }
         .qe-msg { font-size: 11px; color: #fca5a5; text-align: center; } .qe-msg:empty { display: none; }
         .qe-head { font-size: 11px; font-weight: 800; color: #8b93d8; text-align: center; letter-spacing: .04em; }
+        .qe-nl { font-size: 11px; color: #64748b; text-align: center; } @media (pointer: coarse) { .qe-nl { display: none; } }
         .qe-head small { font-weight: 600; color: #64748b; margin-left: .4rem; letter-spacing: 0; }
         .qe-tools button:disabled { opacity: .35; cursor: default; }
         .qe-btns { display: flex; gap: .3rem; flex-shrink: 0; } .qe-btn { white-space: nowrap; } .qe-btn.is-flash { color: #a5f3d0; border-color: #34d399; }
@@ -797,6 +802,7 @@
         .pause-box { display: flex; flex-direction: column; align-items: center; gap: 1rem; width: min(22rem, 90vw); text-align: center; }
         .pause-title { font-size: 2.6rem; font-weight: 900; letter-spacing: .25em; color: #fff; text-shadow: 0 0 24px rgba(129, 140, 248, .55); }
         .pause-box button { width: 100%; display: flex; align-items: center; justify-content: center; gap: .6rem; padding: .85rem 1rem; font-weight: 800; font-size: .9rem; cursor: pointer; border: 1px solid #333; background: #0e0e14; color: #ddd; }
+        .pause-box button.hidden { display: none; }
         .pause-box button.is-main { border-color: #7c86e0; background: #171a33; color: #fff; }
         .pause-box button:hover { border-color: #888; }
 
@@ -1772,7 +1778,7 @@ service cloud.firestore {
     <div id="endModal" class="fixed inset-0 z-[65] flex items-center justify-center p-3 hidden">
         <div class="pause-box">
             <p id="endMode" class="font-game text-xs font-bold tracking-[.3em] text-indigo-300/80"></p>
-            <p class="text-xl font-black text-white">最後の問題まで終わりました</p>
+            <p id="endTitle" class="text-xl font-black text-white">最後の問題まで終わりました</p>
             <p id="endInfo" class="text-sm text-slate-400"></p>
             <button class="is-main" onclick="endAnswer('go')"><span id="endGoLabel">終了して結果を見る</span><span class="rv-key font-game" data-hk="go">SPACE</span></button>
             <button id="endSkipBtn" onclick="endAnswer('skip')">PICK UP をとばして結果を見る<kbd class="kk" data-hk="e.skip">S</kbd></button>
@@ -2081,7 +2087,7 @@ service cloud.firestore {
             </div>
             <div class="mt-6 flex justify-end gap-2.5">
                 <button onclick="closeModal('edit')" class="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold rounded-xl transition-all cursor-pointer border border-slate-700">キャンセル</button>
-                <button onclick="saveEditedQuestion()" class="px-5 py-2.5 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-bold text-xs rounded-xl transition-all cursor-pointer shadow-lg shadow-indigo-600/25 border border-indigo-400/30">変更を保存</button>
+                <button onclick="saveEditedQuestion()" class="px-5 py-2.5 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-bold text-xs rounded-xl transition-all cursor-pointer shadow-lg shadow-indigo-600/25 border border-indigo-400/30">変更を保存<kbd class="kk">ENTER</kbd></button>
             </div>
         </div>
     </div>
@@ -5198,7 +5204,8 @@ $('openImportModalBtn').addEventListener('click', () => {
         };
 
         // ==================== TRAINER（目標から逆算して今日のメニューを組み、続けて回す） ====================
-        // 💠 D-plus: DIAMOND の忘れかけを守って、さらに上へ → 💎 D-UP: PLATINA を DIAMOND に → 🔥 P-UP: GOLD から PD に → 🎯 SORTING: 新しい問題（わかる = そのまま PD）
+        // 💎 D-UP: PLATINA を DIAMOND に → 🔥 P-UP: GOLD から PD に → 🎯 SORTING: 新しい問題（わかる = そのまま PD）
+        // 💠 DIAMOND の忘れかけは、メニューとは別に「1日1回の D-plus テスト」で確かめる（下の dTest）
         let menuRun = null; // { steps:[{kind,mode,n,gain}], i, active, res:[], start:{pd,d}, snap }
         // メニューの進み具合は settings.menu に保存する（閉じても続きから。同期でほかの端末にも届く）
         const MENU_KEEP_MS = 4 * 3600e3; // 日付をまたいでも、このあいだは続きから
@@ -5225,8 +5232,12 @@ $('openImportModalBtn').addEventListener('click', () => {
             const m = settings.menu;
             if (!m || menuRun?.active || menuRun?.at === m.at) return;
             const r = m.run;
-            // v59 までの KEEP・DX は D-plus に
-            if (Array.isArray(r?.steps)) r.steps = r.steps.map(s => s.kind === 'keep' ? { ...s, kind: 'dplus' } : s.kind === 'dx' ? { ...s, kind: 'dplus', ad: s.n } : s);
+            // v112 までのメニューに入っていた D-plus は、1日1回のテストに分かれたので外す
+            if (Array.isArray(r?.steps)) {
+                const keep = s => MENU_MODE[s.kind];
+                r.i -= r.steps.slice(0, r.i).filter(s => !keep(s)).length;
+                r.steps = r.steps.filter(keep);
+            }
             const fresh = m.day === dateKey() || Date.now() - m.at < MENU_KEEP_MS;
             const ok = fresh && Array.isArray(r?.steps) && r.steps[r.i] && r.steps.every(s => MENU_MODE[s.kind] && s.n > 0);
             if (!ok && !menuRun) return;
@@ -5234,22 +5245,20 @@ $('openImportModalBtn').addEventListener('click', () => {
             const sort = document.body.dataset.screen === 'sort', box = $(sort ? 'draftMenu' : 'roundMenu');
             if (box && !box.classList.contains('hidden')) paintMenuBoxes(sort ? 'sort' : 'train');
         }
-        const MENU_NAME = { dplus: '💠 D-plus', dup: '💎 D-UP', train: '🔥 P-UP', sort: '🎯 SORTING' };
-        const MENU_WHAT = { dplus: 'DIAMOND を守って、さらに上へ', dup: 'PLATINA → DIAMOND を狙う', train: 'PD を狙いながら下の等級も育てる', sort: '新しい問題を仕分け（わかる＝PD）' };
-        const MENU_MODE = { dplus: 'review', dup: 'review', train: 'train', sort: 'sort' };
-        // AD（全問 DIAMOND）の問題集。D-plus では少しだけ混ぜる（step.ad = そのうち AD から出す数）
+        const MENU_NAME = { dup: '💎 D-UP', train: '🔥 P-UP', sort: '🎯 SORTING' };
+        const MENU_WHAT = { dup: 'PLATINA → DIAMOND を狙う', train: 'PD を狙いながら下の等級も育てる', sort: '新しい問題を仕分け（わかる＝PD）' };
+        const MENU_MODE = { dup: 'review', train: 'train', sort: 'sort' };
+        // AD（全問 DIAMOND）の問題集
         function adSources() {
             const out = new Set();
             setIndex().forEach((ids, s) => { if (masteryInfo(ids).lv === LV_AD) out.add(s); });
             return out;
         }
-        // onlyAd: D-plus で true = AD の問題集だけ / false = AD 以外だけ
-        function menuPool(kind, onlyAd = false) {
+        function menuPool(kind) {
             if (kind === 'sort') return draftCandidates('new');
-            const sel = selSetFilter(kind === 'train' ? 'training' : 'review'), ad = kind === 'dplus' ? adSources() : null, out = [];
+            const sel = selSetFilter(kind === 'train' ? 'training' : 'review'), out = [];
             setIndex().forEach((ids, name) => {
                 if (sel && !sel.has(name)) return;
-                if (ad && ad.has(name) !== onlyAd) return;
                 for (const id of ids) {
                     const t = getTier(id);
                     if (kind === 'dplus' ? t >= T_DIAMOND : kind === 'dup' ? t === T_PLATINA : (t >= 0 && t < T_PLATINA)) out.push(id);
@@ -5257,23 +5266,62 @@ $('openImportModalBtn').addEventListener('click', () => {
             });
             return out;
         }
-        // D-plus の選び方: 忘れそうな順だけだと、溜まったときに間隔の短い問題ばかりになる。
-        // 3問に1問は、復習どきの中から「いちばん長く見ていない問題」を入れる
-        function pickDplus(pool, n) {
-            const due = sortByDue(pool);
-            const old = due.filter(id => dueScore(id) >= 1).sort((a, b) => srsLast(a) - srsLast(b)).slice(0, Math.floor(n / 3));
-            const has = new Set(old);
-            return shuffle([...old, ...due.filter(id => !has.has(id)).slice(0, Math.max(0, n - old.length))]);
+        // ---- 1日1回の D-plus テスト ----
+        // DIAMOND を覚えているか確かめる。目標には入れず、正解率だけ見せる。やらなかった日の分は翌日に足さない。
+        // 問題数はふだんの量の3割（最大100問）。その3割（100問なら30問）まで解けば、その日はOK
+        // 記録は studyLog の tz = その日の問題数 / tn = 解いた数 / to = ○の数
+        function dTest(day = dateKey()) {
+            const l = studyLog[day] || {}, done = l.tn || 0;
+            const vol = Math.round(dailyVolume() * .3 / 5) * 5, size = l.tz || Math.min(100, Math.max(5, vol));
+            const min = Math.max(3, Math.round(size * .3));
+            const from = new Date().setHours(0, 0, 0, 0), now = Date.now(), dia = menuPool('dplus'), score = new Map();
+            for (const id of dia) {
+                const e = questionTiers[id], last = srsLast(id), due = dueScore(id), days = last ? (now - last) / DAY_MS : 0, lp = Math.min(e.lp || 0, 5);
+                if (last >= from) continue; // 今日もう見た問題は出さない
+                if (due < 1 && days < 30 && !(lp && due >= .5)) continue; // まだ忘れていない簡単な問題は出さない
+                // 復習の時期をどれだけ過ぎたか × 間違えた回数 ＋ 見ていない長さ
+                score.set(id, Math.min(due, 5) * (1 + lp * .3) + Math.min(days, 120) / 30);
+            }
+            const left = Math.max(0, Math.min(size - done, score.size));
+            const ok = done > 0 && (done >= min || !left);
+            return { size, min, done, right: l.to || 0, left, ok, todo: !ok && left > 0, dia: dia.length, score };
         }
-        function menuIds(kind, n, mix, adN = 0) {
+        window.startDTest = function() {
+            leaveMenu(); // メニューの途中なら、そのまま取っておく
+            coachNext = true;
+            switchMainMode('review');
+            const t = dTest();
+            if (!t.left) { showToast('今日のテストに出す問題はありません', 1800); renderStudyCard(); return; }
+            const ids = shuffle([...t.score.keys()]).sort((a, b) => t.score.get(b) - t.score.get(a)).slice(0, t.left);
+            // 大事な問題から先に。OK になる数で一度区切って、続けるか聞く
+            let cut = t.done < t.min ? t.min - t.done : ids.length;
+            if (ids.length - cut < 5) cut = ids.length;
+            startGym(shuffle(ids.slice(0, cut)));
+            if (gymRun) gymRun.test = { day: dateKey(), size: t.size, rest: shuffle(ids.slice(cut)) };
+        };
+        // TRAINER の画面に出すテストの行
+        function dTestRow() {
+            const t = dTest();
+            if (!t.dia && !t.done) return '';
+            const what = t.ok ? `今日は ${t.right} / ${t.done} 正解 ✓` : t.done ? `${t.done} / ${t.size}問 ・ あと${Math.min(t.left, t.min - t.done)}問でOK` : !t.left ? '今日は忘れかけがありません ✓'
+                : t.left > t.min ? `1日1回 ${t.left}問 ・ ${t.min}問で終えてもOK` : `1日1回 ${t.left}問`;
+            return `<div class="dtest-row ${t.todo ? '' : 'is-ok'}"><span class="min-w-0"><b class="font-game">💠 D-plus TEST</b><small>${what}</small></span>${t.left ? `<button onclick="startDTest()">${t.ok ? `残り${t.left}問も` : t.done ? '続きから' : '受ける'} ›</button>` : ''}</div>`;
+        }
+        // テストの結果画面のトレーナー欄
+        function dTestResult() {
+            const t = dTest(gymRun.test.day), n = (round.tx || []).length, again = !t.ok && t.left > 0;
+            const say = n ? `忘れかけを ${n}問 見つけられたね。×の問題は、早めにまた出すよ。` : round.maybe ? '×はなし。あやふやな問題も、また確かめよう。' : 'ぜんぶ覚えてたね！';
+            return `<div class="trainer-head">${trainerFace(again ? 'normal' : 'happy')}<div class="trainer-bubble">今日の D-plus は <b class="text-cyan-200">${t.right} / ${t.done}</b> 正解。<br>${say}<br><b class="text-amber-200">${again ? `あと ${Math.min(t.left, t.min - t.done)}問で今日はOK。続きはいつでも大丈夫。` : '今日のテストは完了 ✓'}</b></div></div>
+                <div class="flex flex-wrap justify-center gap-2"><button class="trainer-go" onclick="dTestGo()">${again ? '▶ テストの続き' : menuRun && !menuRun.finished ? '▶ メニューの続きへ' : '▶ メニューへ'} <span class="rv-key font-game" data-hk="go">${keyLabel('go')}</span></button>${!again && t.left ? `<button class="trainer-sub" onclick="startDTest()">残り${t.left}問も受ける</button>` : ''}<button class="trainer-sub" onclick="switchMainMode('home')">ホームへ</button></div>`;
+        }
+        window.dTestGo = function() {
+            const t = dTest(gymRun?.test?.day);
+            if (!t.ok && t.left) startDTest(); else openTrainer();
+        };
+        function menuIds(kind, n, mix) {
             const pool = menuPool(kind);
             if (kind === 'sort') return pool.slice(0, n);
             if (kind === 'dup') return sortByDue(pool).slice(0, n);
-            if (kind === 'dplus') {
-                const base = pool, ad = menuPool(kind, true);
-                const k = Math.max(Math.min(adN, n), n - base.length); // AD 以外が足りなければ AD で埋める
-                return [...pickDplus(pool, n - Math.min(k, ad.length)), ...pickDplus(ad, k)];
-            }
             // P-UP: 決めた割合（mix = [GOLD, SILVER, BRONZE]）で、それぞれ忘れそうな順に取ってから混ぜる。
             // 途中でやめても下の等級だけ残らないように、等級の順には並べない
             // それぞれの等級の中は「忘れそうな順」（間隔反復）
@@ -5319,15 +5367,11 @@ $('openImportModalBtn').addEventListener('click', () => {
             const pdLeft = Math.max(0, eg.day.pd - tg.pd), dLeft = Math.max(0, eg.day.d - tg.d);
             const acc = recentAcc(), known = knownRate(), vol = dailyVolume(), part = r => Math.max(1, Math.round(vol * r));
             const isDue = id => dueScore(id) >= 1;
-            const plat = menuPool('dup'), learn = menuPool('train'), draft = menuPool('sort').length, adPool = menuPool('dplus', true);
-            const diaDue = menuPool('dplus').filter(isDue).length, platDue = plat.filter(isDue).length, adDue = adPool.filter(isDue).length;
+            const plat = menuPool('dup'), learn = menuPool('train'), draft = menuPool('sort').length, test = dTest();
+            const platDue = plat.filter(isDue).length;
             const gold = learn.filter(id => getTier(id) === T_GOLD).length;
             const bronze = learn.filter(id => getTier(id) === T_BRONZE).length, silver = learn.length - gold - bronze, low = bronze + silver;
             const easy = !pdLeft && !dLeft; // 今日の目標は達成済み → 軽いおかわり
-            // 忘れかけの DIAMOND: 休んだりして溜まった分は5日くらいに分けて取り返す（ふだんの量の4割まで）
-            let keep = Math.min(diaDue, easy ? part(.12) : Math.min(part(.4), Math.max(part(.2), Math.ceil(diaDue / 5))));
-            // AD の問題集は優先度低め。忘れかけがあれば少し、なければ目標達成後のおまけに
-            let adN = Math.min(adPool.length, Math.max(Math.min(adDue, part(easy ? .15 : .1)), easy ? part(.06) : 0));
             let dup = Math.min(plat.length, dLeft ? Math.ceil(dLeft / acc) + 2 : Math.min(platDue, part(easy ? .12 : .07)));
             let gN = Math.min(gold, pdLeft ? Math.ceil(pdLeft / acc) + 2 : easy ? part(.06) : 0);
             // SILVER・BRONZE も毎日育てて、次の GOLD を切らさない。1週間くらいで1周するめやす。GOLD の手持ちが3日分より少ないときは多めに
@@ -5342,25 +5386,20 @@ $('openImportModalBtn').addEventListener('click', () => {
             let sortN = 0;
             if (pdLeft > gN * acc && draft) sortN = Math.min(draft, Math.ceil((pdLeft - gN * acc) / known), sortMax);
             if (low < part(.3) && draft) sortN = Math.max(sortN, Math.min(draft, part(easy ? .08 : .15))); // 鍛える問題を切らさない
-            // 目標が高いときも、ふだんの3割増しまで。今日もう回した分は引く（ただし、もう少しやりたい人のために2割は出す）
-            const want = keep + adN + dup + gN + sN + bN + sortN;
-            const today = Math.min(want, Math.max(Math.round(vol * 1.3) - dayVolume(todayLog()), part(.2)));
-            const own = keep + adN, ownN = Math.min(own, Math.round(today * .4), today), rest = want - own;
-            const r1 = own ? Math.max(ownN, today - rest) / own : 0, r2 = rest ? (today - own * r1) / rest : 0; // 守る分を先に、残りを同じ割合で縮める
+            // 目標が高いときも、ふだんの3割増しまで。今日もう回した分と、これから受けるテストの分は引く（ただし、もう少しやりたい人のために2割は出す）
+            const want = dup + gN + sN + bN + sortN;
+            const today = Math.min(want, Math.max(Math.round(vol * 1.3) - dayVolume(todayLog()) - (test.todo ? test.left : 0), part(.2)));
+            const r = want ? today / want : 0; // 同じ割合で縮める
             // 多い日は、途中で区切れるように何セットかに分ける（1セットは、ふだんの量の3分の1くらい・60〜200問）
             const size = Math.min(200, Math.max(60, vol / 3)), sets = Math.max(1, Math.round(today / size - .2));
             const cut = (n, r) => n * r ? Math.max(1, Math.round(n * r / sets)) : 0;
-            keep = cut(keep, r1); adN = cut(adN, r1); dup = cut(dup, r2); gN = cut(gN, r2); sN = cut(sN, r2); bN = cut(bN, r2); sortN = cut(sortN, r2);
-            // D-plus は忘れかけを守るために最初。AD のおさらいだけのときは最後
-            const dplus = { kind: 'dplus', n: keep + adN, ad: adN, gain: null };
+            dup = cut(dup, r); gN = cut(gN, r); sN = cut(sN, r); bN = cut(bN, r); sortN = cut(sortN, r);
             const steps = [
-                ...(keep ? [dplus] : []),
                 { kind: 'dup', n: dup, gain: { d: Math.round(dup * acc) } },
                 { kind: 'train', n: gN + sN + bN, mix: [gN, sN, bN], gain: { pd: pdLeft ? Math.round(gN * acc) : 0 } },
-                { kind: 'sort', n: sortN, gain: { pd: Math.round(sortN * known) } },
-                ...(keep ? [] : [dplus])
+                { kind: 'sort', n: sortN, gain: { pd: Math.round(sortN * known) } }
             ].filter(s => s.n > 0).map(s => ({ ...s, mode: MENU_MODE[s.kind] }));
-            return { vol, today, want, sets, lowDays, keep, low, bronze, grow: sN + bN, held: lowDays >= many && draft > 0, steps, now, eg, tg, pdLeft, dLeft, easy, acc, diaDue, platDue, gold, adDue, ad: adPool.length, learn: learn.length, draft, plat: plat.length, weak: weakIds().length };
+            return { vol, today, want, sets, lowDays, test, low, bronze, grow: sN + bN, held: lowDays >= many && draft > 0, steps, now, eg, tg, pdLeft, dLeft, easy, acc, platDue, gold, learn: learn.length, draft, plat: plat.length, weak: weakIds().length };
         }
         function trainerGreeting() {
             const h = new Date().getHours();
@@ -5369,7 +5408,7 @@ $('openImportModalBtn').addEventListener('click', () => {
         function trainerTalk(p) {
             const lines = [trainerGreeting()];
             if (!p.steps.length) {
-                lines.push(questions.length ? 'いま回せる問題がないね。SHELF で問題集を選んで「仕分けに送る」と、ここにメニューを組めるよ。' : 'まずは問題集を入れよう。LIBRARY の「＋追加」からどうぞ。');
+                lines.push(p.test.todo ? 'いまは D-plus テストだけ受けておこう。新しい問題は、SHELF で問題集を選んで「仕分けに送る」とメニューに入るよ。' : questions.length ? 'いま回せる問題がないね。SHELF で問題集を選んで「仕分けに送る」と、ここにメニューを組めるよ。' : 'まずは問題集を入れよう。LIBRARY の「＋追加」からどうぞ。');
                 return lines;
             }
             // 中長期の目標（いちばん近いもの）
@@ -5383,12 +5422,8 @@ $('openImportModalBtn').addEventListener('click', () => {
             else if (p.sets === 1) lines.push(`今日は ${[p.pdLeft ? `PD あと ${p.pdLeft}` : '', p.dLeft ? `D あと ${p.dLeft}` : ''].filter(Boolean).join('・')}。`);
             if (p.sets > 1) lines.push(`いつもの量（1日 ${p.vol}問くらい）に合わせて、今日はあと ${p.today}問くらい。${p.sets}セットに分けるね。${!p.easy && !L && p.want > p.today * 1.2 ? '目標には少し足りないけど、できる日に上乗せすれば大丈夫。' : ''}`);
             if (p.lowDays >= 3) lines.push(`BRONZE・SILVER が ${p.low}問 溜まってるね。${p.sets > 1 ? 'このセットで' : '今日は'} ${p.grow}問 育てて GOLD を増やそう。${p.held ? '新しい仕分けは少なめにしておくよ。' : ''}`);
-            if (p.diaDue > p.keep) lines.push(`DIAMOND の忘れかけが ${p.diaDue}問。${p.sets > 1 ? 'このセット' : '今日'}は ${p.keep}問 だけ守ろう。残りは少しずつ分けて出すよ。`);
-            else if (p.diaDue >= 5) lines.push(`DIAMOND の忘れかけが ${p.diaDue}問。D を減らさないように先に守っておこう。`);
             if (p.pdLeft && p.gold < p.pdLeft && !p.draft && p.low < p.vol * .3) lines.push('GOLD が少ないので PD は伸びにくいかも。SHELF で新しい問題集を仕分けに送っておくと◎');
             else if (!p.draft && p.learn < 10) lines.push('仕分け待ちがないね。次の問題集を送っておくと、メニューが組みやすいよ。');
-            const adStep = p.steps.find(s => s.kind === 'dplus' && s.ad);
-            if (adStep) lines.push(`D-plus では、AD になった問題集からも ${adStep.ad}問 おさらいするよ。`);
             return lines.slice(0, 4);
         }
         function gainTag(g) {
@@ -5443,6 +5478,7 @@ $('openImportModalBtn').addEventListener('click', () => {
             if (menuRun) {
                 const s = menuRun.steps[menuRun.i];
                 el.innerHTML = `<div class="trainer-head">${trainerFace()}<div class="trainer-bubble">メニューの途中だよ。続きからいこう。<br><span class="text-slate-400 text-[11px]">ステップ ${menuRun.i + 1} / ${menuRun.steps.length}</span></div></div>
+                    ${dTestRow()}
                     <ol class="menu-steps">${menuStepsHtml(menuRun.steps, menuRun.i)}</ol>
                     <div class="flex flex-wrap justify-center gap-2"><button class="trainer-go" onclick="runMenuStep()">▶ 続き：${MENU_NAME[s.kind]} ${s.n}問 <span class="rv-key font-game" data-hk="go">${keyLabel('go')}</span></button><button class="trainer-sub" onclick="cancelMenu()">メニューをやめる</button></div>${self}`;
                 return;
@@ -5452,6 +5488,7 @@ $('openImportModalBtn').addEventListener('click', () => {
             const goalLine = `<div class="trainer-goal"><span class="font-game text-amber-300">TODAY</span><span><span class="font-game text-cyan-300">PD</span> +${p.tg.pd} / ${p.eg.day.pd}</span><span><span class="font-game text-violet-300">D</span> ${p.tg.d < 0 ? '−' + (-p.tg.d) : '+' + p.tg.d} / ${p.eg.day.d}</span><button onclick="openGoalModal()" class="trainer-goal-btn">🎯 目標</button></div>`;
             el.innerHTML = `<div class="trainer-head">${trainerFace(p.easy ? 'happy' : 'normal')}<div class="trainer-bubble">${trainerTalk(p).map(escapeHtml).join('<br>')}</div></div>
                 ${goalLine}
+                ${dTestRow()}
                 ${p.steps.length ? `<p class="trainer-kicker font-game">TODAY'S MENU <span class="text-slate-500">・ ${Object.keys(SEL_KEYS).some(m => selSets(m).length) ? '各メニューで選んだ問題集' : 'すべての問題集'}</span></p>
                 <ol class="menu-steps">${menuStepsHtml(p.steps)}</ol>
                 <button class="trainer-go" onclick="startMenu()">▶ メニューを始める <span class="font-game text-[11px] opacity-70">${total}問</span><span class="rv-key font-game" data-hk="go">${keyLabel('go')}</span></button>` : ''}
@@ -5459,7 +5496,7 @@ $('openImportModalBtn').addEventListener('click', () => {
         }
         window.startMenu = function() {
             const p = planMenu();
-            if (!p.steps.length) { showToast('いまメニューにできる問題がありません', 1800); return; }
+            if (!p.steps.length) { if (p.test.todo) startDTest(); else showToast('いまメニューにできる問題がありません', 1800); return; }
             menuRun = { steps: p.steps, i: 0, active: false, res: [], start: scoreNow() };
             runMenuStep();
         };
@@ -5469,7 +5506,7 @@ $('openImportModalBtn').addEventListener('click', () => {
             if (!s) { finishMenuView(); return; }
             menuRun.paused = false;
             coachNext = true; // メニューで回しているあいだは TRAINER の画面のまま
-            const ids = menuIds(s.kind, s.n, s.mix, s.ad);
+            const ids = menuIds(s.kind, s.n, s.mix);
             if (!ids.length) { menuRun.res[menuRun.i] = { skipped: true }; menuNextStep(); runMenuStep(); return; }
             menuRun.active = true;
             menuRun.snap = scoreNow();
@@ -5519,14 +5556,13 @@ $('openImportModalBtn').addEventListener('click', () => {
                 if (left > 0) { step.n = left; menuRun.paused = true; saveMenu(); }
                 else menuNextStep();
             }
-            paintMenuBoxes(fromMenu ? mode : undefined); // 自分で選んで回した回には、メニューの続きを出さない
+            paintMenuBoxes(fromMenu || (mode === 'review' && gymRun?.test) ? mode : undefined); // 自分で選んで回した回には、メニューの続きを出さない
         }
         function trainerReact(r) {
             if (!r || !r.count) return '';
             const gain = [r.dpd ? `PD ${r.dpd > 0 ? '+' : '−'}${Math.abs(r.dpd)}` : '', r.dd ? `D ${r.dd > 0 ? '+' : '−'}${Math.abs(r.dd)}` : ''].filter(Boolean).join('・');
             const head = gain ? `この回で ${gain}！` : '';
             if (r.kind === 'sort') return head + (r.known >= r.count * .5 ? ' 知ってる問題が多いね。PLATINA スタートでそのまま PD。' : ' 知らない問題も入った。ここから鍛えていこう。');
-            if (r.kind === 'dplus') return (r.dd < 0 ? `D が ${-r.dd} 減ったけど、忘れかけを見つけられたのが収穫。次で取り返そう。` : 'DIAMOND はしっかり守れた。D-plus も伸びてるよ。');
             const acc = r.ok / r.count;
             return head + (acc >= .9 ? ' 完璧！' : acc >= .7 ? ' いい調子。' : acc >= .5 ? ' ちょうどいい手ごたえ。' : ' 難しかったね。×の問題はまた出すよ。');
         }
@@ -5535,9 +5571,11 @@ $('openImportModalBtn').addEventListener('click', () => {
             const boxes = { round: $('roundMenu'), sort: $('draftMenu') };
             const target = mode === 'sort' ? boxes.sort : mode ? boxes.round : null;
             Object.values(boxes).forEach(b => b && b !== target && b.classList.add('hidden'));
-            $('roundAgainBtn')?.classList.toggle('menu-hide', !!(menuRun && target));
+            const test = target === boxes.round && gymRun?.test;
+            $('roundAgainBtn')?.classList.toggle('menu-hide', !!((menuRun || test) && target));
             $('draftAgainBtn')?.classList.toggle('menu-hide', !!(menuRun && target));
             if (!target) return;
+            if (test) { target.classList.remove('hidden'); target.innerHTML = dTestResult(); return; }
             if (!menuRun) { target.classList.add('hidden'); return; }
             target.classList.remove('hidden');
             const react = trainerReact(menuRun.last);
@@ -5549,7 +5587,7 @@ $('openImportModalBtn').addEventListener('click', () => {
                 const next = planMenu(), more = !hit && next.steps.length && dayVolume(todayLog()) < next.vol; // まだ今日の分が残っている
                 target.innerHTML = `<div class="trainer-head">${trainerFace('happy')}<div class="trainer-bubble">${react ? escapeHtml(react) + '<br>' : ''}<b class="text-amber-200">${more ? 'このセット完了！ここで休んでも大丈夫。' : '今日のメニュー完了！おつかれさま。'}</b><br>${more ? 'このセット' : 'メニュー全体'}で <b class="text-cyan-200">PD ${dpd >= 0 ? '+' : '−'}${Math.abs(dpd)}</b> ・ <b class="text-violet-200">D ${dd >= 0 ? '+' : '−'}${Math.abs(dd)}</b>。${hit ? '今日の目標も達成 ✓' : `今日の目標まで ${left}。`}</div></div>
                     <ol class="menu-steps">${menuStepsHtml(menuRun.steps, menuRun.steps.length)}</ol>
-                    <div class="flex flex-wrap justify-center gap-2"><button class="trainer-go" onclick="menuEncore()">${more ? '▶ 次のセットへ' : '🍚 おかわり（もう1セット）'}</button><button class="trainer-sub" onclick="menuRun = null; switchMainMode('records')">📊 ANALYZE で見る</button><button class="trainer-sub" onclick="menuRun = null; switchMainMode('home')">ホームへ</button></div>`;
+                    <div class="flex flex-wrap justify-center gap-2"><button class="trainer-go" onclick="menuEncore()">${more ? '▶ 次のセットへ' : '🍚 おかわり（もう1セット）'}</button>${next.test.todo ? '<button class="trainer-sub" onclick="menuRun = null; startDTest()">💠 D-plus TEST を受ける</button>' : ''}<button class="trainer-sub" onclick="menuRun = null; switchMainMode('records')">📊 ANALYZE で見る</button><button class="trainer-sub" onclick="menuRun = null; switchMainMode('home')">ホームへ</button></div>`;
                 return;
             }
             const s = menuRun.steps[menuRun.i];
@@ -5578,7 +5616,8 @@ $('openImportModalBtn').addEventListener('click', () => {
             const go = $('homeTrainerGo'), line = $('homeTrainerSteps');
             const show = (label, steps) => {
                 if (go) go.textContent = label;
-                if (line) line.innerHTML = steps.map(s => `<span>${MENU_NAME[s.kind]} ${s.n}</span>`).join(' → ');
+                const t = dTest();
+                if (line) line.innerHTML = [...(t.todo ? [`<span>💠 D-plus TEST ${t.left}</span>`] : []), ...steps.map(s => `<span>${MENU_NAME[s.kind]} ${s.n}</span>`)].join(' → ');
             };
             if (menuRun) {
                 const rest = menuRun.steps.slice(menuRun.i);
@@ -6002,6 +6041,7 @@ $('openImportModalBtn').addEventListener('click', () => {
                 restoreTier(h);
                 studyLog[h.logKey] = h.log;
                 combo = h.combo;
+                if (h.test) Object.assign(studyLog[h.test.day] ||= { reviews: 0, correct: 0, mastered: 0, gained: 0 }, { tn: h.test.tn, to: h.test.to });
                 records = h.records;
                 saveJSON('quiz_records', records);
                 pendingRankUps = [];
@@ -6020,12 +6060,13 @@ $('openImportModalBtn').addEventListener('click', () => {
             if (showingRoundResult) return;
             if (scr) return;
             if (menuRun?.active && gymRun && menuRun.steps[menuRun.i]?.mode !== 'sort') saveMenu(); // 1問ごとに進み具合を残す
-            setFocusMode(!!gymRun && gymRun.i < gymRun.ids.length);
-            if (!gymRun) { renderGymIdle(); return; }
-            if (gymRun.loop) {
+            // エンドレスの次の周は、画面の切りかえより先に足す（あとだと、周の1問目だけ出題中の画面が解けて、問題文がつぶれる）
+            if (gymRun?.loop) {
                 if (gymRun.history?.length > 100) gymRun.history.splice(0, gymRun.history.length - 100); // 長く回しても重くならないように
                 if (!gymRun.confirmed && gymRun.i >= gymRun.ids.length && round.count) nextLap(gymRun);
             }
+            setFocusMode(!!gymRun && gymRun.i < gymRun.ids.length);
+            if (!gymRun) { renderGymIdle(); return; }
             if (gymRun.i >= gymRun.ids.length) {
                 // 最後の1問も戻せるように、終わる前に聞く（途中でやめたときは聞かない）
                 if (!gymRun.confirmed && gymRun.history?.length) { setFocusMode(true); openEndAsk('study'); return; }
@@ -6133,7 +6174,7 @@ $('openImportModalBtn').addEventListener('click', () => {
             $('roundMaxCombo').textContent = round.maxCombo;
             const allUps = [...round.ups, ...(round.plus || [])]; // 昇格した問題と、DIAMOND+n が伸びた問題
             $('roundRankUps').textContent = allUps.length;
-            $('roundRankUpList').innerHTML = (allUps.length
+            $('roundRankUpList').innerHTML = (round.tx?.length ? `<p class="w-full text-[11px] text-amber-300">忘れかけ ${round.tx.length}問</p>${round.tx.map(id => `<span class="rank-pill">✕ ${escapeHtml(plainText(parenAnswer(questionById(id)?.answer || '')))}</span>`).join('')}<p class="w-full text-[11px] text-slate-400 mt-1">覚えていた問題</p>` : '') + (allUps.length
                 ? allUps.map(u => { const q = questionById(u.id); return `<span class="rank-pill">${tierChip(u.to, '', u.plus)} ${escapeHtml(q ? plainText(parenAnswer(q.answer)) : '')}</span>`; }).join('')
                 : `<p class="text-xs text-slate-400">${prac ? '練習なので、等級・記録はそのままです。' : 'ランクアップは次のラウンドで。'}</p>`) +
                 (round.downs ? `<p class="w-full text-[11px] text-rose-300 mt-1">▼ 降格 ${round.downs}問</p>` : '') +
@@ -6286,7 +6327,7 @@ $('openImportModalBtn').addEventListener('click', () => {
             return null;
         }
         // メニューで回しているあいだは、そのステップの名前（D-plus・D-UP など）
-        function playTitle(kind) { const step = menuRun?.active && menuRun.steps[menuRun.i]; return kind === 'scr' ? 'PICK UP' : kind === 'sort' ? 'SORTING' : gymRun?.practice && !gymRun.graded ? 'PRACTICE' : step && step.mode !== 'sort' ? MENU_NAME[step.kind].replace(/^\S+ /, '') : settings.gymMode === 'review' ? 'D-MENU' : 'P-UP'; }
+        function playTitle(kind) { const step = menuRun?.active && menuRun.steps[menuRun.i]; return kind === 'scr' ? 'PICK UP' : kind === 'sort' ? 'SORTING' : gymRun?.test ? 'D-plus TEST' : gymRun?.practice && !gymRun.graded ? 'PRACTICE' : step && step.mode !== 'sort' ? MENU_NAME[step.kind].replace(/^\S+ /, '') : settings.gymMode === 'review' ? 'D-MENU' : 'P-UP'; }
         window.pausePlay = function() {
             if (paused || cardFlying || endAsk) return;
             const kind = pauseKind();
@@ -6296,7 +6337,7 @@ $('openImportModalBtn').addEventListener('click', () => {
             stopBuzzTimer();
             paused = { kind, buzz };
             const txt = id => $(id)?.textContent || '0';
-            $('pauseMode').textContent = (menuRun && !menuRun.finished ? 'MENU · ' : '') + playTitle(kind);
+            $('pauseMode').textContent = (menuRun?.active ? 'MENU · ' : '') + playTitle(kind);
             $('pauseInfo').textContent = `残り ${txt(kind === 'scr' ? 'scrRemain' : kind === 'sort' ? 'draftRemain' : 'gymRemain')} 問`;
             $('pauseQuitBtn').textContent = kind === 'scr' ? '▶▶ 並べ替えをスキップ' : '■ 終了して結果を見る';
             const m = toBody('pauseModal');
@@ -6350,6 +6391,7 @@ $('openImportModalBtn').addEventListener('click', () => {
         const END_MORE = 10;
         function endMoreIds(kind) {
             if (kind === 'study' && gymRun.practice) return shuffle([...gymRun.base]);
+            if (kind === 'study' && gymRun.test) return gymRun.test.rest;
             const step = menuRun?.active ? menuRun.steps[menuRun.i] : null;
             const done = new Set(kind === 'sort' ? draftState.ids : gymRun.ids);
             const pool = step ? menuIds(step.kind, Infinity) : kind === 'sort' ? draftCandidates(draftState.mode) : buildRound();
@@ -6364,6 +6406,8 @@ $('openImportModalBtn').addEventListener('click', () => {
             $('endInfo').textContent = kind === 'sort'
                 ? `わかる ${c.known} ・ 微妙 ${c.maybe} ・ わからない ${c.unknown} ・ 入れない ${c.skip}`
                 : `○ ${round.ok || 0} ・ △ ${round.maybe || 0} ・ ✕ ${round.count - (round.ok || 0) - (round.maybe || 0)}`;
+            const mid = kind === 'study' && gymRun.test && endAsk.more.length; // D-plus テストの区切り
+            $('endTitle').textContent = mid ? '今日はここまででOK！' : '最後の問題まで終わりました';
             $('endGoLabel').textContent = miss ? `PICK UP の並べ替えに進む（${miss}問）` : '終了して結果を見る';
             $('endSkipBtn').classList.toggle('hidden', !miss);
             $('endMoreBtn').classList.toggle('hidden', !endAsk.more.length);
@@ -6383,6 +6427,7 @@ $('openImportModalBtn').addEventListener('click', () => {
             if (what === 'more') {
                 const before = masterySnapshot(more);
                 run.ids = [...run.ids, ...more];
+                if (run.test) run.test.rest = [];
                 if (kind === 'sort') run.before = { ...before, ...run.before };
                 else [round, ...(run.history || []).map(h => h.round)].forEach(r => { r.before = { ...before, ...r.before }; });
             } else run.confirmed = true;
@@ -6996,7 +7041,8 @@ $('openImportModalBtn').addEventListener('click', () => {
             autoGrow(ta); drawRubySpots(box);
             return true;
         };
-        window.qeApplyRubySave = function() { if (qeApplyRuby()) qeSave(); };
+        // 文を書く欄の Enter = 保存、Shift+Enter = 改行。変換を決める Enter は除く。スマホ・タブレットは Enter が改行のまま（保存はボタン）
+        function enterSaves(e) { return e.key === 'Enter' && !e.shiftKey && !e.altKey && !e.isComposing && e.keyCode !== 229 && e.target.tagName === 'TEXTAREA' && (e.ctrlKey || e.metaKey || !matchMedia('(pointer: coarse)').matches); }
         // ---- 装飾（太字・下線・黄色） ----
         // 文を「1文字」か「ふりがな付きの言葉」のかたまりに分けて付ける。どこを選んでも、ふりがなは壊れない
         // 入力欄で選んだ範囲 [s, e) に入っているかたまりの番号（タグの文字は数えない。ふりがなの一部だけでも、その言葉全体）
@@ -7599,15 +7645,16 @@ $('openImportModalBtn').addEventListener('click', () => {
                     <textarea class="qe-q q-text" rows="2" placeholder="問題文"></textarea>
                     <textarea class="qe-a a-text" rows="1" placeholder="解答"></textarea>
                     <textarea class="qe-m" rows="1" placeholder="メモ・解説（なくてもOK）"></textarea>
-                    <div class="qe-ruby hidden"><span class="qe-base"></span><span class="text-slate-500">の よみ</span><input class="qe-yomi" placeholder="ひらがな"><button onclick="qeApplyRuby()">付ける<kbd class="kk">ENTER</kbd></button><button class="is-main" onclick="qeApplyRubySave()">付けて保存<kbd class="kk">CTRL+ENTER</kbd></button></div>
+                    <div class="qe-ruby hidden"><span class="qe-base"></span><span class="text-slate-500">の よみ</span><input class="qe-yomi" placeholder="ひらがな"><button class="is-main" onclick="qeApplyRuby()">付ける<kbd class="kk">ENTER</kbd></button></div>
                     <p class="qe-msg"></p>
                     <div class="qe-tools">
                         <button class="qe-undo" onmousedown="event.preventDefault()" onclick="qeUndo()" disabled title="1つ前に戻す">↶ 戻す</button>
                         <button onclick="qeRuby()" title="文字を選んでから押す（解答欄で選ばずに押すと答え全体）">ふりがな</button>
                         <button class="qe-paren hidden" onmousedown="event.preventDefault()" onclick="qeParenRuby()" title="（ ）の前の言葉を選んで押す → （よみ）をその言葉のふりがなにする。選ばずに押すと「漢字（かな）」をまとめて">（よみ）を上に</button>
                         <button onclick="qeCancel()">キャンセル <span class="rv-key font-game">ESC</span></button>
-                        <button class="is-main" onclick="qeSave()">保存 <span class="rv-key font-game">CTRL+ENTER</span></button>
+                        <button class="is-main" onclick="qeSave()">保存 <span class="rv-key font-game">ENTER</span></button>
                     </div>
+                    <p class="qe-nl">改行<kbd class="kk">SHIFT+ENTER</kbd></p>
                     <div class="qe-spots hidden"></div>`;
                 $(CARD_EL[kind].card).appendChild(box);
                 box.addEventListener('click', e => e.stopPropagation());
@@ -7617,8 +7664,8 @@ $('openImportModalBtn').addEventListener('click', () => {
                 });
                 box.addEventListener('keydown', e => {
                     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (qe?.sel) { box.querySelector('.qe-ruby').classList.add('hidden'); qe.sel = null; } else qeCancel(); }
-                    else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); e.stopPropagation(); if (qe?.sel && e.target.classList.contains('qe-yomi')) qeApplyRubySave(); else qeSave(); }
-                    else if (e.key === 'Enter' && e.target.classList.contains('qe-yomi')) { e.preventDefault(); qeApplyRuby(); }
+                    else if (enterSaves(e)) { e.preventDefault(); e.stopPropagation(); if (!e.repeat) qeSave(); } // 押しっぱなしでは保存しない（ふりがなを付けた Enter の続き）
+                    else if (e.key === 'Enter' && e.target.classList.contains('qe-yomi') && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); if (!e.repeat) qeApplyRuby(); }
                     else if (qe?.hist.length && !qe.typing && !e.shiftKey && !e.target.classList.contains('qe-m') && e.key.toLowerCase() === 'z' && (e.ctrlKey || e.metaKey) && !e.target.classList.contains('qe-yomi')) { e.preventDefault(); qeUndo(); }
                 });
             });
@@ -7640,7 +7687,8 @@ $('openImportModalBtn').addEventListener('click', () => {
             (gymRun.history ||= []).push({
                 id, i: gymRun.i, combo, logKey: dateKey(), log: { ...todayEntry() },
                 entry: questionTiers[id] ? JSON.parse(JSON.stringify(questionTiers[id])) : null,
-                round: JSON.parse(JSON.stringify(round)), records: { ...records }
+                round: JSON.parse(JSON.stringify(round)), records: { ...records },
+                test: gymRun.test && { day: gymRun.test.day, tn: studyLog[gymRun.test.day]?.tn || 0, to: studyLog[gymRun.test.day]?.to || 0 }
             });
             const maybe = ok === 'maybe';
             if (maybe) ok = false;
@@ -7672,6 +7720,13 @@ $('openImportModalBtn').addEventListener('click', () => {
             const e = todayEntry();
             e.reviews = (e.reviews || 0) + 1;
             if (ok) e.correct = (e.correct || 0) + 1;
+            if (gymRun.test) { // 日付をまたいでも、始めた日のテストとして数える
+                const te = studyLog[gymRun.test.day] ||= { reviews: 0, correct: 0, mastered: 0, gained: 0 };
+                te.tz = gymRun.test.size;
+                te.tn = (te.tn || 0) + 1;
+                te.to = (te.to || 0) + (ok ? 1 : 0);
+                if (!ok && !maybe) round.tx = [...(round.tx || []), id];
+            }
             if (!maybe) bumpCombo(ok); // 微妙はコンボを切らない
             round.count++;
             if (ok) round.ok = (round.ok || 0) + 1;
@@ -7685,7 +7740,7 @@ $('openImportModalBtn').addEventListener('click', () => {
             gymRun.i++;
             const last = gymRun.i >= gymRun.ids.length;
             const run = gymRun;
-            setTimeout(() => { if (gymRun === run) renderStudyCard(); }, ups.length && last ? 900 : 0);
+            setTimeout(() => { if (gymRun === run) renderStudyCard(); }, ups.length && last && !run.loop ? 900 : 0);
         };
 
         // ==================== キーボード操作 ====================
@@ -7760,7 +7815,7 @@ $('openImportModalBtn').addEventListener('click', () => {
             if (go) {
                 if (card) did(studyCardTap);
                 else if (tap) return;
-                else if (isShown('roundResultBox')) did(() => { if (isShown('roundMenu')) menuGo(); else if (isShown('roundAgainBtn')) nextRound(); });
+                else if (isShown('roundResultBox')) did(() => { if (gymRun?.test && isShown('roundMenu')) dTestGo(); else if (isShown('roundMenu')) menuGo(); else if (isShown('roundAgainBtn')) nextRound(); });
                 else if (isShown('studyCompleteBox') && coachView) did(() => { if (event.repeat) return; if (menuRun && !menuRun.finished) runMenuStep(); else startMenu(); });
                 else if (isShown('studyCompleteBox') && isShown('gymStartBtn')) did(startGym);
                 return;
@@ -8272,6 +8327,7 @@ $('openImportModalBtn').addEventListener('click', () => {
             showEl('editModal');
         };
 
+        document.addEventListener('DOMContentLoaded', () => $('editModal').addEventListener('keydown', e => { if (enterSaves(e)) { e.preventDefault(); e.stopPropagation(); if (!e.repeat) saveEditedQuestion(); } }));
         window.saveEditedQuestion = function() {
             const id = parseInt($('editId').value, 10);
             const q = questions.find(item => item.id === id);
@@ -9254,7 +9310,7 @@ $('openImportModalBtn').addEventListener('click', () => {
             const questionTiers = merge3(base?.questionTiers, tL, remote.questionTiers, (l, r) => pickTier(l, r, pickNewer));
             // 学習ログ: 同じ日を両方で変えたら、数の大きい方を項目ごとに
             // 回数（解いた数・PD の増え方など）は、前回の同期から増えた分を両方足す。PD・D そのものや達成の印は大きい方
-            const ADD = new Set(['reviews', 'correct', 'gained', 'drafted', 'dn', 'dk', 'menus', 'tr', 'rv', 'pr']);
+            const ADD = new Set(['reviews', 'correct', 'gained', 'drafted', 'dn', 'dk', 'tn', 'to', 'menus', 'tr', 'rv', 'pr']);
             const studyLog = merge3(base?.studyLog, local.studyLog, remote.studyLog, (l, r, day) => {
                 const o = { ...r, ...l }, b = base?.studyLog ? (base.studyLog[day] || {}) : null;
                 const num = v => Number(v) || 0;
