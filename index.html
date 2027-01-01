@@ -725,6 +725,7 @@
         /* ふりがな・スラッシュ */
         /* 高さ 0 で置くので、ふりがながあっても行間は変わらない。文字との近さ（--rt）は fitRuby がフォントに合わせて決める */
         .q-text rt, .a-text rt, .read-row rt, .scr-question rt { font-size: .5em; font-weight: 600; color: #a5b4fc; line-height: 0; margin-top: -1.5em; position: relative; top: var(--rt, -.1em); }
+        .rt-inner :is(.q-text, .a-text, .read-row, .scr-question) .rt-in { position: relative; top: var(--rt, -.1em); } /* Safari は rt そのものの位置指定を無視するので、中身を動かす（fitRuby が見分ける） */
         .swipe-card .q-text { padding-top: .22em; } /* 1行目のふりがなが欄の上で切れないように */
         .qe-spots { max-height: 38vh; overflow-y: auto; }
         @media (max-width: 640px) { .qe-spot-btns { gap: .2rem; } .qe-spot { padding: .4rem .2rem; } .qe-spot-btns button { min-width: 1.75rem; padding: .45rem .2rem; } .qe-spot-btns b { margin-left: .1rem; font-size: 9px; } .qe-spot-btns .sp-long { display: none; } }
@@ -757,6 +758,7 @@
         .qe-box textarea:focus { outline: none; border-style: solid; border-color: #7c86e0; }
         .qe-box .qe-a { font-weight: 800; color: #c7d2fe; max-width: 24em; }
         .qe-tools button.hidden, .qe-ruby.hidden { display: none; }
+        .qe-box:has(.qe-ruby:not(.hidden)) :is(.qe-save, .qe-nl) { display: none; } /* よみを入れている間の Enter は「付ける」だけ */
         .qe-box .qe-m { font-size: .8rem; color: #94a3b8; max-width: 30em; text-align: left; }
         .qe-ruby { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .4rem; font-size: .8rem; }
         .qe-ruby .qe-base { font-weight: 900; color: #fff; }
@@ -6614,8 +6616,9 @@ $('openImportModalBtn').addEventListener('click', () => {
             const p = document.createElement('p'), m = '<i style="display:inline-block;width:0;height:0"></i>';
             p.className = 'q-text q-probe';
             p.style.fontSize = '100px';
-            p.innerHTML = `<ruby>漢${m}<rt style="top:0">か${m}</rt></ruby>`;
+            p.innerHTML = `<ruby>漢${m}<rt style="top:0"><span class="rt-in" style="top:0">か${m}</span></rt></ruby>`;
             document.body.appendChild(p);
+            document.documentElement.classList.toggle('rt-inner', getComputedStyle(p.querySelector('rt')).position === 'static');
             const [a, b] = [...p.querySelectorAll('i')].map(i => i.getBoundingClientRect().bottom);
             p.remove();
             const up = (a - b) / 100;
@@ -6623,7 +6626,7 @@ $('openImportModalBtn').addEventListener('click', () => {
         }
         fitRuby();
         document.fonts?.ready.then(fitRuby);
-        function tokenHtml(t) { const h = t.rt ? `<ruby>${escapeHtml(t.s)}<rt>${escapeHtml(t.rt)}</rt></ruby>` : escapeHtml(t.s); return t.f ? `<span class="fm ${t.f}">${h}</span>` : h; }
+        function tokenHtml(t) { const h = t.rt ? `<ruby>${escapeHtml(t.s)}<rt><span class="rt-in">${escapeHtml(t.rt)}</span></rt></ruby>` : escapeHtml(t.s); return t.f ? `<span class="fm ${t.f}">${h}</span>` : h; }
         function rubyHtml(text) { return rubyTokens(text).map(tokenHtml).join(''); }
         // 改行してよいところ（かたまりの番号 → 切りにくさ。0 がいちばん切りやすい）。言葉の途中と、助詞・「。」などの前では改行しない
         var NO_HEAD_RE = /^[＝゠、。，．,.・：；:;！？!?」』）)\]］】〕》〉”’ー〜～…‥%％々ゝゞヽヾぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶ]/;
@@ -6866,8 +6869,8 @@ $('openImportModalBtn').addEventListener('click', () => {
                 const dim = br ? Math.floor(br / rn * len) : len; // 押したあとに流れるはずだった文字は暗く
                 const part = (c, j) => j >= b ? `<span class="flow-off">${escapeHtml(c)}</span>` : j >= dim ? `<span class="text-slate-500">${escapeHtml(c)}</span>` : escapeHtml(c);
                 const body = [...t.s].map(part).join('');
-                const inner = !t.rt ? body : `<ruby${len <= 10 ? ' class="rb-keep"' : ''}>${body}<rt>${[...t.rt].map((c, j) =>
-                    (j && sr === j ? SL : '') + (j && br === j ? BZ : '') + `<span data-r="${j}" class="${j >= r ? 'flow-off' : br && j >= br ? 'rt-dim' : ''}">${escapeHtml(c)}</span>`).join('')}</rt></ruby>`;
+                const inner = !t.rt ? body : `<ruby${len <= 10 ? ' class="rb-keep"' : ''}>${body}<rt><span class="rt-in">${[...t.rt].map((c, j) =>
+                    (j && sr === j ? SL : '') + (j && br === j ? BZ : '') + `<span data-r="${j}" class="${j >= r ? 'flow-off' : br && j >= br ? 'rt-dim' : ''}">${escapeHtml(c)}</span>`).join('')}</span></rt></ruby>`;
                 const cut = (i > 0 && lead(slash) ? SL : '') + (lead(buzz) ? BZ : '');
                 // 』など・」という: かっこの後ろは放っておくと改行できてしまうので止める
                 h += (lines ? (lines.has(i) ? '<br>' : '') : brk.has(i) ? '<wbr>' : i && /[」』）)〉》】”]$/.test(tk[i - 1].s) && /^\p{Script=Hiragana}/u.test(t.s) ? '&#8288;' : '') + (cut && !lines && !brk.has(i) ? cut + '&#8288;' : cut) +
@@ -6999,6 +7002,9 @@ $('openImportModalBtn').addEventListener('click', () => {
             qe.sel = null;
             autoGrow(tq); autoGrow(ta); drawRubySpots(box); qeParenSync(box); qeUndoSync(box);
         };
+        function qeRubyClose() { if (!qe?.sel) return false; qeBox(qe.kind).querySelector('.qe-ruby').classList.add('hidden'); qe.sel = null; return true; }
+        // よみを入れている間は、よみの欄だけを閉じる
+        window.qeBack = function() { const ta = qe?.sel?.[2]; if (qeRubyClose()) ta.focus(); else qeCancel(); };
         window.qeCancel = function() {
             if (!qe) return;
             const k = qe.kind;
@@ -7678,19 +7684,19 @@ $('openImportModalBtn').addEventListener('click', () => {
                         <button class="qe-undo" onmousedown="event.preventDefault()" onclick="qeUndo()" disabled title="1つ前に戻す">↶ 戻す</button>
                         <button onclick="qeRuby()" title="文字を選んでから押す（解答欄で選ばずに押すと答え全体）">ふりがな</button>
                         <button class="qe-paren hidden" onmousedown="event.preventDefault()" onclick="qeParenRuby()" title="（ ）の前の言葉を選んで押す → （よみ）をその言葉のふりがなにする。選ばずに押すと「漢字（かな）」をまとめて">（よみ）を上に</button>
-                        <button onclick="qeCancel()">キャンセル <span class="rv-key font-game">ESC</span></button>
-                        <button class="is-main" onclick="qeSave()">保存 <span class="rv-key font-game">ENTER</span></button>
+                        <button onclick="qeBack()">キャンセル <span class="rv-key font-game">ESC</span></button>
+                        <button class="is-main qe-save" onclick="qeSave()">保存 <span class="rv-key font-game">ENTER</span></button>
                     </div>
                     <p class="qe-nl">改行<kbd class="kk">SHIFT+ENTER</kbd></p>
                     <div class="qe-spots hidden"></div>`;
                 $(CARD_EL[kind].card).appendChild(box);
                 box.addEventListener('click', e => e.stopPropagation());
                 box.querySelectorAll('textarea').forEach(ta => {
-                    ta.addEventListener('focus', () => { if (qe) qe.last = ta; });
+                    ta.addEventListener('focus', () => { if (qe) { qe.last = ta; qeRubyClose(); } });
                     ta.addEventListener('input', () => { autoGrow(ta); if (ta.classList.contains('qe-m')) return; qeTyped(box); drawRubySpots(box); qeParenSync(box); });
                 });
                 box.addEventListener('keydown', e => {
-                    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (qe?.sel) { box.querySelector('.qe-ruby').classList.add('hidden'); qe.sel = null; } else qeCancel(); }
+                    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); qeBack(); }
                     else if (enterSaves(e)) { e.preventDefault(); e.stopPropagation(); if (!e.repeat) qeSave(); } // 押しっぱなしでは保存しない（ふりがなを付けた Enter の続き）
                     else if (e.key === 'Enter' && e.target.classList.contains('qe-yomi') && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); if (!e.repeat) qeApplyRuby(); }
                     else if (qe?.hist.length && !qe.typing && !e.shiftKey && !e.target.classList.contains('qe-m') && e.key.toLowerCase() === 'z' && (e.ctrlKey || e.metaKey) && !e.target.classList.contains('qe-yomi')) { e.preventDefault(); qeUndo(); }
