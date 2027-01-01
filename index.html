@@ -351,7 +351,7 @@
         .screen-title-study { color: #fb923c; } .screen-title-sort { color: #2dd4bf; }
         .screen-title-trainer { color: #e0c36a; }
         .screen-title-library { color: #a5b4fc; } .screen-title-records { color: #fbbf24; }
-        .screen-title-reading { color: #93c5fd; } .screen-title-review { color: #c4b5fd; }
+        .screen-title-review { color: #c4b5fd; }
 
         /* ---- ホームの2つのエリア ---- */
         .zone-label { display: flex; align-items: center; gap: .6rem; font-family: 'Orbitron', sans-serif; font-size: .72rem; font-weight: 900; letter-spacing: .35em; margin: .4rem 0 .55rem; }
@@ -362,7 +362,6 @@
         .zone-others .home-tile-title { font-size: 1.05rem; }
         .zone-others .home-tile-sub { white-space: normal; line-height: 1.5; }
         .zone-gym .zone-label { color: #fb923c; } .zone-library .zone-label { color: #93c5fd; }
-        .home-tile-reading { background: linear-gradient(135deg, #0284c7, #4f46e5); }
         .home-tile-records { padding: .75rem 1.1rem; }
         .home-tile-pickup { background: linear-gradient(135deg, #d97706, #b91c1c); }
         /* 3列の小さいタイル（アイコンを上に） */
@@ -374,10 +373,9 @@
         body[data-gym-mode="pickup"] #gymStartBtn { background: linear-gradient(135deg, #d97706, #b91c1c); }
         .weak-chip { font-size: 10px; font-weight: 900; padding: .1rem .4rem; color: #fde68a; background: rgba(180,83,9,.35); border: 1px solid rgba(251,191,36,.45); }
 
-        /* ---- 画面上のタブ（GYM: SORTING/P-UP/D-MENU, LIBRARY: 本棚/READING） ---- */
+        /* 設定で「問題の種類」を使わないとき */
+        body.no-types .type-ui { display: none !important; }
         body[data-gym-mode="review"] #gymStartBtn { background: linear-gradient(135deg, #7c3aed, #c026d3); }
-
-        /* ---- READING ---- */
 
         /* ==================== angular-ui ==================== */
         /* ---- 角ばったボタン ---- */
@@ -438,7 +436,7 @@
         .home-tile-icon { filter: saturate(.6); }
         .home-start { background: transparent !important; border-color: var(--accent) !important; color: var(--accent); animation: none !important; box-shadow: none !important; }
         .home-tile-gym { --accent: #d98a62; } .home-tile-draft { --accent: #6fb1ad; } .home-tile-diamond { --accent: #a798d4; }
-        .home-tile-pickup { --accent: #cfa55a; } .home-tile-library { --accent: #8f9fd8; } .home-tile-reading { --accent: #80aed3; } .home-tile-search { --accent: #9a9fb0; }
+        .home-tile-pickup { --accent: #cfa55a; } .home-tile-library { --accent: #8f9fd8; } .home-tile-search { --accent: #9a9fb0; }
         .home-tile-records { --accent: #b9a46b; } .home-tile-settings { --accent: #a3adb8; }
         .home-tile-trainer { --accent: #e0c36a; padding: 1rem 1.2rem; }
         .home-tile-trainer .home-tile-icon { font-size: 1.9rem; }
@@ -580,7 +578,7 @@
         /* PD-SCORE などの数字 */
         .knowledge-num { color: #ececec !important; }
 
-        /* ==== カード＋四方の矢印（SORTING / P-UP / D-MENU 共通） ==== */
+        /* ==== カード＋四方の矢印（SORT / P-UP / D-MENU 共通） ==== */
         .swipe-stage { display: grid; grid-template-columns: 4.4rem minmax(0, 1fr) 4.4rem; grid-template-rows: auto minmax(0, 1fr) auto; gap: .5rem; min-height: 320px; }
         .swipe-up { grid-column: 2; grid-row: 1; } .swipe-down { grid-column: 2; grid-row: 3; }
         .swipe-left { grid-column: 1; grid-row: 2; } .swipe-right { grid-column: 3; grid-row: 2; }
@@ -605,7 +603,7 @@
         .swipe-btn.flash small { color: #d4d4d4; }
         .swipe-left.flash .chev { transform: translateX(-8px); } .swipe-right.flash .chev { transform: translateX(8px); }
         .swipe-up.flash .chev { transform: translateY(-6px); } .swipe-down.flash .chev { transform: translateY(6px); }
-        /* READING の一覧 */
+        /* 問題集の中の一覧 */
         .read-row { display: flex; align-items: flex-start; gap: .6rem; padding: .6rem .75rem; margin-bottom: 4px; background: #0d0d0d; border: 1px solid #1f1f1f; cursor: default; }
         .read-row.is-sel { border-color: #5b63a8; background: #11131f; }
         .read-row.is-picking { cursor: pointer; user-select: none; }
@@ -906,7 +904,7 @@
         body.focus-mode header, body.focus-mode footer, body.focus-mode #selectionBar { display: none !important; }
         body.focus-mode > .max-w-4xl { padding-top: .6rem; padding-bottom: 0; max-width: 68rem; }
         html:has(body.focus-mode), body.focus-mode { overflow: hidden; }
-        /* SORTING と P-UP・D-MENU で、カードと上のバーを同じ位置に（入場の動きの途中で高さを測ると数pxずれるので、出題中は動かさない） */
+        /* SORT と P-UP・D-MENU で、カードと上のバーを同じ位置に（入場の動きの途中で高さを測ると数pxずれるので、出題中は動かさない） */
         body.focus-mode #studyView { max-width: none; animation: none; }
         body.focus-mode #sortView { max-width: 68rem; }
         @media (max-width: 640px) { body.focus-mode #sortView { padding-left: .5rem; padding-right: .5rem; } }
@@ -1014,13 +1012,13 @@
         .manual-head small { font-size: .72rem; font-weight: 700; color: #8a8a8a; }
         .manual-box .home-tile { background: #181818 !important; } .manual-box .home-tile:hover { background: #202020 !important; }
         .zone-menu .home-tile-trainer { padding: 1.35rem 1.2rem; }
-        .manual-box .home-tile-sub { white-space: normal; word-break: keep-all; overflow-wrap: anywhere; line-height: 1.45; }
+        .manual-box .home-tile-sub, .zone-library .home-tile-sub { white-space: normal; word-break: keep-all; overflow-wrap: anywhere; line-height: 1.45; }
         @media (max-width: 480px) {
             .zone-menu .home-tile-trainer { flex-wrap: wrap; row-gap: .8rem; padding: 1.1rem 1rem; }
             .zone-menu .home-start { width: 100%; text-align: center; padding: .7rem; }
             .manual-box { padding: .9rem .7rem .9rem .8rem; }
-            .manual-box .home-tile-sm { padding: .75rem .5rem; }
-            .manual-box .home-tile-sm .home-tile-title { font-size: .7rem; letter-spacing: 0; }
+            .manual-box .home-tile-sm, .zone-library .home-tile-sm { padding: .75rem .5rem; }
+            .manual-box .home-tile-sm .home-tile-title, .zone-library .home-tile-sm .home-tile-title { font-size: .7rem; letter-spacing: 0; }
         }
         /* 矢印は答えを出してから見せる */
         .swipe-stage.locked .swipe-btn { opacity: 0; }
@@ -1028,7 +1026,7 @@
         .play-back, .play-remain { white-space: nowrap; }
         /* ==== PC・タブレットの出題画面: カードは低めの固定の大きさ。ボタンの行・問題文・解答の場所は、問題文の長さや答えを出す前後で動かない ==== */
         @media (min-width: 641px) {
-            /* P-UP・D-MENU の「下」は見えないだけで場所は残す（SORTING とカードの位置をそろえる） */
+            /* P-UP・D-MENU の「下」は見えないだけで場所は残す（SORT とカードの位置をそろえる） */
             /* 矢印は4方向とも同じ大きさ（--cl: 長さ）。低い画面では4つとも同じだけ小さくする */
             .swipe-stage { --cl: min(4.6rem, 11.5vh); grid-template-rows: auto minmax(0, 23rem) auto; align-content: center; row-gap: .3rem; }
             .swipe-up, .swipe-down { padding: .1rem; }
@@ -1151,7 +1149,7 @@
         <!-- ヘッダー（ホームではロゴ、ほかの画面では「◀ HOME」と画面名だけ） -->
         <header id="appHeader" class="mb-5 flex items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0">
-                <button id="backHomeBtn" onclick="switchMainMode('home')" class="hidden btn-game h-10 px-3.5 rounded-xl bg-slate-900/80 border border-slate-700 text-slate-200 font-game text-[11px] font-black cursor-pointer shrink-0">◀ HOME</button>
+                <button id="backHomeBtn" onclick="inBook() ? leaveBook() : switchMainMode('home')" class="hidden btn-game h-10 px-3.5 rounded-xl bg-slate-900/80 border border-slate-700 text-slate-200 font-game text-[11px] font-black cursor-pointer shrink-0">◀ HOME</button>
                 <h1 class="text-xl font-black flex items-center gap-2.5 min-w-0">
                     <span id="brandMark" class="brand-mark">
                         <svg viewBox="0 0 32 32" class="w-6 h-6" aria-hidden="true"><path d="M5 7h7a3 3 0 0 1 3 3v15a2.5 2.5 0 0 0-2.5-2.5H5z" fill="currentColor" opacity=".55"/><path d="M27 7h-7a3 3 0 0 0-3 3v15a2.5 2.5 0 0 1 2.5-2.5H27z" fill="currentColor"/><rect x="2" y="13" width="3" height="7" rx="1" fill="currentColor"/><rect x="27" y="13" width="3" height="7" rx="1" fill="currentColor"/></svg>
@@ -1185,7 +1183,7 @@
                 <div class="grid grid-cols-3 gap-2">
                     <button onclick="openDraft()" class="home-tile home-tile-sm home-tile-draft">
                         <span class="home-tile-icon">🎯</span>
-                        <span class="min-w-0 text-left"><span class="home-tile-title font-game">SORTING</span><span id="homeDraftSub" class="home-tile-sub"></span></span>
+                        <span class="min-w-0 text-left"><span class="home-tile-title font-game">SORT</span><span id="homeDraftSub" class="home-tile-sub"></span></span>
                     </button>
                     <button id="homeGymBtn" onclick="switchMainMode('training')" class="home-tile home-tile-sm home-tile-gym">
                         <span class="home-tile-icon">🔥</span>
@@ -1199,17 +1197,13 @@
                 </div>
             </section>
 
-            <!-- LIBRARY: 本棚 / READING -->
+            <!-- LIBRARY: SHELF / SEARCH / PICK UP -->
             <section class="zone-library">
                 <p class="zone-label">📚 LIBRARY</p>
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <div class="grid grid-cols-3 gap-2.5">
                     <button onclick="switchMainMode('library')" class="home-tile home-tile-sm home-tile-library">
                         <span class="home-tile-icon"><svg class="shelf-icon" viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="2" width="26" height="28" rx="2" fill="#8a5330"/><rect x="5" y="4" width="22" height="11" fill="#2b1a10"/><rect x="5" y="17" width="22" height="11" fill="#2b1a10"/><rect x="6" y="6.5" width="3" height="8.5" fill="#e15b5b"/><rect x="9.4" y="5.5" width="2.6" height="9.5" fill="#4f8fe0"/><rect x="12.4" y="7.5" width="3.2" height="7.5" fill="#f0c24b"/><rect x="16" y="6" width="2.6" height="9" fill="#57b98a"/><rect x="20.6" y="7" width="2.6" height="8.4" fill="#a07ad8" transform="rotate(20 21.9 15)"/><rect x="6.5" y="19" width="3" height="9" fill="#5fb3c9"/><rect x="9.9" y="18.5" width="2.6" height="9.5" fill="#e88a4b"/><rect x="12.9" y="20" width="3.4" height="8" fill="#d65a8f"/><rect x="16.7" y="19" width="2.6" height="9" fill="#e15b5b"/><rect x="19.7" y="20.5" width="3" height="7.5" fill="#4f8fe0"/><rect x="23.1" y="19.5" width="2.6" height="8.5" fill="#f0c24b"/><rect x="3" y="14.6" width="26" height="2.4" fill="#b0703f"/><rect x="3" y="27.6" width="26" height="2.4" rx="1" fill="#b0703f"/></svg></span>
                         <span class="min-w-0 text-left"><span class="home-tile-title font-game">SHELF</span><span id="homeLibrarySub" class="home-tile-sub"></span></span>
-                    </button>
-                    <button onclick="openReading(readState.source === '__weak' ? '' : undefined)" class="home-tile home-tile-sm home-tile-reading">
-                        <span class="home-tile-icon">📖</span>
-                        <span class="min-w-0 text-left"><span class="home-tile-title font-game">READING</span><span id="homeReadingSub" class="home-tile-sub"></span></span>
                     </button>
                     <button onclick="switchMainMode('search')" class="home-tile home-tile-sm home-tile-search">
                         <span class="home-tile-icon">🔍</span>
@@ -1273,6 +1267,8 @@
                         <option value="name">名前順</option>
                         <option value="year">出版年が新しい順</option>
                         <option value="size">問題数が多い順</option>
+                        <option value="tierDesc">等級が高い順</option>
+                        <option value="tierAsc">等級が低い順</option>
                         <option value="progress">PD 率が高い順</option>
                         <option value="todo">やることが多い順</option>
                         <option value="recent">最近追加した順</option>
@@ -1297,7 +1293,7 @@
                     <button id="openImportModalBtn" class="btn-game px-3.5 py-2 bg-gradient-to-r from-indigo-600 to-violet-600 text-white text-xs font-bold rounded-xl cursor-pointer">＋ 問題を追加</button></div>
                 </div>
 
-                <div class="grid grid-cols-2 md:grid-cols-4 gap-2">
+                <div class="read-filters">
                     <select id="searchModeSelect" class="px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50 text-xs text-slate-200 cursor-pointer shadow-inner">
                             <option value="all_fields">🌐 一括検索 (すべて)</option>
                             <option value="question_only">❓ 問題文のみ検索</option>
@@ -1312,7 +1308,7 @@
                     <select id="genreFilter" class="px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50 text-xs text-slate-200 cursor-pointer shadow-inner" title="問題集のジャンル">
                             <option value="">すべてのジャンル</option>
                         </select>
-                    <select id="typeFilter" class="px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-200 cursor-pointer" title="問題の種類">
+                    <select id="typeFilter" class="type-ui px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-200 cursor-pointer" title="問題の種類">
                         <option value="">すべての種類</option>
                         <option value="paper">ペーパー</option>
                         <option value="buzz">早押し</option>
@@ -1330,10 +1326,18 @@
                         <option value="weak">⚠ 苦手</option>
                         <option value="x">入れない（除外）</option>
                     </select>
+                    <select id="sortOrderSelect" class="px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-200 cursor-pointer" title="並び順">
+                        <option value="default">登録順</option>
+                        <option value="tierDesc">等級が高い順</option>
+                        <option value="tierAsc">等級が低い順</option>
+                        <option value="source">問題集順</option>
+                        <option value="alphabetical">五十音順 (問題文)</option>
+                        <option value="random">🔀 ランダム</option>
+                    </select>
                 </div>
 
                 <details id="advancedFilters" class="group/adv">
-                    <summary class="list-none cursor-pointer select-none text-xs font-bold text-slate-400 hover:text-slate-200 flex items-center gap-1.5"><span class="group-open/adv:rotate-90 transition-transform">▶</span> 出版年・作問者・並び順</summary>
+                    <summary class="list-none cursor-pointer select-none text-xs font-bold text-slate-400 hover:text-slate-200 flex items-center gap-1.5"><span class="group-open/adv:rotate-90 transition-transform">▶</span> 出版年・作問者・表示件数</summary>
                     <div class="space-y-3 pt-3">
                 <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none">
                     <input type="checkbox" id="hideAnswerToggle" checked class="w-4 h-4 rounded cursor-pointer"> 一覧で解答を折りたたむ
@@ -1346,18 +1350,6 @@
                 </div>
 
                 <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-800/80 text-xs">
-                    <div class="flex items-center gap-3">
-                        <div class="flex items-center gap-1.5">
-                            <span class="text-slate-400">並び順:</span>
-                            <select id="sortOrderSelect" class="px-3 py-1.5 bg-slate-950 border border-slate-800 rounded-xl text-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500 cursor-pointer">
-                                <option value="default">登録順 (デフォルト)</option>
-                                <option value="source">問題集順</option>
-                                <option value="alphabetical">五十音順 (問題文)</option>
-                                <option value="random">🔀 ランダム</option>
-                            </select>
-                        </div>
-                    </div>
-
                     <div class="flex items-center gap-3">
                         <div class="flex items-center gap-1.5">
                             <span class="text-slate-400">表示件数:</span>
@@ -1488,7 +1480,7 @@
                 </div>
             </div>
         </div>
-        <!-- ==================== READING（読むだけ。等級は変わらない） ==================== -->
+        <!-- ==================== SHELF の中: 問題集の問題の一覧（PICK UP の苦手リスト・選んだ問題も） ==================== -->
         <div id="readingView" class="hidden space-y-4">
             <section class="hud border border-sky-400/30 bg-slate-950/80 px-4 py-3 space-y-2 text-xs">
                 <div class="flex items-center gap-1.5">
@@ -1507,7 +1499,7 @@
                         <option value="master">PLATINA・DIAMOND</option>
                         <option value="excluded">入れなかった問題</option>
                     </select>
-                    <select id="readType" onchange="startReading()" class="bg-slate-900 border border-slate-700 px-2.5 py-2 text-slate-200">
+                    <select id="readType" onchange="startReading()" class="type-ui bg-slate-900 border border-slate-700 px-2.5 py-2 text-slate-200">
                         <option value="">すべての種類</option>
                         <option value="paper">ペーパー</option>
                         <option value="buzz">早押し問題</option>
@@ -1517,6 +1509,8 @@
                     <select id="readOrder" onchange="startReading()"
  class="bg-slate-900 border border-slate-700 px-2.5 py-2 text-slate-200">
                         <option value="seq">登録順</option>
+                        <option value="tierDesc">等級が高い順</option>
+                        <option value="tierAsc">等級が低い順</option>
                         <option value="random">ランダム</option>
                     </select>
                 </div>
@@ -1600,7 +1594,7 @@
     <div id="sortView" class="hidden max-w-3xl mx-auto px-4 w-full">
         <!-- スタート画面: 問題集を選んで始める -->
         <div id="draftSetup" class="setup-panel">
-            <p class="setup-kicker font-game">SORTING</p>
+            <p class="setup-kicker font-game">SORT</p>
             <div class="setup-row">
                 <span class="setup-label font-game">SETS</span>
                 <button onclick="openSetPicker('draft')" class="setup-select set-pick-btn" title="仕分けする問題集を選ぶ"><span id="draftSetsLabel" class="truncate"></span><span class="shrink-0 opacity-60">▾</span></button>
@@ -1644,7 +1638,7 @@
 
         <div id="sortComplete" class="hidden setup-panel">
             <p id="draftCompleteKicker" class="setup-kicker font-game">COMPLETE</p>
-            <h3 id="draftCompleteTitle" class="font-game text-3xl font-black text-white">SORTING</h3>
+            <h3 id="draftCompleteTitle" class="font-game text-3xl font-black text-white">SORT</h3>
             <p id="draftCompleteText" class="text-sm text-slate-400"></p>
             <div id="draftResultGrid" class="result-grid">
                 <div class="stat-tile"><div id="drKnown" class="font-game text-2xl font-black text-teal-200">0</div><div class="text-[10px] text-slate-400">わかる → PLATINA</div></div>
@@ -1751,7 +1745,7 @@ service cloud.firestore {
         </div>
     </div>
 
-    <!-- 回す問題集を選ぶ（SORTING・P-UP・D-MENU） -->
+    <!-- 回す問題集を選ぶ（SORT・P-UP・D-MENU） -->
     <div id="setPickModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
         <div class="bg-slate-900 border border-slate-700 max-w-lg w-full p-5 shadow-2xl flex flex-col gap-3 max-h-[90vh]">
             <div class="flex items-center justify-between gap-2">
@@ -1872,6 +1866,9 @@ service cloud.firestore {
             <label class="block text-sm text-slate-300">早押し表示の速さ（文字/秒）
                 <input id="settingBuzzSpeed" type="number" min="2" max="40" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white">
             </label>
+            <label class="block text-sm text-slate-300">問題の種類（ペーパー・早押し・敗者復活筆記）
+                <select id="settingTypes" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white"><option value="1">使う</option><option value="0">使わない（付けた種類は残る）</option></select>
+            </label>
             </div>
             </section>
             <section id="setDataSec" class="set-sec">
@@ -1943,7 +1940,7 @@ service cloud.firestore {
                     <label class="block text-[11px] font-bold text-slate-300 mb-1.5">🏷️ 問題集のジャンル（複数可・問題集につきます）</label>
                     <div id="batchGenreCheckboxes" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 mt-1 text-xs text-slate-300 p-2.5 bg-slate-900/60 rounded-xl border border-slate-800"></div>
                 </div>
-                <div class="p-2.5 bg-slate-900/60 border border-slate-800 space-y-2 text-xs text-slate-300">
+                <div class="type-ui p-2.5 bg-slate-900/60 border border-slate-800 space-y-2 text-xs text-slate-300">
                     <label class="flex items-center gap-2 font-bold cursor-pointer select-none"><input type="checkbox" id="formatTagToggle" onchange="document.getElementById('formatTagBox').classList.toggle('hidden', !this.checked)" class="cursor-pointer"> 🎤 問題の種類（ペーパー・早押し・敗者復活筆記）を自動でつける</label>
                     <div id="formatTagBox" class="hidden space-y-1.5 pl-6">
                         <p>最初の <input type="number" id="formatPaperN" min="0" value="0" class="w-16 px-2 py-1 bg-slate-950 border border-slate-700 text-slate-100 text-right"> 問 → <b class="text-slate-100">ペーパー</b></p>
@@ -1973,7 +1970,7 @@ service cloud.firestore {
                     <label class="block text-[11px] font-bold text-slate-300 mb-1.5">🏷️ 問題集のジャンル（複数可・問題集につきます）</label>
                     <div id="manualGenreCheckboxes" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 mt-1 text-xs text-slate-300 p-3 bg-slate-950 rounded-xl border border-slate-800"></div>
                 </div>
-                <div>
+                <div class="type-ui">
                     <label class="block text-[11px] font-bold text-slate-300 mb-1.5">🎤 問題の種類</label>
                     <select id="manualType" class="w-full px-3.5 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-100 cursor-pointer">
                         <option value="">種類なし</option>
@@ -2063,7 +2060,7 @@ service cloud.firestore {
                     <label class="block font-bold text-slate-300 mb-1.5">📁 問題集名 <span class="text-rose-400">*必須</span></label>
                     <input type="text" id="editSource" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/50">
                 </div>
-                <div>
+                <div class="type-ui">
                     <label class="block font-bold text-slate-300 mb-1.5">🎤 問題の種類</label>
                     <select id="editType" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-slate-100 cursor-pointer">
                         <option value="">種類なし</option>
@@ -2112,7 +2109,7 @@ service cloud.firestore {
                         <div id="bulkAuthorInput" data-tag-kind="author" class="tag-box"></div>
                     </div>
                 </div>
-                <div>
+                <div class="type-ui">
                     <label class="block font-bold text-slate-300 mb-1.5">🎤 問題の種類を一括で変える</label>
                     <select id="bulkType" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-slate-100 cursor-pointer">
                         <option value="__keep">（変更しない）</option>
@@ -2280,7 +2277,10 @@ service cloud.firestore {
             qVer++;
             return drop.size;
         }
-        function typeLabel(t) { return Q_TYPES[t] || ''; }
+        // 問題の種類は設定でオフにできる（画面に出さないだけで、付けた種類は残す）
+        function typesOn() { return settings.qTypes !== false; }
+        function paintTypesOn() { document.body.classList.toggle('no-types', !typesOn()); }
+        function typeLabel(t) { return (typesOn() && Q_TYPES[t]) || ''; }
 
         function saveSourceMetaToStorage() {
             saveJSON('quiz_source_meta', sourceMetaMap);
@@ -2316,7 +2316,7 @@ service cloud.firestore {
         document.addEventListener('visibilitychange', () => { if (!document.hidden) tabIsStale(); });
 
         const DEFAULT_SETTINGS = { gradOn: true, buzzSpeed: 8, buzzMode: false, sets: [], keyMode: 'arrow', gymMode: 'training', trainTier: 'learn', reviewTier: 'master', readHide: false, goalKind: 'solve', goalN: 30, sfx: true };
-        function saveSettings() { saveJSON('quiz_settings', settings); }
+        function saveSettings() { saveJSON('quiz_settings', settings); paintTypesOn(); }
         try { localStorage.removeItem('quiz_mastered_question_ids'); } catch {}
 
         function updateMasteryDashboard() {
@@ -2457,7 +2457,7 @@ $('openImportModalBtn').addEventListener('click', () => {
                 setTags(a, splitTags(meta.author));
             });
         };
-        // 追加したあと、開いている READING の一覧にも出す
+        // 追加したあと、開いている問題集の一覧にも出す
         function refreshAfterAdd() {
             renderQuestions();
             if (document.body.dataset.screen === 'reading') { readState.ids = null; renderReading(); }
@@ -2794,7 +2794,7 @@ $('openImportModalBtn').addEventListener('click', () => {
             const keyword = searchInput.value.trim();
             const mode = searchModeSelect.value;
             const selectedGenre = genreFilter.value;
-            const typeQ = $('typeFilter').value;
+            const typeQ = typesOn() ? $('typeFilter').value : '';
             const tierQ = $('tierFilter').value;
             const yearQuery = metaYearFilter.value.trim().toLowerCase();
             const authorQuery = metaAuthorFilter.value.trim().toLowerCase();
@@ -2847,7 +2847,9 @@ $('openImportModalBtn').addEventListener('click', () => {
                 return matchKeyword && matchYear && matchAuthor;
             });
 
-            if (sortOrder === 'source') {
+            if (sortOrder === 'tierDesc' || sortOrder === 'tierAsc') {
+                filtered = sortByTier(filtered.map(q => q.id), sortOrder === 'tierDesc').map(questionById);
+            } else if (sortOrder === 'source') {
                 filtered.sort((a, b) => JA.compare(a.source || '', b.source || '') || a.id - b.id);
             } else if (sortOrder === 'alphabetical') {
                 filtered.sort((a, b) => JA.compare(a.question || '', b.question || ''));
@@ -2903,17 +2905,20 @@ $('openImportModalBtn').addEventListener('click', () => {
         }
 
         // ==================== 画面切り替え ====================
-        // 活動は LIBRARY（本棚・READING）と GYM（SORTING・P-UP・D-MENU）の2つ
+        // 活動は LIBRARY（SHELF・SEARCH・PICK UP）と GYM（SORT・P-UP・D-MENU）の2つ。reading = SHELF の中の一覧
         const SHELF_ICON = () => document.querySelector('.home-tile-icon .shelf-icon')?.outerHTML || '📚';
-        const SCREEN_TITLES = { trainer: '🤖 TRAINER', library: '%SHELF% SHELF', search: '🔍 SEARCH', reading: '📖 READING', pickread: '⚠ PICK UP READING', training: '🔥 P-UP', review: '💎 D-MENU', pickup: '⚠ PICK UP', sort: '🎯 SORTING', records: '📊 ANALYZE' };
+        const SCREEN_TITLES = { trainer: '🤖 TRAINER', library: '%SHELF% SHELF', search: '🔍 SEARCH', pickread: '⚠ PICK UP', training: '🔥 P-UP', review: '💎 D-MENU', pickup: '⚠ PICK UP', sort: '🎯 SORT', records: '📊 ANALYZE' };
         const GYM_SCREENS = ['training', 'review'];
         function currentTab(mode) {
             if (mode === 'study') return coachView ? 'trainer' : settings.gymMode;
-            if (mode === 'reading') return readState.source === '__weak' ? 'pickread' : 'reading';
+            if (mode === 'reading') return readState.source === '__weak' ? 'pickread' : readState.from === 'search' ? 'search' : 'library';
             if (mode === 'library') return libScreen === 'search' ? 'search' : 'library';
             return mode;
         }
+        // 問題集の中など、SHELF・SEARCH から開いた一覧にいる（左上のボタンは1つ前の画面へ戻る）
+        function inBook() { return navScreen() === 'reading' && readState.from !== 'home'; }
         function renderScreenTitle(tab) {
+            $('backHomeBtn').textContent = !inBook() ? '◀ HOME' : readState.from === 'search' ? '◀ SEARCH' : '◀ SHELF';
             const title = $('screenTitleText');
             title.className = `screen-title screen-title-${tab === 'training' ? 'study' : tab} font-game truncate`;
             title.innerHTML = String(SCREEN_TITLES[tab] ?? '').replace('%SHELF%', SHELF_ICON());
@@ -2925,7 +2930,7 @@ $('openImportModalBtn').addEventListener('click', () => {
         window.switchMainMode = function(mode) {
             if (endAsk) closeEndAsk();
             setFocusMode(false);
-            if (mode === 'pickup') { openReading('__weak'); return; } // PICK UP はなくなり、READING の苦手リストへ
+            if (mode === 'pickup') { openReading('__weak'); return; } // PICK UP = 苦手リストの一覧
             if (mode === 'search') { libScreen = 'search'; mode = 'library'; }
             else if (mode === 'library') libScreen = 'shelf';
             // P-UP / D-MENU / PICK UP は同じ画面（出題の範囲だけが違う）
@@ -2946,6 +2951,7 @@ $('openImportModalBtn').addEventListener('click', () => {
                 sort: $('sortView'),
                 records: $('recordsView')
             };
+            if (mode === 'reading' && navScreen() === 'library') readState.backY = scrollY; // 隠す前に覚える
             Object.entries(views).forEach(([key, view]) => view.classList.toggle('hidden', key !== mode));
             document.body.dataset.screen = mode;
             document.body.dataset.gymMode = settings.gymMode;
@@ -3165,7 +3171,7 @@ $('openImportModalBtn').addEventListener('click', () => {
         function setFocusMode(on) {
             document.body.classList.toggle('focus-mode', !!on);
             if (!on && toastQueue.length) { const q = toastQueue; toastQueue = []; q.slice(0, 4).forEach(([t, m], i) => setTimeout(() => showToast(t, m), 400 + i * 900)); } fitStage(); setTimeout(fitStage, 0); setTimeout(fitStage, 150); }
-        // SORTING / P-UP はスクロールなしで1画面に収める（カードの高さを画面の残りに合わせる）
+        // SORT / P-UP はスクロールなしで1画面に収める（カードの高さを画面の残りに合わせる）
         function fitStage() {
             // 出題中はページがずれないよう、いつもいちばん上に
             if (document.body.classList.contains('focus-mode') && (window.scrollY || document.documentElement.scrollTop)) window.scrollTo({ top: 0, behavior: 'instant' });
@@ -3187,11 +3193,11 @@ $('openImportModalBtn').addEventListener('click', () => {
         window.addEventListener('resize', () => fitStage());
         window.visualViewport?.addEventListener('resize', () => fitStage()); // スマホのアドレスバーが出たり消えたりしたとき
         // ==================== ショートカットキー（設定で変えられる） ====================
-        // g. = P-UP / D-MENU の判定、s. = SORTING の判定、e. = 最後の問題のあと、それ以外は共通
+        // g. = P-UP / D-MENU の判定、s. = SORT の判定、e. = 最後の問題のあと、それ以外は共通
         const KEY_GROUPS = [
             ['共通', [['go', '答えを見る・早押し・次へ'], ['undo', '1つ戻す'], ['ruby', 'ふりがな全乗せ'], ['mark', '選んだ文字を黄色に'], ['bold', '選んだ文字を太字に'], ['under', '選んだ文字に下線'], ['edit', '✎ 編集'], ['google', '解答・選んだ文字を検索'], ['yomi', '解答・選んだ文字の読み方'], ['pause', '一時停止'], ['quit', '終了・戻る']]],
             ['P-UP / D-MENU の判定', [['g.ok', '○ わかる'], ['g.maybe', '△ 微妙'], ['g.ng', '✕ わからない']]],
-            ['SORTING の判定', [['s.known', '○ わかる'], ['s.maybe', '△ 微妙'], ['s.unknown', '✕ わからない'], ['s.skip', '入れない']]],
+            ['SORT の判定', [['s.known', '○ わかる'], ['s.maybe', '△ 微妙'], ['s.unknown', '✕ わからない'], ['s.skip', '入れない']]],
             ['最後の問題のあと', [['e.more', 'まだ続ける'], ['e.skip', 'PICK UP をとばす']]]
         ];
         const KEY_DEF = { go: [' ', 'Control'], undo: ['z', 'b'], ruby: ['Shift'], mark: ['k'], bold: ['h'], under: ['u'], edit: ['e', 'd'], google: ['g'], yomi: ['y'], pause: ['p'], quit: ['Escape'], 'e.more': ['c'], 'e.skip': ['s'] };
@@ -3403,7 +3409,7 @@ $('openImportModalBtn').addEventListener('click', () => {
             }
         }
 
-        // ==================== 回す問題集（SORTING・P-UP・D-MENU で別々に覚える） ====================
+        // ==================== 回す問題集（SORT・P-UP・D-MENU で別々に覚える） ====================
         // 選んだ問題集の名前。空ならすべての問題集。まだ選んでいないメニューは、共通だったころの選択（settings.sets）を引きつぐ
         const SEL_KEYS = { sort: 'sortSets', training: 'trainSets', review: 'reviewSets' };
         function gymSel() { return settings.gymMode === 'review' ? 'review' : 'training'; }
@@ -3430,7 +3436,7 @@ $('openImportModalBtn').addEventListener('click', () => {
             return changed;
         }
         // SETS の表示は、そのモードで今回す問題がある冊だけ数える（選んでいても回す問題がない冊は出さない）
-        // ctx: 'draft' = SORTING / 'gym' = P-UP・D-MENU・PICK UP
+        // ctx: 'draft' = SORT / 'gym' = P-UP・D-MENU・PICK UP
         function scopeLabel(ctx) {
             const s = selSets(ctx === 'draft' ? 'sort' : gymSel()), idx = setIndex();
             if (!s.length) {
@@ -3916,7 +3922,7 @@ $('openImportModalBtn').addEventListener('click', () => {
             return best;
         }
 
-        // 今日解いた問題数 = 今日の学習ログの P-UP・D-MENU + SORTING + 練習。ログは同期で足し合わされるので、全部の端末の合計になる
+        // 今日解いた問題数 = 今日の学習ログの P-UP・D-MENU + SORT + 練習。ログは同期で足し合わされるので、全部の端末の合計になる
         function solvedToday() {
             const l = todayLog();
             return (l.reviews || 0) + (l.drafted || 0) + (l.pr || 0);
@@ -4014,8 +4020,6 @@ $('openImportModalBtn').addEventListener('click', () => {
             const weak = weakIds().length;
             setText('homePickupSub', weak ? `苦手 ${weak}問` : '苦手なし 🎉');
             setText('homeTrainerSub', trainerHomeSub());
-            const rp = loadJSON('quiz_read_pos', {});
-            setText('homeReadingSub', rp.last ? `続き: ${rp.last}` : '問題集をパラパラ読む');
             if (s.eg) setText('homeRecordsSub', `PD ${s.pd.toLocaleString('ja-JP')} ・ D ${s.d.toLocaleString('ja-JP')} ・ 今日 ${s.done ? `目標の ${dayPct(s.tg, s.eg.day)}%` : `PD +${s.tg.pd}/${s.eg.day.pd} D ${s.tg.d < 0 ? '−' + (-s.tg.d) : '+' + s.tg.d}/${s.eg.day.d}`}`);
         }
 
@@ -4159,7 +4163,7 @@ $('openImportModalBtn').addEventListener('click', () => {
             saveTiers();
             return n;
         }
-        // 問題集をまるごと仕分け待ちに入れる（画面は READING のまま）
+        // 問題集をまるごと仕分け待ちに入れる（画面はそのまま）
         window.sendSourceToDraft = function(event, sourceName) {
             event?.stopPropagation();
             const n = queueForDraft(sourceIds(sourceName).filter(isUnsent));
@@ -4238,7 +4242,7 @@ $('openImportModalBtn').addEventListener('click', () => {
             exitFullscreen();
             renderSortCard();
         };
-        // SORTING の画面: スタート（ライン選択）/ 仕分け / 終了
+        // SORT の画面: スタート（ライン選択）/ 仕分け / 終了
         function showDraftPart(part) {
             ['draftSetup', 'draftPlay', 'sortComplete'].forEach(id => $(id).classList.toggle('hidden', id !== part));
             bgmSync();
@@ -4261,7 +4265,7 @@ $('openImportModalBtn').addEventListener('click', () => {
                 showDraftPart('sortComplete');
                 const decided = DRAFT_CHOICES.reduce((a, k) => a + st.c[k], 0);
                 $('draftCompleteKicker').textContent = st.quit ? 'FINISH' : 'COMPLETE';
-                $('draftCompleteTitle').textContent = decided ? 'SORTING' : '仕分ける問題はありません';
+                $('draftCompleteTitle').textContent = decided ? 'SORT' : '仕分ける問題はありません';
                 $('draftCompleteText').textContent = decided ? `${decided}問を仕分けました${st.quit ? '（途中で終了）' : ''}` : '';
                 $('draftResultGrid').classList.toggle('hidden', !decided);
                 [['drKnown', 'known'], ['drMaybe', 'maybe'], ['drUnknown', 'unknown'], ['drSkip', 'skip']].forEach(([el, k]) => { $(el).textContent = st.c[k]; });
@@ -4352,9 +4356,17 @@ $('openImportModalBtn').addEventListener('click', () => {
             revealSortAnswer();
         };
 
-        // ==================== READING（読むだけ・等級は変わらない） ====================
-        // source: '' = すべて / 問題集名 / '__sel' = Library で選んだ問題
-        let readState = { ids: null, source: loadJSON('quiz_read_pos', {}).lastSrc || '', filter: 'all', type: '', order: 'seq', shown: 200, custom: [] };
+        // 等級順に並べる。まだ等級がない問題は、どちらの向きでも最後（仕分け待ち → 未仕分け → 入れない）
+        function sortByTier(ids, desc) {
+            const rank = new Map(ids.map(id => { const t = getTier(id); return [id, t >= 0 ? t * 1000 + Math.min(diamondPlus(id), 999) : isExcluded(id) ? -3 : isDraftable(id) ? -1 : -2]; }));
+            return [...ids].sort((a, b) => {
+                const x = rank.get(a), y = rank.get(b);
+                return (x < 0 || y < 0 || desc ? y - x : x - y) || a - b;
+            });
+        }
+        // ==================== SHELF の中の一覧（読むだけ・等級は変わらない） ====================
+        // source: '' = すべて / 問題集名 / '__sel' = 選んだ問題 / '__weak' = 苦手リスト。from = 戻り先（shelf / search / home）
+        let readState = { ids: null, source: '', from: 'shelf', backY: 0, filter: 'all', type: '', order: 'seq', shown: 200, custom: [] };
         function matchReadFilter(id, filter) {
             const t = getTier(id);
             if (filter === 'unsent') return t < 0 && !isExcluded(id);
@@ -4381,7 +4393,7 @@ $('openImportModalBtn').addEventListener('click', () => {
         }
         // 絞り込み（問題・種類・並び順）は閉じておき、効いているものだけボタンに出す
         function readFilterLabel() {
-            const on = ['readFilter', 'readType', 'readOrder'].map($).filter(s => s.selectedIndex > 0).map(s => s.options[s.selectedIndex].text);
+            const on = ['readFilter', ...(typesOn() ? ['readType'] : []), 'readOrder'].map($).filter(s => s.selectedIndex > 0).map(s => s.options[s.selectedIndex].text);
             return on.length ? `絞り込み: ${on.join('・')}` : '絞り込み';
         }
         window.toggleReadFilters = function() { readState.open = !readState.open; drawReadList(); };
@@ -4390,14 +4402,22 @@ $('openImportModalBtn').addEventListener('click', () => {
             const base = st.source === '__sel' ? st.custom.filter(id => questionById(id))
                 : st.source === '__weak' ? weakIds()
                 : (st.source ? [...sourceIds(st.source)] : questions.map(q => q.id)).sort((a, b) => a - b);
-            st.ids = base.filter(id => matchReadFilter(id, st.filter) && (!st.type || (st.type === 'none' ? !questionById(id)?.type : questionById(id)?.type === st.type)));
+            st.ids = base.filter(id => matchReadFilter(id, st.filter) && (!st.type || !typesOn() || (st.type === 'none' ? !questionById(id)?.type : questionById(id)?.type === st.type)));
             if (st.order === 'random') shuffle(st.ids);
+            else if (st.order !== 'seq') st.ids = sortByTier(st.ids, st.order === 'tierDesc');
             st.shown = READ_CHUNK;
-            if (!st.source.startsWith('__')) saveJSON('quiz_read_pos', { ...loadJSON('quiz_read_pos', {}), last: readSourceLabel(st.source), lastSrc: st.source });
         }
+        // 一覧から、開く前の画面（SHELF・SEARCH）の同じ位置へ戻る
+        window.leaveBook = function() {
+            const y = readState.backY;
+            if (readState.selecting) { readState.selecting = false; selectedIds.clear(); }
+            switchMainMode(readState.from === 'search' ? 'search' : 'library');
+            window.scrollTo({ top: y, behavior: 'instant' });
+        };
         window.openReading = function(source, type) {
             if (typeof source === 'string') {
                 readState.source = source;
+                readState.from = source === '__weak' ? 'home' : 'shelf';
                 readState.type = type || '';
                 readState.ids = null;
                 if (source === '__weak') readState.filter = 'all';
@@ -4408,6 +4428,7 @@ $('openImportModalBtn').addEventListener('click', () => {
             if (!selectedIds.size) { alert('読む問題が選択されていません。'); return; }
             readState.custom = questions.filter(q => selectedIds.has(q.id)).map(q => q.id);
             readState.source = '__sel';
+            if (navScreen() === 'library') readState.from = 'search';
             readState.filter = 'all';
             readState.ids = null;
             switchMainMode('reading');
@@ -4419,6 +4440,9 @@ $('openImportModalBtn').addEventListener('click', () => {
         }
         window.startReading = function() {
             readState.source = $('readSource').value;
+            if (readState.source === '__weak') readState.from = 'home';
+            else if (readState.from === 'home') { readState.from = 'shelf'; readState.backY = 0; }
+            navSoon();
             readState.filter = $('readFilter').value;
             readState.type = $('readType').value;
             readState.order = $('readOrder').value;
@@ -4752,7 +4776,7 @@ $('openImportModalBtn').addEventListener('click', () => {
         }
         // ===== 音ごとのカスタム（スロット）: auto = 上の「種類」の音 / none = 鳴らさない / cyber・arcade・chime・quiz = 内蔵 / file = 自分のファイル =====
         const SND_SLOTS = {
-            buzz: 'ボタン音（解答を見る・早押し）', ok: '正解音（○・わかる）', maybe: '微妙音（△）', ng: '誤答音（✕・わからない）', skip: '入れない（SORTING）', undo: '1つ戻す',
+            buzz: 'ボタン音（解答を見る・早押し）', ok: '正解音（○・わかる）', maybe: '微妙音（△）', ng: '誤答音（✕・わからない）', skip: '入れない（SORT）', undo: '1つ戻す',
             up: 'PLATINA・DIAMOND に昇格', combo: 'コンボ（10連続ごと）', goal: '今日の目標達成', done: '終わりの音（ラウンド完了）'
         };
         const SND_OFF = new Set(['undo', 'up', 'combo', 'goal']); // 選ぶまで鳴らさない音
@@ -5006,7 +5030,7 @@ $('openImportModalBtn').addEventListener('click', () => {
         // ===== BGM（場面ごとに選べる。1つの Audio を使い回す） =====
         // settings.bgmMap[場面] = common（共通の BGM）/ file（その場面だけのファイル）/ none。ファイルは sndFiles['bgm_場面']
         const BGM_SCENES = {
-            sort: ['SORTING', '回している途中'], sortR: ['SORTING', 'リザルト'],
+            sort: ['SORT', '回している途中'], sortR: ['SORT', 'リザルト'],
             train: ['P-UP', '回している途中'], trainR: ['P-UP', 'リザルト'],
             review: ['D-MENU', '回している途中'], reviewR: ['D-MENU', 'リザルト'],
             check: ['PICK UP', '並べ替えの途中']
@@ -5204,7 +5228,7 @@ $('openImportModalBtn').addEventListener('click', () => {
         };
 
         // ==================== TRAINER（目標から逆算して今日のメニューを組み、続けて回す） ====================
-        // 💎 D-UP: PLATINA を DIAMOND に → 🔥 P-UP: GOLD から PD に → 🎯 SORTING: 新しい問題（わかる = そのまま PD）
+        // 💎 D-UP: PLATINA を DIAMOND に → 🔥 P-UP: GOLD から PD に → 🎯 SORT: 新しい問題（わかる = そのまま PD）
         // 💠 DIAMOND の忘れかけは、メニューとは別に「1日1回の D-plus テスト」で確かめる（下の dTest）
         let menuRun = null; // { steps:[{kind,mode,n,gain}], i, active, res:[], start:{pd,d}, snap }
         // メニューの進み具合は settings.menu に保存する（閉じても続きから。同期でほかの端末にも届く）
@@ -5245,7 +5269,7 @@ $('openImportModalBtn').addEventListener('click', () => {
             const sort = document.body.dataset.screen === 'sort', box = $(sort ? 'draftMenu' : 'roundMenu');
             if (box && !box.classList.contains('hidden')) paintMenuBoxes(sort ? 'sort' : 'train');
         }
-        const MENU_NAME = { dup: '💎 D-UP', train: '🔥 P-UP', sort: '🎯 SORTING' };
+        const MENU_NAME = { dup: '💎 D-UP', train: '🔥 P-UP', sort: '🎯 SORT' };
         const MENU_WHAT = { dup: 'PLATINA → DIAMOND を狙う', train: 'PD を狙いながら下の等級も育てる', sort: '新しい問題を仕分け（わかる＝PD）' };
         const MENU_MODE = { dup: 'review', train: 'train', sort: 'sort' };
         // AD（全問 DIAMOND）の問題集
@@ -5873,6 +5897,7 @@ $('openImportModalBtn').addEventListener('click', () => {
             $('setDataSec').classList.toggle('hidden', !!paused); // 出題の途中でデータは入れ替えない
             { const fa = fmtAfter(); for (const [k, id] of FW_IDS) $(id).value = fa[k] ? '1' : '0'; }
             $('settingGlow').value = settings.glow === false ? '0' : '1';
+            $('settingTypes').value = typesOn() ? '1' : '0';
             showEl('studySettingsModal');
         };
         window.closeStudySettings = function() {
@@ -5886,6 +5911,8 @@ $('openImportModalBtn').addEventListener('click', () => {
             settings.fmtAfter = Object.fromEntries(FW_IDS.map(([k, id]) => [k, $(id).value === '1']));
             delete settings.fmtWhen;
             settings.glow = $('settingGlow').value === '1';
+            settings.qTypes = $('settingTypes').value === '1';
+            readState.ids = null;
             saveSettings();
             renderKeyHints();
             closeStudySettings();
@@ -6327,7 +6354,7 @@ $('openImportModalBtn').addEventListener('click', () => {
             return null;
         }
         // メニューで回しているあいだは、そのステップの名前（D-plus・D-UP など）
-        function playTitle(kind) { const step = menuRun?.active && menuRun.steps[menuRun.i]; return kind === 'scr' ? 'PICK UP' : kind === 'sort' ? 'SORTING' : gymRun?.test ? 'D-plus TEST' : gymRun?.practice && !gymRun.graded ? 'PRACTICE' : step && step.mode !== 'sort' ? MENU_NAME[step.kind].replace(/^\S+ /, '') : settings.gymMode === 'review' ? 'D-MENU' : 'P-UP'; }
+        function playTitle(kind) { const step = menuRun?.active && menuRun.steps[menuRun.i]; return kind === 'scr' ? 'PICK UP' : kind === 'sort' ? 'SORT' : gymRun?.test ? 'D-plus TEST' : gymRun?.practice && !gymRun.graded ? 'PRACTICE' : step && step.mode !== 'sort' ? MENU_NAME[step.kind].replace(/^\S+ /, '') : settings.gymMode === 'review' ? 'D-MENU' : 'P-UP'; }
         window.pausePlay = function() {
             if (paused || cardFlying || endAsk) return;
             const kind = pauseKind();
@@ -7912,7 +7939,7 @@ $('openImportModalBtn').addEventListener('click', () => {
                             <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] text-slate-500">
                                 ${status ? `<span class="font-bold">${status}</span>` : ''}
                                 ${isWeak(q.id) ? '<span class="weak-chip">⚠ 苦手</span>' : ''}
-                                ${q.type ? `<span class="type-chip type-${q.type}">${typeLabel(q.type)}</span>` : ''}
+                                ${q.type && typesOn() ? `<span class="type-chip type-${q.type}">${typeLabel(q.type)}</span>` : ''}
                                 <span>${escapeHtml(q.source)}${metaLabel ? ` [${escapeHtml(metaLabel)}]` : ''}</span>
                                 ${genresArr.length ? `<span>${genresArr.map(escapeHtml).join('・')}</span>` : ''}
                             </div>
@@ -7931,15 +7958,15 @@ $('openImportModalBtn').addEventListener('click', () => {
             window.scrollTo({ top: 0, behavior: 'smooth' });
         };
 
-        // 問題集の本（SHELF の1冊）。押すと READING で一覧
+        // 問題集の本（SHELF の1冊）。押すと中の問題の一覧
         function bookCard(sourceName) {
             const genres = sourceGenres(sourceName);
             const meta = getSourceMeta(sourceName);
             const prog = sourceProgress(sourceName);
             const mInfo = masteryInfo(sourceIds(sourceName));
             const esc = escapeAttr(sourceName);
-            // 問題をみる（READING）。種類が2つ以上あれば、種類ごとのボタンも
-            const types = Object.entries(prog.types).filter(([, n]) => n);
+            // 問題をみる。種類が2つ以上あれば、種類ごとのボタンも
+            const types = typesOn() ? Object.entries(prog.types).filter(([, n]) => n) : [];
             const multi = types.length > 1 || (types.length === 1 && types[0][1] < prog.total);
             const view = (t, label, n, cls) => `<button onclick="event.stopPropagation(); openReading('${esc}', '${t}')" class="view-btn ${cls}">${label} <span class="font-game text-[10px] opacity-70">${n}</span></button>`;
             const actions = multi
@@ -7948,7 +7975,7 @@ $('openImportModalBtn').addEventListener('click', () => {
             // 全問を仕分けた（等級がついたか「入れない」にした）問題集
             const allSorted = prog.total > 0 && !prog.unsent && !prog.draftable;
             return `
-                <div onclick="openReading('${esc}')" class="book-card bg-slate-900/90 border border-slate-800 p-4 pl-6 cursor-pointer relative overflow-hidden" style="${spineStyle(genres)}" title="押すと READING で一覧">
+                <div onclick="openReading('${esc}')" class="book-card bg-slate-900/90 border border-slate-800 p-4 pl-6 cursor-pointer relative overflow-hidden" style="${spineStyle(genres)}" title="押すと問題の一覧">
                     <div class="flex items-start justify-between gap-3">
                             <h3 class="text-base font-black text-slate-100 flex items-center gap-2 min-w-0"><span class="truncate">${escapeHtml(sourceName)}</span>${masteryBadge(mInfo.lv)}${allSorted ? '<span class="sorted-badge font-game" title="全問の仕分けが終わった">ALL SORTED</span>' : ''}</h3>
                         <div class="flex gap-1.5 shrink-0"><button onclick="openAddTo(event, '${esc}')" title="この問題集に問題を追加" class="px-2.5 py-1 bg-slate-950 text-slate-300 text-[11px] font-bold border border-slate-800 cursor-pointer whitespace-nowrap">＋ 追加</button><button onclick="openSourceMetaModal(event, '${esc}')" class="px-2.5 py-1 bg-slate-950 text-slate-400 text-[11px] border border-slate-800 cursor-pointer whitespace-nowrap">属性</button></div>
@@ -8009,6 +8036,12 @@ $('openImportModalBtn').addEventListener('click', () => {
             if (shelfState.sort === 'year') names.sort((a, b) => String(getSourceMeta(b).year || '').localeCompare(String(getSourceMeta(a).year || '')) || JA.compare(a, b));
             else if (shelfState.sort === 'size') names.sort((a, b) => idx.get(b).length - idx.get(a).length || JA.compare(a, b));
             else if (shelfState.sort === 'progress') names.sort((a, b) => P(b).knowledge / P(b).total - P(a).knowledge / P(a).total || JA.compare(a, b));
+            else if (shelfState.sort === 'tierDesc' || shelfState.sort === 'tierAsc') {
+                // 1問あたりの平均（等級なし 0 〜 DIAMOND 5。「入れない」は数えない）。1問も等級がない問題集は、どちらの向きでも最後
+                const avg = s => { const p = P(s), n = p.total - p.excluded, sum = p.counts.reduce((a, c, t) => a + c * (t + 1), 0); return sum ? sum / n : -1; };
+                const desc = shelfState.sort === 'tierDesc';
+                names.sort((a, b) => { const x = avg(a), y = avg(b); return (x < 0 || y < 0 || desc ? y - x : x - y) || JA.compare(a, b); });
+            }
             else if (shelfState.sort === 'todo') names.sort((a, b) => (P(b).learning + P(b).draftable) - (P(a).learning + P(a).draftable) || JA.compare(a, b));
             else if (shelfState.sort === 'recent') {
                 // 問題の番号は追加するたびに大きくなるので、いちばん大きい番号＝最後に追加した時
@@ -8295,7 +8328,7 @@ $('openImportModalBtn').addEventListener('click', () => {
             questions.push({
                 id: newQids(1)[0],
                 source,
-                ...(Q_TYPES[qType] ? { type: qType } : {}),
+                ...(typesOn() && Q_TYPES[qType] ? { type: qType } : {}),
                 question,
                 answer,
                 memo
@@ -8560,7 +8593,7 @@ $('openImportModalBtn').addEventListener('click', () => {
 
         // 最初 N 問 = ペーパー / 最後 M 問 = 敗者復活筆記 / それ以外 = 早押し問題
         function applyFormatTags(list) {
-            if (!$('formatTagToggle').checked) return;
+            if (!typesOn() || !$('formatTagToggle').checked) return;
             const num = id => Math.max(0, Math.floor(Number($(id).value) || 0));
             const paper = num('formatPaperN'), revival = num('formatRevivalN'), n = list.length;
             list.forEach((p, i) => {
@@ -9532,7 +9565,7 @@ $('openImportModalBtn').addEventListener('click', () => {
         const navModals = () => Object.keys(NAV_CLOSE).filter(id => isShown(id)).sort((a, b) => (+getComputedStyle($(a)).zIndex || 0) - (+getComputedStyle($(b)).zIndex || 0));
         function navDepth() {
             const play = !!endAsk || (!paused && !!pauseKind());
-            return (navScreen() !== 'home' ? 1 : 0) + (play ? 1 : 0) + (qe ? 1 : 0) + navModals().length;
+            return (navScreen() !== 'home' ? 1 : 0) + (inBook() ? 1 : 0) + (play ? 1 : 0) + (qe ? 1 : 0) + navModals().length;
         }
         // いま見えているものを1段だけ閉じる
         function navStep() {
@@ -9541,6 +9574,7 @@ $('openImportModalBtn').addEventListener('click', () => {
             else if (qe) qeCancel();
             else if (endAsk) endAnswer(isShown('endSkipBtn') ? 'skip' : 'go');
             else if (!paused && pauseKind()) pausePlay(); // 出題中は、まず一時停止
+            else if (inBook()) leaveBook();
             else if (navScreen() !== 'home') {
                 if (paused) { // 一時停止からもう一度戻る → 「終了」と同じ扱いにしてホームへ
                     pauseQuit();
@@ -9581,6 +9615,7 @@ $('openImportModalBtn').addEventListener('click', () => {
         }
 
         window.syncNow = force => runSync(force);
+        paintTypesOn();
         renderKeyHints();
         restoreMenu();
         renderChevrons();
